@@ -7,13 +7,13 @@ package eu.shoroa.contrib.render;
 
 import eu.shoroa.contrib.shader.UIShader;
 import eu.shoroa.contrib.shader.uniform.Uniform;
-import me.eldodebug.soar.Glide;
-import me.eldodebug.soar.management.language.TranslateText;
-import me.eldodebug.soar.management.mods.impl.InternalSettingsMod;
-import me.eldodebug.soar.management.mods.settings.impl.ComboSetting;
-import me.eldodebug.soar.management.mods.settings.impl.combo.Option;
-import me.eldodebug.soar.management.nanovg.NanoVGManager;
-import me.eldodebug.soar.types.Rect;
+import com.shindoclient.Shindo;
+import com.shindoclient.management.language.TranslateText;
+import com.shindoclient.management.mods.impl.InternalSettingsMod;
+import com.shindoclient.management.mods.settings.impl.ComboSetting;
+import com.shindoclient.management.mods.settings.impl.combo.Option;
+import com.shindoclient.management.nanovg.NanoVGManager;
+import com.shindoclient.types.Rect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.shader.Framebuffer;
@@ -28,7 +28,7 @@ import org.lwjgl.opengl.GL13;
 import java.io.IOException;
 
 public class Blur {
-    private static final UIShader shader = new UIShader("soar/shaders/vertex.vert", "soar/shaders/blur.frag");
+    private static final UIShader shader = new UIShader("shindo/shaders/vertex.vert", "shindo/shaders/blur.frag");
 
     private static Framebuffer fboHalf = new Framebuffer(Minecraft.getMinecraft().displayWidth / 2, Minecraft.getMinecraft().displayHeight / 2, false);
     private static Framebuffer fboQuart = new Framebuffer(Minecraft.getMinecraft().displayWidth / 4, Minecraft.getMinecraft().displayHeight / 4, false);
@@ -81,7 +81,7 @@ public class Blur {
     }
 
     private static int nvgImageFromHandle(int texture, int width, int height) {
-        return NanoVGGL2.nvglCreateImageFromHandle(Glide.getInstance().getNanoVGManager().getContext(), texture, width, height, NanoVG.NVG_IMAGE_FLIPY);
+        return NanoVGGL2.nvglCreateImageFromHandle(Shindo.getInstance().getNanoVGManager().getContext(), texture, width, height, NanoVG.NVG_IMAGE_FLIPY);
     }
 
     public static void resize() {
@@ -168,7 +168,7 @@ public class Blur {
 
     public static void drawBlurMod(float x, float y, float w, float h, float radius) {
         if (!InternalSettingsMod.getInstance().getBlurSetting().isToggled()) return;
-        long ctx = Glide.getInstance().getNanoVGManager().getContext();
+        long ctx = Shindo.getInstance().getNanoVGManager().getContext();
         ScaledResolution sr = new ScaledResolution(mc);
 
         ComboSetting setting = InternalSettingsMod.getInstance().getModThemeSetting();
@@ -198,7 +198,7 @@ public class Blur {
 
     public static void drawBlur(Runnable r) {
         if (!InternalSettingsMod.getInstance().getBlurSetting().isToggled()) return;
-        long ctx = Glide.getInstance().getNanoVGManager().getContext();
+        long ctx = Shindo.getInstance().getNanoVGManager().getContext();
         ScaledResolution sr = new ScaledResolution(mc);
         NVGPaint paint = NVGPaint.calloc();
         NanoVG.nvgBeginPath(ctx);
@@ -213,7 +213,7 @@ public class Blur {
 
     public static void drawBlurRounded(float x, float y, float w, float h, float radius) {
         if (!InternalSettingsMod.getInstance().getBlurSetting().isToggled()) return;
-        long ctx = Glide.getInstance().getNanoVGManager().getContext();
+        long ctx = Shindo.getInstance().getNanoVGManager().getContext();
         ScaledResolution sr = new ScaledResolution(mc);
         NVGPaint paint = NVGPaint.calloc();
 
@@ -229,7 +229,7 @@ public class Blur {
 
     public static void drawBlurRect(float x, float y, float w, float h) {
         if (!InternalSettingsMod.getInstance().getBlurSetting().isToggled()) return;
-        long ctx = Glide.getInstance().getNanoVGManager().getContext();
+        long ctx = Shindo.getInstance().getNanoVGManager().getContext();
         ScaledResolution sr = new ScaledResolution(mc);
         NVGPaint paint = NVGPaint.calloc();
 
@@ -275,7 +275,7 @@ public class Blur {
         if (!InternalSettingsMod.getInstance().getBlurSetting().isToggled()) return;
         if (strength <= 0.01f) return;
 
-        long ctx = Glide.getInstance().getNanoVGManager().getContext();
+        long ctx = Shindo.getInstance().getNanoVGManager().getContext();
         ensureTransBuffers(ctx);
 
         int sourceTexture = fb.texture();

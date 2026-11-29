@@ -1,0 +1,81 @@
+package com.shindoclient.management.mods.impl;
+
+import com.shindoclient.events.EventTarget;
+import com.shindoclient.events.impl.*;
+import com.shindoclient.management.language.TranslateText;
+import com.shindoclient.management.mods.HUDMod;
+import com.shindoclient.management.mods.impl.rearview.RearviewCamera;
+import com.shindoclient.management.mods.settings.impl.BooleanSetting;
+import com.shindoclient.management.mods.settings.impl.NumberSetting;
+import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.utils.TimerUtils;
+
+public class RearviewMod extends HUDMod {
+
+	private RearviewCamera rearviewCamera = new RearviewCamera();
+	private TimerUtils timer = new TimerUtils();
+	
+	private NumberSetting rearviewWidthSetting = new NumberSetting(TranslateText.WIDTH, this, 190, 10, 500, true);
+	private NumberSetting rearviewHeightSetting = new NumberSetting(TranslateText.HEIGHT, this, 100, 10, 500, true);
+	private NumberSetting fpsSetting = new NumberSetting(TranslateText.FPS, this, 60, 1, 120, true);
+	private NumberSetting fovSetting = new NumberSetting(TranslateText.FOV, this, 70, 30, 120, true);
+	private BooleanSetting lockCameraSetting = new BooleanSetting(TranslateText.LOCK_CAMERA, this, true);
+	private NumberSetting alphaSetting = new NumberSetting(TranslateText.ALPHA, this, 1.0F, 0.0F, 1.0F, false);
+	
+	public RearviewMod() {
+		super(Icons.EYE_TRACKING_24, TranslateText.REARVIEW, TranslateText.REARVIEW_DESCRIPTION, "", true);
+	}
+
+	@EventTarget
+	public void onRenderTick(EventRenderTick event) {
+		if(mc.theWorld != null) {
+			if(timer.delay((long) (1000 / fpsSetting.getValue()))) {
+				rearviewCamera.updateMirror();
+				timer.reset();
+			}
+		}
+	}
+	
+	@EventTarget
+	public void onRender2D(EventNVG event) {
+		int width = (int) (rearviewWidthSetting.getValueInt() * this.getScale());
+		int height = (int) (rearviewHeightSetting.getValueInt() * this.getScale());
+		
+		rearviewCamera.setFov(fovSetting.getValueFloat());
+		rearviewCamera.setLockCamera(lockCameraSetting.isToggled());
+		
+		event.renderer().drawShadow(this.getX(), this.getY(), width, height, 6 * this.getScale());
+		event.renderer().drawRoundedImage(rearviewCamera.getTexture(), this.getX(), this.getY() + height, width, -height, 6 * this.getScale(), alphaSetting.getValueFloat());
+		
+		this.setWidth((int) (width / this.getScale()));
+		this.setHeight((int) (height / this.getScale()));
+	}
+	
+	@EventTarget
+	public void onFireOverlay(EventFireOverlay event) {
+		if(rearviewCamera.isRecording()) {
+			event.setCancelled(true);
+		}
+	}
+	
+	@EventTarget
+	public void onWaterOverlay(EventWaterOverlay event) {
+		if(rearviewCamera.isRecording()) {
+			event.setCancelled(true);
+		}
+	}
+	
+	@EventTarget
+	public void onHurtCamera(EventHurtCamera event) {
+        if (rearviewCamera.isRecording()) {
+    		event.setIntensity(0);
+        }
+	}
+	
+	@EventTarget
+	public void onRenderPumpkinOverlay(EventRenderPumpkinOverlay event) {
+		if(rearviewCamera.isRecording()) {
+			event.setCancelled(true);
+		}
+	}
+}

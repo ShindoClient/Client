@@ -95,7 +95,7 @@ public final class IPCClient implements Closeable {
     	}
     	
         if(!sub.isSubscribable()) {
-            throw new IllegalStateException("Cannot subscribe to "+sub+" event!");
+            throw new IllegalStateException("Cannot subscribe to "+sub+" events!");
         }
         
         LOGGER.debug(String.format("Subscribing to Event: %s", sub.name()));
@@ -211,19 +211,19 @@ public final class IPCClient implements Closeable {
                             }
                             break;
                         case ACTIVITY_JOIN:
-                            LOGGER.debug("Reading thread received a 'join' event.");
+                            LOGGER.debug("Reading thread received a 'join' events.");
                             break;
 
                         case ACTIVITY_SPECTATE:
-                            LOGGER.debug("Reading thread received a 'spectate' event.");
+                            LOGGER.debug("Reading thread received a 'spectate' events.");
                             break;
 
                         case ACTIVITY_JOIN_REQUEST:
-                            LOGGER.debug("Reading thread received a 'join request' event.");
+                            LOGGER.debug("Reading thread received a 'join request' events.");
                             break;
 
                         case UNKNOWN:
-                            LOGGER.debug("Reading thread encountered an event with an unknown type: " +
+                            LOGGER.debug("Reading thread encountered an events with an unknown type: " +
                                          json.get("evt").getAsString());
                             break;
 						default:
@@ -258,7 +258,7 @@ public final class IPCClient implements Closeable {
                             }
                         }
                         catch(Exception e) {
-                            LOGGER.error("Exception when handling event: ", e);
+                            LOGGER.error("Exception when handling events: ", e);
                         }
                     }
                 }
