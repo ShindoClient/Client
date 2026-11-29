@@ -1,48 +1,32 @@
-package com.shindoclient.management.mods.impl.mechibes;
+package com.shindoclient.management.mods.impl.mechibes
 
-import com.shindoclient.logger.GlideLogger;
-import com.shindoclient.utils.Sound;
-import net.minecraft.util.ResourceLocation;
+import com.shindoclient.utils.Sound
+import com.shindoclient.logger.ShindoLogger
+import net.minecraft.util.ResourceLocation
+import java.lang.Exception
 
-public class SoundKey {
+class SoundKey(mode: String?, key: String?) {
+    private val sound: Sound
+    var isPressed: Boolean
+    var lastPressKey: Int
 
-	private Sound sound;
-	private boolean pressed;
-	private int lastPressKey;
-	
-	public SoundKey(String mode, String key) {
-		sound = new Sound();
-		try {
-			sound.loadClip(new ResourceLocation("shindo/mechvibes/" + mode + "/" + key + ".wav"));
-		} catch (Exception e) {
-			GlideLogger.error("Failed load sound", e);
-		}
-		
-		pressed = false;
-		lastPressKey = 0;
-	}
-	
-	public void play() {
-		sound.play();
-	}
+    init {
+        sound = Sound()
+        try {
+            sound.loadClip(ResourceLocation("shindo/mechvibes/" + mode + "/" + key + ".wav"))
+        } catch (e: Exception) {
+            ShindoLogger.error("Failed load sound", e)
+        }
 
-	public void setVolume(float volume) {
-		sound.setVolume(volume);
-	}
-	
-	public boolean isPressed() {
-		return pressed;
-	}
+        this.isPressed = false
+        lastPressKey = 0
+    }
 
-	public void setPressed(boolean pressed) {
-		this.pressed = pressed;
-	}
+    fun play() {
+        sound.play()
+    }
 
-	public int getLastPressKey() {
-		return lastPressKey;
-	}
-
-	public void setLastPressKey(int lastPressKey) {
-		this.lastPressKey = lastPressKey;
-	}
+    fun setVolume(volume: Float) {
+        sound.setVolume(volume)
+    }
 }

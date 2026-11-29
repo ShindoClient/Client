@@ -1,163 +1,155 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.BlockPos;
-import net.minecraft.util.Vec3;
+import net.minecraft.block.Block
+import net.minecraft.client.Minecraft
+import net.minecraft.util.Vec3
+import net.minecraft.util.BlockPos
+import net.minecraft.entity.EntityLivingBase
+import kotlin.math.sqrt
 
-public class LocationUtils {
-	
-    private double x;
-    private double y;
-    private double z;
-    private float yaw;
-    private float pitch;
+@Suppress("UNUSED")
+class LocationUtils {
+    private var x: Double
+    private var y: Double
+    private var z: Double
+    private var yaw: Float
+    private var pitch: Float
 
-    public LocationUtils(final double x, final double y, final double z, final float yaw, final float pitch) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.yaw = yaw;
-        this.pitch = pitch;
+    constructor(x: Double, y: Double, z: Double, yaw: Float, pitch: Float) {
+        this.x = x
+        this.y = y
+        this.z = z
+        this.yaw = yaw
+        this.pitch = pitch
     }
 
-    public LocationUtils(final double x, final double y, final double z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.yaw = 0.0f;
-        this.pitch = 0.0f;
+    constructor(x: Double, y: Double, z: Double) {
+        this.x = x
+        this.y = y
+        this.z = z
+        this.yaw = 0.0f
+        this.pitch = 0.0f
     }
 
-    public LocationUtils(BlockPos pos) {
-        this.x = pos.getX();
-        this.y = pos.getY();
-        this.z = pos.getZ();
-        this.yaw = 0.0f;
-        this.pitch = 0.0f;
+    constructor(pos: BlockPos) {
+        this.x = pos.x.toDouble()
+        this.y = pos.y.toDouble()
+        this.z = pos.z.toDouble()
+        this.yaw = 0.0f
+        this.pitch = 0.0f
     }
 
-    public LocationUtils(EntityLivingBase entity) {
-        this.x = entity.posX;
-        this.y = entity.posY;
-        this.z = entity.posZ;
-        this.yaw = 0.0f;
-        this.pitch = 0.0f;
+    constructor(entity: EntityLivingBase) {
+        this.x = entity.posX
+        this.y = entity.posY
+        this.z = entity.posZ
+        this.yaw = 0.0f
+        this.pitch = 0.0f
     }
 
-    public LocationUtils(final int x, final int y, final int z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.yaw = 0.0f;
-        this.pitch = 0.0f;
+    constructor(x: Int, y: Int, z: Int) {
+        this.x = x.toDouble()
+        this.y = y.toDouble()
+        this.z = z.toDouble()
+        this.yaw = 0.0f
+        this.pitch = 0.0f
     }
 
-    public LocationUtils add(final int x, final int y, final int z) {
-        this.x += x;
-        this.y += y;
-        this.z += z;
-        return this;
+    fun add(x: Int, y: Int, z: Int): LocationUtils {
+        this.x += x.toDouble()
+        this.y += y.toDouble()
+        this.z += z.toDouble()
+        return this
     }
 
-    public LocationUtils add(final double x, final double y, final double z) {
-        this.x += x;
-        this.y += y;
-        this.z += z;
-        return this;
+    fun add(x: Double, y: Double, z: Double): LocationUtils {
+        this.x += x
+        this.y += y
+        this.z += z
+        return this
     }
 
-    public LocationUtils subtract(final int x, final int y, final int z) {
-        this.x -= x;
-        this.y -= y;
-        this.z -= z;
-        return this;
+    fun subtract(x: Int, y: Int, z: Int): LocationUtils {
+        this.x -= x.toDouble()
+        this.y -= y.toDouble()
+        this.z -= z.toDouble()
+        return this
     }
 
-    public LocationUtils subtract(final double x, final double y, final double z) {
-        this.x -= x;
-        this.y -= y;
-        this.z -= z;
-        return this;
+    fun subtract(x: Double, y: Double, z: Double): LocationUtils {
+        this.x -= x
+        this.y -= y
+        this.z -= z
+        return this
     }
 
-    public Block getBlock() {
-        return Minecraft.getMinecraft().theWorld.getBlockState(this.toBlockPos()).getBlock();
+    fun getBlock(): Block? = Minecraft.getMinecraft().theWorld.getBlockState(this.toBlockPos()).block
+
+    fun getX() = x
+
+    fun setX(x: Double): LocationUtils {
+        this.x = x
+        return this
     }
 
-    public double getX() {
-        return this.x;
+    fun getY() = y
+
+    fun setY(y: Double): LocationUtils {
+        this.y = y
+        return this
     }
 
-    public LocationUtils setX(final double x) {
-        this.x = x;
-        return this;
+    fun getZ() = z
+
+    fun setZ(z: Double): LocationUtils {
+        this.z = z
+        return this
     }
 
-    public double getY() {
-        return this.y;
+    fun getYaw() = yaw
+
+    fun setYaw(yaw: Float): LocationUtils {
+        this.yaw = yaw
+        return this
     }
 
-    public LocationUtils setY(final double y) {
-        this.y = y;
-        return this;
+    fun getPitch() = pitch
+
+    fun setPitch(pitch: Float): LocationUtils {
+        this.pitch = pitch
+        return this
     }
 
-    public double getZ() {
-        return this.z;
+    fun toBlockPos(): BlockPos {
+        return BlockPos(this.x, this.y, this.z)
     }
 
-    public LocationUtils setZ(final double z) {
-        this.z = z;
-        return this;
+    fun distanceTo(loc: LocationUtils): Double {
+        val dx = loc.x - this.x
+        val dz = loc.z - this.z
+        val dy = loc.y - this.y
+        return sqrt(dx * dx + dy * dy + dz * dz)
     }
 
-    public float getYaw() {
-        return this.yaw;
+    fun distanceToXZ(loc: LocationUtils): Double {
+        val dx = loc.x - this.x
+        val dz = loc.z - this.z
+        return sqrt(dx * dx + dz * dz)
     }
 
-    public LocationUtils setYaw(final float yaw) {
-        this.yaw = yaw;
-        return this;
+    fun distanceToY(loc: LocationUtils): Double {
+        val dy = loc.y - this.y
+        return sqrt(dy * dy)
     }
 
-    public float getPitch() {
-        return this.pitch;
+    fun toVector(): Vec3 {
+        return Vec3(this.x, this.y, this.z)
     }
 
-    public LocationUtils setPitch(final float pitch) {
-        this.pitch = pitch;
-        return this;
-    }
-
-    public static LocationUtils fromBlockPos(final BlockPos blockPos) {
-        return new LocationUtils(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-    }
-
-    public BlockPos toBlockPos() {
-        return new BlockPos(this.getX(), this.getY(), this.getZ());
-    }
-
-    public double distanceTo(LocationUtils loc) {
-        double dx = loc.x - this.x;
-        double dz = loc.z - this.z;
-        double dy = loc.y - this.y;
-        return Math.sqrt(dx * dx + dy * dy + dz * dz);
-    }
-
-    public double distanceToXZ(LocationUtils loc) {
-        double dx = loc.x - this.x;
-        double dz = loc.z - this.z;
-        return Math.sqrt(dx * dx + dz * dz);
-    }
-
-    public double distanceToY(LocationUtils loc) {
-        double dy = loc.y - this.y;
-        return Math.sqrt(dy * dy);
-    }
-
-    public Vec3 toVector(){
-        return new Vec3(this.x, this.y, this.z);
+    companion object {
+        @JvmStatic
+        fun fromBlockPos(blockPos: BlockPos): LocationUtils {
+            return LocationUtils(blockPos.x, blockPos.y, blockPos.z)
+        }
     }
 }

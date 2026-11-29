@@ -1,23 +1,17 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventText;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.TextSetting;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.TextSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.events.impl.EventText
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
 
-public class NameProtectMod extends Mod {
+class NameProtectMod : Mod(Icons.TAG_LOCK_24, TranslateText.NAME_PROTECT, TranslateText.NAME_PROTECT_DESCRIPTION, ModCategory.PLAYER, "nickhider", false) {
+    private val nameSetting = TextSetting(TranslateText.NAME, this, "You")
 
-	private TextSetting nameSetting = new TextSetting(TranslateText.NAME, this, "You");
-	
-	public NameProtectMod() {
-		super(Icons.TAG_LOCK_24, TranslateText.NAME_PROTECT, TranslateText.NAME_PROTECT_DESCRIPTION, ModCategory.PLAYER, "nickhider", false);
-	}
-	
-	@EventTarget
-	public void onText(EventText event) {
-		event.replace(mc.getSession().getUsername(), nameSetting.getText());
-	}
+    @EventTarget fun onText(event: EventText) {
+        event.replace(mc.getSession().getUsername(), nameSetting.getText())
+    }
 }

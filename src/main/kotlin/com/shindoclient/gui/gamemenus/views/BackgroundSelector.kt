@@ -1,287 +1,283 @@
-package com.shindoclient.gui.gamemenus.views;
+package com.shindoclient.gui.gamemenus.views
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.gamemenus.GlideScreen;
-import com.shindoclient.gui.gamemenus.MenuManager;
-import com.shindoclient.gui.gamemenus.ViewMenuButton;
-import com.shindoclient.gui.gamemenus.elements.ElementBackgroundCard;
-import com.shindoclient.management.file.FileManager;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.management.profile.mainmenu.BackgroundManager;
-import com.shindoclient.management.profile.mainmenu.impl.Background;
-import com.shindoclient.management.profile.mainmenu.impl.CustomBackground;
-import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground;
-import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground;
-import com.shindoclient.utils.Multithreading;
-import com.shindoclient.utils.file.FileUtils;
-import com.shindoclient.utils.mouse.Scroll;
-import com.shindoclient.utils.render.GridUtils;
-import net.minecraft.client.gui.ScaledResolution;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.utils.Multithreading
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.utils.mouse.Scroll
+import com.shindoclient.management.profile.mainmenu.BackgroundManager
+import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
+import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground
+import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
+import com.shindoclient.management.profile.mainmenu.impl.Background
+import com.shindoclient.gui.gamemenus.MenuManager
+import com.shindoclient.gui.gamemenus.GlideScreen
+import com.shindoclient.gui.gamemenus.ViewMenuButton
+import com.shindoclient.gui.gamemenus.elements.ElementBackgroundCard
+import com.shindoclient.utils.render.GridUtils
+import org.lwjgl.system.MemoryStack
+import org.lwjgl.util.tinyfd.TinyFileDialogs
+import com.shindoclient.management.file.FileManager
+import com.shindoclient.utils.file.FileUtils
+import java.awt.Color
+import java.io.File
+import java.io.IOException
+import java.lang.Exception
+import java.util.ArrayList
+import java.util.Locale
+import java.util.function.Consumer
+import kotlin.math.max
+import kotlin.math.min
 
-import org.lwjgl3.PointerBuffer;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
-import java.nio.ByteBuffer;
-import java.io.File;
+class BackgroundSelector(parent: MenuManager?) : GlideScreen(parent, TranslateText.SELECT_BACKGROUND.getText()) {
+    private val scroll = Scroll()
 
-import java.awt.*;
-import java.io.IOException;
-import java.util.ArrayList;
+    var bm: BackgroundManager
+    var instance: Shindo
+    var fm: FileManager
+    var sr: ScaledResolution? = null
 
-public class BackgroundSelector extends GlideScreen {
+    var cardWidthDefault: Int = 120
+    var cardheightdefault: Int = 65
 
-	private Scroll scroll = new Scroll();
+    var cardWidth: Int = 120
+    var cardHeight: Int = 65
 
-    BackgroundManager bm;
-    Shindo instance;
-    FileManager fm;
-    ScaledResolution sr;
+    var startX: Int = 20
+    var startY: Int = 45
+    var padding: Int = 15
 
-    int cardWidthDefault = 120;
-    int cardheightdefault = 65;
-
-    int cardWidth = 120;
-    int cardHeight = 65;
-
-    int startX = 20, startY = 45;
-    int padding = 15;
-
-    private int columns = 5;
-
-
-    public ArrayList<ElementBackgroundCard> cardDefault = new ArrayList<>();
-    public ArrayList<ElementBackgroundCard> cardCustom = new ArrayList<>();
-    public ArrayList<ElementBackgroundCard> cardPanorama = new ArrayList<>();
-
-	public BackgroundSelector(MenuManager parent) {
-		super(parent, TranslateText.SELECT_BACKGROUND.getText());
-
-        addMenuAction(new ViewMenuButton(Icons.POWER_24, Color.RED, () -> System.exit(0)));
-        addMenuAction(new ViewMenuButton(Icons.ARROW_EXIT_20, Color.ORANGE, () -> setCurrentView(getViewByClass(null))));
+    private var columns = 5
 
 
-        instance = Shindo.getInstance();
-        bm = instance.getProfileManager().getBackgroundManager();
-        fm = instance.getFileManager();
-        for(Background bg : bm.getBackgrounds()) {
-            if (bg instanceof DefaultBackground){
-                if (bg.getId() == 999){
+    var cardDefault: ArrayList<ElementBackgroundCard> = ArrayList<ElementBackgroundCard>()
+    var cardCustom: ArrayList<ElementBackgroundCard> = ArrayList<ElementBackgroundCard>()
+    var cardPanorama: ArrayList<ElementBackgroundCard> = ArrayList<ElementBackgroundCard>()
+
+    init {
+        addMenuAction(ViewMenuButton(Icons.POWER_24, Color.RED, Runnable { System.exit(0) }))
+        addMenuAction(ViewMenuButton(Icons.ARROW_EXIT_20, Color.ORANGE, Runnable { setCurrentView(getViewByClass(null)) }))
+
+
+        instance = Shindo.Companion.getInstance()
+        bm = instance.getProfileManager().getBackgroundManager()
+        fm = instance.getFileManager()
+        for (bg in bm.getBackgrounds()) {
+            if (bg is DefaultBackground) {
+                if (bg.getId() == 999) {
                     cardCustom.add(
-                            new ElementBackgroundCard(
-                                    bg, bm,
-                                    0, 0,
-                                    cardWidthDefault, cardheightdefault,
-                                    Icons.IMAGE_ADD_20,
-                                    () -> handleCustomClick(fm, bm)
-                            )
-                    );
+                        ElementBackgroundCard(
+                            bg, bm,
+                            0f, 0f,
+                            cardWidthDefault.toFloat(), cardheightdefault.toFloat(),
+                            Icons.IMAGE_ADD_20,
+                            Runnable { handleCustomClick(fm, bm) }
+                        )
+                    )
                 } else {
                     cardDefault.add(
-                            new ElementBackgroundCard(
-                                    bg, bm,
-                                    0, 0,
-                                    cardWidthDefault, cardheightdefault,
-                                    () -> bm.setCurrentBackground(bg)
-                            )
-                    );
+                        ElementBackgroundCard(
+                            bg, bm,
+                            0f, 0f,
+                            cardWidthDefault.toFloat(), cardheightdefault.toFloat(),
+                            Runnable { bm.setCurrentBackground(bg) }
+                        )
+                    )
                 }
-            } else if (bg instanceof PanoramaBackground){
+            } else if (bg is PanoramaBackground) {
                 cardPanorama.add(
-                        new ElementBackgroundCard(
-                                bg, bm,
-                                0, 0,
-                                cardWidthDefault, cardheightdefault,
-                                () -> bm.setCurrentBackground(bg)
-                        )
-                );
-            } else if (bg instanceof CustomBackground){
+                    ElementBackgroundCard(
+                        bg, bm,
+                        0f, 0f,
+                        cardWidthDefault.toFloat(), cardheightdefault.toFloat(),
+                        Runnable { bm.setCurrentBackground(bg) }
+                    )
+                )
+            } else if (bg is CustomBackground) {
                 cardCustom.add(
-                        new ElementBackgroundCard(
-                                bg, bm,
-                                0, 0,
-                                cardWidthDefault, cardheightdefault,
-                                () -> bm.setCurrentBackground(bg),
-                                Icons.DELETE_20,
-                                () -> deleteCustomBackground(bg)
-                        )
-                );
+                    ElementBackgroundCard(
+                        bg, bm,
+                        0f, 0f,
+                        cardWidthDefault.toFloat(), cardheightdefault.toFloat(),
+                        Runnable { bm.setCurrentBackground(bg) },
+                        Icons.DELETE_20,
+                        Runnable { deleteCustomBackground(bg) }
+                    )
+                )
             }
         }
-	}
-
-
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		nvg.setupAndDraw(() -> drawNanoVG(mouseX, mouseY, sr, instance, nvg)); // nanovg frame
-	}
-
-	private void drawNanoVG(int mouseX, int mouseY, ScaledResolution sr, Shindo instance, NanoVGManager nvg) {
-        scroll.onScroll();
-        scroll.onAnimation();
-
-        cardWidth = (sr.getScaledWidth() - ((padding * (columns - 1)) + (startX * 2)))/columns;
-        cardHeight = (cardWidth * cardheightdefault) / cardWidthDefault;
-
-        float offY = startY + scroll.getValue();
-        int index;
-
-
-        nvg.drawTextWithShadow("Wallpaper", startX, offY, 0xFFFFFFFF, 5, 14, Fonts.MEDIUM);
-        offY += 20;
-        index = 0;
-        for (ElementBackgroundCard ec: cardDefault){
-            ec.setPosition(startX + GridUtils.getGridX(index, columns, cardWidth, padding), offY + GridUtils.getGridY(index, columns, cardHeight, padding));
-            ec.setSize(cardWidth, cardHeight);
-            ec.render(nvg, mouseX, mouseY);
-            index++;
-        }
-        offY += GridUtils.getGridHeight(cardDefault.size(), columns, cardHeight, padding) + padding;
-
-        nvg.drawTextWithShadow("Panorama", startX, offY, 0xFFFFFFFF, 5, 14, Fonts.MEDIUM);
-        offY += 20;
-        index = 0;
-        for (ElementBackgroundCard ec: cardPanorama){
-            ec.setPosition(startX + GridUtils.getGridX(index, columns, cardWidth, padding), offY + GridUtils.getGridY(index, columns, cardHeight, padding));
-            ec.setSize(cardWidth, cardHeight);
-            ec.render(nvg, mouseX, mouseY);
-            index++;
-        }
-        offY += GridUtils.getGridHeight(cardPanorama.size(), columns, cardHeight, padding) + padding;
-
-        nvg.drawTextWithShadow("Custom", startX, offY, 0xFFFFFFFF, 5, 14, Fonts.MEDIUM);
-        offY += 20;
-        index = 0;
-        for (ElementBackgroundCard ec: cardCustom){
-            ec.setPosition(startX + GridUtils.getGridX(index, columns, cardWidth, padding), offY + GridUtils.getGridY(index, columns, cardHeight, padding));
-            ec.setSize(cardWidth, cardHeight);
-            ec.render(nvg, mouseX, mouseY);
-            index++;
-        }
-
-        offY += GridUtils.getGridHeight(cardCustom.size(), columns, cardHeight, padding);
-
-        scroll.setMaxScroll(Math.max(0, ((offY - scroll.getValue()) + startY) - sr.getScaledHeight()));
-	}
-
-    @Override
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        new ArrayList<>(cardDefault).forEach(ec -> ec.mouseClicked(mouseX, mouseY, mouseButton));
-        new ArrayList<>(cardPanorama).forEach(ec -> ec.mouseClicked(mouseX, mouseY, mouseButton));
-        new ArrayList<>(cardCustom).forEach(ec -> ec.mouseClicked(mouseX, mouseY, mouseButton));
     }
 
-    @Override
-    public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-        new ArrayList<>(cardDefault).forEach(ec -> ec.mouseReleased(mouseX, mouseY, mouseButton));
-        new ArrayList<>(cardPanorama).forEach(ec -> ec.mouseReleased(mouseX, mouseY, mouseButton));
-        new ArrayList<>(cardCustom).forEach(ec -> ec.mouseReleased(mouseX, mouseY, mouseButton));
+
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        nvg.setupAndDraw(Runnable { drawNanoVG(mouseX, mouseY, sr!!, instance, nvg) }) // nanovg frame
     }
 
-    public void handleCustomClick(FileManager fm, BackgroundManager bm) {
-        Multithreading.runAsync(() -> {
-            File file = selectImageFile();
+    private fun drawNanoVG(mouseX: Int, mouseY: Int, sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager) {
+        scroll.onScroll()
+        scroll.onAnimation()
 
-            if (file == null || !file.exists()) return;
+        cardWidth = (sr.getScaledWidth() - ((padding * (columns - 1)) + (startX * 2))) / columns
+        cardHeight = (cardWidth * cardheightdefault) / cardWidthDefault
 
-            File bgCacheDir = new File(fm.getCacheDir(), "background");
-            if (!bgCacheDir.exists()) bgCacheDir.mkdirs();
+        var offY = startY + scroll.getValue()
+        var index: Int
 
-            String ext = FileUtils.getExtension(file).toLowerCase();
 
-            if (ext.equals("png") || ext.equals("jpg") || ext.equals("jpeg")) {
-                File destFile = new File(bgCacheDir, file.getName());
+        nvg.drawTextWithShadow("Wallpaper", startX.toFloat(), offY, -0x1, 5f, 14f, Fonts.MEDIUM)
+        offY += 20f
+        index = 0
+        for (ec in cardDefault) {
+            ec.setPosition(startX + GridUtils.getGridX(index, columns, cardWidth.toFloat(), padding.toFloat()), offY + GridUtils.getGridY(index, columns, cardHeight.toFloat(), padding.toFloat()))
+            ec.setSize(cardWidth.toFloat(), cardHeight.toFloat())
+            ec.render(nvg, mouseX.toFloat(), mouseY.toFloat())
+            index++
+        }
+        offY += (GridUtils.getGridHeight(cardDefault.size, columns, cardHeight, padding) + padding).toFloat()
+
+        nvg.drawTextWithShadow("Panorama", startX.toFloat(), offY, -0x1, 5f, 14f, Fonts.MEDIUM)
+        offY += 20f
+        index = 0
+        for (ec in cardPanorama) {
+            ec.setPosition(startX + GridUtils.getGridX(index, columns, cardWidth.toFloat(), padding.toFloat()), offY + GridUtils.getGridY(index, columns, cardHeight.toFloat(), padding.toFloat()))
+            ec.setSize(cardWidth.toFloat(), cardHeight.toFloat())
+            ec.render(nvg, mouseX.toFloat(), mouseY.toFloat())
+            index++
+        }
+        offY += (GridUtils.getGridHeight(cardPanorama.size, columns, cardHeight, padding) + padding).toFloat()
+
+        nvg.drawTextWithShadow("Custom", startX.toFloat(), offY, -0x1, 5f, 14f, Fonts.MEDIUM)
+        offY += 20f
+        index = 0
+        for (ec in cardCustom) {
+            ec.setPosition(startX + GridUtils.getGridX(index, columns, cardWidth.toFloat(), padding.toFloat()), offY + GridUtils.getGridY(index, columns, cardHeight.toFloat(), padding.toFloat()))
+            ec.setSize(cardWidth.toFloat(), cardHeight.toFloat())
+            ec.render(nvg, mouseX.toFloat(), mouseY.toFloat())
+            index++
+        }
+
+        offY += GridUtils.getGridHeight(cardCustom.size, columns, cardHeight, padding).toFloat()
+
+        scroll.setMaxScroll(max(0f, ((offY - scroll.getValue()) + startY) - sr.getScaledHeight()))
+    }
+
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        ArrayList<ElementBackgroundCard?>(cardDefault).forEach(Consumer { ec: ElementBackgroundCard? -> ec!!.mouseClicked(mouseX.toFloat(), mouseY.toFloat(), mouseButton) })
+        ArrayList<ElementBackgroundCard?>(cardPanorama).forEach(Consumer { ec: ElementBackgroundCard? -> ec!!.mouseClicked(mouseX.toFloat(), mouseY.toFloat(), mouseButton) })
+        ArrayList<ElementBackgroundCard?>(cardCustom).forEach(Consumer { ec: ElementBackgroundCard? -> ec!!.mouseClicked(mouseX.toFloat(), mouseY.toFloat(), mouseButton) })
+    }
+
+    override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        ArrayList<ElementBackgroundCard?>(cardDefault).forEach(Consumer { ec: ElementBackgroundCard? -> ec!!.mouseReleased(mouseX.toFloat(), mouseY.toFloat(), mouseButton) })
+        ArrayList<ElementBackgroundCard?>(cardPanorama).forEach(Consumer { ec: ElementBackgroundCard? -> ec!!.mouseReleased(mouseX.toFloat(), mouseY.toFloat(), mouseButton) })
+        ArrayList<ElementBackgroundCard?>(cardCustom).forEach(Consumer { ec: ElementBackgroundCard? -> ec!!.mouseReleased(mouseX.toFloat(), mouseY.toFloat(), mouseButton) })
+    }
+
+    fun handleCustomClick(fm: FileManager, bm: BackgroundManager) {
+        Multithreading.runAsync(Runnable {
+            val file: File? = selectImageFile()
+            if (file == null || !file.exists()) return@runAsync
+
+            val bgCacheDir = File(fm.getCacheDir(), "background")
+            if (!bgCacheDir.exists()) bgCacheDir.mkdirs()
+
+            val ext = FileUtils.getExtension(file).lowercase(Locale.getDefault())
+            if (ext == "png" || ext == "jpg" || ext == "jpeg") {
+                val destFile = File(bgCacheDir, file.getName())
 
                 try {
-                    FileUtils.copyFile(file, destFile);
-                    bm.addCustomBackground(destFile);
+                    FileUtils.copyFile(file, destFile)
+                    bm.addCustomBackground(destFile)
 
-                    CustomBackground addedBG = null;
-                    for (Background backs : bm.getBackgrounds()) {
-                        if (backs instanceof CustomBackground) {
-                            if (((CustomBackground) backs).getImage().equals(destFile)) {
-                                addedBG = (CustomBackground) backs;
+                    var addedBG: CustomBackground? = null
+                    for (backs in bm.getBackgrounds()) {
+                        if (backs is CustomBackground) {
+                            if (backs.getImage() == destFile) {
+                                addedBG = backs
                             }
                         }
                     }
 
-                    if (addedBG == null) return;
-                    CustomBackground theAddedBG = addedBG;
+                    if (addedBG == null) return@runAsync
+                    val theAddedBG = addedBG
 
-                    ElementBackgroundCard newCard = new ElementBackgroundCard(
-                            addedBG, bm,
-                            0, 0,
-                            cardWidthDefault, cardheightdefault,
-                            () -> bm.setCurrentBackground(theAddedBG),
-                            Icons.DELETE_20,
-                            () -> deleteCustomBackground(theAddedBG)
-                    );
+                    val newCard = ElementBackgroundCard(
+                        addedBG, bm,
+                        0f, 0f,
+                        cardWidthDefault.toFloat(), cardheightdefault.toFloat(),
+                        Runnable { bm.setCurrentBackground(theAddedBG) },
+                        Icons.DELETE_20,
+                        Runnable { deleteCustomBackground(theAddedBG) }
+                    )
 
                     if (!cardCustom.isEmpty()) {
-                        cardCustom.add(cardCustom.size() - 1, newCard);
+                        cardCustom.add(cardCustom.size - 1, newCard)
                     } else {
-                        cardCustom.add(newCard);
+                        cardCustom.add(newCard)
                     }
-
-                } catch (IOException e) {
-                    e.printStackTrace();
+                } catch (e: IOException) {
+                    e.printStackTrace()
                 }
             }
-        });
+        })
     }
-    public void deleteCustomBackground(Background bg){
-        if(bm.getCurrentBackground().equals(bg)) {
-            bm.setCurrentBackground(bm.getBackgroundById(0));
+
+    fun deleteCustomBackground(bg: Background?) {
+        if (bm.getCurrentBackground() == bg) {
+            bm.setCurrentBackground(bm.getBackgroundById(0))
         }
 
-        cardCustom.removeIf(ec -> ec.getBg() == bg);
+        cardCustom.removeIf { ec: ElementBackgroundCard? -> ec!!.getBg() === bg }
 
-        bm.removeCustomBackground((CustomBackground) bg);
+        bm.removeCustomBackground(bg as CustomBackground?)
     }
 
-    @Override
-    public void initGui() {
-        sr = new ScaledResolution(mc);
-        columns = Math.min(Math.max(GridUtils.getPossibleColumns(sr.getScaledWidth(), cardWidthDefault, padding), 1), 5);
-        super.initGui();
+    override fun initGui() {
+        sr = ScaledResolution(mc)
+        columns = min(max(GridUtils.getPossibleColumns(sr!!.getScaledWidth().toFloat(), cardWidthDefault.toFloat(), padding.toFloat()), 1), 5)
+        super.initGui()
     }
 
-    /*
+    companion object {
+        /*
      * if given the option to do this all again
      * i think id just kill myself instead
      * imagine having to manually patch tinyfd
      * and then face your own stupidity of having a folder inside the zip instead of the stuff at root :)
      * i guess this is a criticism of mac os too
      */
-    public static File selectImageFile() {
-        String path = null;
+        fun selectImageFile(): File? {
+            var path: String? = null
 
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            PointerBuffer filters = stack.mallocPointer(3);
-            filters.put(stack.UTF8("*.png"));
-            filters.put(stack.UTF8("*.jpg"));
-            filters.put(stack.UTF8("*.jpeg"));
-            filters.flip();
+            try {
+                MemoryStack.stackPush().use { stack ->
+                    val filters = stack.mallocPointer(3)
+                    filters.put(stack.UTF8("*.png"))
+                    filters.put(stack.UTF8("*.jpg"))
+                    filters.put(stack.UTF8("*.jpeg"))
+                    filters.flip()
 
-            ByteBuffer title = stack.UTF8("Select Wallpaper Image");
-            ByteBuffer defaultPath = stack.UTF8("");
-            ByteBuffer description = stack.UTF8("Image Files (*.png, *.jpg, *.jpeg)");
+                    val title = stack.UTF8("Select Wallpaper Image")
+                    val defaultPath = stack.UTF8("")
+                    val description = stack.UTF8("Image Files (*.png, *.jpg, *.jpeg)")
+                    path = TinyFileDialogs.tinyfd_openFileDialog(
+                        title,
+                        defaultPath,
+                        filters,
+                        description,
+                        false
+                    )
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
 
-            path = TinyFileDialogs.tinyfd_openFileDialog(
-                    title,
-                    defaultPath,
-                    filters,
-                    description,
-                    false
-            );
-        } catch (Exception e) {
-            e.printStackTrace();
+            return if (path != null) File(path) else null
         }
-
-        return path != null ? new File(path) : null;
     }
 }

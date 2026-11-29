@@ -1,45 +1,23 @@
-package com.shindoclient.management.remote.changelog;
+package com.shindoclient.management.remote.changelog
 
-import java.awt.Color;
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import java.awt.Color
 
-import com.shindoclient.management.nanovg.font.LegacyIcon;
+enum class ChangelogType(val id: Int, val text: String, val color: Color) {
+    ADDED(0, LegacyIcon.PLUS, Color(0, 142, 65)),
+    FIXED(1, LegacyIcon.REFRESH, Color(207, 112, 3)),
+    REMOVED(2, LegacyIcon.MINUS, Color(209, 34, 34)),
+    ERROR(999, LegacyIcon.PROHIBITED, Color(143, 0, 0));
 
-public enum ChangelogType {
-	ADDED(0, LegacyIcon.PLUS, new Color(0, 142, 65)),
-	FIXED(1, LegacyIcon.REFRESH, new Color(207, 112, 3)),
-	REMOVED(2, LegacyIcon.MINUS, new Color(209, 34, 34)),
-	ERROR(999, LegacyIcon.PROHIBITED, new Color(143, 0, 0));
-	
-	private int id;
-	private String string;
-	private Color color;
-	
-	private ChangelogType(int id, String string, Color color) {
-		this.id = id;
-		this.string = string;
-		this.color = color;
-	}
-	
-	public int getId() {
-		return id;
-	}
+    companion object {
+        fun getTypeById(id: Int): ChangelogType {
+            for (type in entries) {
+                if (type.id == id) {
+                    return type
+                }
+            }
 
-	public String getText() {
-		return string;
-	}
-
-	public Color getColor() {
-		return color;
-	}
-	
-	public static ChangelogType getTypeById(int id) {
-		
-		for(ChangelogType type : ChangelogType.values()) {
-			if(type.getId() == id) {
-				return type;
-			}
-		}
-		
-		return ChangelogType.ERROR;
-	}
+            return ERROR
+        }
+    }
 }

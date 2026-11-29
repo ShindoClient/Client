@@ -1,143 +1,126 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.awt.Color;
-import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import net.minecraft.client.Minecraft
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import net.minecraft.client.renderer.Tessellator
+import net.minecraft.client.renderer.GlStateManager
+import org.lwjgl.opengl.GL11
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.utils.ServerUtils
+import com.shindoclient.management.mods.SimpleHUDMod
+import net.minecraft.entity.item.EntityTNTPrimed
+import com.shindoclient.events.impl.EventRenderTNT
+import net.minecraft.util.MovingObjectPosition.MovingObjectType
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import java.awt.Color
+import java.text.DecimalFormat
+import java.util.ArrayList
+import java.util.Arrays
+import kotlin.math.min
 
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.opengl.GL11;
+class TNTTimerMod : SimpleHUDMod(Icons.SHIFTS_ACTIVITY_24, TranslateText.TNT_TIMER, TranslateText.TNT_TIMER_DESCRIPTION, "", false) {
+    private val timeFormatter = DecimalFormat("0.00")
+    private var currentTNT: EntityTNTPrimed? = null
+    private val partialTicks = 0f
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventRenderTNT;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.SimpleHUDMod;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.utils.ServerUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.WorldRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.entity.item.EntityTNTPrimed;
-import net.minecraft.util.MovingObjectPosition.MovingObjectType;
+    private val typeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.TAG, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.TAG), Option(TranslateText.HUD))))
 
-public class TNTTimerMod extends SimpleHUDMod {
+    @EventTarget fun onRender2D(event: EventNVG?) {
+        val option = typeSetting.getOption()
 
-    private DecimalFormat timeFormatter = new DecimalFormat("0.00");
-	private EntityTNTPrimed currentTNT;
-	private float partialTicks;
-	
-	private ComboSetting typeSetting = new ComboSetting(TranslateText.TYPE, this, TranslateText.TAG, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.TAG), new Option(TranslateText.HUD))));
-	
-	public TNTTimerMod() {
-		super(Icons.SHIFTS_ACTIVITY_24, TranslateText.TNT_TIMER, TranslateText.TNT_TIMER_DESCRIPTION, "", false);
-	}
+        if (option.getTranslate() == TranslateText.HUD) {
+            this.draw()
+            this.setCategory(ModCategory.HUD)
+            this.setDraggable(true)
+        } else {
+            this.setDraggable(false)
+            this.setCategory(ModCategory.RENDER)
+        }
+    }
 
-	@EventTarget
-	public void onRender2D(EventNVG event) {
-		
-		Option option = typeSetting.getOption();
-		
-		if(option.getTranslate().equals(TranslateText.HUD)) {
-			this.draw();
-			this.setCategory(ModCategory.HUD);
-			this.setDraggable(true);
-		} else {
-			this.setDraggable(false);
-			this.setCategory(ModCategory.RENDER);
-		}
-	}
-	
-	@EventTarget
-	public void onRenderTNT(EventRenderTNT event) {
-		
-		Option option = typeSetting.getOption();
-		
-		if(option.getTranslate().equals(TranslateText.TAG)) {
-			
-	        int fuseTimer = ServerUtils.isHypixel() ? event.getEntity().fuse - 28 : event.getEntity().fuse;
+    @EventTarget fun onRenderTNT(event: EventRenderTNT) {
+        val option = typeSetting.getOption()
 
-	        if (fuseTimer >= 1) {
-	            double distance = event.getEntity().getDistanceSqToEntity(event.getTntRenderer().getRenderManager().livingPlayer);
+        if (option.getTranslate() == TranslateText.TAG) {
+            val fuseTimer = if (ServerUtils.isHypixel()) event.getEntity().fuse - 28 else event.getEntity().fuse
 
-	            if (distance <= 4096.0D) {
-	                float number = ((float) fuseTimer - event.getPartialTicks()) / 20.0F;
-	                String time = timeFormatter.format((double) number);
-	                FontRenderer fontrenderer = event.getTntRenderer().getFontRendererFromRenderManager();
+            if (fuseTimer >= 1) {
+                val distance = event.getEntity().getDistanceSqToEntity(event.getTntRenderer().getRenderManager().livingPlayer)
 
-	                GlStateManager.pushMatrix();
-	                GlStateManager.translate((float) event.getX() + 0.0F, (float) event.getY() + event.getEntity().height + 0.5F, (float) event.getZ());
-	                GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-	                GlStateManager.rotate(-event.getTntRenderer().getRenderManager().playerViewY, 0.0F, 1.0F, 0.0F);
-	                byte xMultiplier = 1;
+                if (distance <= 4096.0) {
+                    val number = (fuseTimer.toFloat() - event.getPartialTicks()) / 20.0f
+                    val time = timeFormatter.format(number.toDouble())
+                    val fontrenderer = event.getTntRenderer().getFontRendererFromRenderManager()
 
-	                if (Minecraft.getMinecraft().gameSettings.thirdPersonView == 2) {
-	                    xMultiplier = -1;
-	                }
+                    GlStateManager.pushMatrix()
+                    GlStateManager.translate(event.getX().toFloat() + 0.0f, event.getY().toFloat() + event.getEntity().height + 0.5f, event.getZ().toFloat())
+                    GL11.glNormal3f(0.0f, 1.0f, 0.0f)
+                    GlStateManager.rotate(-event.getTntRenderer().getRenderManager().playerViewY, 0.0f, 1.0f, 0.0f)
+                    var xMultiplier: Byte = 1
 
-	                float scale = 0.02666667F;
+                    if (Minecraft.getMinecraft().gameSettings.thirdPersonView == 2) {
+                        xMultiplier = -1
+                    }
 
-	                GlStateManager.rotate(event.getTntRenderer().getRenderManager().playerViewX * (float) xMultiplier, 1.0F, 0.0F, 0.0F);
-	                GlStateManager.scale(-scale, -scale, scale);
-	                GlStateManager.disableLighting();
-	                GlStateManager.depthMask(false);
-	                GlStateManager.disableDepth();
-	                GlStateManager.enableBlend();
-	                GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-	                Tessellator tessellator = Tessellator.getInstance();
-	                WorldRenderer worldrenderer = tessellator.getWorldRenderer();
-	                int stringWidth = fontrenderer.getStringWidth(time) >> 1;
-	                float green = Math.min((float) fuseTimer / (ServerUtils.isHypixel() ? 52.0F : 80.0F), 1.0F);
-	                Color color = new Color(1.0F - green, green, 0.0F);
+                    val scale = 0.02666667f
 
-	                GlStateManager.enableDepth();
-	                GlStateManager.depthMask(true);
-	                GlStateManager.disableTexture2D();
-	                worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-	                worldrenderer.pos((double) (-stringWidth - 1), -1.0D, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-	                worldrenderer.pos((double) (-stringWidth - 1), 8.0D, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-	                worldrenderer.pos((double) (stringWidth + 1), 8.0D, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-	                worldrenderer.pos((double) (stringWidth + 1), -1.0D, 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-	                tessellator.draw();
-	                GlStateManager.enableTexture2D();
-	                fontrenderer.drawString(time, -fontrenderer.getStringWidth(time) >> 1, 0, color.getRGB());
-	                GlStateManager.enableLighting();
-	                GlStateManager.disableBlend();
-	                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-	                GlStateManager.popMatrix();
-	            }
+                    GlStateManager.rotate(event.getTntRenderer().getRenderManager().playerViewX * xMultiplier.toFloat(), 1.0f, 0.0f, 0.0f)
+                    GlStateManager.scale(-scale, -scale, scale)
+                    GlStateManager.disableLighting()
+                    GlStateManager.depthMask(false)
+                    GlStateManager.disableDepth()
+                    GlStateManager.enableBlend()
+                    GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
+                    val tessellator = Tessellator.getInstance()
+                    val worldrenderer = tessellator.getWorldRenderer()
+                    val stringWidth = fontrenderer.getStringWidth(time) shr 1
+                    val green = min(fuseTimer.toFloat() / (if (ServerUtils.isHypixel()) 52.0f else 80.0f), 1.0f)
+                    val color = Color(1.0f - green, green, 0.0f)
 
-	        }
-		}
-	}
-	
-	@Override
-	public String getText() {
-		
-		if((mc.objectMouseOver != null && mc.objectMouseOver.entityHit != null && mc.objectMouseOver.typeOfHit == MovingObjectType.ENTITY && mc.objectMouseOver.entityHit instanceof EntityTNTPrimed)) {
-			currentTNT = (EntityTNTPrimed) mc.objectMouseOver.entityHit;
-		}
-		
-		if(currentTNT != null) {
-			
-	        int fuseTimer = ServerUtils.isHypixel() ? currentTNT.fuse - 28 : currentTNT.fuse;
-	        
-	        if (fuseTimer >= 1) {
-                float number = ((float) fuseTimer - partialTicks) / 20.0F;
-                String time = timeFormatter.format((double) number);
-                
-                return time + "s";
-	        }else {
-	        	currentTNT = null;
-	        }
-		}
-		
-		return "There is no TNT";
-	}
+                    GlStateManager.enableDepth()
+                    GlStateManager.depthMask(true)
+                    GlStateManager.disableTexture2D()
+                    worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR)
+                    worldrenderer.pos((-stringWidth - 1).toDouble(), -1.0, 0.0).color(0.0f, 0.0f, 0.0f, 0.25f).endVertex()
+                    worldrenderer.pos((-stringWidth - 1).toDouble(), 8.0, 0.0).color(0.0f, 0.0f, 0.0f, 0.25f).endVertex()
+                    worldrenderer.pos((stringWidth + 1).toDouble(), 8.0, 0.0).color(0.0f, 0.0f, 0.0f, 0.25f).endVertex()
+                    worldrenderer.pos((stringWidth + 1).toDouble(), -1.0, 0.0).color(0.0f, 0.0f, 0.0f, 0.25f).endVertex()
+                    tessellator.draw()
+                    GlStateManager.enableTexture2D()
+                    fontrenderer.drawString(time, -fontrenderer.getStringWidth(time) shr 1, 0, color.getRGB())
+                    GlStateManager.enableLighting()
+                    GlStateManager.disableBlend()
+                    GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f)
+                    GlStateManager.popMatrix()
+                }
+            }
+        }
+    }
+
+    override fun getText(): String {
+        if ((mc.objectMouseOver != null && mc.objectMouseOver.entityHit != null && mc.objectMouseOver.typeOfHit == MovingObjectType.ENTITY && mc.objectMouseOver.entityHit is EntityTNTPrimed)) {
+            currentTNT = mc.objectMouseOver.entityHit as EntityTNTPrimed
+        }
+
+        if (currentTNT != null) {
+            val fuseTimer = if (ServerUtils.isHypixel()) currentTNT!!.fuse - 28 else currentTNT!!.fuse
+
+            if (fuseTimer >= 1) {
+                val number = (fuseTimer.toFloat() - partialTicks) / 20.0f
+                val time = timeFormatter.format(number.toDouble())
+
+                return time + "s"
+            } else {
+                currentTNT = null
+            }
+        }
+
+        return "There is no TNT"
+    }
 }

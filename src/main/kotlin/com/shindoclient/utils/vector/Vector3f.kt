@@ -1,190 +1,185 @@
-package com.shindoclient.utils.vector;
+package com.shindoclient.utils.vector
 
-import com.shindoclient.utils.MathUtils;
-import net.minecraft.util.MathHelper;
+import net.minecraft.util.MathHelper
+import com.shindoclient.utils.MathUtils
+import java.lang.Float.floatToIntBits
 
-public final class Vector3f {
+@Suppress("UNUSED")
+class Vector3f {
+    private var x = 0f
 
-    public static Vector3f XN = new Vector3f(-1.0F, 0.0F, 0.0F);
+    private var y = 0f
 
-    public static Vector3f XP = new Vector3f(1.0F, 0.0F, 0.0F);
+    private var z = 0f
 
-    public static Vector3f YN = new Vector3f(0.0F, -1.0F, 0.0F);
+    constructor()
 
-    public static Vector3f YP = new Vector3f(0.0F, 1.0F, 0.0F);
-
-    public static Vector3f ZN = new Vector3f(0.0F, 0.0F, -1.0F);
-
-    public static Vector3f ZP = new Vector3f(0.0F, 0.0F, 1.0F);
-
-    public static Vector3f ZERO = new Vector3f(0.0F, 0.0F, 0.0F);
-
-    private float x;
-
-    private float y;
-
-    private float z;
-
-    public Vector3f() {
+    constructor(f: Float, g: Float, h: Float) {
+        this.x = f
+        this.y = g
+        this.z = h
     }
 
-    public Vector3f(float f, float g, float h) {
-        this.x = f;
-        this.y = g;
-        this.z = h;
+    constructor(vector4f: Vector4f) : this(vector4f.x(), vector4f.y(), vector4f.z())
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || javaClass != other.javaClass) return false
+        val vector3f = other as Vector3f
+        if (vector3f.x.compareTo(this.x) != 0) return false
+        if (vector3f.y.compareTo(this.y) != 0) return false
+        return (vector3f.z.compareTo(this.z) == 0)
     }
 
-    public Vector3f(Vector4f vector4f) {
-        this(vector4f.x(), vector4f.y(), vector4f.z());
+    override fun hashCode(): Int {
+        var i = floatToIntBits(this.x)
+        i = 31 * i + floatToIntBits(this.y)
+        i = 31 * i + floatToIntBits(this.z)
+        return i
     }
 
-    public boolean equals(Object object) {
-        if (this == object)
-            return true;
-        if (object == null || getClass() != object.getClass())
-            return false;
-        Vector3f vector3f = (Vector3f) object;
-        if (Float.compare(vector3f.x, this.x) != 0)
-            return false;
-        if (Float.compare(vector3f.y, this.y) != 0)
-            return false;
-        return (Float.compare(vector3f.z, this.z) == 0);
+    fun x(): Float {
+        return this.x
     }
 
-    public int hashCode() {
-        int i = Float.floatToIntBits(this.x);
-        i = 31 * i + Float.floatToIntBits(this.y);
-        i = 31 * i + Float.floatToIntBits(this.z);
-        return i;
+    fun y(): Float {
+        return this.y
     }
 
-    public float x() {
-        return this.x;
+    fun z(): Float {
+        return this.z
     }
 
-    public float y() {
-        return this.y;
+    fun mul(f: Float) {
+        this.x *= f
+        this.y *= f
+        this.z *= f
     }
 
-    public float z() {
-        return this.z;
+    fun mul(f: Float, g: Float, h: Float) {
+        this.x *= f
+        this.y *= g
+        this.z *= h
     }
 
-    public void mul(float f) {
-        this.x *= f;
-        this.y *= f;
-        this.z *= f;
+    fun clamp(vector3f: Vector3f, vector3f2: Vector3f) {
+        this.x = MathHelper.clamp_float(this.x, vector3f.x(), vector3f2.x())
+        this.y = MathHelper.clamp_float(this.y, vector3f.x(), vector3f2.y())
+        this.z = MathHelper.clamp_float(this.z, vector3f.z(), vector3f2.z())
     }
 
-    public void mul(float f, float g, float h) {
-        this.x *= f;
-        this.y *= g;
-        this.z *= h;
+    fun clamp(f: Float, g: Float) {
+        this.x = MathHelper.clamp_float(this.x, f, g)
+        this.y = MathHelper.clamp_float(this.y, f, g)
+        this.z = MathHelper.clamp_float(this.z, f, g)
     }
 
-    public void clamp(Vector3f vector3f, Vector3f vector3f2) {
-        this.x = MathHelper.clamp_float(this.x, vector3f.x(), vector3f2.x());
-        this.y = MathHelper.clamp_float(this.y, vector3f.x(), vector3f2.y());
-        this.z = MathHelper.clamp_float(this.z, vector3f.z(), vector3f2.z());
+    fun set(f: Float, g: Float, h: Float) {
+        this.x = f
+        this.y = g
+        this.z = h
     }
 
-    public void clamp(float f, float g) {
-        this.x = MathHelper.clamp_float(this.x, f, g);
-        this.y = MathHelper.clamp_float(this.y, f, g);
-        this.z = MathHelper.clamp_float(this.z, f, g);
+    fun load(vector3f: Vector3f) {
+        this.x = vector3f.x
+        this.y = vector3f.y
+        this.z = vector3f.z
     }
 
-    public void set(float f, float g, float h) {
-        this.x = f;
-        this.y = g;
-        this.z = h;
+    fun add(f: Float, g: Float, h: Float) {
+        this.x += f
+        this.y += g
+        this.z += h
     }
 
-    public void load(Vector3f vector3f) {
-        this.x = vector3f.x;
-        this.y = vector3f.y;
-        this.z = vector3f.z;
+    fun add(vector3f: Vector3f) {
+        this.x += vector3f.x
+        this.y += vector3f.y
+        this.z += vector3f.z
     }
 
-    public void add(float f, float g, float h) {
-        this.x += f;
-        this.y += g;
-        this.z += h;
+    fun sub(vector3f: Vector3f) {
+        this.x -= vector3f.x
+        this.y -= vector3f.y
+        this.z -= vector3f.z
     }
 
-    public void add(Vector3f vector3f) {
-        this.x += vector3f.x;
-        this.y += vector3f.y;
-        this.z += vector3f.z;
+    fun dot(vector3f: Vector3f): Float {
+        return this.x * vector3f.x + this.y * vector3f.y + this.z * vector3f.z
     }
 
-    public void sub(Vector3f vector3f) {
-        this.x -= vector3f.x;
-        this.y -= vector3f.y;
-        this.z -= vector3f.z;
-    }
+    fun normalize(): Boolean {
+        val f = this.x * this.x + this.y * this.y + this.z * this.z
 
-    public float dot(Vector3f vector3f) {
-        return this.x * vector3f.x + this.y * vector3f.y + this.z * vector3f.z;
-    }
-
-    public boolean normalize() {
-    	
-        float f = this.x * this.x + this.y * this.y + this.z * this.z;
-        
-        if (f < 1.0E-5D) {
-            return false;
+        if (f < 1.0E-5) {
+            return false
         }
-        
-        float g = MathUtils.fastInvSqrt(f);
-        
-        this.x *= g;
-        this.y *= g;
-        this.z *= g;
-        return true;
+
+        val g = MathUtils.fastInvSqrt(f)
+
+        this.x *= g
+        this.y *= g
+        this.z *= g
+        return true
     }
 
-    public void cross(Vector3f vector3f) {
-        float f = this.x;
-        float g = this.y;
-        float h = this.z;
-        float i = vector3f.x();
-        float j = vector3f.y();
-        float k = vector3f.z();
-        this.x = g * k - h * j;
-        this.y = h * i - f * k;
-        this.z = f * j - g * i;
+    fun cross(vector3f: Vector3f) {
+        val f = this.x
+        val g = this.y
+        val h = this.z
+        val i = vector3f.x()
+        val j = vector3f.y()
+        val k = vector3f.z()
+        this.x = g * k - h * j
+        this.y = h * i - f * k
+        this.z = f * j - g * i
     }
 
-    public void transform(Quaternion quaternion) {
-        Quaternion quaternion2 = new Quaternion(quaternion);
-        quaternion2.mul(new Quaternion(x(), y(), z(), 0.0F));
-        Quaternion quaternion3 = new Quaternion(quaternion);
-        quaternion3.conj();
-        quaternion2.mul(quaternion3);
-        set(quaternion2.i(), quaternion2.j(), quaternion2.k());
+    fun transform(quaternion: Quaternion) {
+        val quaternion2 = Quaternion(quaternion)
+        quaternion2.mul(Quaternion(x(), y(), z(), 0.0f))
+        val quaternion3 = Quaternion(quaternion)
+        quaternion3.conj()
+        quaternion2.mul(quaternion3)
+        set(quaternion2.i(), quaternion2.j(), quaternion2.k())
     }
 
-    public void lerp(Vector3f vector3f, float f) {
-        float g = 1.0F - f;
-        this.x = this.x * g + vector3f.x * f;
-        this.y = this.y * g + vector3f.y * f;
-        this.z = this.z * g + vector3f.z * f;
+    fun lerp(vector3f: Vector3f, f: Float) {
+        val g = 1.0f - f
+        this.x = this.x * g + vector3f.x * f
+        this.y = this.y * g + vector3f.y * f
+        this.z = this.z * g + vector3f.z * f
     }
 
-    public Quaternion rotation(float f) {
-        return new Quaternion(this, f, false);
+    fun rotation(f: Float): Quaternion {
+        return Quaternion(this, f, false)
     }
 
-    public Quaternion rotationDegrees(float f) {
-        return new Quaternion(this, f, true);
+    fun rotationDegrees(f: Float): Quaternion {
+        return Quaternion(this, f, true)
     }
 
-    public Vector3f copy() {
-        return new Vector3f(this.x, this.y, this.z);
+    fun copy(): Vector3f {
+        return Vector3f(this.x, this.y, this.z)
     }
 
-    public String toString() {
-        return "[" + this.x + ", " + this.y + ", " + this.z + "]";
+    override fun toString(): String {
+        return "[" + this.x + ", " + this.y + ", " + this.z + "]"
+    }
+
+    companion object {
+        var XN: Vector3f = Vector3f(-1.0f, 0.0f, 0.0f)
+
+        var XP: Vector3f = Vector3f(1.0f, 0.0f, 0.0f)
+
+        var YN: Vector3f = Vector3f(0.0f, -1.0f, 0.0f)
+
+        var YP: Vector3f = Vector3f(0.0f, 1.0f, 0.0f)
+
+        var ZN: Vector3f = Vector3f(0.0f, 0.0f, -1.0f)
+
+        var ZP: Vector3f = Vector3f(0.0f, 0.0f, 1.0f)
+
+        var ZERO: Vector3f = Vector3f(0.0f, 0.0f, 0.0f)
     }
 }

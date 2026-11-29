@@ -1,134 +1,181 @@
-package com.shindoclient.gui.gamemenus.elements;
+package com.shindoclient.gui.gamemenus.elements
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.gui.widget.WidgetButtonBase;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.types.Color;
-import net.minecraft.util.ResourceLocation;
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.language.TranslateText
+import eu.shoroa.contrib.render.Blur
+import com.shindoclient.gui.widget.WidgetButtonBase
+import com.shindoclient.types.Color
+import net.minecraft.util.ResourceLocation
+import java.io.File
 
-import java.io.File;
+class ElementCard : WidgetButtonBase {
+    private val title: TranslateText
+    private val titleS: String?
+    private val description: TranslateText
+    private val img: ResourceLocation?
+    private val imgFile: File?
 
-public class ElementCard extends WidgetButtonBase {
-    private final TranslateText title;
-    private final String titleS;
-    private final TranslateText description;
-    private final ResourceLocation img;
-    private final File imgFile;
+    private val COLOR = Color(0x00E0E0E0)
 
-    private final Color COLOR = new Color(0x00E0E0E0);
+    private var selectable = false
+    private var selected = false
 
-    private boolean selectable = false, selected = false;
-
-    public ElementCard(TranslateText title, float x, float y, float width, float height, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = "";
-        this.title = title;
-        this.description = TranslateText.EMPTY_STRING;
-        this.img = null;
-        this.imgFile = null;
+    constructor(title: TranslateText, x: Float, y: Float, width: Float, height: Float, onClick: Runnable?) : super(x, y, width, height, onClick) {
+        this.titleS = ""
+        this.title = title
+        this.description = TranslateText.EMPTY_STRING
+        this.img = null
+        this.imgFile = null
     }
 
-    public ElementCard(TranslateText title, float x, float y, float width, float height, boolean selectable, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = "";
-        this.title = title;
-        this.description = TranslateText.EMPTY_STRING;
-        this.selectable = selectable;
-        this.img = null;
-        this.imgFile = null;
+    constructor(
+        title: TranslateText,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        selectable: Boolean,
+        onClick: Runnable?
+    ) : super(x, y, width, height, onClick) {
+        this.titleS = ""
+        this.title = title
+        this.description = TranslateText.EMPTY_STRING
+        this.selectable = selectable
+        this.img = null
+        this.imgFile = null
     }
 
-    public ElementCard(TranslateText title, TranslateText description, float x, float y, float width, float height, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = "";
-        this.title = title;
-        this.description = description;
-        this.img = null;
-        this.imgFile = null;
+    constructor(
+        title: TranslateText,
+        description: TranslateText,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        onClick: Runnable?
+    ) : super(x, y, width, height, onClick) {
+        this.titleS = ""
+        this.title = title
+        this.description = description
+        this.img = null
+        this.imgFile = null
     }
 
-    public ElementCard(TranslateText title, TranslateText description, float x, float y, float width, float height, boolean selectable, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = "";
-        this.title = title;
-        this.description = description;
-        this.selectable = selectable;
-        this.img = null;
-        this.imgFile = null;
+    constructor(
+        title: TranslateText,
+        description: TranslateText,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        selectable: Boolean,
+        onClick: Runnable?
+    ) : super(x, y, width, height, onClick) {
+        this.titleS = ""
+        this.title = title
+        this.description = description
+        this.selectable = selectable
+        this.img = null
+        this.imgFile = null
     }
 
-    public ElementCard(TranslateText title, TranslateText description, float x, float y, float width, float height, boolean selectable, ResourceLocation img, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = "";
-        this.title = title;
-        this.description = description;
-        this.selectable = selectable;
-        this.img = img;
-        this.imgFile = null;
+    constructor(
+        title: TranslateText,
+        description: TranslateText,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        selectable: Boolean,
+        img: ResourceLocation?,
+        onClick: Runnable?
+    ) : super(x, y, width, height, onClick) {
+        this.titleS = ""
+        this.title = title
+        this.description = description
+        this.selectable = selectable
+        this.img = img
+        this.imgFile = null
     }
 
-    public ElementCard(String titleS, float x, float y, float width, float height, boolean selectable, boolean selected, ResourceLocation img, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = titleS;
-        this.title = TranslateText.EMPTY_STRING;
-        this.description = TranslateText.EMPTY_STRING;
-        this.selectable = selectable;
-        this.img = img;
-        this.imgFile = null;
-        this.selected = selected;
+    constructor(
+        titleS: String?,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        selectable: Boolean,
+        selected: Boolean,
+        img: ResourceLocation?,
+        onClick: Runnable?
+    ) : super(x, y, width, height, onClick) {
+        this.titleS = titleS
+        this.title = TranslateText.EMPTY_STRING
+        this.description = TranslateText.EMPTY_STRING
+        this.selectable = selectable
+        this.img = img
+        this.imgFile = null
+        this.selected = selected
     }
 
-    public ElementCard(String titleS, float x, float y, float width, float height, boolean selectable, boolean selected, File img, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.titleS = titleS;
-        this.title = TranslateText.EMPTY_STRING;
-        this.description = TranslateText.EMPTY_STRING;
-        this.selectable = selectable;
-        this.img = null;
-        this.imgFile = img;
-        this.selected = selected;
+    constructor(
+        titleS: String?,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        selectable: Boolean,
+        selected: Boolean,
+        img: File?,
+        onClick: Runnable?
+    ) : super(x, y, width, height, onClick) {
+        this.titleS = titleS
+        this.title = TranslateText.EMPTY_STRING
+        this.description = TranslateText.EMPTY_STRING
+        this.selectable = selectable
+        this.img = null
+        this.imgFile = img
+        this.selected = selected
     }
 
 
-    @Override
-    public void render(NanoVGManager renderer, float mouseX, float mouseY) {
-        super.render(renderer, mouseX, mouseY);
+    override fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float) {
+        super.render(renderer, mouseX, mouseY)
 
-        if (isHovered) hoverAnimation.forceFinish();
+        if (isHovered) hoverAnimation.forceFinish()
 
-        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f);
+        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f)
 
-        if (img != null){
-            renderer.drawRoundedImage(img, getX(), getY(), getWidth(), getHeight(), 4.5F);
+        if (img != null) {
+            renderer.drawRoundedImage(img, getX(), getY(), getWidth(), getHeight(), 4.5f)
         } else if (imgFile != null) {
-            renderer.drawRoundedImage(imgFile, getX(), getY(), getWidth(), getHeight(), 4.5F);
+            renderer.drawRoundedImage(imgFile, getX(), getY(), getWidth(), getHeight(), 4.5f)
         } else {
-            Blur.drawBlurMod(getBounds(), 4.5F);
-            renderer.drawRoundedRect(getBounds(), 4.5F, COLOR.toARGB());
+            Blur.drawBlurMod(getBounds(), 4.5f)
+            renderer.drawRoundedRect(getBounds(), 4.5f, COLOR.toARGB())
         }
-        if(description != TranslateText.EMPTY_STRING){
-            renderer.drawText(title.getText(), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(description.getText(), 10F, Fonts.SEMIBOLD) - renderer.getTextHeight(title.getText(), 10F, Fonts.SEMIBOLD), -1, 10F, Fonts.SEMIBOLD);
-            renderer.drawText(description.getText(), getX() + 5, getY() + getHeight() - 5 -  renderer.getTextHeight(description.getText(), 7f,Fonts.REGULAR), -1, 7F, Fonts.REGULAR);
+        if (description != TranslateText.EMPTY_STRING) {
+            renderer.drawText(title.getText(), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(description.getText(), 10f, Fonts.SEMIBOLD) - renderer.getTextHeight(title.getText(), 10f, Fonts.SEMIBOLD), -1, 10f, Fonts.SEMIBOLD)
+            renderer.drawText(description.getText(), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(description.getText(), 7f, Fonts.REGULAR), -1, 7f, Fonts.REGULAR)
         } else {
             if (title != TranslateText.EMPTY_STRING) {
-                renderer.drawText(title.getText(), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5F, Fonts.SEMIBOLD);
+                renderer.drawText(title.getText(), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5f, Fonts.SEMIBOLD)
             } else {
-                renderer.drawText(titleS, getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5F, Fonts.SEMIBOLD);
+                renderer.drawText(titleS, getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5f, Fonts.SEMIBOLD)
             }
         }
-        if (this.selected){
-            renderer.drawOutlineRoundedRect(getBounds().x, getBounds().y, getBounds().width, getBounds().height, 4.5F, 2,  0xFFEFEFEF);
+        if (this.selected) {
+            renderer.drawOutlineRoundedRect(getBounds().x, getBounds().y, getBounds().width, getBounds().height, 4.5f, 2f, -0x101011)
         }
     }
 
-    public boolean mouseReleased(float mouseX, float mouseY, int button) {
-        this.selected = this.isHovered && button == 0;
-        return super.mouseReleased(mouseX, mouseY, button);
+    override fun mouseReleased(mouseX: Float, mouseY: Float, button: Int): Boolean {
+        this.selected = this.isHovered && button == 0
+        return super.mouseReleased(mouseX, mouseY, button)
     }
 
-    public void setSelected(Boolean state) {
-        this.selected = state;
+    fun setSelected(state: Boolean) {
+        this.selected = state
     }
 }

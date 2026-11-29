@@ -1,61 +1,56 @@
-package com.shindoclient.utils.vector;
+package com.shindoclient.utils.vector
 
-public class Vector2 {
-	
-    public float x, y;
+import kotlin.math.sqrt
 
-    public Vector2(float x, float y) {
-        this.x = x;
-        this.y = y;
+@Suppress("UNUSED")
+class Vector2(@JvmField var x: Float, @JvmField var y: Float) {
+
+    fun clone(): Vector2 {
+        return Vector2(x, y)
     }
 
-    public Vector2 clone() {
-        return new Vector2(x, y);
+    fun copy(vec: Vector2) {
+        this.x = vec.x
+        this.y = vec.y
     }
 
-    public void copy(Vector2 vec) {
-        this.x = vec.x;
-        this.y = vec.y;
+    fun add(vec: Vector2): Vector2 {
+        this.x += vec.x
+        this.y += vec.y
+        return this
     }
 
-    public Vector2 add(Vector2 vec) {
-        this.x += vec.x;
-        this.y += vec.y;
-        return this;
+    fun subtract(vec: Vector2): Vector2 {
+        this.x -= vec.x
+        this.y -= vec.y
+        return this
     }
 
-    public Vector2 subtract(Vector2 vec) {
-        this.x -= vec.x;
-        this.y -= vec.y;
-        return this;
+    fun div(amount: Float): Vector2 {
+        this.x /= amount
+        this.y /= amount
+        return this
     }
 
-    public Vector2 div(float amount) {
-        this.x /= amount;
-        this.y /= amount;
-        return this;
+    fun mul(amount: Float): Vector2 {
+        this.x *= amount
+        this.y *= amount
+        return this
     }
 
-    public Vector2 mul(float amount) {
-        this.x *= amount;
-        this.y *= amount;
-        return this;
-    }
-
-    public Vector2 normalize() {
-        float f = (float) Math.sqrt(this.x * this.x + this.y * this.y);
-        if (f < 1.0E-4F) {
-            this.x = 0;
-            this.y = 0;
+    fun normalize(): Vector2 {
+        val f = sqrt((this.x * this.x + this.y * this.y).toDouble()).toFloat()
+        if (f < 1.0E-4f) {
+            this.x = 0f
+            this.y = 0f
         } else {
-            this.x /= f;
-            this.y /= f;
+            this.x /= f
+            this.y /= f
         }
-        return this;
+        return this
     }
 
-    @Override
-    public String toString() {
-        return "Vector2 [x=" + x + ", y=" + y + "]";
+    override fun toString(): String {
+        return "Vector2 [x=$x, y=$y]"
     }
 }

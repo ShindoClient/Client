@@ -1,71 +1,56 @@
-package com.shindoclient.management.remote.update;
+package com.shindoclient.management.remote.update
 
-import com.google.gson.JsonObject;
-import com.shindoclient.Shindo;
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.utils.JsonUtils;
-import com.shindoclient.utils.Multithreading;
-import com.shindoclient.utils.network.HttpUtils;
+import com.google.gson.JsonObject
+import com.shindoclient.Shindo
+import com.shindoclient.utils.Multithreading
+import com.shindoclient.ShindoMeta
+import com.shindoclient.utils.JsonUtils
+import java.lang.Exception
 
-public class Update {
+class Update {
+    var updateLink: String? = ShindoMeta.API
+        set(in) {
+            field = `in`
+        }
+    var versionString: String? = "something is broken lmao"
+        set(in) {
+            field = `in`
+        }
+    var buildID: Int = 0
+        set(in) {
+            field = `in`
+        }
+    var discontinued: Boolean = false
+        set(in) {
+            field = `in`
+        }
 
-    String updateLink = ShindoMeta.API;
-    String updateVersionString = "something is broken lmao";
-    int updateBuildID = 0;
-    boolean discontinued = false;
-
-    public UpdateChangelog updateChangelog;
-
-    public void setUpdateLink(String in){
-        this.updateLink = in;
-    }
-    public String getUpdateLink(){
-        return updateLink;
-    }
-
-    public void setVersionString(String in){
-        this.updateVersionString = in;
-    }
-    public String getVersionString(){
-        return updateVersionString;
-    }
-
-    public void setBuildID(int in){this.updateBuildID = in;}
-    public int getBuildID(){
-        return updateBuildID;
-    }
-
-    public void setDiscontinued(boolean in){
-        this.discontinued = in;
-    }
-    public boolean getDiscontinued(){
-        return discontinued;
-    }
+    var updateChangelog: UpdateChangelog? = null
 
 
-    public void check(){
-        try{
-            Multithreading.runAsync(this::checkUpdates);
-        } catch (Exception ignored){}
-    }
-
-    public void checkForUpdates(){
-        Shindo g = Shindo.getInstance();
-        if (ShindoMeta.VERSION_IDENTIFIER < this.updateBuildID){
-            g.setUpdateNeeded(true);
-            updateChangelog = new UpdateChangelog(g);
+    fun check() {
+        try {
+            Multithreading.runAsync(Runnable { this.checkUpdates() })
+        } catch (ignored: Exception) {
         }
     }
 
-    private void checkUpdates() {
-        JsonObject jsonObject = HttpUtils.readJson(ShindoMeta.API + "/data/meta/client.json", null);
+    fun checkForUpdates() {
+        val g: Shindo = Shindo.Companion.getInstance()
+        if (ShindoMeta.VERSION_IDENTIFIER < this.buildID) {
+            g.setUpdateNeeded(true)
+            updateChangelog = UpdateChangelog(g)
+        }
+    }
+
+    private fun checkUpdates() {
+        val jsonObject: JsonObject? = readJson(ShindoMeta.API + "/data/meta/client.json", null)
         if (jsonObject != null) {
-            setUpdateLink(JsonUtils.getStringProperty(jsonObject, "updatelink", ShindoMeta.API));
-            setVersionString(JsonUtils.getStringProperty(jsonObject, "latestversionstring", "something is broken lmao"));
-            setBuildID(JsonUtils.getIntProperty(jsonObject, "latestversion", 0));
-            setDiscontinued(JsonUtils.getBooleanProperty(jsonObject, "discontinued", false));
-            checkForUpdates();
+            this.updateLink = JsonUtils.getStringProperty(jsonObject, "updatelink", ShindoMeta.API)
+            this.versionString = JsonUtils.getStringProperty(jsonObject, "latestversionstring", "something is broken lmao")
+            this.buildID = JsonUtils.getIntProperty(jsonObject, "latestversion", 0)
+            this.discontinued = JsonUtils.getBooleanProperty(jsonObject, "discontinued", false)
+            checkForUpdates()
         }
     }
-
 }

@@ -1,59 +1,48 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.text.DecimalFormat;
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.management.mods.SimpleHUDMod
+import net.minecraft.util.MovingObjectPosition.MovingObjectType
+import com.shindoclient.events.impl.EventDamageEntity
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import java.text.DecimalFormat
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventDamageEntity;
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.SimpleHUDMod;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
-import net.minecraft.util.MovingObjectPosition;
+class ReachDisplayMod : SimpleHUDMod(Icons.ARROW_AUTOFIT_WIDTH_24, TranslateText.REACH_DISPLAY, TranslateText.REACH_DISPLAY_DESCRIPTION, "", false) {
+    private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
-public class ReachDisplayMod extends SimpleHUDMod {
+    private val df = DecimalFormat("0.##")
 
-	private BooleanSetting iconSetting = new BooleanSetting(TranslateText.ICON, this, true);
-	
-	private DecimalFormat df = new DecimalFormat("0.##");
-	
-	private double distance = 0;
-	private long hitTime =  -1;
-	
-	public ReachDisplayMod() {
-		super(Icons.ARROW_AUTOFIT_WIDTH_24, TranslateText.REACH_DISPLAY, TranslateText.REACH_DISPLAY_DESCRIPTION, "", false);
-	}
+    private var distance = 0.0
+    private var hitTime: Long = -1
 
-	@EventTarget
-	public void onRender2D(EventNVG event) {
-		this.draw();
-	}
-	
-	@EventTarget
-	public void onDamageEntity(EventDamageEntity event) {
-		if(mc.objectMouseOver != null && mc.objectMouseOver.hitVec != null && mc.objectMouseOver.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) {
-			distance = mc.objectMouseOver.hitVec.distanceTo(mc.thePlayer.getPositionEyes(1.0F));
-			hitTime = System.currentTimeMillis();
-		}
-	}
-	
-	@Override
-	public String getText() {
-		
-		if((System.currentTimeMillis() - hitTime) > 5000) {
-			distance = 0;
-		}
-		
-		if(distance == 0) {
-			return "Hasn't attacked";
-		}else {
-			return df.format(distance) + " blocks";
-		}
-	}
-	
-	@Override
-	public String getIcon() {
-		return iconSetting.isToggled() ? LegacyIcon.ACTIVITY : null;
-	}
+    @EventTarget fun onRender2D(event: EventNVG?) {
+        this.draw()
+    }
+
+    @EventTarget fun onDamageEntity(event: EventDamageEntity?) {
+        if (mc.objectMouseOver != null && mc.objectMouseOver.hitVec != null && mc.objectMouseOver.typeOfHit == MovingObjectType.ENTITY) {
+            distance = mc.objectMouseOver.hitVec.distanceTo(mc.thePlayer.getPositionEyes(1.0f))
+            hitTime = System.currentTimeMillis()
+        }
+    }
+
+    override fun getText(): String {
+        if ((System.currentTimeMillis() - hitTime) > 5000) {
+            distance = 0.0
+        }
+
+        if (distance == 0.0) {
+            return "Hasn't attacked"
+        } else {
+            return df.format(distance) + " blocks"
+        }
+    }
+
+    override fun getIcon(): String? {
+        return if (iconSetting.isToggled()) LegacyIcon.ACTIVITY else null
+    }
 }

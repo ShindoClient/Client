@@ -1,268 +1,245 @@
-package com.shindoclient.utils.file;
+package com.shindoclient.utils.file
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URI;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import com.shindoclient.logger.ShindoLogger
+import com.shindoclient.utils.file.filter.SoundFileFilter
+import net.minecraft.util.Util
+import org.apache.http.client.methods.HttpGet
+import org.apache.http.impl.client.HttpClients
+import org.lwjgl.Sys
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.lang.Exception
+import java.net.URI
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import javax.swing.JFileChooser
+import javax.swing.filechooser.FileNameExtensionFilter
 
-import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
-
-import net.minecraft.util.Util;
-import org.apache.http.HttpEntity;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-
-import com.shindoclient.logger.GlideLogger;
-import com.shindoclient.utils.file.filter.SoundFileFilter;
-import org.lwjgl.Sys;
-
-public class FileUtils {
-
-    public static boolean deleteDirectory(File directory) {
+object FileUtils {
+    fun deleteDirectory(directory: File): Boolean {
         if (directory.exists()) {
-            File[] files = directory.listFiles();
+            val files = directory.listFiles()
 
             if (files != null) {
-                for (File file : files) {
+                for (file in files) {
                     if (file.isDirectory()) {
-                        deleteDirectory(file);
+                        deleteDirectory(file)
                     } else {
-                        file.delete();
+                        file.delete()
                     }
                 }
             }
 
-            return directory.delete();
+            return directory.delete()
         }
-        return false;
+        return false
     }
-    
-    public static long getDirectorySize(File directory) {
-    	
-        long size = 0;
+
+    fun getDirectorySize(directory: File): Long {
+        var size: Long = 0
 
         if (directory.isDirectory()) {
-            File[] files = directory.listFiles();
+            val files = directory.listFiles()
 
             if (files != null) {
-                for (File file : files) {
+                for (file in files) {
                     if (file.isFile()) {
-                        size += file.length();
+                        size += file.length()
                     } else if (file.isDirectory()) {
-                        size += getDirectorySize(file);
+                        size += getDirectorySize(file)
                     }
                 }
             }
         } else if (directory.isFile()) {
-            size = directory.length();
+            size = directory.length()
         }
 
-        return size;
+        return size
     }
-    
-    public static void unzip(final File file, final File dest) {
+
+    fun unzip(file: File, dest: File?) {
         try {
-            ZipInputStream zis = new ZipInputStream(new FileInputStream(file));
-            ZipEntry ze;
-            while ((ze = zis.getNextEntry()) != null) {
-                final File f = new File(dest, ze.getName());
-                if (ze.isDirectory()) {
-                    f.mkdirs();
-                }
-                else {
-                    final FileOutputStream fos = new FileOutputStream(f);
-                    final byte[] buffer = new byte[1024];
-                    int len;
-                    while ((len = zis.read(buffer)) > 0) {
-                        fos.write(buffer, 0, len);
+            val zis = ZipInputStream(FileInputStream(file))
+            var ze: ZipEntry?
+            while ((zis.getNextEntry().also { ze = it }) != null) {
+                val f = File(dest, ze!!.getName())
+                if (ze.isDirectory) {
+                    f.mkdirs()
+                } else {
+                    val fos = FileOutputStream(f)
+                    val buffer = ByteArray(1024)
+                    var len: Int
+                    while ((zis.read(buffer).also { len = it }) > 0) {
+                        fos.write(buffer, 0, len)
                     }
-                    fos.close();
+                    fos.close()
                 }
             }
-            zis.close();
-        }
-        catch (Exception e) {
-        	e.printStackTrace();
+            zis.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
-    
-//	public static File selectImageFile() {
-//
-//        JFileChooser fileChooser = new JFileChooser();
-//
-//        fileChooser.setFileFilter(new PngFileFilter());
-//        fileChooser.setAcceptAllFileFilterUsed(false);
-//
-//        int result = fileChooser.showOpenDialog(null);
-//
-//        if(result == JFileChooser.APPROVE_OPTION) {
-//        	return fileChooser.getSelectedFile();
-//        }
-//
-//        return null;
-//	}
 
-    public static File selectImageFile() {
-        JFileChooser fileChooser = new JFileChooser();
+    //	public static File selectImageFile() {
+    //
+    //        JFileChooser fileChooser = new JFileChooser();
+    //
+    //        fileChooser.setFileFilter(new PngFileFilter());
+    //        fileChooser.setAcceptAllFileFilterUsed(false);
+    //
+    //        int result = fileChooser.showOpenDialog(null);
+    //
+    //        if(result == JFileChooser.APPROVE_OPTION) {
+    //        	return fileChooser.getSelectedFile();
+    //        }
+    //
+    //        return null;
+    //	}
+    fun selectImageFile(): File? {
+        val fileChooser = JFileChooser()
 
-        FileNameExtensionFilter filter = new FileNameExtensionFilter(
-                "Image Files (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg");
+        val filter = FileNameExtensionFilter(
+            "Image Files (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg")
 
-        fileChooser.setFileFilter(filter);
-        fileChooser.setAcceptAllFileFilterUsed(false);
+        fileChooser.setFileFilter(filter)
+        fileChooser.setAcceptAllFileFilterUsed(false)
 
-        int result = fileChooser.showOpenDialog(null);
+        val result = fileChooser.showOpenDialog(null)
 
-        if(result == JFileChooser.APPROVE_OPTION) {
-            return fileChooser.getSelectedFile();
+        if (result == JFileChooser.APPROVE_OPTION) {
+            return fileChooser.selectedFile
         }
 
-        return null;
+        return null
     }
-	
-	public static File selectSoundFile() {
-        
-        JFileChooser fileChooser = new JFileChooser();
-        
-        fileChooser.setFileFilter(new SoundFileFilter());
-        fileChooser.setAcceptAllFileFilterUsed(false);
 
-        int result = fileChooser.showOpenDialog(null);
-        
-        if(result == JFileChooser.APPROVE_OPTION) {
-        	return fileChooser.getSelectedFile();
+    fun selectSoundFile(): File? {
+        val fileChooser = JFileChooser()
+
+        fileChooser.setFileFilter(SoundFileFilter())
+        fileChooser.setAcceptAllFileFilterUsed(false)
+
+        val result = fileChooser.showOpenDialog(null)
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+            return fileChooser.selectedFile
         }
-        
-        return null;
-	}
-	
-	public static void copyFile(File sourceFile, File destFile) throws IOException {
-		
-		FileInputStream input = null;
-		FileOutputStream output = null;
-		
+
+        return null
+    }
+
+    @Throws(IOException::class) fun copyFile(sourceFile: File, destFile: File) {
+        var input: FileInputStream? = null
+        var output: FileOutputStream? = null
+
         try {
-        	
-            input = new FileInputStream(sourceFile);
-            output = new FileOutputStream(destFile);
+            input = FileInputStream(sourceFile)
+            output = FileOutputStream(destFile)
 
-            byte[] buffer = new byte[1024];
-            int length;
-            
-            while ((length = input.read(buffer)) > 0) {
-                output.write(buffer, 0, length);
+            val buffer = ByteArray(1024)
+            var length: Int
+
+            while ((input.read(buffer).also { length = it }) > 0) {
+                output.write(buffer, 0, length)
             }
-        } finally{ 
-            if (input != null) {
-                input.close();
-            }
-            if (output != null) {
-                output.close();
-            }
+        } finally {
+            input?.close()
+            output?.close()
+
         }
-	}
-	
-    public static void downloadFile(String url, File output) {
-    	try {
-            CloseableHttpClient httpClient = HttpClients.createDefault();
-            HttpGet httpGet = new HttpGet(url);
+    }
 
-            try (CloseableHttpResponse response = httpClient.execute(httpGet)) {
-                HttpEntity entity = response.getEntity();
+    fun downloadFile(url: String?, output: File) {
+        try {
+            val httpClient = HttpClients.createDefault()
+            val httpGet = HttpGet(url)
 
+            httpClient.execute(httpGet).use { response ->
+                val entity = response.entity
                 if (entity != null) {
-                    try (InputStream inputStream = entity.getContent();
-                         OutputStream outputStream = new FileOutputStream(output)) {
-
-                        byte[] buffer = new byte[1024];
-                        int bytesRead;
-                        while ((bytesRead = inputStream.read(buffer)) != -1) {
-                            outputStream.write(buffer, 0, bytesRead);
+                    entity.content.use { inputStream ->
+                        FileOutputStream(output).use { outputStream ->
+                            val buffer = ByteArray(1024)
+                            var bytesRead: Int
+                            while ((inputStream.read(buffer).also { bytesRead = it }) != -1) {
+                                outputStream.write(buffer, 0, bytesRead)
+                            }
                         }
                     }
                 }
             }
-            httpClient.close();
-    	}catch(Exception e) {
-    		GlideLogger.error("Failed to download file: " + url, e);
-    	}
+            httpClient.close()
+        } catch (e: Exception) {
+            ShindoLogger.error("Failed to download file: $url", e)
+        }
     }
-    
-	public static String getBaseName(String fileName) {
-		
+
+    fun getBaseName(fileName: String?): String {
         if (fileName == null) {
-            return "null";
+            return "null"
         }
-        
-        int point = fileName.lastIndexOf(".");
-        
+
+        val point = fileName.lastIndexOf(".")
+
         if (point != -1) {
-            return fileName.substring(0, point);
+            return fileName.substring(0, point)
         }
-        
-        return fileName;
-	}
-	
-	public static String getBaseName(File file) {
-		return getBaseName(file.getName());
-	}
-	
-	public static String getExtension(String fileName) {
-		
-		if(fileName == null) {
-			return null;
-		}
-		
-	    int lastIndexOf = fileName.lastIndexOf(".");
-	    
-	    if (lastIndexOf == -1) {
-	        return "null";
-	    }
-	    
-	    return fileName.substring(lastIndexOf + 1);
-	}
-	
-	public static String getExtension(File file) {
-		return getExtension(file.getName());
-	}
-	
-	public static boolean isAudioFile(String fileName) {
-		
-		if(fileName == null) {
-			return false;
-		}
-		
-		String ext = getExtension(fileName);
-		
-		return ext.equals("mp3") || ext.equals("wav") || ext.equals("ogg");
-	}
-	
-	public static boolean isAudioFile(File file) {
-		return isAudioFile(file.getName());
-	}
-	
-	public static boolean isImageFile(String fileName) {
-		
-		if(fileName == null) {
-			return false;
-		}
-		
-		String ext = getExtension(fileName);
-		
-		return ext.equals("jpeg") || ext.equals("png") || ext.equals("jpg");
-	}
-	
-	public static boolean isImageFile(File file) {
-		return isImageFile(file.getName());
-	}
+
+        return fileName
+    }
+
+    fun getBaseName(file: File): String {
+        return getBaseName(file.getName())
+    }
+
+    fun getExtension(fileName: String?): String? {
+        if (fileName == null) {
+            return null
+        }
+
+        val lastIndexOf = fileName.lastIndexOf(".")
+
+        if (lastIndexOf == -1) {
+            return "null"
+        }
+
+        return fileName.substring(lastIndexOf + 1)
+    }
+
+    fun getExtension(file: File): String? {
+        return getExtension(file.getName())
+    }
+
+    fun isAudioFile(fileName: String?): Boolean {
+        if (fileName == null) {
+            return false
+        }
+
+        val ext = getExtension(fileName)
+
+        return ext == "mp3" || ext == "wav" || ext == "ogg"
+    }
+
+    fun isAudioFile(file: File): Boolean {
+        return isAudioFile(file.getName())
+    }
+
+    fun isImageFile(fileName: String?): Boolean {
+        if (fileName == null) {
+            return false
+        }
+
+        val ext = getExtension(fileName)
+
+        return ext == "jpeg" || ext == "png" || ext == "jpg"
+    }
+
+    fun isImageFile(file: File): Boolean {
+        return isImageFile(file.getName())
+    }
 
     /*
      * This is from the GuiScreenResourcePacks class
@@ -270,28 +247,29 @@ public class FileUtils {
      *
      * This code accepts a path and tries to open it in the file browser
      */
-    public static void openFolderAtPath(File folder) {
-            String absolutePath = folder.getAbsolutePath();
+    fun openFolderAtPath(folder: File) {
+        val absolutePath = folder.absolutePath
 
-            if (Util.getOSType() == Util.EnumOS.OSX) {
-                try {
-                    Runtime.getRuntime().exec(new String[] {"/usr/bin/open", absolutePath}); return;
-                } catch (IOException ignored) {}
-            }
-            else if (Util.getOSType() == Util.EnumOS.WINDOWS) {
-                try {
-                    Runtime.getRuntime().exec(String.format("cmd.exe /C start \"Open file\" \"%s\"", absolutePath)); return;
-                } catch (IOException ignored) {}
-            }
-
+        if (Util.getOSType() == Util.EnumOS.OSX) {
             try {
-                Class<?> oclass = Class.forName("java.awt.Desktop");
-                Object object = oclass.getMethod("getDesktop", new Class[0]).invoke(null);
-                oclass.getMethod("browse", new Class[] {URI.class}).invoke(object, folder.toURI());
-            } catch (Throwable throwable) {
-                 Sys.openURL("file://" + absolutePath);
+                Runtime.getRuntime().exec(arrayOf<String>("/usr/bin/open", absolutePath))
+                return
+            } catch (ignored: IOException) {
             }
-
+        } else if (Util.getOSType() == Util.EnumOS.WINDOWS) {
+            try {
+                Runtime.getRuntime().exec(String.format("cmd.exe /C start \"Open file\" \"%s\"", absolutePath))
+                return
+            } catch (ignored: IOException) {
+            }
         }
 
+        try {
+            val oclass = Class.forName("java.awt.Desktop")
+            val `object` = oclass.getMethod("getDesktop", *arrayOfNulls<Class<*>>(0)).invoke(null)
+            oclass.getMethod("browse", *arrayOf<Class<*>>(URI::class.java)).invoke(`object`, folder.toURI())
+        } catch (throwable: Throwable) {
+            Sys.openURL("file://$absolutePath")
+        }
+    }
 }

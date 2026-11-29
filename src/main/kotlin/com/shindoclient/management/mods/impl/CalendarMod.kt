@@ -1,112 +1,90 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.Calendar;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.color.AccentColor
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.events.EventTarget
+import java.util.Calendar
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.HUDMod;
-import com.shindoclient.management.nanovg.font.Icons;
+class CalendarMod : HUDMod(Icons.CALENDAR_LTR_24, TranslateText.CALENDAR, TranslateText.CALENDAR_DESCRIPTION, "", false) {
+    private var height = 0
 
-public class CalendarMod extends HUDMod {
+    @EventTarget fun onRender2D(event: EventNVG?) {
+        val calendar = Calendar.getInstance()
 
-	private int height;
-	
-	public CalendarMod() {
-		super(Icons.CALENDAR_LTR_24, TranslateText.CALENDAR, TranslateText.CALENDAR_DESCRIPTION, "", false);
-	}
+        val currentColor: AccentColor = Shindo.Companion.getInstance().getColorManager().getCurrentColor()
 
-	@EventTarget
-	public void onRender2D(EventNVG event) {
-		Calendar calendar = Calendar.getInstance();
-		
-		AccentColor currentColor = Shindo.getInstance().getColorManager().getCurrentColor();
-		
-		String[] dayOfWeek = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"};
-		float offsetX = 0;
-		float offsetY = 0;
-		int index = 1;
-		int weekIndex = 0;
-		
-		int year = calendar.get(Calendar.YEAR);
-		int month = calendar.get(Calendar.MONTH);
-		int day = calendar.get(Calendar.DAY_OF_MONTH);
-		int maxDay = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
-		
-		Calendar firstDayCalendar = (Calendar) calendar.clone();
-		
-		firstDayCalendar.set(year, month, 1);
-		
-		this.drawBackground(100, height);
-		this.drawText(getMonthByNumber(month) + " " + year, 6, 6, 11, getHudFont(2));
-		
-		for(String s : dayOfWeek) {
-			
-			this.drawText(s, 6 + offsetX, 22, 6.5F, getHudFont(2));
+        val dayOfWeek = arrayOf<String?>("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")
+        var offsetX = 0f
+        var offsetY = 0f
+        var index = 1
+        var weekIndex = 0
 
-			offsetX+=13.4;
-		}
-		
-		offsetX = 0;
-		index = firstDayCalendar.get(Calendar.DAY_OF_WEEK);
-		offsetX = (index - 1) * 13.4F;
-		
-		for(int i = 1; i <= maxDay; i++) {
-			
-			if(i == day) {
-				this.drawRoundedRect(5F + offsetX, 30.5F + offsetY, 10F, 10F, 10F / 2);
-			}
-			
-			this.drawCenteredText(String.valueOf(i), 10 + offsetX, 33 + offsetY + 3, 6, getHudFont(1), i == day ? currentColor.getInterpolateColor() : this.getFontColor());
-			
-			offsetX+=13.4;
-			
-			if(index % 7 == 0 && i != maxDay) {
-				offsetY+=13.4F;
-				offsetX = 0;
-				weekIndex++;
-			}
-			
-			index++;
-		}
-		
-		height = weekIndex < 5 ? 97 : 110;
-		
-		this.setWidth(100);
-		this.setHeight(weekIndex < 5 ? 97 : 110);
-	}
-	
-	private String getMonthByNumber(int month) {
-		
-		switch(month) {
-			case 0:
-				return "January";
-			case 1:
-				return "February";
-			case 2:
-				return "March";
-			case 3:
-				return "April";
-			case 4:
-				return "May";
-			case 5:
-				return "June";
-			case 6:
-				return "July";
-			case 7:
-				return "August";
-			case 8:
-				return "September";
-			case 9:
-				return "October";
-			case 10:
-				return "November";
-			case 11:
-				return "December";
-		}
-		
-		return "null";
-	}
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+        val maxDay = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+        val firstDayCalendar = calendar.clone() as Calendar
+
+        firstDayCalendar.set(year, month, 1)
+
+        this.drawBackground(100f, height.toFloat())
+        this.drawText(getMonthByNumber(month) + " " + year, 6f, 6f, 11f, getHudFont(2))
+
+        for (s in dayOfWeek) {
+            this.drawText(s, 6 + offsetX, 22f, 6.5f, getHudFont(2))
+
+            offsetX += 13.4.toFloat()
+        }
+
+        offsetX = 0f
+        index = firstDayCalendar.get(Calendar.DAY_OF_WEEK)
+        offsetX = (index - 1) * 13.4f
+
+        for (i in 1..maxDay) {
+            if (i == day) {
+                this.drawRoundedRect(5f + offsetX, 30.5f + offsetY, 10f, 10f, 10f / 2)
+            }
+
+            this.drawCenteredText(i.toString(), 10 + offsetX, 33 + offsetY + 3, 6f, getHudFont(1), if (i == day) currentColor.getInterpolateColor() else this.getFontColor())
+
+            offsetX += 13.4.toFloat()
+
+            if (index % 7 == 0 && i != maxDay) {
+                offsetY += 13.4f
+                offsetX = 0f
+                weekIndex++
+            }
+
+            index++
+        }
+
+        height = if (weekIndex < 5) 97 else 110
+
+        this.setWidth(100)
+        this.setHeight(if (weekIndex < 5) 97 else 110)
+    }
+
+    private fun getMonthByNumber(month: Int): String {
+        when (month) {
+            0 -> return "January"
+            1 -> return "February"
+            2 -> return "March"
+            3 -> return "April"
+            4 -> return "May"
+            5 -> return "June"
+            6 -> return "July"
+            7 -> return "August"
+            8 -> return "September"
+            9 -> return "October"
+            10 -> return "November"
+            11 -> return "December"
+        }
+
+        return "null"
+    }
 }

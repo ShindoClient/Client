@@ -1,46 +1,37 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.SimpleHUDMod
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import java.util.ArrayList
+import java.util.Arrays
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.SimpleHUDMod;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
+class NameDisplayMod : SimpleHUDMod(Icons.TAG_24, TranslateText.NAME_DISPLAY, TranslateText.NAME_DISPLAY_DESCRIPTION, "", false) {
+    private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
-public class NameDisplayMod extends SimpleHUDMod {
+    private val prefixSetting = ComboSetting(TranslateText.PREFIX, this, TranslateText.NAME, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.NAME), Option(TranslateText.IGN))))
 
-	private BooleanSetting iconSetting = new BooleanSetting(TranslateText.ICON, this, true);
-	
-	private ComboSetting prefixSetting = new ComboSetting(TranslateText.PREFIX, this, TranslateText.NAME, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.NAME), new Option(TranslateText.IGN))));
-	
-	public NameDisplayMod() {
-		super(Icons.TAG_24, TranslateText.NAME_DISPLAY, TranslateText.NAME_DISPLAY_DESCRIPTION, "", false);
-	}
+    override fun getText(): String {
+        val option = prefixSetting.getOption()
+        var prefix = "null"
 
-	@Override
-	public String getText() {
-		
-		Option option = prefixSetting.getOption();
-		String prefix = "null";
-		
-		if(option.getTranslate().equals(TranslateText.NAME)) {
-			prefix = "Name";
-		}
-		
-		if(option.getTranslate().equals(TranslateText.IGN)) {
-			prefix = "Ign";
-		}
-		
-		return prefix + ": " + mc.thePlayer.getGameProfile().getName();
-	}
-	
-	@Override
-	public String getIcon() {
-		return iconSetting.isToggled() ? LegacyIcon.USER : null;
-	}
+        if (option.getTranslate() == TranslateText.NAME) {
+            prefix = "Name"
+        }
+
+        if (option.getTranslate() == TranslateText.IGN) {
+            prefix = "Ign"
+        }
+
+        return prefix + ": " + mc.thePlayer.getGameProfile().getName()
+    }
+
+    override fun getIcon(): String? {
+        return if (iconSetting.isToggled()) LegacyIcon.USER else null
+    }
 }

@@ -1,81 +1,72 @@
-package com.shindoclient.management.mods.settings.impl;
+package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.settings.Setting;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.Setting
 
-public class NumberSetting extends Setting {
+class NumberSetting(
+    text: TranslateText?,
+    parent: Mod?,
+    private var value: Double,
+    minValue: Double,
+    maxValue: Double,
+    integer: Boolean
+) : Setting(text, parent) {
+    val defaultValue: Double
+    val minValue: Double
+    val maxValue: Double
+    private val integer: Boolean
 
-	private double defaultValue, value, minValue, maxValue;
-	private boolean integer;
-	
-	public NumberSetting(TranslateText text, Mod parent, double defaultValue, double minValue, double maxValue, boolean integer) {
-		super(text, parent);
-		
-		this.value = defaultValue;
-		this.defaultValue = defaultValue;
-		this.minValue = minValue;
-		this.maxValue = maxValue;
-		this.integer = integer;
-		
-		Shindo.getInstance().getModManager().addSettings(this);
-	}
-	
-	@Override
-	public void reset() {
-		this.value = defaultValue;
-	}
-	
-	public double getValue() {
-		
-		if(integer) {
-			this.value = (int) value;
-		}
-		
-		return value;
-	}
-	
-	public int getValueInt() {
-		
-		if(integer) {
-			this.value = (int) value;
-		}
-		
-		return (int) value;
-	}
-	
-	public float getValueFloat() {
-		
-		if(integer) {
-			this.value = (int) value;
-		}
-		
-		return (float) value;
-	}
-	
-	public long getValueLong() {
-		
-		if(integer) {
-			this.value = (int) value;
-		}
-		
-		return (long) value;
-	}
-	
-	public void setValue(double value) {
-		this.value = value;
-	}
+    init {
+        this.defaultValue = value
+        this.minValue = minValue
+        this.maxValue = maxValue
+        this.integer = integer
 
-	public double getMinValue() {
-		return minValue;
-	}
+        Shindo.Companion.getInstance().getModManager().addSettings(this)
+    }
 
-	public double getMaxValue() {
-		return maxValue;
-	}
+    override fun reset() {
+        this.value = defaultValue
+    }
 
-	public double getDefaultValue() {
-		return defaultValue;
-	}
+    fun getValue(): Double {
+        if (integer) {
+            this.value = value.toInt().toDouble()
+        }
+
+        return value
+    }
+
+    val valueInt: Int
+        get() {
+            if (integer) {
+                this.value = value.toInt().toDouble()
+            }
+
+            return value.toInt()
+        }
+
+    val valueFloat: Float
+        get() {
+            if (integer) {
+                this.value = value.toInt().toDouble()
+            }
+
+            return value.toFloat()
+        }
+
+    val valueLong: Long
+        get() {
+            if (integer) {
+                this.value = value.toInt().toDouble()
+            }
+
+            return value.toLong()
+        }
+
+    fun setValue(value: Double) {
+        this.value = value
+    }
 }

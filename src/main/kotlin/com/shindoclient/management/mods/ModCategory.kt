@@ -1,36 +1,25 @@
-package com.shindoclient.management.mods;
+package com.shindoclient.management.mods
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.animation.ColorAnimation;
-import com.shindoclient.animation.simple.SimpleAnimation;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.animation.ColorAnimation
 
-public enum ModCategory {
-	ALL(TranslateText.ALL), 
-	PLAYER(TranslateText.PLAYER), 
-	RENDER(TranslateText.RENDER),
-	HUD(TranslateText.HUD),
-	WORLD(TranslateText.WORLD),
-	OTHER(TranslateText.OTHER);
-	
-	private TranslateText nameTranslate;
-	private ColorAnimation textColorAnimation;
-	private SimpleAnimation backgroundAnimation;
-	
-	private ModCategory(TranslateText nameTranslate) {
-		this.nameTranslate = nameTranslate;
-		this.backgroundAnimation = new SimpleAnimation();
-		this.textColorAnimation = new ColorAnimation();
-	}
+enum class ModCategory(private val nameTranslate: TranslateText) {
+    ALL(TranslateText.ALL),
+    PLAYER(TranslateText.PLAYER),
+    RENDER(TranslateText.RENDER),
+    HUD(TranslateText.HUD),
+    WORLD(TranslateText.WORLD),
+    OTHER(TranslateText.OTHER);
 
-	public String getName() {
-		return nameTranslate.getText();
-	}
+    val textColorAnimation: ColorAnimation
+    val backgroundAnimation: SimpleAnimation
 
-	public SimpleAnimation getBackgroundAnimation() {
-		return backgroundAnimation;
-	}
+    init {
+        this.backgroundAnimation = SimpleAnimation()
+        this.textColorAnimation = ColorAnimation()
+    }
 
-	public ColorAnimation getTextColorAnimation() {
-		return textColorAnimation;
-	}
+    val name: String?
+        get() = nameTranslate.getText()
 }

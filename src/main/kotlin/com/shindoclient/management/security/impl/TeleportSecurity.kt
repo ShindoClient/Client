@@ -1,21 +1,19 @@
-package com.shindoclient.management.security.impl;
+package com.shindoclient.management.security.impl
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventReceivePacket;
-import com.shindoclient.management.security.SecurityFeature;
-import net.minecraft.network.play.server.S08PacketPlayerPosLook;
+import com.shindoclient.events.impl.EventReceivePacket
+import com.shindoclient.management.security.SecurityFeature
+import net.minecraft.network.play.server.S08PacketPlayerPosLook
+import com.shindoclient.events.EventTarget
+import kotlin.math.abs
 
-public class TeleportSecurity extends SecurityFeature {
+class TeleportSecurity : SecurityFeature() {
+    @EventTarget fun onReceivePacket(event: EventReceivePacket) {
+        if (event.getPacket() is S08PacketPlayerPosLook) {
+            val pos = (event.getPacket() as S08PacketPlayerPosLook)
 
-	@EventTarget
-	public void onReceivePacket(EventReceivePacket event) {
-		if (event.getPacket() instanceof S08PacketPlayerPosLook) {
-			
-			S08PacketPlayerPosLook pos = ((S08PacketPlayerPosLook) event.getPacket());
-			
-			if(Math.abs(pos.getX()) > 1E+9 || Math.abs(pos.getY()) > 1E+9 || Math.abs(pos.getZ()) > 1E+9) {
-				event.setCancelled(true);
-			}
-		}
-	}
+            if (abs(pos.getX()) > 1E+9 || abs(pos.getY()) > 1E+9 || abs(pos.getZ()) > 1E+9) {
+                event.setCancelled(true)
+            }
+        }
+    }
 }

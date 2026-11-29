@@ -1,205 +1,184 @@
-package com.shindoclient.ui.comp.impl;
+package com.shindoclient.ui.comp.impl
 
-import java.awt.Color;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.ui.comp.Comp
+import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.management.mods.settings.impl.ColorSetting
+import com.shindoclient.utils.MathUtils
+import net.minecraft.util.ResourceLocation
+import java.awt.Color
+import kotlin.math.max
+import kotlin.math.min
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.mods.settings.impl.ColorSetting;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.ui.comp.Comp;
-import com.shindoclient.utils.MathUtils;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import com.shindoclient.utils.mouse.MouseUtils;
-import net.minecraft.util.ResourceLocation;
+class CompColorPicker : Comp {
+    private val openAnimation = SimpleAnimation()
+    private val hueAnimation = SimpleAnimation()
+    private val saturationAnimation = SimpleAnimation()
+    private val brightnessAnimation = SimpleAnimation()
+    private val alphaAnimation = SimpleAnimation()
 
-public class CompColorPicker extends Comp {
+    private val colorSetting: ColorSetting
+    var isOpen: Boolean
+    var scale: Float
+    private var saturationValueSize = 0f
+    private var brightnessValueSize = 0f
+    private var alphaValueSize = 0f
+    private var hueValueHeight = 0f
+    private var hueDragging = false
+    private var sbDragging = false
+    private var alphaDragging = false
 
-	private SimpleAnimation openAnimation = new SimpleAnimation();
-	private SimpleAnimation hueAnimation = new SimpleAnimation();
-	private SimpleAnimation saturationAnimation = new SimpleAnimation();
-	private SimpleAnimation brightnessAnimation = new SimpleAnimation();
-	private SimpleAnimation alphaAnimation = new SimpleAnimation();
-	
-	private ColorSetting colorSetting;
-	private boolean open;
-	private float scale;
-	private float saturationValueSize, brightnessValueSize, alphaValueSize;
-	private float hueValueHeight;
-	private boolean hueDragging, sbDragging, alphaDragging;
-	
-	public CompColorPicker(float x, float y, ColorSetting setting) {
-		super(x, y);
-		this.colorSetting = setting;
-		this.scale = 1.0F;
-		this.open = false;
-	}
-	
-	public CompColorPicker(ColorSetting setting) {
-		super(0, 0);
-		this.colorSetting = setting;
-		this.scale = 1.0F;
-		this.open = false;
-	}
+    constructor(x: Float, y: Float, setting: ColorSetting) : super(x, y) {
+        this.colorSetting = setting
+        this.scale = 1.0f
+        this.isOpen = false
+    }
 
-	@Override
-	public void draw(int mouseX, int mouseY, float partialTicks) {
-		
-		NanoVGManager nvg = Shindo.getInstance().getNanoVGManager();
-		
-		openAnimation.setAnimation(open ? 1.1F : 0.0F, 16);
-		
-		nvg.save();
-		nvg.translate(0, 26 * scale);
-		
-		float hueMaxValue = 1.0F;
-		float hueMinValue = 0.0F;
-		float hueValue = colorSetting.getHue();
-		float size = 100 * scale;
-		
-		nvg.scale(this.getX(), this.getY(), size, 0, Math.max(0, openAnimation.getValue() - 0.1F));
-		
-		hueValueHeight = (size - (12 * scale)) * (hueValue - hueMinValue) / (hueMaxValue - hueMinValue);
-		
-		double hueDiff = Math.min(size, Math.max(0, mouseY - (this.getY() + (28 * scale))));
-		
-		hueAnimation.setAnimation(hueValueHeight, 16);
-		
-		if(hueDragging) {
-			if(hueDiff == 0) {
-				colorSetting.setHue(hueMinValue);
-			}else {
-				colorSetting.setHue((float) MathUtils.roundToPlace(((hueDiff / size) * (hueMaxValue - hueMinValue) + hueMinValue), 2));
-			}
-		}
-		
-		float sbMaxValue = 1.0F;
-		float sbMinValue = 0.0F;
-		float saturationValue = colorSetting.getSaturation();
-		float brightnessValue = colorSetting.getBrightness();
-		
-		saturationValueSize = (size - (12 * scale)) * (saturationValue - sbMinValue) / (sbMaxValue - sbMinValue);
-		brightnessValueSize = (size - (12 * scale)) * (brightnessValue - sbMinValue) / (sbMaxValue - sbMinValue);
-		
-		double brightnessDiff = Math.min(size, Math.max(0, (this.getY() + (30 * scale)) + size - mouseY));
-		double saturationDiff = Math.min(size, Math.max(0, mouseX - (this.getX() - (4 * scale))));
-		
-		brightnessAnimation.setAnimation(brightnessValueSize, 20);
-		saturationAnimation.setAnimation(saturationValueSize, 20);
-		
-		if(sbDragging) {
-			
-			if(brightnessDiff == 0) {
-				colorSetting.setBrightness(sbMinValue);
-			}else {
-				colorSetting.setBrightness((float) MathUtils.roundToPlace(((brightnessDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2));
-			}
-			
-			if(saturationDiff == 0) {
-				colorSetting.setSaturation(sbMinValue);
-			} else {
-				colorSetting.setSaturation((float) MathUtils.roundToPlace(((saturationDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2));
-			}
-		}
-		
-		float alphaMaxValue = 255;
-		float alphaMinValue = 0;
-		float alphaValue = colorSetting.getAlpha();
-		float alphaWidth = size + (18 * scale);
-		
-		double alphaDiff = Math.min(alphaWidth, Math.max(0, mouseX - (this.getX() - (4 * scale))));
-		
-		alphaValueSize = (alphaWidth - (12 * scale)) * (alphaValue - alphaMinValue) / (alphaMaxValue - alphaMinValue);
-		
-		alphaAnimation.setAnimation(alphaValueSize, 20);
-		
-		if(alphaDragging) {
-			
-			if(colorSetting.isShowAlpha()) {
-				if(alphaDiff == 0) {
-					colorSetting.setAlpha(0);
-				} else {
-					colorSetting.setAlpha((int) MathUtils.roundToPlace(((alphaDiff / alphaWidth) * (alphaMaxValue - alphaMinValue) + alphaMinValue), 2));
-				}
-			} else {
-				colorSetting.setAlpha(255);
-			}
-		}
-		
-		nvg.drawHSBBox(this.getX(), this.getY(), size, size, 6F * scale, Color.getHSBColor(colorSetting.getHue(), 1, 1));
-		nvg.drawRoundedImage(new ResourceLocation("shindo/hue.png"), this.getX() + (106 * scale), this.getY(), 12 * scale, size, 3 * scale);
-		nvg.drawArc(this.getX() + (112 * scale), this.getY() + hueAnimation.getValue() + (6 * scale), 3 * scale, 0, 360, 1.2F * scale, Color.WHITE);
-		nvg.drawArc(this.getX() + saturationAnimation.getValue() + (6 * scale), this.getY() + size - brightnessAnimation.getValue() - (6 * scale), 3 * scale, 0, 360, 1.2F * scale, Color.WHITE);
-		
-		if(colorSetting.isShowAlpha()) {
-			nvg.drawRoundedImage(new ResourceLocation("shindo/alpha.png"), this.getX(), this.getY() + (106 * scale), size + (18 * scale), 12 * scale, 3 * scale);
-			nvg.drawAlphaBar(this.getX(), this.getY() + (106 * scale), alphaWidth, 12 * scale, 3 * scale, Color.getHSBColor(colorSetting.getHue(), 1, 1));
-			nvg.drawArc(this.getX() + alphaAnimation.getValue() + (6 * scale), this.getY() + (112 * scale), 3 * scale, 0, 360, 1.2F * scale, Color.WHITE);
-		}
-		
-		nvg.restore();
-		
-		nvg.drawRoundedRect(this.getX() + (106 * scale), this.getY(), 16 * scale, 16 * scale, 4, colorSetting.getColor());
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		
-		if(open) {
-			float size = 100 * scale;
-			float alphaWidth = size + (18 * scale);
-			float addY = 26 * scale;
-			
-			if(mouseButton == 0) {
-				
-				if(MouseUtils.isInside(mouseX, mouseY, this.getX() + (106 * scale), this.getY() + addY, 12 * scale, size)) {
-					hueDragging = true;
-				}
-				
-				if(MouseUtils.isInside(mouseX, mouseY, this.getX(), this.getY() + addY, size, size)) {
-					sbDragging = true;
-				}
-				
-				if(MouseUtils.isInside(mouseX, mouseY, this.getX(), this.getY() + (106 * scale) + addY, alphaWidth, 12 * scale) && colorSetting.isShowAlpha()) {
-					alphaDragging = true;
-				}
-			}
-		}
-		
-		if(mouseButton == 0) {
-			
-			if(isInsideOpen(mouseX, mouseY)) {
-				open = !open;
-			}
-		}
-	}
-	
-	@Override
-	public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-		hueDragging = false;
-		sbDragging = false;
-		alphaDragging = false;
-	}
+    constructor(setting: ColorSetting) : super(0f, 0f) {
+        this.colorSetting = setting
+        this.scale = 1.0f
+        this.isOpen = false
+    }
 
-	public float getScale() {
-		return scale;
-	}
+    override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
 
-	public void setScale(float scale) {
-		this.scale = scale;
-	}
+        openAnimation.setAnimation(if (this.isOpen) 1.1f else 0.0f, 16.0)
 
-	public boolean isOpen() {
-		return open;
-	}
+        nvg.save()
+        nvg.translate(0f, 26 * scale)
 
-	public void setOpen(boolean open) {
-		this.open = open;
-	}
-	
-	public boolean isShowAlpha() {
-		return colorSetting.isShowAlpha();
-	}
-	
-	public boolean isInsideOpen(int mouseX, int mouseY) {
-		return MouseUtils.isInside(mouseX, mouseY, this.getX() + (106 * scale), this.getY(), 16 * scale, 16 * scale);
-	}
+        val hueMaxValue = 1.0f
+        val hueMinValue = 0.0f
+        val hueValue = colorSetting.getHue()
+        val size = 100 * scale
+
+        nvg.scale(this.getX(), this.getY(), size, 0f, max(0f, openAnimation.getValue() - 0.1f))
+
+        hueValueHeight = (size - (12 * scale)) * (hueValue - hueMinValue) / (hueMaxValue - hueMinValue)
+
+        val hueDiff = min(size, max(0f, mouseY - (this.getY() + (28 * scale)))).toDouble()
+
+        hueAnimation.setAnimation(hueValueHeight, 16.0)
+
+        if (hueDragging) {
+            if (hueDiff == 0.0) {
+                colorSetting.setHue(hueMinValue)
+            } else {
+                colorSetting.setHue(MathUtils.roundToPlace(((hueDiff / size) * (hueMaxValue - hueMinValue) + hueMinValue), 2).toFloat())
+            }
+        }
+
+        val sbMaxValue = 1.0f
+        val sbMinValue = 0.0f
+        val saturationValue = colorSetting.getSaturation()
+        val brightnessValue = colorSetting.getBrightness()
+
+        saturationValueSize = (size - (12 * scale)) * (saturationValue - sbMinValue) / (sbMaxValue - sbMinValue)
+        brightnessValueSize = (size - (12 * scale)) * (brightnessValue - sbMinValue) / (sbMaxValue - sbMinValue)
+
+        val brightnessDiff = min(size, max(0f, (this.getY() + (30 * scale)) + size - mouseY)).toDouble()
+        val saturationDiff = min(size, max(0f, mouseX - (this.getX() - (4 * scale)))).toDouble()
+
+        brightnessAnimation.setAnimation(brightnessValueSize, 20.0)
+        saturationAnimation.setAnimation(saturationValueSize, 20.0)
+
+        if (sbDragging) {
+            if (brightnessDiff == 0.0) {
+                colorSetting.setBrightness(sbMinValue)
+            } else {
+                colorSetting.setBrightness(MathUtils.roundToPlace(((brightnessDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2).toFloat())
+            }
+
+            if (saturationDiff == 0.0) {
+                colorSetting.setSaturation(sbMinValue)
+            } else {
+                colorSetting.setSaturation(MathUtils.roundToPlace(((saturationDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2).toFloat())
+            }
+        }
+
+        val alphaMaxValue = 255f
+        val alphaMinValue = 0f
+        val alphaValue = colorSetting.getAlpha().toFloat()
+        val alphaWidth = size + (18 * scale)
+
+        val alphaDiff = min(alphaWidth, max(0f, mouseX - (this.getX() - (4 * scale)))).toDouble()
+
+        alphaValueSize = (alphaWidth - (12 * scale)) * (alphaValue - alphaMinValue) / (alphaMaxValue - alphaMinValue)
+
+        alphaAnimation.setAnimation(alphaValueSize, 20.0)
+
+        if (alphaDragging) {
+            if (colorSetting.isShowAlpha()) {
+                if (alphaDiff == 0.0) {
+                    colorSetting.setAlpha(0)
+                } else {
+                    colorSetting.setAlpha(MathUtils.roundToPlace(((alphaDiff / alphaWidth) * (alphaMaxValue - alphaMinValue) + alphaMinValue), 2).toInt())
+                }
+            } else {
+                colorSetting.setAlpha(255)
+            }
+        }
+
+        nvg.drawHSBBox(this.getX(), this.getY(), size, size, 6f * scale, Color.getHSBColor(colorSetting.getHue(), 1f, 1f))
+        nvg.drawRoundedImage(ResourceLocation("shindo/hue.png"), this.getX() + (106 * scale), this.getY(), 12 * scale, size, 3 * scale)
+        nvg.drawArc(this.getX() + (112 * scale), this.getY() + hueAnimation.getValue() + (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
+        nvg.drawArc(this.getX() + saturationAnimation.getValue() + (6 * scale), this.getY() + size - brightnessAnimation.getValue() - (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
+
+        if (colorSetting.isShowAlpha()) {
+            nvg.drawRoundedImage(ResourceLocation("shindo/alpha.png"), this.getX(), this.getY() + (106 * scale), size + (18 * scale), 12 * scale, 3 * scale)
+            nvg.drawAlphaBar(this.getX(), this.getY() + (106 * scale), alphaWidth, 12 * scale, 3 * scale, Color.getHSBColor(colorSetting.getHue(), 1f, 1f))
+            nvg.drawArc(this.getX() + alphaAnimation.getValue() + (6 * scale), this.getY() + (112 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
+        }
+
+        nvg.restore()
+
+        nvg.drawRoundedRect(this.getX() + (106 * scale), this.getY(), 16 * scale, 16 * scale, 4f, colorSetting.getColor())
+    }
+
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        if (this.isOpen) {
+            val size = 100 * scale
+            val alphaWidth = size + (18 * scale)
+            val addY = 26 * scale
+
+            if (mouseButton == 0) {
+                if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + (106 * scale)).toDouble(), (this.getY() + addY).toDouble(), (12 * scale).toDouble(), size.toDouble())) {
+                    hueDragging = true
+                }
+
+                if (MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), (this.getY() + addY).toDouble(), size.toDouble(), size.toDouble())) {
+                    sbDragging = true
+                }
+
+                if (MouseUtils.isInside(mouseX, mouseY, this.getX()
+                        .toDouble(), (this.getY() + (106 * scale) + addY).toDouble(), alphaWidth.toDouble(), (12 * scale).toDouble()) && colorSetting.isShowAlpha()
+                ) {
+                    alphaDragging = true
+                }
+            }
+        }
+
+        if (mouseButton == 0) {
+            if (isInsideOpen(mouseX, mouseY)) {
+                this.isOpen = !this.isOpen
+            }
+        }
+    }
+
+    override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        hueDragging = false
+        sbDragging = false
+        alphaDragging = false
+    }
+
+    val isShowAlpha: Boolean
+        get() = colorSetting.isShowAlpha()
+
+    fun isInsideOpen(mouseX: Int, mouseY: Int): Boolean {
+        return MouseUtils.isInside(mouseX, mouseY, (this.getX() + (106 * scale)).toDouble(), this.getY()
+            .toDouble(), (16 * scale).toDouble(), (16 * scale).toDouble())
+    }
 }

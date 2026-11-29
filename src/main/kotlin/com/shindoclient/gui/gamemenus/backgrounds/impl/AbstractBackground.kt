@@ -1,22 +1,16 @@
-package com.shindoclient.gui.gamemenus.backgrounds.impl;
+package com.shindoclient.gui.gamemenus.backgrounds.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import net.minecraft.client.gui.ScaledResolution;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import net.minecraft.client.gui.ScaledResolution
 
-public class AbstractBackground {
-
-    public void init() {
-
+open class AbstractBackground {
+    open fun init() {
     }
 
-    public void update(float width, float height) {
-
+    open fun update(width: Float, height: Float) {
     }
 
-    public void draw(ScaledResolution sr, Shindo instance, NanoVGManager nvg, float partialTicks) {
-
+    open fun draw(sr: ScaledResolution?, instance: Shindo?, nvg: NanoVGManager?, partialTicks: Float) {
     }
-
-
 }

@@ -1,94 +1,75 @@
-package com.shindoclient.management.file;
+package com.shindoclient.management.file
 
-import java.io.File;
-import java.io.IOException;
+import net.minecraft.client.Minecraft
+import com.shindoclient.ShindoMeta
+import com.shindoclient.logger.ShindoLogger
+import java.io.File
+import java.io.IOException
+import java.lang.Exception
 
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.logger.GlideLogger;
-import net.minecraft.client.Minecraft;
+class FileManager {
+    var glideDir: File
+        private set
+    var profileDir: File
+        private set
+    var cacheDir: File
+        private set
+    var screenshotDir: File
+        private set
+    private var soarDir: File
+    var customCapeDir: File
+        private set
+    var capeCacheDir: File
+        private set
+    private var migrationSuccess = false
 
-public class FileManager {
+    init {
+        glideDir = File(Minecraft.getMinecraft().mcDataDir, "glide")
+        soarDir = File(Minecraft.getMinecraft().mcDataDir, "shindo")
+        profileDir = File(glideDir, "profile")
+        cacheDir = File(glideDir, "cache")
+        screenshotDir = File(glideDir, "screenshots")
+        customCapeDir = File(cacheDir, "custom-cape")
+        capeCacheDir = File(cacheDir, "cape")
 
-	private File glideDir, profileDir, cacheDir, screenshotDir, soarDir, customCapeDir, capeCacheDir;
-	private boolean migrationSuccess = false;
-	
-	public FileManager() {
-		
-		glideDir = new File(Minecraft.getMinecraft().mcDataDir, "glide");
-		soarDir = new File(Minecraft.getMinecraft().mcDataDir, "shindo");
-		profileDir = new File(glideDir, "profile");
-		cacheDir = new File(glideDir, "cache");
-		screenshotDir = new File(glideDir, "screenshots");
-		customCapeDir = new File(cacheDir, "custom-cape");
-		capeCacheDir = new File(cacheDir, "cape");
+        try {
+            if (!glideDir.exists()) {
+                if (soarDir.exists()) {
+                    migrationSuccess = soarDir.renameTo(glideDir)
+                    if (!migrationSuccess) createDir(glideDir)
+                } else {
+                    createDir(glideDir)
+                }
+            }
 
-		try{
+            if (!profileDir.exists()) createDir(profileDir)
+            if (!cacheDir.exists()) createDir(cacheDir)
+            if (!screenshotDir.exists()) createDir(screenshotDir)
+            if (!customCapeDir.exists()) createDir(customCapeDir)
+            if (!capeCacheDir.exists()) createDir(capeCacheDir)
 
-			if(!glideDir.exists()){
-				if(soarDir.exists()) {
-					migrationSuccess = soarDir.renameTo(glideDir);
-					if(!migrationSuccess) createDir(glideDir);
-				} else {
-					createDir(glideDir);
-				}
-			}
+            createVersionFile()
+        } catch (e: Exception) {
+            ShindoLogger.error("Something has gone very wrong while trying to create the glide folder which may result in crashes later", e)
+        }
+    }
 
-			if(!profileDir.exists()) createDir(profileDir);
-			if(!cacheDir.exists()) createDir(cacheDir);
-			if(!screenshotDir.exists()) createDir(screenshotDir);
-			if(!customCapeDir.exists()) createDir(customCapeDir);
-			if(!capeCacheDir.exists()) createDir(capeCacheDir);
+    private fun createVersionFile() {
+        val versionDir = File(cacheDir, "version")
 
-			createVersionFile();
+        createDir(versionDir)
+        createFile(File(versionDir, ShindoMeta.VERSION_IDENTIFIER.toString() + ".tmp"))
+    }
 
-		} catch (Exception e) {
-			GlideLogger.error("Something has gone very wrong while trying to create the glide folder which may result in crashes later", e);
-		}
+    fun createDir(file: File) {
+        file.mkdir()
+    }
 
-	}
-	
-	private void createVersionFile() {
-		
-		File versionDir = new File(cacheDir, "version");
-		
-		createDir(versionDir);
-		createFile(new File(versionDir, ShindoMeta.VERSION_IDENTIFIER + ".tmp"));
-	}
-	
-	public void createDir(File file) {
-		file.mkdir();
-	}
-	
-	public void createFile(File file) {
-		try {
-			file.createNewFile();
-		} catch (IOException e) {
-			GlideLogger.error("Failed to create file " + file.getName(), e);
-		}
-	}
-
-	public File getScreenshotDir() {
-		return screenshotDir;
-	}
-
-	public File getGlideDir() {
-		return glideDir;
-	}
-
-	public File getProfileDir() {
-		return profileDir;
-	}
-
-	public File getCacheDir() {
-		return cacheDir;
-	}
-
-	public File getCustomCapeDir() {
-		return customCapeDir;
-	}
-
-	public File getCapeCacheDir() {
-		return capeCacheDir;
-	}
-
+    fun createFile(file: File) {
+        try {
+            file.createNewFile()
+        } catch (e: IOException) {
+            ShindoLogger.error("Failed to create file " + file.getName(), e)
+        }
+    }
 }

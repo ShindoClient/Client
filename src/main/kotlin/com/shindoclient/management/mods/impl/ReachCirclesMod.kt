@@ -1,82 +1,72 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.awt.Color;
-import java.util.Iterator;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.utils.ColorUtils
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.color.AccentColor
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import org.lwjgl.opengl.GL11
+import com.shindoclient.events.impl.EventRender3D
+import net.minecraft.entity.EntityLivingBase
+import net.minecraft.entity.player.EntityPlayer
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
+import net.minecraft.entity.Entity
+import kotlin.math.cos
+import kotlin.math.sin
 
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.opengl.GL11;
+class ReachCirclesMod : Mod(Icons.PHOTO_FILTER_24, TranslateText.REACH_CIRCLES, TranslateText.REACH_CIRCLES_DESCRIPTION, ModCategory.PLAYER, "", false) {
+    private val lineWidthSetting = NumberSetting(TranslateText.LINE_WIDTH, this, 2.0, 1.0, 5.0, true)
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventRender3D;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.utils.ColorUtils;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-
-public class ReachCirclesMod extends Mod {
-
-	private NumberSetting lineWidthSetting = new NumberSetting(TranslateText.LINE_WIDTH, this, 2, 1, 5, true);
-	
-	public ReachCirclesMod() {
-		super(Icons.PHOTO_FILTER_24, TranslateText.REACH_CIRCLES, TranslateText.REACH_CIRCLES_DESCRIPTION, ModCategory.PLAYER, "", false);
-	}
-	
-	@EventTarget
-	public void onRender3D(EventRender3D event) {
-		
-        GL11.glPushMatrix();
-        GL11.glDisable(3553);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
-        GL11.glDisable(2929);
-        GL11.glEnable(2848);
-        GL11.glDepthMask(false);
-        Iterator<Entity> iterator = mc.theWorld.loadedEntityList.iterator();
+    @EventTarget fun onRender3D(event: EventRender3D) {
+        GL11.glPushMatrix()
+        GL11.glDisable(3553)
+        GL11.glEnable(3042)
+        GL11.glBlendFunc(770, 771)
+        GL11.glDisable(2929)
+        GL11.glEnable(2848)
+        GL11.glDepthMask(false)
+        val iterator = mc.theWorld.loadedEntityList.iterator()
 
         while (iterator.hasNext()) {
-            Object o = iterator.next();
-            Entity entity = (Entity) o;
+            val o: Any? = iterator.next()
+            val entity = o as Entity?
 
-            if (entity instanceof EntityLivingBase && !entity.isInvisible() && !entity.isSneaking() && entity != mc.thePlayer && ((EntityLivingBase) entity).canEntityBeSeen(mc.thePlayer) && !entity.isInvisible() && entity instanceof EntityPlayer) {
-                double posX = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * (double) event.getPartialTicks() - mc.getRenderManager().viewerPosX;
-                double posY = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * (double) event.getPartialTicks() - mc.getRenderManager().viewerPosY;
-                double posZ = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * (double) event.getPartialTicks() - mc.getRenderManager().viewerPosZ;
+            if (entity is EntityLivingBase && !entity.isInvisible() && !entity.isSneaking() && entity !== mc.thePlayer && entity.canEntityBeSeen(mc.thePlayer) && !entity.isInvisible() && entity is EntityPlayer) {
+                val posX = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * event.getPartialTicks().toDouble() - mc.getRenderManager().viewerPosX
+                val posY = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * event.getPartialTicks().toDouble() - mc.getRenderManager().viewerPosY
+                val posZ = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * event.getPartialTicks().toDouble() - mc.getRenderManager().viewerPosZ
 
-                this.circle(posX, posY, posZ, mc.playerController.isInCreativeMode() ? 4.7D : 3.4D);
+                this.circle(posX, posY, posZ, if (mc.playerController.isInCreativeMode()) 4.7 else 3.4)
             }
         }
 
-        GL11.glDepthMask(true);
-        GL11.glDisable(2848);
-        GL11.glEnable(2929);
-        GL11.glDisable(3042);
-        GL11.glEnable(3553);
-        GL11.glPopMatrix();
-	}
-	
-    private void circle(double x, double y, double z, double rad) {
-    	
-    	AccentColor currentColor = Shindo.getInstance().getColorManager().getCurrentColor();
-    	
-        GL11.glPushMatrix();
-        Color color = ColorUtils.applyAlpha(currentColor.getInterpolateColor(), 120);
-        
-        GL11.glLineWidth(lineWidthSetting.getValueFloat());
-        ColorUtils.setColor(color.getRGB());
-        GL11.glBegin(1);
+        GL11.glDepthMask(true)
+        GL11.glDisable(2848)
+        GL11.glEnable(2929)
+        GL11.glDisable(3042)
+        GL11.glEnable(3553)
+        GL11.glPopMatrix()
+    }
 
-        for (int i = 0; i <= 90; ++i) {
-            ColorUtils.setColor(color.getRGB(), 0.4F);
-            GL11.glVertex3d(x + rad * Math.cos((double) i * 6.283185307179586D / 45.0D), y, z + rad * Math.sin((double) i * 6.283185307179586D / 45.0D));
+    private fun circle(x: Double, y: Double, z: Double, rad: Double) {
+        val currentColor: AccentColor = Shindo.Companion.getInstance().getColorManager().getCurrentColor()
+
+        GL11.glPushMatrix()
+        val color = ColorUtils.applyAlpha(currentColor.getInterpolateColor(), 120)
+
+        GL11.glLineWidth(lineWidthSetting.getValueFloat())
+        ColorUtils.setColor(color.getRGB())
+        GL11.glBegin(1)
+
+        for (i in 0..90) {
+            ColorUtils.setColor(color.getRGB(), 0.4f)
+            GL11.glVertex3d(x + rad * cos(i.toDouble() * 6.283185307179586 / 45.0), y, z + rad * sin(i.toDouble() * 6.283185307179586 / 45.0))
         }
 
-        GL11.glEnd();
-        GL11.glPopMatrix();
+        GL11.glEnd()
+        GL11.glPopMatrix()
     }
 }

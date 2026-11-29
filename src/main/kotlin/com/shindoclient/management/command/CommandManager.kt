@@ -1,45 +1,35 @@
-package com.shindoclient.management.command;
+package com.shindoclient.management.command
 
-import java.util.ArrayList;
+import com.shindoclient.Shindo
+import com.shindoclient.events.impl.EventSendChat
+import com.shindoclient.management.command.impl.ScreenshotCommand
+import com.shindoclient.management.command.impl.TranslateCommand
+import com.shindoclient.events.EventTarget
+import java.util.ArrayList
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.command.impl.ScreenshotCommand;
-import com.shindoclient.management.command.impl.TranslateCommand;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventSendChat;
+class CommandManager {
+    val commands: ArrayList<Command> = ArrayList<Command>()
 
-public class CommandManager {
+    init {
+        commands.add(ScreenshotCommand())
+        commands.add(TranslateCommand())
 
-	private ArrayList<Command> commands = new ArrayList<Command>();
-	
-	public CommandManager() {
-		
-		commands.add(new ScreenshotCommand());
-		commands.add(new TranslateCommand());
-		
-		Shindo.getInstance().getEventManager().register(this);
-	}
-	
-	@EventTarget
-	public void onSendChat(EventSendChat event) {
-		
-		if(event.getMessage().startsWith(".shindocmd")) {
-			
-			event.setCancelled(true);
-			
-			String[] args = event.getMessage().split(" ");
-			
-			if(args.length > 1) {
-				for(Command c : commands) {
-					if(args[1].equals(c.getPrefix())) {
-						c.onCommand(event.getMessage().replace(".shindocmd ", "").replace(args[1] + " ", ""));
-					}
-				}
-			}
-		}
-	}
+        Shindo.Companion.getInstance().getEventManager().register(this)
+    }
 
-	public ArrayList<Command> getCommands() {
-		return commands;
-	}
+    @EventTarget fun onSendChat(event: EventSendChat) {
+        if (event.getMessage().startsWith(".shindocmd")) {
+            event.setCancelled(true)
+
+            val args: Array<String?> = event.getMessage().split(" ".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+
+            if (args.size > 1) {
+                for (c in commands) {
+                    if (args[1] == c.getPrefix()) {
+                        c.onCommand(event.getMessage().replace(".shindocmd ", "").replace(args[1] + " ", ""))
+                    }
+                }
+            }
+        }
+    }
 }

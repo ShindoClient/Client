@@ -1,115 +1,107 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.Random;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import net.minecraft.util.Vec3
+import com.shindoclient.events.impl.EventUpdate
+import com.shindoclient.management.mods.impl.projectiletrail.ProjectileTrailType
+import net.minecraft.entity.projectile.EntityArrow
+import net.minecraft.entity.projectile.EntityFishHook
+import net.minecraft.entity.projectile.EntityThrowable
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import net.minecraft.entity.Entity
+import java.util.ArrayList
+import java.util.Random
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventUpdate;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.impl.projectiletrail.ProjectileTrailType;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.management.nanovg.font.Icons;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.EntityArrow;
-import net.minecraft.entity.projectile.EntityFishHook;
-import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraft.util.Vec3;
+class ProjectileTrailMod : Mod(Icons.STAR_LINE_HORIZONTAL_3_24, TranslateText.PROJECTILE_TRAIL, TranslateText.PROJECTILE_TRAIL_DESCRIPTION, ModCategory.PLAYER, "", false) {
+    private var type: ProjectileTrailType? = null
 
-public class ProjectileTrailMod extends Mod {
+    private val throwables = ArrayList<Any?>()
+    private var ticks = 0
 
-	private ProjectileTrailType type;
-	
-    private ArrayList<Object> throwables = new ArrayList<>();
-    private int ticks;
-    
-    private ComboSetting mode = new ComboSetting(TranslateText.TYPE, this, TranslateText.HEARTS, new ArrayList<Option>() {
-    	private static final long serialVersionUID = 1L; {
-    		for(ProjectileTrailType t : ProjectileTrailType.values()) {
-    			add(new Option(t.getNameTranslate()));
-    		}
-    	}
-    });
-    
-	public ProjectileTrailMod() {
-		super(Icons.STAR_LINE_HORIZONTAL_3_24, TranslateText.PROJECTILE_TRAIL, TranslateText.PROJECTILE_TRAIL_DESCRIPTION, ModCategory.PLAYER, "", false);
-	}
+    private val mode = ComboSetting(TranslateText.TYPE, this, TranslateText.HEARTS, object : ArrayList<Option?>() {
+        private val serialVersionUID = 1L
 
-	@EventTarget
-	public void onUpdate(EventUpdate event) {
-		
-		type = ProjectileTrailType.getTypeByKey(mode.getOption().getNameKey());
-		ticks = ticks >= 20 ? 0 : ticks + 2;
-        
-        updateThrowables();
-        Iterator<Entity> iterator = mc.theWorld.getLoadedEntityList().iterator();
-
-        while (iterator.hasNext()) {
-            Entity entity = (Entity) iterator.next();
-
-            if (entity != null && (isValidEntity(entity) || throwables.contains(entity)) && entity.getDistanceToEntity(mc.thePlayer) > 3.0F) {
-                spawnParticle(type, entity.getPositionVector());
+        init {
+            for (t in ProjectileTrailType.entries) {
+                add(Option(t.getNameTranslate()))
             }
         }
-	}
-	
-    public void spawnParticle(ProjectileTrailType trail, Vec3 vector) {
+    })
+
+    @EventTarget fun onUpdate(event: EventUpdate?) {
+        type = ProjectileTrailType.Companion.getTypeByKey(mode.getOption().getNameKey())
+        ticks = if (ticks >= 20) 0 else ticks + 2
+
+        updateThrowables()
+        val iterator = mc.theWorld.getLoadedEntityList().iterator()
+
+        while (iterator.hasNext()) {
+            val entity = iterator.next()
+
+            if (entity != null && (isValidEntity(entity) || throwables.contains(entity)) && entity.getDistanceToEntity(mc.thePlayer) > 3.0f) {
+                spawnParticle(type!!, entity.getPositionVector())
+            }
+        }
+    }
+
+    fun spawnParticle(trail: ProjectileTrailType, vector: Vec3) {
         if (trail != ProjectileTrailType.GREEN_STAR && trail != ProjectileTrailType.HEARTS || ticks % 4 == 0) {
             if (trail != ProjectileTrailType.MUSIC_NOTES || ticks % 2 == 0) {
-                float translate = trail.translate;
-                float velocity = trail.velocity;
+                val translate = trail.translate
+                val velocity = trail.velocity
 
-                for (int i = 0; i < trail.count; ++i) {
-                    Random random = new Random();
-                    float x = random.nextFloat() * translate * 2.0F - translate;
-                    float y = random.nextFloat() * translate * 2.0F - translate;
-                    float z = random.nextFloat() * translate * 2.0F - translate;
-                    float xVel = random.nextFloat() * velocity * 2.0F - velocity;
-                    float yVel = random.nextFloat() * velocity * 2.0F - velocity;
-                    float zVel = random.nextFloat() * velocity * 2.0F - velocity;
-                    double d0 = (double) x + vector.xCoord;
-                    double d1 = (double) y + vector.yCoord;
-                    double d2 = (double) z + vector.zCoord;
+                for (i in 0..<trail.count) {
+                    val random = Random()
+                    val x = random.nextFloat() * translate * 2.0f - translate
+                    val y = random.nextFloat() * translate * 2.0f - translate
+                    val z = random.nextFloat() * translate * 2.0f - translate
+                    val xVel = random.nextFloat() * velocity * 2.0f - velocity
+                    val yVel = random.nextFloat() * velocity * 2.0f - velocity
+                    val zVel = random.nextFloat() * velocity * 2.0f - velocity
+                    val d0 = x.toDouble() + vector.xCoord
+                    val d1 = y.toDouble() + vector.yCoord
+                    val d2 = z.toDouble() + vector.zCoord
 
-                    mc.theWorld.spawnParticle(trail.particle, true, d0, d1, d2, (double) xVel, (double) yVel, (double) zVel, new int[0]);
+                    mc.theWorld.spawnParticle(trail.particle, true, d0, d1, d2, xVel.toDouble(), yVel.toDouble(), zVel.toDouble(), *IntArray(0))
                 }
             }
         }
     }
-	
-    public boolean isValidEntity(Entity entity) {
+
+    fun isValidEntity(entity: Entity): Boolean {
         if (entity.posX == entity.prevPosX && entity.posY == entity.prevPosY && entity.posZ == entity.prevPosZ) {
-            return false;
+            return false
         } else {
-            if (entity instanceof EntityArrow) {
-                if (((EntityArrow) entity).shootingEntity != null && ((EntityArrow) entity).shootingEntity.equals(mc.thePlayer)) {
-                    return true;
+            if (entity is EntityArrow) {
+                if (entity.shootingEntity != null && entity.shootingEntity == mc.thePlayer) {
+                    return true
                 }
-            } else if (entity instanceof EntityFishHook) {
-                if (((EntityFishHook) entity).angler != null && ((EntityFishHook) entity).angler.equals(mc.thePlayer)) {
-                    return true;
+            } else if (entity is EntityFishHook) {
+                if (entity.angler != null && entity.angler == mc.thePlayer) {
+                    return true
                 }
-            } else if (entity instanceof EntityThrowable && entity.ticksExisted == 1 && entity.getDistanceSqToEntity(mc.thePlayer) <= 11.0D && !throwables.contains(entity)) {
-                throwables.add((EntityThrowable) entity);
-                return true;
+            } else if (entity is EntityThrowable && entity.ticksExisted == 1 && entity.getDistanceSqToEntity(mc.thePlayer) <= 11.0 && !throwables.contains(entity)) {
+                throwables.add(entity)
+                return true
             }
 
-            return false;
+            return false
         }
     }
-	
-    public void updateThrowables() {
 
-        Iterator<?> iterator = throwables.iterator();
+    fun updateThrowables() {
+        val iterator = throwables.iterator()
 
         while (iterator.hasNext()) {
-            EntityThrowable throwable = (EntityThrowable) iterator.next();
+            val throwable = iterator.next() as EntityThrowable?
 
             if (throwable == null || throwable.isDead) {
-                iterator.remove();
+                iterator.remove()
             }
         }
     }

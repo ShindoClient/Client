@@ -1,210 +1,187 @@
-package com.shindoclient.gui.modmenu.category.impl;
+package com.shindoclient.gui.modmenu.category.impl
 
-import java.awt.Color;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.utils.ColorUtils
+import com.shindoclient.gui.modmenu.GuiModMenu
+import com.shindoclient.utils.SearchUtils
+import com.shindoclient.management.cape.CapeCategory
+import com.shindoclient.management.cape.impl.NormalCape
+import com.shindoclient.management.cape.impl.CustomCape
+import com.shindoclient.management.cape.impl.Cape
+import com.shindoclient.gui.modmenu.category.Category
+import com.shindoclient.management.color.palette.ColorType
+import org.lwjgl.input.Keyboard
+import java.awt.Color
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.modmenu.GuiModMenu;
-import com.shindoclient.gui.modmenu.category.Category;
-import com.shindoclient.management.cape.CapeCategory;
-import com.shindoclient.management.cape.CapeManager;
-import com.shindoclient.management.cape.impl.Cape;
-import com.shindoclient.management.cape.impl.CustomCape;
-import com.shindoclient.management.cape.impl.NormalCape;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.management.color.ColorManager;
-import com.shindoclient.management.color.palette.ColorPalette;
-import com.shindoclient.management.color.palette.ColorType;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
-import com.shindoclient.utils.ColorUtils;
-import com.shindoclient.utils.SearchUtils;
-import com.shindoclient.utils.mouse.MouseUtils;
-import org.lwjgl.input.Keyboard;
+class CosmeticsCategory(parent: GuiModMenu) : Category(parent, TranslateText.COSMETICS, LegacyIcon.SHOPPING, true, true) {
+    private var currentCategory: CapeCategory? = null
+    var noColour: Color = Color(0, 0, 0, 0)
 
-public class CosmeticsCategory extends Category {
+    override fun initGui() {
+        currentCategory = CapeCategory.ALL
+    }
 
-	private CapeCategory currentCategory;
-	Color noColour = new Color(0, 0, 0, 0);
+    override fun initCategory() {
+        scroll.resetAll()
+    }
 
-	public CosmeticsCategory(GuiModMenu parent) {
-		super(parent, TranslateText.COSMETICS, LegacyIcon.SHOPPING, true, true);
-	}
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val colorManager = instance.getColorManager()
+        val accentColor = colorManager.getCurrentColor()
+        val palette = colorManager.getPalette()
+        val capeManager = instance.getCapeManager()
+        val defaultColor = palette.getBackgroundColor(ColorType.DARK)
 
-	@Override
-	public void initGui() {
-		currentCategory = CapeCategory.ALL;
-	}
+        var offsetX = 0
+        var capeCount = 0
+        var offsetY = 13f
+        var index = 1
+        var prevIndex = 1
 
-	@Override
-	public void initCategory() {
-		scroll.resetAll();
-	}
+        nvg.save()
+        nvg.translate(0f, scroll.getValue())
 
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        for (c in CapeCategory.entries) {
+            val textWidth = nvg.getTextWidth(c.getName(), 9f, Fonts.MEDIUM)
+            val isCurrentCategory = c == currentCategory
 
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		ColorManager colorManager = instance.getColorManager();
-		AccentColor accentColor = colorManager.getCurrentColor();
-		ColorPalette palette = colorManager.getPalette();
-		CapeManager capeManager = instance.getCapeManager();
-		Color defaultColor = palette.getBackgroundColor(ColorType.DARK);
+            c.getBackgroundAnimation().setAnimation(if (isCurrentCategory) 1.0f else 0.0f, 16.0)
 
-		int offsetX = 0;
-		int capeCount = 0;
-		float offsetY = 13;
-		int index = 1;
-		int prevIndex = 1;
+            val color1 = ColorUtils.applyAlpha(accentColor.getColor1(), (c.getBackgroundAnimation().getValue() * 255).toInt())
+            val color2 = ColorUtils.applyAlpha(accentColor.getColor2(), (c.getBackgroundAnimation().getValue() * 255).toInt())
+            val textColor = c.getTextColorAnimation().getColor(if (isCurrentCategory) Color.WHITE else palette.getFontColor(ColorType.DARK), 20)
 
-		nvg.save();
-		nvg.translate(0, scroll.getValue());
+            nvg.drawRoundedRect((this.getX() + 15 + offsetX).toFloat(), this.getY() + offsetY - 3, textWidth + 20, 16f, 6f, defaultColor)
+            nvg.drawGradientRoundedRect((this.getX() + 15 + offsetX).toFloat(), this.getY() + offsetY - 3, textWidth + 20, 16f, 6f, color1, color2)
 
-		for (CapeCategory c : CapeCategory.values()) {
+            nvg.drawText(c.getName(), this.getX() + 15 + offsetX + ((textWidth + 20) - textWidth) / 2, this.getY() + offsetY + 1.5f, textColor, 9f, Fonts.MEDIUM)
 
-			float textWidth = nvg.getTextWidth(c.getName(), 9, Fonts.MEDIUM);
-			boolean isCurrentCategory = c.equals(currentCategory);
+            offsetX += (textWidth + 28).toInt()
+        }
 
-			c.getBackgroundAnimation().setAnimation(isCurrentCategory ? 1.0F : 0.0F, 16);
+        offsetX = 0
+        offsetY = offsetY + 23
+        capeCount = 0
 
-			Color color1 = ColorUtils.applyAlpha(accentColor.getColor1(), (int) (c.getBackgroundAnimation().getValue() * 255));
-			Color color2 = ColorUtils.applyAlpha(accentColor.getColor2(), (int) (c.getBackgroundAnimation().getValue() * 255));
-			Color textColor = c.getTextColorAnimation().getColor(isCurrentCategory ? Color.WHITE : palette.getFontColor(ColorType.DARK), 20);
+        for (cape in capeManager.getCapes()) {
+            if (filterCape(cape)) {
+                continue
+            }
 
-			nvg.drawRoundedRect(this.getX() + 15 + offsetX, this.getY() + offsetY - 3, textWidth + 20, 16, 6, defaultColor);
-			nvg.drawGradientRoundedRect(this.getX() + 15 + offsetX, this.getY() + offsetY - 3, textWidth + 20, 16, 6, color1, color2);
+            cape.getAnimation().setAnimation(if (cape == capeManager.getCurrentCape()) 1.0f else 0.0f, 16.0)
+            nvg.drawGradientRoundedRect((this.getX() + 15 + offsetX - 2).toFloat(), this.getY() + offsetY - 2, (88 + 4).toFloat(), (135 + 4).toFloat(), 8.5f, ColorUtils.applyAlpha(accentColor.getColor1(), (cape.getAnimation()
+                .getValue() * 255).toInt()), ColorUtils.applyAlpha(accentColor.getColor2(), (cape.getAnimation().getValue() * 255).toInt()))
+            nvg.drawRoundedRect((this.getX() + 15 + offsetX).toFloat(), this.getY() + offsetY, 88f, 135f, 8f, palette.getBackgroundColor(ColorType.DARK))
 
-			nvg.drawText(c.getName(), this.getX() + 15 + offsetX + ((textWidth + 20) - textWidth) / 2, this.getY() + offsetY + 1.5F, textColor, 9, Fonts.MEDIUM);
+            if (cape is NormalCape) {
+                val c = cape
 
-			offsetX += (int) (textWidth + 28);
-		}
+                if (c.getSample() != null) {
+                    nvg.drawRoundedImage(c.getSample(), (this.getX() + 24 + offsetX).toFloat(), this.getY() + offsetY + 9, 70f, 105f, 8f)
+                }
+            } else if (cape is CustomCape) {
+                val c = cape
 
-		offsetX = 0;
-		offsetY = offsetY + 23;
-		capeCount = 0;
+                if (c.getSample() != null) {
+                    nvg.drawRoundedImage(c.getSample(), (this.getX() + 24 + offsetX).toFloat(), this.getY() + offsetY + 9, 70f, 105f, 8f)
+                }
+            }
+            val cColour = palette.getFontColor(ColorType.DARK)
+            nvg.drawCenteredText(cape.getName(), (this.getX() + 15 + offsetX + (88 / 2)).toFloat(), this.getY() + offsetY + 120.5f + 5, cColour, 10f, Fonts.MEDIUM)
 
-		for (Cape cape : capeManager.getCapes()) {
+            offsetX += 100
 
-			if (filterCape(cape)) {
-				continue;
-			}
+            if (index % 4 == 0) {
+                offsetX = 0
+                offsetY += 147f
+                prevIndex++
+            }
 
-			cape.getAnimation().setAnimation(cape.equals(capeManager.getCurrentCape()) ? 1.0F : 0.0F, 16);
-			nvg.drawGradientRoundedRect(this.getX() + 15 + offsetX - 2, this.getY() + offsetY - 2, 88 + 4, 135 + 4, 8.5F, ColorUtils.applyAlpha(accentColor.getColor1(), (int) (cape.getAnimation().getValue() * 255)), ColorUtils.applyAlpha(accentColor.getColor2(), (int) (cape.getAnimation().getValue() * 255)));
-			nvg.drawRoundedRect(this.getX() + 15 + offsetX, this.getY() + offsetY, 88, 135, 8, palette.getBackgroundColor(ColorType.DARK));
+            index++
+            capeCount++
+        }
 
-			if (cape instanceof NormalCape) {
+        scroll.setMaxScroll(if (prevIndex == 1) 0f else offsetY - (147 / 1.48f))
 
-				NormalCape c = ((NormalCape) cape);
+        nvg.restore()
+        if (currentCategory == CapeCategory.CUSTOM) {
+            if (capeCount == 0) {
+                nvg.drawCenteredText("You have no custom capes.", (getX() + (getWidth() / 2)).toFloat(), (getY() + (getHeight() / 2) - 14 + 6).toFloat(), palette.getFontColor(ColorType.DARK), 12f, Fonts.SEMIBOLD)
+                nvg.drawCenteredText("You can click the folder button at the top to open the folder!", (getX() + (getWidth() / 2)).toFloat(), getY() + (getHeight() / 2) + 4.5f, palette.getFontColor(ColorType.DARK), 9f, Fonts.MEDIUM)
+                nvg.drawCenteredText("(Glide only supports capes that are PNG using Minecraft layout. You may need to restart Glide!)", (getX() + (getWidth() / 2)).toFloat(), getY() + (getHeight() / 2) + 12 + 3.5f, palette.getFontColor(ColorType.NORMAL), 7f, Fonts.REGULAR)
+            }
+            // you may need to reload the game
+        }
 
-				if (c.getSample() != null) {
-					nvg.drawRoundedImage(c.getSample(), this.getX() + 24 + offsetX, this.getY() + offsetY + 9, 70, 105, 8);
-				}
-			} else if (cape instanceof CustomCape) {
+        nvg.drawVerticalGradientRect((getX() + 15).toFloat(), this.getY()
+            .toFloat(), (getWidth() - 30).toFloat(), 12f, palette.getBackgroundColor(ColorType.NORMAL), noColour) //top
+        nvg.drawVerticalGradientRect((getX() + 15).toFloat(), (this.getY() + this.getHeight() - 12).toFloat(), (getWidth() - 30).toFloat(), 12f, noColour, palette.getBackgroundColor(ColorType.NORMAL)) // bottom
+    }
 
-				CustomCape c = ((CustomCape) cape);
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        if (!MouseUtils.isInside(mouseX, mouseY, getX().toDouble(), getY().toDouble(), getWidth().toDouble(), getHeight().toDouble())) return
 
-				if (c.getSample() != null) {
-					nvg.drawRoundedImage(c.getSample(), this.getX() + 24 + offsetX, this.getY() + offsetY + 9, 70, 105, 8);
-				}
-			}
-			Color cColour = palette.getFontColor(ColorType.DARK);
-			nvg.drawCenteredText(cape.getName(), this.getX() + 15 + offsetX + (88 / 2), this.getY() + offsetY + 120.5F+5, cColour, 10, Fonts.MEDIUM);
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
 
-			offsetX += 100;
+        var offsetX = 0
+        var offsetY = 13 + scroll.getValue()
+        val capeManager = instance.getCapeManager()
+        var index = 1
 
-			if (index % 4 == 0) {
-				offsetX = 0;
-				offsetY += 147;
-				prevIndex++;
-			}
+        for (c in CapeCategory.entries) {
+            val textWidth = nvg.getTextWidth(c.getName(), 9f, Fonts.MEDIUM)
 
-			index++;
-			capeCount++;
-		}
+            if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + 15 + offsetX).toDouble(), (this.getY() + offsetY - 3).toDouble(), (textWidth + 20).toDouble(), 16.0) && mouseButton == 0) {
+                currentCategory = c
+            }
 
-		scroll.setMaxScroll(prevIndex == 1 ? 0 : offsetY - (147 / 1.48F));
+            offsetX = (offsetX + (textWidth + 28)).toInt()
+        }
 
-		nvg.restore();
-		if(currentCategory.equals(CapeCategory.CUSTOM)){
-			if (capeCount == 0){
-				nvg.drawCenteredText("You have no custom capes.", getX()+(getWidth()/2), getY() + (getHeight()/2) - 14+6, palette.getFontColor(ColorType.DARK), 12, Fonts.SEMIBOLD);
-				nvg.drawCenteredText("You can click the folder button at the top to open the folder!", getX()+(getWidth()/2), getY() + (getHeight()/2)+4.5f, palette.getFontColor(ColorType.DARK), 9, Fonts.MEDIUM);
-				nvg.drawCenteredText("(Glide only supports capes that are PNG using Minecraft layout. You may need to restart Glide!)", getX()+(getWidth()/2), getY() + (getHeight()/2) + 12+3.5f, palette.getFontColor(ColorType.NORMAL), 7, Fonts.REGULAR);
-			}
-			// you may need to reload the game
-		}
+        offsetX = 0
+        offsetY = offsetY + 23
 
-		nvg.drawVerticalGradientRect(getX() + 15,  this.getY(), getWidth() - 30, 12,  palette.getBackgroundColor(ColorType.NORMAL), noColour); //top
-		nvg.drawVerticalGradientRect(getX() + 15,  this.getY()+ this.getHeight() - 12, getWidth() - 30, 12, noColour, palette.getBackgroundColor(ColorType.NORMAL)); // bottom
-	}
+        for (cape in capeManager.getCapes()) {
+            if (filterCape(cape)) {
+                continue
+            }
 
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+            if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + 15 + offsetX).toDouble(), (this.getY() + offsetY).toDouble(), 88.0, 135.0) && mouseButton == 0) {
+                capeManager.setCurrentCape(cape)
+            }
 
-		if(!MouseUtils.isInside(mouseX, mouseY, getX(), getY(), getWidth(), getHeight())) return;
+            offsetX += 100
 
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
+            if (index % 4 == 0) {
+                offsetX = 0
+                offsetY += 147f
+            }
 
-		int offsetX = 0;
-		float offsetY = 13 + scroll.getValue();
-		CapeManager capeManager = instance.getCapeManager();
-		int index = 1;
+            index++
+        }
+    }
 
-		for (CapeCategory c : CapeCategory.values()) {
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
+        scroll.onKey(keyCode)
+        if (keyCode != 0xD0 && keyCode != 0xC8 && keyCode != Keyboard.KEY_ESCAPE) this.getSearchBox().setFocused(true)
+    }
 
-			float textWidth = nvg.getTextWidth(c.getName(), 9, Fonts.MEDIUM);
+    private fun filterCape(cape: Cape): Boolean {
+        if (currentCategory != CapeCategory.ALL && currentCategory != cape.getCategory()) {
+            return true
+        }
 
-			if (MouseUtils.isInside(mouseX, mouseY, this.getX() + 15 + offsetX, this.getY() + offsetY - 3, textWidth + 20, 16) && mouseButton == 0) {
-				currentCategory = c;
-			}
+        if (!this.getSearchBox().getText().isEmpty() && !SearchUtils.isSimillar(cape.getName(), this.getSearchBox().getText())) {
+            return true
+        }
 
-			offsetX += textWidth + 28;
-		}
-
-		offsetX = 0;
-		offsetY = offsetY + 23;
-
-		for (Cape cape : capeManager.getCapes()) {
-
-			if (filterCape(cape)) {
-				continue;
-			}
-
-			if (MouseUtils.isInside(mouseX, mouseY, this.getX() + 15 + offsetX, this.getY() + offsetY, 88, 135) && mouseButton == 0) {
-				capeManager.setCurrentCape(cape);
-			}
-
-			offsetX += 100;
-
-			if (index % 4 == 0) {
-				offsetX = 0;
-				offsetY += 147;
-			}
-
-			index++;
-		}
-	}
-
-	@Override
-	public void keyTyped(char typedChar, int keyCode) {
-		scroll.onKey(keyCode);
-		if(keyCode != 0xD0 && keyCode != 0xC8 && keyCode != Keyboard.KEY_ESCAPE)  this.getSearchBox().setFocused(true);
-	}
-
-	private boolean filterCape(Cape cape) {
-		
-		if(!currentCategory.equals(CapeCategory.ALL) && !currentCategory.equals(cape.getCategory())) {
-			return true;
-		}
-		
-		if(!this.getSearchBox().getText().isEmpty() && !SearchUtils.isSimillar(cape.getName(), this.getSearchBox().getText())) {
-			return true;
-		}
-		
-		return false;
-	}
+        return false
+    }
 }

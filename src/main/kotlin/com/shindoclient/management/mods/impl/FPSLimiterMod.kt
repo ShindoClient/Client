@@ -1,44 +1,23 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
 
-public class FPSLimiterMod extends Mod {
+class FPSLimiterMod : Mod(Icons.LOCK_MULTIPLE_24, TranslateText.FPS_LIMITER, TranslateText.FPS_LIMITER_DESCRIPTION, ModCategory.OTHER, "", false) {
+    @JvmField val limitMaxFpsSetting: BooleanSetting = BooleanSetting(TranslateText.LIMIT_MAX_FPS, this, true)
+    @JvmField val maxFpsSetting: NumberSetting = NumberSetting(TranslateText.MAX_FPS, this, 480.0, 240.0, 1440.0, true)
+    @JvmField val limitGuiFps: BooleanSetting = BooleanSetting(TranslateText.LIMIT_GUI_FPS, this, true)
+    @JvmField val guiFpsSetting: NumberSetting = NumberSetting(TranslateText.GUI_FPS, this, 30.0, 1.0, 240.0, true)
 
-	private static FPSLimiterMod instance;
-	
-	private BooleanSetting limitMaxFpsSetting = new BooleanSetting(TranslateText.LIMIT_MAX_FPS, this, true);
-	private NumberSetting maxFpsSetting = new NumberSetting(TranslateText.MAX_FPS, this, 480, 240, 1440, true);
-	private BooleanSetting limitGuiFps = new BooleanSetting(TranslateText.LIMIT_GUI_FPS, this, true);
-	private NumberSetting guiFpsSetting = new NumberSetting(TranslateText.GUI_FPS, this, 30, 1, 240, true);
-	
-	public FPSLimiterMod() {
-		super(Icons.LOCK_MULTIPLE_24, TranslateText.FPS_LIMITER, TranslateText.FPS_LIMITER_DESCRIPTION, ModCategory.OTHER, "", false);
-		
-		instance = this;
-	}
+    init {
+        instance = this
+    }
 
-	public static FPSLimiterMod getInstance() {
-		return instance;
-	}
-
-	public NumberSetting getMaxFpsSetting() {
-		return maxFpsSetting;
-	}
-
-	public BooleanSetting getLimitGuiFps() {
-		return limitGuiFps;
-	}
-
-	public NumberSetting getGuiFpsSetting() {
-		return guiFpsSetting;
-	}
-
-	public BooleanSetting getLimitMaxFpsSetting() {
-		return limitMaxFpsSetting;
-	}
+    companion object {
+        @JvmField val instance: FPSLimiterMod?
+    }
 }

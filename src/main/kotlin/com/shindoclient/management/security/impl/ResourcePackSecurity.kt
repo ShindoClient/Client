@@ -1,53 +1,53 @@
-package com.shindoclient.management.security.impl;
+package com.shindoclient.management.security.impl
 
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
+import com.shindoclient.events.impl.EventReceivePacket
+import com.shindoclient.management.security.SecurityFeature
+import net.minecraft.network.play.server.S48PacketResourcePackSend
+import com.shindoclient.events.EventTarget
+import java.lang.Exception
+import java.net.URI
+import java.net.URISyntaxException
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
+import java.util.Locale
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventReceivePacket;
-import com.shindoclient.management.security.SecurityFeature;
-import net.minecraft.network.play.server.S48PacketResourcePackSend;
+class ResourcePackSecurity : SecurityFeature() {
+    @EventTarget fun onReceivePacket(event: EventReceivePacket) {
+        if (event.getPacket() is S48PacketResourcePackSend) {
+            val pack = (event.getPacket() as S48PacketResourcePackSend)
 
-public class ResourcePackSecurity extends SecurityFeature {
+            val url = pack.getURL()
+            val hash = pack.getHash()
 
-	@EventTarget
-	public void onReceivePacket(EventReceivePacket event) {
-        if (event.getPacket() instanceof S48PacketResourcePackSend) {
-            S48PacketResourcePackSend pack = ((S48PacketResourcePackSend) event.getPacket());
-
-            String url = pack.getURL();
-            String hash = pack.getHash();
-
-            if (url.toLowerCase().startsWith("level://")) {
-                if(check(url, hash)) {
-                	event.setCancelled(true);
+            if (url.lowercase(Locale.getDefault()).startsWith("level://")) {
+                if (check(url, hash)) {
+                    event.setCancelled(true)
                 }
             }
         }
-	}
-	
-    private boolean check(String url, String hash) {
+    }
+
+    private fun check(url: String, hash: String?): Boolean {
+        var url = url
         try {
-            URI uri = new URI(url);
+            val uri = URI(url)
 
-            String scheme = uri.getScheme();
-            boolean isLevelProtocol = "level".equals(scheme);
+            val scheme = uri.getScheme()
+            val isLevelProtocol = "level" == scheme
 
-            if (!("http".equals(scheme) || "https".equals(scheme) || isLevelProtocol)) {
-                throw new URISyntaxException(url, "Wrong protocol");
+            if (!("http" == scheme || "https" == scheme || isLevelProtocol)) {
+                throw URISyntaxException(url, "Wrong protocol")
             }
 
-            url = URLDecoder.decode(url.substring("level://".length()), StandardCharsets.UTF_8.toString());
+            url = URLDecoder.decode(url.substring("level://".length), StandardCharsets.UTF_8.toString())
 
             if (isLevelProtocol && (url.contains("..") || !url.endsWith("/resources.zip"))) {
-                throw new URISyntaxException(url, "Invalid levelstorage resource pack path");
+                throw URISyntaxException(url, "Invalid levelstorage resource pack path")
             }
 
-            return false;
-        } catch (Exception e) {
-            return true;
+            return false
+        } catch (e: Exception) {
+            return true
         }
     }
 }

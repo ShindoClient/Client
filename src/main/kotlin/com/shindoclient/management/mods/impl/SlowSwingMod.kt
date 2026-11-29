@@ -1,28 +1,19 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
 
-public class SlowSwingMod extends Mod {
+class SlowSwingMod : Mod(Icons.ANIMAL_TURTLE_24, TranslateText.SLOW_SWING, TranslateText.SLOW_SWING_DESCRIPTION, ModCategory.PLAYER, "", false) {
+    @JvmField val delaySetting: NumberSetting = NumberSetting(TranslateText.DELAY, this, 14.0, 2.0, 20.0, true)
 
-	private static SlowSwingMod instance;
-	
-	private NumberSetting delaySetting = new NumberSetting(TranslateText.DELAY, this, 14, 2, 20, true);
-	
-	public SlowSwingMod() {
-		super(Icons.ANIMAL_TURTLE_24, TranslateText.SLOW_SWING, TranslateText.SLOW_SWING_DESCRIPTION, ModCategory.PLAYER, "", false);
-		
-		instance = this;
-	}
+    init {
+        instance = this
+    }
 
-	public static SlowSwingMod getInstance() {
-		return instance;
-	}
-
-	public NumberSetting getDelaySetting() {
-		return delaySetting;
-	}
+    companion object {
+        @JvmField val instance: SlowSwingMod?
+    }
 }

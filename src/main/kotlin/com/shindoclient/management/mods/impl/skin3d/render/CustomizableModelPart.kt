@@ -1,51 +1,42 @@
-package com.shindoclient.management.mods.impl.skin3d.render;
+package com.shindoclient.management.mods.impl.skin3d.render
 
-import java.util.List;
+import net.minecraft.client.renderer.Tessellator
+import net.minecraft.client.renderer.GlStateManager
+import net.minecraft.client.model.ModelBox
 
-import net.minecraft.client.model.ModelBox;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
+class CustomizableModelPart(private val cubes: MutableList<CustomizableCube>) {
+    @JvmField var x: Float = 0f
+    var y: Float = 0f
+    var z: Float = 0f
+    var visible: Boolean = true
 
-public class CustomizableModelPart {
-
-    public float x;
-    public float y;
-    public float z;
-    public boolean visible = true;
-    private final List<CustomizableCube> cubes;
-
-    public CustomizableModelPart(List<CustomizableCube> list) {
-        this.cubes = list;
+    fun copyFrom(modelPart: ModelBox) {
+        this.x = modelPart.posX1
+        this.y = modelPart.posY1
+        this.z = modelPart.posZ1
     }
 
-    public void copyFrom(ModelBox modelPart) {
-        this.x = modelPart.posX1;
-        this.y = modelPart.posY1;
-        this.z = modelPart.posZ1;
+    fun setPos(f: Float, g: Float, h: Float) {
+        this.x = f
+        this.y = g
+        this.z = h
     }
 
-    public void setPos(float f, float g, float h) {
-        this.x = f;
-        this.y = g;
-        this.z = h;
+    fun render(redTint: Boolean) {
+        if (!this.visible) return
+        GlStateManager.pushMatrix()
+        translateAndRotate()
+        compile(redTint)
+        GlStateManager.popMatrix()
     }
 
-    public void render(boolean redTint) {
-        if (!this.visible)
-            return;
-        GlStateManager.pushMatrix();
-        translateAndRotate();
-        compile(redTint);
-        GlStateManager.popMatrix();
+    fun translateAndRotate() {
+        GlStateManager.translate((this.x / 16.0f), (this.y / 16.0f), (this.z / 16.0f))
     }
 
-    public void translateAndRotate() {
-        GlStateManager.translate((this.x / 16.0F), (this.y / 16.0F), (this.z / 16.0F));
-    }
-
-    private void compile(boolean redTint) {
-        for (CustomizableCube cube : this.cubes) {
-            cube.render(Tessellator.getInstance().getWorldRenderer(), redTint);
+    private fun compile(redTint: Boolean) {
+        for (cube in this.cubes) {
+            cube.render(Tessellator.getInstance().getWorldRenderer(), redTint)
         }
     }
 }

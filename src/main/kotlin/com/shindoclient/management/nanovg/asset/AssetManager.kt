@@ -1,197 +1,177 @@
-package com.shindoclient.management.nanovg.asset;
+package com.shindoclient.management.nanovg.asset
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.ByteBuffer;
-import java.util.HashMap;
+import net.minecraft.client.Minecraft
+import org.lwjgl.nanovg.NanoVG
+import com.shindoclient.logger.ShindoLogger
+import org.lwjgl.nanovg.NanoVGGL2
+import org.lwjgl.stb.STBImage
+import org.lwjgl.nanovg.NanoSVG
+import com.shindoclient.utils.IOUtils
+import net.minecraft.util.ResourceLocation
+import org.lwjgl.system.MemoryUtil
+import java.io.BufferedReader
+import java.io.File
+import java.io.InputStreamReader
+import java.lang.Exception
+import java.lang.StringBuilder
+import java.util.HashMap
+import kotlin.math.max
 
-import org.lwjgl.nanovg.NSVGImage;
-import org.lwjgl.nanovg.NanoSVG;
-import org.lwjgl.nanovg.NanoVG;
-import org.lwjgl.nanovg.NanoVGGL2;
-import org.lwjgl.stb.STBImage;
-import org.lwjgl.system.MemoryUtil;
+class AssetManager {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-import com.shindoclient.logger.GlideLogger;
-import com.shindoclient.utils.IOUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.util.ResourceLocation;
+    private val imageCache = HashMap<String?, NVGAsset?>()
+    private val glTextureCache = HashMap<Int?, Int?>()
+    private val svgCache = HashMap<String?, NVGAsset?>()
 
-public class AssetManager {
+    @JvmOverloads fun loadImage(nvg: Long, texture: Int, width: Float, height: Float, flags: Int = 0): Boolean {
+        if (!glTextureCache.containsKey(texture)) {
+            glTextureCache.put(texture, NanoVGGL2.nvglCreateImageFromHandle(nvg, texture, width.toInt(), -height.toInt(), flags))
 
-	private Minecraft mc = Minecraft.getMinecraft();
+            return true
+        }
 
-	private HashMap<String, NVGAsset> imageCache = new HashMap<String, NVGAsset>();
-	private HashMap<Integer, Integer> glTextureCache = new HashMap<Integer, Integer>();
-	private HashMap<String, NVGAsset> svgCache = new HashMap<String, NVGAsset>();
+        return true
+    }
 
-	public boolean loadImage(long nvg, int texture, float width, float height) {
-		return loadImage(nvg, texture, width, height, 0);
-	}
+    fun loadImage(nvg: Long, location: ResourceLocation): Boolean {
+        if (!imageCache.containsKey(location.getResourcePath())) {
+            val width = intArrayOf(0)
+            val height = intArrayOf(0)
+            val channels = intArrayOf(0)
 
-	public boolean loadImage(long nvg, int texture, float width, float height, int flags) {
-		if(!glTextureCache.containsKey(texture)) {
+            val image = IOUtils.resourceToByteBuffer(location)
 
-			glTextureCache.put(texture, NanoVGGL2.nvglCreateImageFromHandle(nvg, texture, (int) width, - (int) height, flags));
+            if (image == null) {
+                return false
+            }
 
-			return true;
-		}
+            val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4)
 
-		return true;
-	}
+            if (buffer == null) {
+                return false
+            }
 
-	public boolean loadImage(long nvg, ResourceLocation location) {
+            imageCache.put(location.getResourcePath(), NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0]))
 
-		if(!imageCache.containsKey(location.getResourcePath())) {
+            return true
+        }
 
-			int[] width = {0};
-			int[] height = {0};
-			int[] channels = {0};
+        return true
+    }
 
-			ByteBuffer image = IOUtils.resourceToByteBuffer(location);
+    fun loadImage(nvg: Long, file: File): Boolean {
+        if (!imageCache.containsKey(file.getName())) {
+            val width = intArrayOf(0)
+            val height = intArrayOf(0)
+            val channels = intArrayOf(0)
 
-			if(image == null) {
-				return false;
-			}
+            val image = IOUtils.resourceToByteBuffer(file)
 
-			ByteBuffer buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4);
+            if (image == null) {
+                return false
+            }
 
-			if(buffer == null) {
-				return false;
-			}
+            val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4)
 
-			imageCache.put(location.getResourcePath(), new NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX | NanoVG.NVG_IMAGE_REPEATY | NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0]));
+            if (buffer == null) {
+                return false
+            }
 
-			return true;
-		}
+            imageCache.put(file.getName(), NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0]))
 
-		return true;
-	}
+            return true
+        }
 
-	public boolean loadImage(long nvg, File file) {
+        return true
+    }
 
-		if(!imageCache.containsKey(file.getName())) {
+    fun loadSvg(nvg: Long, location: ResourceLocation, width: Float, height: Float): Boolean {
+        val name = location.getResourcePath() + "-" + width + "-" + height
 
-			int[] width = {0};
-			int[] height = {0};
-			int[] channels = {0};
+        if (!svgCache.containsKey(name)) {
+            try {
+                val inputStream = mc.getResourceManager().getResource(location).getInputStream()
 
-			ByteBuffer image = IOUtils.resourceToByteBuffer(file);
+                if (inputStream == null) {
+                    return false
+                }
 
-			if(image == null) {
-				return false;
-			}
+                val resultStringBuilder = StringBuilder()
 
-			ByteBuffer buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4);
+                BufferedReader(InputStreamReader(inputStream)).use { br ->
+                    var line: String?
+                    while ((br.readLine().also { line = it }) != null) {
+                        resultStringBuilder.append(line)
+                    }
+                }
+                val s: CharSequence = resultStringBuilder.toString()
+                val svg = NanoSVG.nsvgParse(s, "px", 96f)
 
-			if(buffer == null) {
-				return false;
-			}
+                if (svg == null) {
+                    return false
+                }
 
-			imageCache.put(file.getName(), new NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX | NanoVG.NVG_IMAGE_REPEATY | NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0]));
+                val rasterizer = NanoSVG.nsvgCreateRasterizer()
 
-			return true;
-		}
+                var w = svg.width().toInt()
+                var h = svg.height().toInt()
 
-		return true;
-	}
+                val scale = max(width / w, height / h)
+                w = (w * scale).toInt()
+                h = (h * scale).toInt()
 
-	public boolean loadSvg(long nvg, ResourceLocation location, float width, float height) {
+                val image = MemoryUtil.memAlloc(w * h * 4)
+                NanoSVG.nsvgRasterize(rasterizer, svg, 0f, 0f, scale, image, w, h, w * 4)
 
-		String name = location.getResourcePath() + "-" + width + "-" + height;
+                NanoSVG.nsvgDeleteRasterizer(rasterizer)
+                NanoSVG.nsvgDelete(svg)
 
-		if(!svgCache.containsKey(name)) {
+                svgCache.put(name, NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, w, h, NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, image), w, h))
 
-			try {
+                return true
+            } catch (e: Exception) {
+                ShindoLogger.error("Failed to load svg", e)
 
-				InputStream inputStream = mc.getResourceManager().getResource(location).getInputStream();
+                return false
+            }
+        }
 
-				if (inputStream == null) {
-					return false;
-				}
+        return true
+    }
 
-				StringBuilder resultStringBuilder = new StringBuilder();
+    fun getImage(location: ResourceLocation): Int {
+        return imageCache.get(location.getResourcePath())!!.getImage()
+    }
 
-				try (BufferedReader br = new BufferedReader(new InputStreamReader(inputStream))) {
-					String line;
-					while ((line = br.readLine()) != null) {
-						resultStringBuilder.append(line);
-					}
-				}
+    fun getImage(file: File): Int {
+        return imageCache.get(file.getName())!!.getImage()
+    }
 
-				CharSequence s = resultStringBuilder.toString();
-				NSVGImage svg = NanoSVG.nsvgParse(s, "px", 96f);
+    fun getImage(texture: Int): Int {
+        return glTextureCache.get(texture)!!
+    }
 
-				if (svg == null) {
-					return false;
-				}
+    fun removeImage(nvg: Long, location: ResourceLocation) {
+        NanoVG.nvgDeleteImage(nvg, imageCache.get(location.getResourcePath())!!.getImage())
+        imageCache.remove(location.getResourcePath())
+    }
 
-				long rasterizer = NanoSVG.nsvgCreateRasterizer();
+    fun removeImage(nvg: Long, file: File) {
+        NanoVG.nvgDeleteImage(nvg, imageCache.get(file.getName())!!.getImage())
+        imageCache.remove(file.getName())
+    }
 
-				int w = (int) svg.width();
-				int h = (int) svg.height();
+    fun getSvg(location: ResourceLocation, width: Float, height: Float): Int {
+        val name = location.getResourcePath() + "-" + width + "-" + height
 
-				float scale = Math.max(width / w, height / h);
-				w = (int) (w * scale);
-				h = (int) (h * scale);
+        return svgCache.get(name)!!.getImage()
+    }
 
-				ByteBuffer image = MemoryUtil.memAlloc(w * h * 4);
-				NanoSVG.nsvgRasterize(rasterizer, svg, 0, 0, scale, image, w, h, w * 4);
+    fun removeSvg(nvg: Long, path: String?, width: Float, height: Float) {
+        val name = path + "-" + width + "-" + height
 
-				NanoSVG.nsvgDeleteRasterizer(rasterizer);
-				NanoSVG.nsvgDelete(svg);
-
-				svgCache.put(name, new NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, w, h, NanoVG.NVG_IMAGE_REPEATX | NanoVG.NVG_IMAGE_REPEATY | NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, image), w, h));
-
-				return true;
-
-			} catch (Exception e) {
-
-				GlideLogger.error("Failed to load svg", e);
-
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	public int getImage(ResourceLocation location) {
-		return imageCache.get(location.getResourcePath()).getImage();
-	}
-
-	public int getImage(File file) {
-		return imageCache.get(file.getName()).getImage();
-	}
-
-	public int getImage(int texture) {
-		return glTextureCache.get(texture);
-	}
-
-	public void removeImage(long nvg, ResourceLocation location) {
-		NanoVG.nvgDeleteImage(nvg, imageCache.get(location.getResourcePath()).getImage());
-		imageCache.remove(location.getResourcePath());
-	}
-
-	public void removeImage(long nvg, File file) {
-		NanoVG.nvgDeleteImage(nvg, imageCache.get(file.getName()).getImage());
-		imageCache.remove(file.getName());
-	}
-
-	public int getSvg(ResourceLocation location, float width, float height) {
-
-		String name = location.getResourcePath() + "-" + width + "-" + height;
-
-		return svgCache.get(name).getImage();
-	}
-
-	public void removeSvg(long nvg, String path, float width, float height) {
-
-		String name = path + "-" + width + "-" + height;
-
-		NanoVG.nvgDeleteImage(nvg, svgCache.get(name).getImage());
-		svgCache.remove(name);
-	}
+        NanoVG.nvgDeleteImage(nvg, svgCache.get(name)!!.getImage())
+        svgCache.remove(name)
+    }
 }

@@ -1,24 +1,14 @@
-package com.shindoclient.management.mods.settings.impl.combo;
+package com.shindoclient.management.mods.settings.impl.combo
 
-import com.shindoclient.management.language.TranslateText;
+import com.shindoclient.management.language.TranslateText
 
-public class Option {
+class Option(private val nameTranslate: TranslateText) {
+    val name: String?
+        get() = nameTranslate.getText()
 
-	private TranslateText nameTranslate;
-	
-	public Option(TranslateText nameTranslate) {
-		this.nameTranslate = nameTranslate;
-	}
+    val nameKey: String?
+        get() = nameTranslate.getKey()
 
-	public String getName() {
-		return nameTranslate.getText();
-	}
-
-	public String getNameKey() {
-		return nameTranslate.getKey();
-	}
-	
-	public TranslateText getTranslate() {
-		return nameTranslate;
-	}
+    val translate: TranslateText?
+        get() = nameTranslate
 }

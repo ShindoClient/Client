@@ -1,23 +1,16 @@
-package com.shindoclient.management.quickplay.impl;
+package com.shindoclient.management.quickplay.impl
 
-import java.util.ArrayList;
+import com.shindoclient.management.quickplay.QuickPlay
+import com.shindoclient.management.quickplay.QuickPlayCommand
+import net.minecraft.util.ResourceLocation
+import java.util.ArrayList
 
-import com.shindoclient.management.quickplay.QuickPlay;
-import com.shindoclient.management.quickplay.QuickPlayCommand;
-import net.minecraft.util.ResourceLocation;
+class MainLobbyQuickPlay : QuickPlay("MainLobby", ResourceLocation("shindo/icons/hypixel/MainLobby.png")) {
+    override fun addCommands() {
+        val commands = ArrayList<QuickPlayCommand?>()
 
-public class MainLobbyQuickPlay extends QuickPlay{
+        commands.add(QuickPlayCommand("Lobby", "/lobby main"))
 
-	public MainLobbyQuickPlay() {
-		super("MainLobby", new ResourceLocation("shindo/icons/hypixel/MainLobby.png"));
-	}
-
-	@Override
-	public void addCommands(){
-		ArrayList<QuickPlayCommand> commands = new ArrayList<QuickPlayCommand>();
-		
-		commands.add(new QuickPlayCommand("Lobby", "/lobby main"));
-		
-		this.setCommands(commands);
-	}
+        this.setCommands(commands)
+    }
 }

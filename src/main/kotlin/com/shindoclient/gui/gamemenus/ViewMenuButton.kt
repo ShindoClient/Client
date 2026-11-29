@@ -1,46 +1,18 @@
-package com.shindoclient.gui.gamemenus;
+package com.shindoclient.gui.gamemenus
 
-import com.shindoclient.utils.mouse.MouseUtils;
+import com.shindoclient.utils.mouse.MouseUtils
+import java.awt.Color
 
-import java.awt.Color;
+class ViewMenuButton(val icon: String?, val hoverColor: Color?, val defaultColor: Color?, private val onClick: Runnable?) {
+    constructor(icon: String?, hoverColor: Color?, onClick: Runnable?) : this(icon, hoverColor, Color(255, 255, 255), onClick)
 
-public class ViewMenuButton {
-
-    private final String icon;
-    private final Color hoverColor;
-    private final Color defaultColor;
-    private final Runnable onClick;
-
-    public ViewMenuButton(String icon, Color hoverColor, Runnable onClick) {
-        this(icon, hoverColor, new Color(255, 255, 255), onClick);
+    fun isHovered(mouseX: Int, mouseY: Int, x: Float, y: Float, size: Float): Boolean {
+        return MouseUtils.isInside(mouseX, mouseY, x.toDouble(), y.toDouble(), size.toDouble(), size.toDouble())
     }
 
-    public ViewMenuButton(String icon, Color hoverColor, Color defaultColor, Runnable onClick) {
-        this.icon = icon;
-        this.hoverColor = hoverColor;
-        this.defaultColor = defaultColor;
-        this.onClick = onClick;
-    }
-
-    public boolean isHovered(int mouseX, int mouseY, float x, float y, float size) {
-        return MouseUtils.isInside(mouseX, mouseY, x, y, size, size);
-    }
-
-    public void execute() {
+    fun execute() {
         if (onClick != null) {
-            onClick.run();
+            onClick.run()
         }
-    }
-
-    public String getIcon() {
-        return icon;
-    }
-
-    public Color getHoverColor() {
-        return hoverColor;
-    }
-
-    public Color getDefaultColor() {
-        return defaultColor;
     }
 }

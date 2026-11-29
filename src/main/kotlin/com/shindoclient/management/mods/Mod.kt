@@ -1,128 +1,91 @@
-package com.shindoclient.management.mods;
+package com.shindoclient.management.mods
 
-import com.shindoclient.Shindo;
-import com.shindoclient.logger.GlideLogger;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.notification.NotificationType;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import net.minecraft.client.Minecraft
+import com.shindoclient.logger.ShindoLogger
+import net.minecraft.client.gui.FontRenderer
+import com.shindoclient.management.notification.NotificationType
 
-public class Mod {
+open class Mod(
+    icon: String?,
+    private val nameTranslate: TranslateText,
+    private val descriptionTranslate: TranslateText,
+    var category: ModCategory?,
+    alias: String?,
+    restricted: Boolean
+) {
+    var mc: Minecraft = Minecraft.getMinecraft()
+    var fr: FontRenderer? = mc.fontRendererObj
 
-    public Minecraft mc = Minecraft.getMinecraft();
-    public FontRenderer fr = mc.fontRendererObj;
+    private var toggled = false
+    var isHide: Boolean = false
+    val animation: SimpleAnimation = SimpleAnimation()
+    var alias: String? = "\u200B" // zerowidth space
+        private set
+    var isRestricted: Boolean = false
+        private set
+    var allowed: Boolean = true
+    private var icon: String? = ""
 
-    private TranslateText nameTranslate, descriptionTranslate;
-    private boolean toggled, hide;
-    private SimpleAnimation animation = new SimpleAnimation();
-    private ModCategory category;
-    private String alias = "\u200B"; // zerowidth space
-    private Boolean restricted = false, allowed = true;
-    private String icon = "";
+    init {
+        this.alias = alias
+        this.isRestricted = restricted
+        this.icon = icon
 
-    public Mod(String icon, TranslateText nameTranslate, TranslateText descriptionTranslate, ModCategory category, String alias, boolean restricted) {
-
-        this.nameTranslate = nameTranslate;
-        this.descriptionTranslate = descriptionTranslate;
-        this.toggled = false;
-        this.category = category;
-        this.alias = alias;
-        this.restricted = restricted;
-        this.icon = icon;
-
-        this.setup();
+        this.setup()
     }
 
-    public void setup() {
+    open fun setup() {
     }
 
-    public void onEnable() {
-        if (Shindo.getInstance().getRestrictedMod().checkAllowed(this)) {
-            Shindo.getInstance().getEventManager().register(this);
-            GlideLogger.info("[MODULE] " + getName() + " was enabled");
+    open fun onEnable() {
+        if (Shindo.Companion.getInstance().getRestrictedMod().checkAllowed(this)) {
+            Shindo.Companion.getInstance().getEventManager().register(this)
+            ShindoLogger.info("[MODULE] " + this.name + " was enabled")
         } else {
-            this.setToggled(false);
-            Shindo.getInstance().getNotificationManager().post(this.nameTranslate.getText(), "Disabled due to serverside blacklist", NotificationType.INFO);
+            this.setToggled(false)
+            Shindo.Companion.getInstance().getNotificationManager()
+                .post(this.nameTranslate.getText(), "Disabled due to serverside blacklist", NotificationType.INFO)
         }
     }
 
-    public void onDisable() {
-        Shindo.getInstance().getEventManager().unregister(this);
-        GlideLogger.info("[MODULE] " + getName() + " was disabled");
+    open fun onDisable() {
+        Shindo.Companion.getInstance().getEventManager().unregister(this)
+        ShindoLogger.info("[MODULE] " + this.name + " was disabled")
     }
 
-    public void toggle() {
-        setToggled(!toggled, true);
+    fun toggle() {
+        setToggled(!toggled, true)
     }
 
-    public void setToggled(boolean toggled) {
-        setToggled(toggled, false);
+    fun setToggled(toggled: Boolean) {
+        setToggled(toggled, false)
     }
 
-    public void setToggled(boolean toggled, boolean sound) {
-
-        this.toggled = toggled;
+    fun setToggled(toggled: Boolean, sound: Boolean) {
+        this.toggled = toggled
 
         if (toggled) {
-            onEnable();
-            if (sound) Shindo.getInstance().getModManager().playToggleSound(true);
+            onEnable()
+            if (sound) Shindo.Companion.getInstance().getModManager().playToggleSound(true)
         } else {
-            onDisable();
-            if (sound) Shindo.getInstance().getModManager().playToggleSound(false);
+            onDisable()
+            if (sound) Shindo.Companion.getInstance().getModManager().playToggleSound(false)
         }
     }
 
-    public String getName() {
-        return nameTranslate.getText();
-    }
+    val name: String?
+        get() = nameTranslate.getText()
 
-    public String getDescription() {
-        return descriptionTranslate.getText();
-    }
+    val description: String?
+        get() = descriptionTranslate.getText()
 
-    public String getNameKey() {
-        return nameTranslate.getKey();
-    }
+    val nameKey: String?
+        get() = nameTranslate.getKey()
 
-    public boolean isHide() {
-        return hide;
+    fun isToggled(): Boolean {
+        return toggled
     }
-
-    public void setHide(boolean hide) {
-        this.hide = hide;
-    }
-
-    public boolean isToggled() {
-        return toggled;
-    }
-
-    public ModCategory getCategory() {
-        return category;
-    }
-
-    public void setCategory(ModCategory category) {
-        this.category = category;
-    }
-
-    public SimpleAnimation getAnimation() {
-        return animation;
-    }
-
-    public String getAlias() {
-        return this.alias;
-    }
-
-    public Boolean isRestricted() {
-        return this.restricted;
-    }
-
-    public Boolean getAllowed() {
-        return allowed;
-    }
-
-    public void setAllowed(boolean modAllowed) {
-        this.allowed = modAllowed;
-    }
-
 }

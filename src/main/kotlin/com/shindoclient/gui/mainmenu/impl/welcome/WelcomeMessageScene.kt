@@ -1,92 +1,71 @@
-package com.shindoclient.gui.mainmenu.impl.welcome;
+package com.shindoclient.gui.mainmenu.impl.welcome
 
-import java.awt.Color;
+import com.shindoclient.utils.TimerUtils
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.animation.normal.Animation
+import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.MainMenuScene
+import com.shindoclient.animation.normal.other.DecelerateAnimation
+import com.shindoclient.utils.render.BlurUtils
+import com.shindoclient.animation.normal.Direction
+import java.awt.Color
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu;
-import com.shindoclient.gui.mainmenu.MainMenuScene;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.utils.TimerUtils;
-import com.shindoclient.animation.normal.Animation;
-import com.shindoclient.animation.normal.Direction;
-import com.shindoclient.animation.normal.other.DecelerateAnimation;
-import com.shindoclient.utils.render.BlurUtils;
-import net.minecraft.client.gui.ScaledResolution;
+class WelcomeMessageScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
+    // Todo: translate text
+    private var fadeAnimation: Animation? = null
+    private var step = 0
+    private var message: String? = null
 
-public class WelcomeMessageScene extends MainMenuScene {
+    private val timer = TimerUtils()
 
-	// Todo: translate text
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val sr = ScaledResolution(mc)
+        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val hello = "Hello!"
+        val welcomeMessage = "Welcome to Shindo Client"
+        val setupMessage = "An Updated Version of shindo Client"
+        val setupMessage2 = "Time to setup Glide."
 
-	private Animation fadeAnimation;
-	private int step;
-	private String message;
-	
-	private TimerUtils timer = new TimerUtils();
-	
-	public WelcomeMessageScene(GuiGlideMainMenu parent) {
-		super(parent);
-		
-		step = 0;
-	}
+        BlurUtils.drawBlurScreen(14f)
 
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		
-		ScaledResolution sr = new ScaledResolution(mc);
-		NanoVGManager nvg = Shindo.getInstance().getNanoVGManager();
-		String hello = "Hello!";
-		String welcomeMessage = "Welcome to Shindo Client";
-		String setupMessage = "An Updated Version of shindo Client";
-		String setupMessage2 = "Time to setup Glide.";
-		
-		BlurUtils.drawBlurScreen(14);
-		
-		if(fadeAnimation == null && this.getParent().isDoneBackgroundAnimation()) {
-			fadeAnimation = new DecelerateAnimation(800, 1);
-			fadeAnimation.setDirection(Direction.FORWARDS);
-			fadeAnimation.reset();
-			timer.reset();
-		}
-		
-		if(fadeAnimation != null) {
-			
-			switch(step) {
-				case 0:
-					message = hello;
-					break;
-				case 1:
-					message = welcomeMessage;
-					break;
-				case 2:
-					message = setupMessage;
-					break;
-				case 3:
-					message = setupMessage2;
-					break;
-			}
-			
-			nvg.setupAndDraw(() -> {
-				nvg.drawCenteredText(message, sr.getScaledWidth() / 2, 
-						(sr.getScaledHeight() / 2) - (nvg.getTextHeight(message, 26, Fonts.REGULAR) / 2), 
-						new Color(255, 255, 255, (int) (fadeAnimation.getValueFloat() * 255)), 26, Fonts.REGULAR);
-			});
-			
-			if(timer.delay(2500) && fadeAnimation.getDirection().equals(Direction.FORWARDS)) {
-				fadeAnimation.setDirection(Direction.BACKWARDS);
-				timer.reset();
-			}
-			
-			if(fadeAnimation.isDone(Direction.BACKWARDS)) {
-				
-				if(step == 3) {
-					this.setCurrentScene(this.getSceneByClass(LanguageSelectScene.class));
-					return;
-				}
-				
-				step++;
-				fadeAnimation.setDirection(Direction.FORWARDS);
-			}
-		}
-	}
+        if (fadeAnimation == null && this.getParent().isDoneBackgroundAnimation()) {
+            fadeAnimation = DecelerateAnimation(800, 1.0)
+            fadeAnimation!!.setDirection(Direction.FORWARDS)
+            fadeAnimation!!.reset()
+            timer.reset()
+        }
+
+        if (fadeAnimation != null) {
+            when (step) {
+                0 -> message = hello
+                1 -> message = welcomeMessage
+                2 -> message = setupMessage
+                3 -> message = setupMessage2
+            }
+
+            nvg.setupAndDraw(Runnable {
+                nvg.drawCenteredText(message, (sr.getScaledWidth() / 2).toFloat(),
+                    (sr.getScaledHeight() / 2) - (nvg.getTextHeight(message, 26f, Fonts.REGULAR) / 2),
+                    Color(255, 255, 255, (fadeAnimation!!.getValueFloat() * 255).toInt()), 26f, Fonts.REGULAR)
+            })
+
+            if (timer.delay(2500) && fadeAnimation!!.getDirection() == Direction.FORWARDS) {
+                fadeAnimation!!.setDirection(Direction.BACKWARDS)
+                timer.reset()
+            }
+
+            if (fadeAnimation!!.isDone(Direction.BACKWARDS)) {
+                if (step == 3) {
+                    this.setCurrentScene(this.getSceneByClass(LanguageSelectScene::class.java))
+                    return
+                }
+
+                step++
+                fadeAnimation!!.setDirection(Direction.FORWARDS)
+            }
+        }
+    }
 }

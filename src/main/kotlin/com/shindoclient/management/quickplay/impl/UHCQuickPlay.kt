@@ -1,26 +1,19 @@
-package com.shindoclient.management.quickplay.impl;
+package com.shindoclient.management.quickplay.impl
 
-import java.util.ArrayList;
+import com.shindoclient.management.quickplay.QuickPlay
+import com.shindoclient.management.quickplay.QuickPlayCommand
+import net.minecraft.util.ResourceLocation
+import java.util.ArrayList
 
-import com.shindoclient.management.quickplay.QuickPlay;
-import com.shindoclient.management.quickplay.QuickPlayCommand;
-import net.minecraft.util.ResourceLocation;
+class UHCQuickPlay : QuickPlay("UHC", ResourceLocation("shindo/icons/hypixel/UHC.png")) {
+    override fun addCommands() {
+        val commands = ArrayList<QuickPlayCommand?>()
 
-public class UHCQuickPlay extends QuickPlay{
+        commands.add(QuickPlayCommand("Lobby", "/l hc"))
+        commands.add(QuickPlayCommand("Solo", "/play uhc_solo"))
+        commands.add(QuickPlayCommand("Teams", "/play uhc_teams"))
+        commands.add(QuickPlayCommand("Events Mode", "/play /play uhc_events"))
 
-	public UHCQuickPlay() {
-		super("UHC", new ResourceLocation("shindo/icons/hypixel/UHC.png"));
-	}
-
-	@Override
-	public void addCommands() {
-		ArrayList<QuickPlayCommand> commands = new ArrayList<QuickPlayCommand>();
-		
-		commands.add(new QuickPlayCommand("Lobby", "/l hc"));
-		commands.add(new QuickPlayCommand("Solo", "/play uhc_solo"));
-		commands.add(new QuickPlayCommand("Teams", "/play uhc_teams"));
-		commands.add(new QuickPlayCommand("Events Mode", "/play /play uhc_events"));
-		
-		this.setCommands(commands);
-	}
+        this.setCommands(commands)
+    }
 }

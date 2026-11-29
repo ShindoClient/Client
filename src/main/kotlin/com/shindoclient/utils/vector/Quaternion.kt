@@ -1,248 +1,248 @@
-package com.shindoclient.utils.vector;
+package com.shindoclient.utils.vector
 
-import com.shindoclient.utils.MathUtils;
+import com.shindoclient.utils.MathUtils
+import java.lang.Float.floatToIntBits
 
-public final class Quaternion {
-	
-    public static final Quaternion ONE = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+import java.lang.StringBuilder
+import java.lang.UnsupportedOperationException
+import kotlin.math.abs
+import kotlin.math.asin
+import kotlin.math.atan2
 
-    private float i;
+@Suppress("UNUSED")
+class Quaternion {
+    private var i: Float
+    private var j: Float
+    private var k: Float
+    private var r: Float
 
-    private float j;
-
-    private float k;
-
-    private float r;
-
-    public Quaternion(float f, float g, float h, float i) {
-        this.i = f;
-        this.j = g;
-        this.k = h;
-        this.r = i;
+    constructor(f: Float, g: Float, h: Float, i: Float) {
+        this.i = f
+        this.j = g
+        this.k = h
+        this.r = i
     }
-
-    public Quaternion(Vector3f vector3f, float f, boolean bl) {
-    	
+    
+    @SafeVarargs
+    constructor(vector3f: Vector3f, f: Float, bl: Boolean) {
+        var f = f
         if (bl) {
-            f *= 0.017453292F;
+            f *= 0.017453292f
         }
-        
-        float g = sin(f / 2.0F);
-        this.i = vector3f.x() * g;
-        this.j = vector3f.y() * g;
-        this.k = vector3f.z() * g;
-        this.r = cos(f / 2.0F);
+
+        val g: Float = sin(f / 2.0f)
+        this.i = vector3f.x() * g
+        this.j = vector3f.y() * g
+        this.k = vector3f.z() * g
+        this.r = cos(f / 2.0f)
     }
 
-    public Quaternion(float f, float g, float h, boolean bl) {
+    constructor(f: Float, g: Float, h: Float, bl: Boolean) {
+        var f = f
+        var g = g
+        var h = h
         if (bl) {
-            f *= 0.017453292F;
-            g *= 0.017453292F;
-            h *= 0.017453292F;
+            f *= 0.017453292f
+            g *= 0.017453292f
+            h *= 0.017453292f
         }
-        float i = sin(0.5F * f);
-        float j = cos(0.5F * f);
-        float k = sin(0.5F * g);
-        float l = cos(0.5F * g);
-        float m = sin(0.5F * h);
-        float n = cos(0.5F * h);
-        this.i = i * l * n + j * k * m;
-        this.j = j * k * n - i * l * m;
-        this.k = i * k * n + j * l * m;
-        this.r = j * l * n - i * k * m;
+        val i: Float = sin(0.5f * f)
+        val j: Float = cos(0.5f * f)
+        val k: Float = sin(0.5f * g)
+        val l: Float = cos(0.5f * g)
+        val m: Float = sin(0.5f * h)
+        val n: Float = cos(0.5f * h)
+        this.i = i * l * n + j * k * m
+        this.j = j * k * n - i * l * m
+        this.k = i * k * n + j * l * m
+        this.r = j * l * n - i * k * m
     }
 
-    public Quaternion(Quaternion quaternion) {
-        this.i = quaternion.i;
-        this.j = quaternion.j;
-        this.k = quaternion.k;
-        this.r = quaternion.r;
+    constructor(quaternion: Quaternion) {
+        this.i = quaternion.i
+        this.j = quaternion.j
+        this.k = quaternion.k
+        this.r = quaternion.r
     }
 
-    public static Quaternion fromYXZ(float f, float g, float h) {
-        Quaternion quaternion = ONE.copy();
-        quaternion.mul(new Quaternion(0.0F, (float) Math.sin((f / 2.0F)), 0.0F, (float) Math.cos((f / 2.0F))));
-        quaternion.mul(new Quaternion((float) Math.sin((g / 2.0F)), 0.0F, 0.0F, (float) Math.cos((g / 2.0F))));
-        quaternion.mul(new Quaternion(0.0F, 0.0F, (float) Math.sin((h / 2.0F)), (float) Math.cos((h / 2.0F))));
-        return quaternion;
+    fun toXYZ(): Vector3f {
+        val f = r() * r()
+        val g = i() * i()
+        val h = j() * j()
+        val i = k() * k()
+        val j = f + g + h + i
+        val k = 2.0f * r() * i() - 2.0f * j() * k()
+        val l = asin((k / j).toDouble()).toFloat()
+        if (abs(k) > 0.999f * j) return Vector3f(2.0f * atan2(i().toDouble(), r().toDouble()).toFloat(), l, 0.0f)
+        return Vector3f(atan2((2.0f * j() * k() + 2.0f * i() * r()).toDouble(), (f - g - h + i).toDouble()).toFloat(), l,
+
+            atan2((2.0f * i() * j() + 2.0f * r() * k()).toDouble(), (f + g - h - i).toDouble()).toFloat())
     }
 
-    public static Quaternion fromXYZDegrees(Vector3f vector3f) {
-        return fromXYZ((float) Math.toRadians(vector3f.x()), (float) Math.toRadians(vector3f.y()),
-                (float) Math.toRadians(vector3f.z()));
+    fun toXYZDegrees(): Vector3f {
+        val vector3f = toXYZ()
+        return Vector3f(Math.toDegrees(vector3f.x().toDouble()).toFloat(), Math.toDegrees(vector3f.y().toDouble()).toFloat(),
+            Math.toDegrees(vector3f.z().toDouble()).toFloat())
     }
 
-    public static Quaternion fromXYZ(Vector3f vector3f) {
-        return fromXYZ(vector3f.x(), vector3f.y(), vector3f.z());
+    fun toYXZ(): Vector3f {
+        val f = r() * r()
+        val g = i() * i()
+        val h = j() * j()
+        val i = k() * k()
+        val j = f + g + h + i
+        val k = 2.0f * r() * i() - 2.0f * j() * k()
+        val l = asin((k / j).toDouble()).toFloat()
+        if (abs(k) > 0.999f * j) return Vector3f(l, 2.0f * atan2(j().toDouble(), r().toDouble()).toFloat(), 0.0f)
+        return Vector3f(l,
+
+            atan2((2.0f * i() * k() + 2.0f * j() * r()).toDouble(), (f - g - h + i).toDouble()).toFloat(),
+            atan2((2.0f * i() * j() + 2.0f * r() * k()).toDouble(), (f - g + h - i).toDouble()).toFloat())
     }
 
-    public static Quaternion fromXYZ(float f, float g, float h) {
-        Quaternion quaternion = ONE.copy();
-        quaternion.mul(new Quaternion((float) Math.sin((f / 2.0F)), 0.0F, 0.0F, (float) Math.cos((f / 2.0F))));
-        quaternion.mul(new Quaternion(0.0F, (float) Math.sin((g / 2.0F)), 0.0F, (float) Math.cos((g / 2.0F))));
-        quaternion.mul(new Quaternion(0.0F, 0.0F, (float) Math.sin((h / 2.0F)), (float) Math.cos((h / 2.0F))));
-        return quaternion;
+    fun toYXZDegrees(): Vector3f {
+        val vector3f = toYXZ()
+        return Vector3f(Math.toDegrees(vector3f.x().toDouble()).toFloat(), Math.toDegrees(vector3f.y().toDouble()).toFloat(),
+            Math.toDegrees(vector3f.z().toDouble()).toFloat())
     }
 
-    public Vector3f toXYZ() {
-        float f = r() * r();
-        float g = i() * i();
-        float h = j() * j();
-        float i = k() * k();
-        float j = f + g + h + i;
-        float k = 2.0F * r() * i() - 2.0F * j() * k();
-        float l = (float) Math.asin((k / j));
-        if (Math.abs(k) > 0.999F * j)
-            return new Vector3f(2.0F * (float) Math.atan2(i(), r()), l, 0.0F);
-        return new Vector3f((float) Math.atan2((2.0F * j() * k() + 2.0F * i() * r()), (f - g - h + i)), l,
-
-                (float) Math.atan2((2.0F * i() * j() + 2.0F * r() * k()), (f + g - h - i)));
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || javaClass != other.javaClass) return false
+        val quaternion = other as Quaternion
+        if (quaternion.i.compareTo(this.i) != 0) return false
+        if (quaternion.j.compareTo(this.j) != 0) return false
+        if (quaternion.k.compareTo(this.k) != 0) return false
+        return (quaternion.r.compareTo(this.r) == 0)
     }
 
-    public Vector3f toXYZDegrees() {
-        Vector3f vector3f = toXYZ();
-        return new Vector3f((float) Math.toDegrees(vector3f.x()), (float) Math.toDegrees(vector3f.y()),
-                (float) Math.toDegrees(vector3f.z()));
+    override fun hashCode(): Int {
+        var i = floatToIntBits(this.i)
+        i = 31 * i + floatToIntBits(this.j)
+        i = 31 * i + floatToIntBits(this.k)
+        i = 31 * i + floatToIntBits(this.r)
+        return i
     }
 
-    public Vector3f toYXZ() {
-        float f = r() * r();
-        float g = i() * i();
-        float h = j() * j();
-        float i = k() * k();
-        float j = f + g + h + i;
-        float k = 2.0F * r() * i() - 2.0F * j() * k();
-        float l = (float) Math.asin((k / j));
-        if (Math.abs(k) > 0.999F * j)
-            return new Vector3f(l, 2.0F *
-
-                    (float) Math.atan2(j(), r()), 0.0F);
-        return new Vector3f(l,
-
-                (float) Math.atan2((2.0F * i() * k() + 2.0F * j() * r()), (f - g - h + i)),
-                (float) Math.atan2((2.0F * i() * j() + 2.0F * r() * k()), (f - g + h - i)));
+    override fun toString(): String {
+        val stringBuilder = StringBuilder()
+        stringBuilder.append("Quaternion[").append(r()).append(" + ")
+        stringBuilder.append(i()).append("i + ")
+        stringBuilder.append(j()).append("j + ")
+        stringBuilder.append(k()).append("k]")
+        return stringBuilder.toString()
     }
 
-    public Vector3f toYXZDegrees() {
-        Vector3f vector3f = toYXZ();
-        return new Vector3f((float) Math.toDegrees(vector3f.x()), (float) Math.toDegrees(vector3f.y()),
-                (float) Math.toDegrees(vector3f.z()));
+    fun i(): Float {
+        return this.i
     }
 
-    public boolean equals(Object object) {
-        if (this == object)
-            return true;
-        if (object == null || getClass() != object.getClass())
-            return false;
-        Quaternion quaternion = (Quaternion) object;
-        if (Float.compare(quaternion.i, this.i) != 0)
-            return false;
-        if (Float.compare(quaternion.j, this.j) != 0)
-            return false;
-        if (Float.compare(quaternion.k, this.k) != 0)
-            return false;
-        return (Float.compare(quaternion.r, this.r) == 0);
+    fun j(): Float {
+        return this.j
     }
 
-    public int hashCode() {
-        int i = Float.floatToIntBits(this.i);
-        i = 31 * i + Float.floatToIntBits(this.j);
-        i = 31 * i + Float.floatToIntBits(this.k);
-        i = 31 * i + Float.floatToIntBits(this.r);
-        return i;
+    fun k(): Float {
+        return this.k
     }
 
-    public String toString() {
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append("Quaternion[").append(r()).append(" + ");
-        stringBuilder.append(i()).append("i + ");
-        stringBuilder.append(j()).append("j + ");
-        stringBuilder.append(k()).append("k]");
-        return stringBuilder.toString();
+    fun r(): Float {
+        return this.r
     }
 
-    public float i() {
-        return this.i;
+    fun mul(quaternion: Quaternion) {
+        val f = i()
+        val g = j()
+        val h = k()
+        val i = r()
+        val j = quaternion.i()
+        val k = quaternion.j()
+        val l = quaternion.k()
+        val m = quaternion.r()
+        this.i = i * j + f * m + g * l - h * k
+        this.j = i * k - f * l + g * m + h * j
+        this.k = i * l + f * k - g * j + h * m
+        this.r = i * m - f * j - g * k - h * l
     }
 
-    public float j() {
-        return this.j;
+    fun mul(f: Float) {
+        this.i *= f
+        this.j *= f
+        this.k *= f
+        this.r *= f
     }
 
-    public float k() {
-        return this.k;
+    fun conj() {
+        this.i = -this.i
+        this.j = -this.j
+        this.k = -this.k
     }
 
-    public float r() {
-        return this.r;
+    fun set(f: Float, g: Float, h: Float, i: Float) {
+        this.i = f
+        this.j = g
+        this.k = h
+        this.r = i
     }
 
-    public void mul(Quaternion quaternion) {
-        float f = i();
-        float g = j();
-        float h = k();
-        float i = r();
-        float j = quaternion.i();
-        float k = quaternion.j();
-        float l = quaternion.k();
-        float m = quaternion.r();
-        this.i = i * j + f * m + g * l - h * k;
-        this.j = i * k - f * l + g * m + h * j;
-        this.k = i * l + f * k - g * j + h * m;
-        this.r = i * m - f * j - g * k - h * l;
-    }
+    fun normalize() {
+        val f = i() * i() + j() * j() + k() * k() + r() * r()
 
-    public void mul(float f) {
-        this.i *= f;
-        this.j *= f;
-        this.k *= f;
-        this.r *= f;
-    }
-
-    public void conj() {
-        this.i = -this.i;
-        this.j = -this.j;
-        this.k = -this.k;
-    }
-
-    public void set(float f, float g, float h, float i) {
-        this.i = f;
-        this.j = g;
-        this.k = h;
-        this.r = i;
-    }
-
-    private static float cos(float f) {
-        return (float) Math.cos(f);
-    }
-
-    private static float sin(float f) {
-        return (float) Math.sin(f);
-    }
-
-    public void normalize() {
-    	
-        float f = i() * i() + j() * j() + k() * k() + r() * r();
-        
-        if (f > 1.0E-6F) {
-            float g = MathUtils.fastInvSqrt(f);
-            this.i *= g;
-            this.j *= g;
-            this.k *= g;
-            this.r *= g;
+        if (f > 1.0E-6f) {
+            val g = MathUtils.fastInvSqrt(f)
+            this.i *= g
+            this.j *= g
+            this.k *= g
+            this.r *= g
         } else {
-            this.i = 0.0F;
-            this.j = 0.0F;
-            this.k = 0.0F;
-            this.r = 0.0F;
+            this.i = 0.0f
+            this.j = 0.0f
+            this.k = 0.0f
+            this.r = 0.0f
         }
     }
 
-    public void slerp(Quaternion quaternion, float f) {
-        throw new UnsupportedOperationException();
+    fun slerp(quaternion: Quaternion?, f: Float) {
+        throw UnsupportedOperationException()
     }
 
-    public Quaternion copy() {
-        return new Quaternion(this);
+    fun copy(): Quaternion {
+        return Quaternion(this)
+    }
+
+    companion object {
+        val ONE: Quaternion = Quaternion(0.0f, 0.0f, 0.0f, 1.0f)
+
+        fun fromYXZ(f: Float, g: Float, h: Float): Quaternion {
+            val quaternion: Quaternion = ONE.copy()
+            quaternion.mul(Quaternion(0.0f, kotlin.math.sin((f / 2.0f).toDouble()).toFloat(), 0.0f, kotlin.math.cos((f / 2.0f).toDouble()).toFloat()))
+            quaternion.mul(Quaternion(kotlin.math.sin((g / 2.0f).toDouble()).toFloat(), 0.0f, 0.0f, kotlin.math.cos((g / 2.0f).toDouble()).toFloat()))
+            quaternion.mul(Quaternion(0.0f, 0.0f, kotlin.math.sin((h / 2.0f).toDouble()).toFloat(), kotlin.math.cos((h / 2.0f).toDouble()).toFloat()))
+            return quaternion
+        }
+
+        fun fromXYZDegrees(vector3f: Vector3f): Quaternion {
+            return fromXYZ(Math.toRadians(vector3f.x().toDouble()).toFloat(), Math.toRadians(vector3f.y().toDouble()).toFloat(),
+                Math.toRadians(vector3f.z().toDouble()).toFloat())
+        }
+
+        fun fromXYZ(vector3f: Vector3f): Quaternion {
+            return fromXYZ(vector3f.x(), vector3f.y(), vector3f.z())
+        }
+
+        fun fromXYZ(f: Float, g: Float, h: Float): Quaternion {
+            val quaternion: Quaternion = ONE.copy()
+            quaternion.mul(Quaternion(kotlin.math.sin((f / 2.0f).toDouble()).toFloat(), 0.0f, 0.0f, kotlin.math.cos((f / 2.0f).toDouble()).toFloat()))
+            quaternion.mul(Quaternion(0.0f, kotlin.math.sin((g / 2.0f).toDouble()).toFloat(), 0.0f, kotlin.math.cos((g / 2.0f).toDouble()).toFloat()))
+            quaternion.mul(Quaternion(0.0f, 0.0f, kotlin.math.sin((h / 2.0f).toDouble()).toFloat(), kotlin.math.cos((h / 2.0f).toDouble()).toFloat()))
+            return quaternion
+        }
+
+        private fun cos(f: Float): Float {
+            return kotlin.math.cos(f.toDouble()).toFloat()
+        }
+
+        private fun sin(f: Float): Float {
+            return kotlin.math.sin(f.toDouble()).toFloat()
+        }
     }
 }

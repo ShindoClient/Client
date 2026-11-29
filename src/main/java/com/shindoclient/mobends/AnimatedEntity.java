@@ -6,7 +6,7 @@ import java.util.Map;
 
 import com.google.common.collect.Maps;
 
-import com.shindoclient.logger.GlideLogger;
+import com.shindoclient.logger.ShindoLogger;
 import com.shindoclient.mobends.animation.MoBendsAnimation;
 import com.shindoclient.mobends.animation.player.*;
 import com.shindoclient.mobends.client.renderer.entity.RenderBendsPlayer;
@@ -51,7 +51,7 @@ public class AnimatedEntity {
 	
 	public static void register(){
 		
-		GlideLogger.info("[Mo Bends] Registering Animated Entities...");
+		ShindoLogger.info("[Mo Bends] Registering Animated Entities...");
 		
 		animatedEntities.clear();
 		
@@ -82,7 +82,7 @@ public class AnimatedEntity {
 	}
 	
 	public static void registerEntity(AnimatedEntity argEntity){
-		GlideLogger.info("[Mo Bends] Registering " + argEntity.displayName);
+		ShindoLogger.info("[Mo Bends] Registering " + argEntity.displayName);
 		animatedEntities.add(argEntity);
 	}
 	

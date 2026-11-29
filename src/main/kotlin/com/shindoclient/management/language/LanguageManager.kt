@@ -1,55 +1,46 @@
-package com.shindoclient.management.language;
+package com.shindoclient.management.language
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import com.shindoclient.logger.ShindoLogger
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.lang.Exception
+import java.nio.charset.StandardCharsets
+import java.util.HashMap
 
-import com.shindoclient.logger.GlideLogger;
+class LanguageManager {
+    private val translateMap = HashMap<String?, String?>()
 
-public class LanguageManager {
+    var currentLanguage: Language? = null
+        set(currentLanguage) {
+            field = currentLanguage
+            this.loadMap(translateMap, currentLanguage!!.getId())
 
-	private HashMap<String, String> translateMap = new HashMap<String, String>();
-	
-	private Language currentLanguage;
-	
-	public LanguageManager() {
-		setCurrentLanguage(Language.ENGLISHGB);
-	}
-	
-	private void loadMap(HashMap<String, String> map, String language) {
-		
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(LanguageManager.class.getClassLoader().getResourceAsStream("assets/minecraft/shindo/language/" + language + ".properties"), StandardCharsets.UTF_8))) {
-			
-			String s;
-			
-			while((s = reader.readLine()) != null) {
-				
-				if(!s.equals("") && !s.startsWith("#")) {
-					String[] args = s.split("=");
-					
-					map.put(args[0], args[1]);
-				}
-			}
-			
-		} catch(Exception e) {
-			GlideLogger.error("Failed to load translate", e);
-		}
-	}
+            for (text in TranslateText.entries) {
+                if (translateMap.containsKey(text.getKey())) {
+                    text.setText(translateMap.get(text.getKey()))
+                }
+            }
+        }
 
-	public Language getCurrentLanguage() {
-		return currentLanguage;
-	}
+    init {
+        this.currentLanguage = Language.ENGLISHGB
+    }
 
-	public void setCurrentLanguage(Language currentLanguage) {
-		
-		this.currentLanguage = currentLanguage;
-		this.loadMap(translateMap, currentLanguage.getId());
-		
-		for(TranslateText text : TranslateText.values()) {
-			if(translateMap.containsKey(text.getKey())) {
-				text.setText(translateMap.get(text.getKey()));
-			}
-		}
-	}
+    private fun loadMap(map: HashMap<String?, String?>, language: String?) {
+        try {
+            BufferedReader(InputStreamReader(LanguageManager::class.java.getClassLoader()
+                .getResourceAsStream("assets/minecraft/shindo/language/" + language + ".properties"), StandardCharsets.UTF_8)).use { reader ->
+                var s: String?
+                while ((reader.readLine().also { s = it }) != null) {
+                    if (s != "" && !s!!.startsWith("#")) {
+                        val args: Array<String?> = s.split("=".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+
+                        map.put(args[0], args[1])
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            ShindoLogger.error("Failed to load translate", e)
+        }
+    }
 }

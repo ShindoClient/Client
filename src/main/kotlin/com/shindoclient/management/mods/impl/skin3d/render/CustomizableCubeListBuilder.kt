@@ -1,43 +1,35 @@
-package com.shindoclient.management.mods.impl.skin3d.render;
+package com.shindoclient.management.mods.impl.skin3d.render
 
-import java.util.List;
+import com.google.common.collect.Lists
+import com.shindoclient.management.mods.impl.skin3d.SkinDirection
 
-import com.google.common.collect.Lists;
+class CustomizableCubeListBuilder {
+    val cubes: MutableList<CustomizableCube?> = Lists.newArrayList<CustomizableCube?>()
+    private var xTexOffs = 0
+    private var yTexOffs = 0
+    private var mirror = false
 
-import com.shindoclient.management.mods.impl.skin3d.SkinDirection;
-
-public class CustomizableCubeListBuilder {
-
-    private final List<CustomizableCube> cubes = Lists.newArrayList();
-    private int xTexOffs;
-    private int yTexOffs;
-    private boolean mirror;
-
-    public static CustomizableCubeListBuilder create() {
-        return new CustomizableCubeListBuilder();
+    fun texOffs(i: Int, j: Int): CustomizableCubeListBuilder {
+        this.xTexOffs = i
+        this.yTexOffs = j
+        return this
     }
 
-    public CustomizableCubeListBuilder texOffs(int i, int j) {
-        this.xTexOffs = i;
-        this.yTexOffs = j;
-        return this;
+    fun mirror(bl: Boolean): CustomizableCubeListBuilder {
+        this.mirror = bl
+        return this
     }
 
-    public CustomizableCubeListBuilder mirror(boolean bl) {
-        this.mirror = bl;
-        return this;
+    fun addBox(x: Float, y: Float, z: Float, pixelSize: Float, hide: Array<SkinDirection?>?): CustomizableCubeListBuilder {
+        val textureSize = 64
+        this.cubes.add(CustomizableCube(xTexOffs, yTexOffs, x, y, z, pixelSize, pixelSize, pixelSize, 0f, 0f, 0f, this.mirror, textureSize.toFloat(), textureSize.toFloat(), hide))
+
+        return this
     }
 
-    public List<CustomizableCube> getCubes() {
-        return cubes;
+    companion object {
+        fun create(): CustomizableCubeListBuilder {
+            return CustomizableCubeListBuilder()
+        }
     }
-
-    public CustomizableCubeListBuilder addBox(float x, float y, float z, float pixelSize, SkinDirection[] hide) {
-    	
-        int textureSize = 64;
-        this.cubes.add(new CustomizableCube(xTexOffs, yTexOffs, x, y, z, pixelSize, pixelSize, pixelSize, 0, 0, 0, this.mirror, textureSize, textureSize, hide));
-        
-        return this;
-    }
-
 }

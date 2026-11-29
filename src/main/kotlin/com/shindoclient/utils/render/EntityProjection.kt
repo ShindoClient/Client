@@ -1,102 +1,99 @@
-package com.shindoclient.utils.render;
+package com.shindoclient.utils.render
 
-import com.shindoclient.Shindo;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventRender3D;
-import com.shindoclient.types.Rect;
-import com.shindoclient.utils.proj.Projection;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.Vec3;
+import com.shindoclient.Shindo
+import net.minecraft.client.Minecraft
+import com.shindoclient.events.impl.EventRender3D
+import net.minecraft.client.renderer.entity.RenderManager
+import com.shindoclient.events.EventTarget
+import com.shindoclient.types.Rect
+import com.shindoclient.utils.proj.Projection
+import net.minecraft.entity.Entity
+import java.util.HashMap
+import kotlin.math.max
+import kotlin.math.min
 
-import java.util.HashMap;
-import java.util.Map;
+class EntityProjection {
+    val positionMap: MutableMap<Entity?, Rect?> = HashMap<Entity?, Rect?>()
 
-import static com.shindoclient.utils.proj.Projection.VIEWPORT;
-
-public class EntityProjection {
-    private static EntityProjection instance;
-
-    private static final Minecraft mc = Minecraft.getMinecraft();
-    private static final float SMOOTHING_FACTOR = 0.85f;
-
-    private final Map<Entity, Rect> positionMap = new HashMap<>();
-
-    public EntityProjection() {
-        instance = this;
-        Shindo.getInstance().getEventManager().register(this);
+    init {
+        instance = this
+        Shindo.getInstance().getEventManager().register(this)
     }
 
-    public static EntityProjection getInstance() {
-        if (instance == null) {
-            instance = new EntityProjection();
-        }
-        return instance;
-    }
+    @EventTarget private fun onRender3D(event: EventRender3D) {
+        if (mc.theWorld == null || mc.thePlayer == null) return
 
-    @EventTarget
-    private void onRender3D(EventRender3D event) {
-        if (mc.theWorld == null || mc.thePlayer == null) return;
+        positionMap.clear()
 
-        positionMap.clear();
+        val renderManager: RenderManager = mc.renderManager
+        val viewerX = renderManager.viewerPosX
+        val viewerY = renderManager.viewerPosY
+        val viewerZ = renderManager.viewerPosZ
+        val partialTicks = event.partialTicks
 
-        RenderManager renderManager = mc.getRenderManager();
-        double viewerX = renderManager.viewerPosX;
-        double viewerY = renderManager.viewerPosY;
-        double viewerZ = renderManager.viewerPosZ;
-        float partialTicks = event.getPartialTicks();
+        val screenWidth = Projection.VIEWPORT.get(2).toFloat()
+        val screenHeight = Projection.VIEWPORT.get(3).toFloat()
 
-        float screenWidth = VIEWPORT.get(2);
-        float screenHeight = VIEWPORT.get(3);
+        for (entity in mc.theWorld.loadedEntityList) {
+            if (entity == null || entity === mc.thePlayer) continue
 
-        for (Entity entity : mc.theWorld.loadedEntityList) {
-            if (entity == null || entity == mc.thePlayer) continue;
-//            if (!shouldRender(entity)) continue;
+            //            if (!shouldRender(entity)) continue;
+            val x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * partialTicks - viewerX
+            val y = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks - viewerY
+            val z = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * partialTicks - viewerZ
 
-            double x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * partialTicks - viewerX;
-            double y = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks - viewerY;
-            double z = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * partialTicks - viewerZ;
+            val halfWidth = entity.width / 2.0
+            val height = entity.height.toDouble()
 
-            double halfWidth = entity.width / 2.0;
-            double height = entity.height;
+            var minX = Float.MAX_VALUE
+            var minY = Float.MAX_VALUE
+            var maxX = -Float.MAX_VALUE
+            var maxY = -Float.MAX_VALUE
+            var visible = false
 
-            float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE;
-            float maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
-            boolean visible = false;
+            for (i in 0..7) {
+                val cornerX = if ((i and 1) == 0) x - halfWidth else x + halfWidth
+                val cornerY = if ((i and 2) == 0) y else y + height
+                val cornerZ = if ((i and 4) == 0) z - halfWidth else z + halfWidth
 
-            for (int i = 0; i < 8; i++) {
-                double cornerX = (i & 1) == 0 ? x - halfWidth : x + halfWidth;
-                double cornerY = (i & 2) == 0 ? y : y + height;
-                double cornerZ = (i & 4) == 0 ? z - halfWidth : z + halfWidth;
-
-                Vec3 screenPos = Projection.w2s((float) cornerX, (float) cornerY, (float) cornerZ);
+                val screenPos = Projection.w2s(cornerX.toFloat(), cornerY.toFloat(), cornerZ.toFloat())
 
                 if (screenPos != null && screenPos.zCoord > 0) {
-                    visible = true;
-                    minX = (float) Math.min(minX, screenPos.xCoord);
-                    minY = (float) Math.min(minY, screenPos.yCoord);
-                    maxX = (float) Math.max(maxX, screenPos.xCoord);
-                    maxY = (float) Math.max(maxY, screenPos.yCoord);
+                    visible = true
+                    minX = min(minX.toDouble(), screenPos.xCoord).toFloat()
+                    minY = min(minY.toDouble(), screenPos.yCoord).toFloat()
+                    maxX = max(maxX.toDouble(), screenPos.xCoord).toFloat()
+                    maxY = max(maxY.toDouble(), screenPos.yCoord).toFloat()
                 }
             }
 
             if (visible) {
-                minX = Math.max(0, minX);
-                minY = Math.max(0, minY);
-                maxX = Math.min(mc.displayWidth, maxX);
-                maxY = Math.min(mc.displayHeight, maxY);
+                minX = max(0f, minX)
+                minY = max(0f, minY)
+                maxX = min(mc.displayWidth.toFloat(), maxX)
+                maxY = min(mc.displayHeight.toFloat(), maxY)
 
-                positionMap.put(entity, new Rect(minX, minY, maxX - minX, maxY - minY));
+                positionMap[entity] = Rect(minX, minY, maxX - minX, maxY - minY)
             }
         }
     }
 
-    public Map<Entity, Rect> getPositionMap() {
-        return positionMap;
+    fun getScreenPosition(entity: Entity?): Rect {
+        return positionMap.get(entity)!!
     }
 
-    public Rect getScreenPosition(Entity entity) {
-        return positionMap.get(entity);
+    companion object {
+        private var instance: EntityProjection? = null
+
+        private val mc: Minecraft = Minecraft.getMinecraft()
+        private const val SMOOTHING_FACTOR = 0.85f
+
+        @JvmStatic
+        fun getInstance(): EntityProjection {
+            if (instance == null) {
+                instance = EntityProjection()
+            }
+            return instance!!
+        }
     }
 }

@@ -1,154 +1,143 @@
-package com.shindoclient.ui.comp.impl.field;
+package com.shindoclient.ui.comp.impl.field
 
-import java.awt.Color;
+import com.shindoclient.utils.TimerUtils
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.utils.ColorUtils
+import java.awt.Color
+import java.lang.StringBuilder
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.utils.ColorUtils;
-import com.shindoclient.utils.TimerUtils;
-import com.shindoclient.animation.simple.SimpleAnimation;
+class CompMainMenuTextBox : CompTextBoxBase {
+    private var backgroundColor: Color
+    private var fontColor: Color
+    private val timer = TimerUtils()
 
-public class CompMainMenuTextBox extends CompTextBoxBase {
+    private val animation = SimpleAnimation()
 
-	private Color backgroundColor, fontColor;
-	private TimerUtils timer = new TimerUtils();
-	
-	private SimpleAnimation animation = new SimpleAnimation();
-	
-	private String title = null;
-	private String icon = null;
-	
-	public CompMainMenuTextBox(float x, float y, float width, float height) {
-		super(x, y, width, height);
-		this.backgroundColor = Color.WHITE;
-		this.fontColor = Color.WHITE;
-	}
-	
-	public CompMainMenuTextBox() {
-		super(0, 0, 0, 0);
-		this.backgroundColor = Color.WHITE;
-		this.fontColor = Color.WHITE;
-	}
-	
-	@Override
-	public void draw(int mouseX, int mouseY, float partialTicks) {
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		
-		float height = this.getHeight();
-		int selectionEnd = this.getSelectionEnd();
-		int cursorPosition = this.getCursorPosition();
-		String text = this.getText();
-		boolean focused = this.isFocused();
-		
-		float addX = 0;
-		float halfHeight = height / 2F;
-		
-		int outTextSize = 0;
-		String resultText = "";
-		
-		for(char c : this.getText().toCharArray()) {
-			
-			resultText = resultText + Character.toString(c);
-			
-			if(nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) + halfHeight + 5 > this.getWidth()) {
-				outTextSize++;
-				
-			    addX = this.getWidth() - nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) - halfHeight - 5;
-			}
-		}
-		
-	    if(selectionEnd < outTextSize) {
-	    	
-			StringBuilder reversedText = new StringBuilder(this.getText()).reverse();
-			
-	    	addX = this.getWidth() - nvg.getTextWidth(reversedText.toString().substring(outTextSize - selectionEnd), halfHeight, Fonts.REGULAR) - halfHeight - 5;
-	    }
-	    
-	    animation.setAnimation(!focused && this.getText().isEmpty() ? 1.0F : 0.0F, 16);
-		
-	    if(icon != null && title != null) {
-	    	
-			nvg.drawText(icon, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), fontColor, halfHeight, Fonts.LEGACYICON);
-			
-			if(this.getText().isEmpty()) {
-				nvg.save();
-				nvg.translate((animation.getValue() * 8) - 8, 0);
-				nvg.drawText(title, this.getX() + 16, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, ColorUtils.applyAlpha(fontColor, (int) (animation.getValue() * 255)), halfHeight, Fonts.REGULAR);
-				nvg.restore();
-			}
-	    }
-		
-		nvg.drawRoundedRect(this.getX(), this.getY(), this.getWidth(), this.getHeight(), 4, backgroundColor);
-		
-		nvg.save();
-		nvg.scissor(this.getX() + 1, this.getY(), this.getWidth() - 2, this.getHeight());
-		
-		addX = addX + ((title != null && icon != null) ? 16 : 5);
-		
-		if(cursorPosition != selectionEnd) {
-			
-			int start = selectionEnd > cursorPosition ? cursorPosition : selectionEnd;
-			int end = selectionEnd > cursorPosition ? selectionEnd : cursorPosition;
-			
-			float selectionWidth = nvg.getTextWidth(this.getText().substring(start, end), halfHeight, Fonts.REGULAR);
-			float offset = nvg.getTextWidth(this.getText().substring(0, start), halfHeight, Fonts.REGULAR);
-			
-			if(selectionWidth != 0) {
-				nvg.drawRect(this.getX() + offset + addX - 1, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), selectionWidth, nvg.getTextHeight(text, halfHeight, Fonts.REGULAR), new Color(0, 135, 247));
-			}
-		}
-		
-		nvg.drawText(this.getText(), this.getX() + addX, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, fontColor, halfHeight, Fonts.REGULAR);
-		
-		if(timer.delay(600)) {
-			
-			float position = nvg.getTextWidth(this.getText(), halfHeight, Fonts.REGULAR) - nvg.getTextWidth(this.getText().substring(cursorPosition), halfHeight, Fonts.REGULAR);
-			
-			if(focused && cursorPosition == selectionEnd) {
-				nvg.drawRect(this.getX() + addX + position, 
-						this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), 
-						0.7F, 10, fontColor);
-			}
-			
-			if(timer.delay(1200)) {
-				timer.reset();
-			}
-		}
-		
-		nvg.restore();
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		super.mouseClicked(mouseX, mouseY, mouseButton);
-	}
-	
-	@Override
-	public void keyTyped(char typedChar, int keyCode) {
-		super.keyTyped(typedChar, keyCode);
-	}
-	
-	public void setEmptyText(String icon, String title) {
-		this.icon = icon;
-		this.title = title;
-	}
+    private var title: String? = null
+    private var icon: String? = null
 
-	public Color getBackgroundColor() {
-		return backgroundColor;
-	}
+    constructor(x: Float, y: Float, width: Float, height: Float) : super(x, y, width, height) {
+        this.backgroundColor = Color.WHITE
+        this.fontColor = Color.WHITE
+    }
 
-	public void setBackgroundColor(Color backgroundColor) {
-		this.backgroundColor = backgroundColor;
-	}
+    constructor() : super(0f, 0f, 0f, 0f) {
+        this.backgroundColor = Color.WHITE
+        this.fontColor = Color.WHITE
+    }
 
-	public Color getFontColor() {
-		return fontColor;
-	}
+    override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
 
-	public void setFontColor(Color fontColor) {
-		this.fontColor = fontColor;
-	}
+        val height = this.getHeight()
+        val selectionEnd = this.getSelectionEnd()
+        val cursorPosition = this.getCursorPosition()
+        val text = this.getText()
+        val focused = this.isFocused()
+
+        var addX = 0f
+        val halfHeight = height / 2f
+
+        var outTextSize = 0
+        var resultText = ""
+
+        for (c in this.getText().toCharArray()) {
+            resultText = resultText + c.toString()
+
+            if (nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) + halfHeight + 5 > this.getWidth()) {
+                outTextSize++
+
+                addX = this.getWidth() - nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) - halfHeight - 5
+            }
+        }
+
+        if (selectionEnd < outTextSize) {
+            val reversedText = StringBuilder(this.getText()).reverse()
+
+            addX = this.getWidth() - nvg.getTextWidth(reversedText.toString().substring(outTextSize - selectionEnd), halfHeight, Fonts.REGULAR) - halfHeight - 5
+        }
+
+        animation.setAnimation(if (!focused && this.getText().isEmpty()) 1.0f else 0.0f, 16.0)
+
+        if (icon != null && title != null) {
+            nvg.drawText(icon, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), fontColor, halfHeight, Fonts.LEGACYICON)
+
+            if (this.getText().isEmpty()) {
+                nvg.save()
+                nvg.translate((animation.getValue() * 8) - 8, 0f)
+                nvg.drawText(title, this.getX() + 16, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, ColorUtils.applyAlpha(fontColor, (animation.getValue() * 255).toInt()), halfHeight, Fonts.REGULAR)
+                nvg.restore()
+            }
+        }
+
+        nvg.drawRoundedRect(this.getX(), this.getY(), this.getWidth(), this.getHeight(), 4f, backgroundColor)
+
+        nvg.save()
+        nvg.scissor(this.getX() + 1, this.getY(), this.getWidth() - 2, this.getHeight())
+
+        addX = addX + (if (title != null && icon != null) 16 else 5)
+
+        if (cursorPosition != selectionEnd) {
+            val start = if (selectionEnd > cursorPosition) cursorPosition else selectionEnd
+            val end = if (selectionEnd > cursorPosition) selectionEnd else cursorPosition
+
+            val selectionWidth = nvg.getTextWidth(this.getText().substring(start, end), halfHeight, Fonts.REGULAR)
+            val offset = nvg.getTextWidth(this.getText().substring(0, start), halfHeight, Fonts.REGULAR)
+
+            if (selectionWidth != 0f) {
+                nvg.drawRect(this.getX() + offset + addX - 1, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), selectionWidth, nvg.getTextHeight(text, halfHeight, Fonts.REGULAR), Color(0, 135, 247))
+            }
+        }
+
+        nvg.drawText(this.getText(), this.getX() + addX, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, fontColor, halfHeight, Fonts.REGULAR)
+
+        if (timer.delay(600)) {
+            val position = nvg.getTextWidth(this.getText(), halfHeight, Fonts.REGULAR) - nvg.getTextWidth(this.getText()
+                .substring(cursorPosition), halfHeight, Fonts.REGULAR)
+
+            if (focused && cursorPosition == selectionEnd) {
+                nvg.drawRect(this.getX() + addX + position,
+                    this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2),
+                    0.7f, 10f, fontColor)
+            }
+
+            if (timer.delay(1200)) {
+                timer.reset()
+            }
+        }
+
+        nvg.restore()
+    }
+
+    public override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        super.mouseClicked(mouseX, mouseY, mouseButton)
+    }
+
+    public override fun keyTyped(typedChar: Char, keyCode: Int) {
+        super.keyTyped(typedChar, keyCode)
+    }
+
+    fun setEmptyText(icon: String?, title: String?) {
+        this.icon = icon
+        this.title = title
+    }
+
+    fun getBackgroundColor(): Color? {
+        return backgroundColor
+    }
+
+    fun setBackgroundColor(backgroundColor: Color) {
+        this.backgroundColor = backgroundColor
+    }
+
+    fun getFontColor(): Color? {
+        return fontColor
+    }
+
+    fun setFontColor(fontColor: Color) {
+        this.fontColor = fontColor
+    }
 }

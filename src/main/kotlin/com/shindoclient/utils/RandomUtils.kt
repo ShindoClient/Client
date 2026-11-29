@@ -1,14 +1,13 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import io.netty.util.internal.ThreadLocalRandom;
+import io.netty.util.internal.ThreadLocalRandom
 
-public class RandomUtils {
+object RandomUtils {
+    fun getRandomInt(min: Int, max: Int): Int {
+        return ThreadLocalRandom.current().nextInt(min, max + 1)
+    }
 
-	public static int getRandomInt(int min, int max) {
-		return ThreadLocalRandom.current().nextInt(min, max + 1);
-	}
-	
-	public static long getRandomLong(int min, int max) {
-		return ThreadLocalRandom.current().nextLong(min, max + 1);
-	}
+    fun getRandomLong(min: Int, max: Int): Long {
+        return ThreadLocalRandom.current().nextLong(min.toLong(), (max + 1).toLong())
+    }
 }

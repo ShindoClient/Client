@@ -1,32 +1,22 @@
-package com.shindoclient.utils.transferable;
+package com.shindoclient.utils.transferable
 
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.io.File;
-import java.util.ArrayList;
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.Transferable
+import java.io.File
+import java.util.ArrayList
 
-public class FileTransferable  implements Transferable {
-	
-    private final File file;
-
-    public FileTransferable(File file) {
-    	this.file = file;
-    }
-    
-    @Override
-    public DataFlavor[] getTransferDataFlavors() {
-        return new DataFlavor[] { DataFlavor.javaFileListFlavor };
+class FileTransferable(private val file: File?) : Transferable {
+    override fun getTransferDataFlavors(): Array<DataFlavor?> {
+        return arrayOf(DataFlavor.javaFileListFlavor)
     }
 
-    @Override
-    public boolean isDataFlavorSupported(DataFlavor flavor) {
-        return DataFlavor.javaFileListFlavor.equals(flavor);
+    override fun isDataFlavorSupported(flavor: DataFlavor?): Boolean {
+        return DataFlavor.javaFileListFlavor.equals(flavor)
     }
 
-    @Override
-    public Object getTransferData(DataFlavor flavor) {
-        final ArrayList<File> files = new ArrayList<>();
-        files.add(file);
-        return files;
+    override fun getTransferData(flavor: DataFlavor?): Any {
+        val files = ArrayList<File?>()
+        files.add(file)
+        return files
     }
 }

@@ -1,34 +1,33 @@
-package com.shindoclient.gui.mainmenu.widget;
+package com.shindoclient.gui.mainmenu.widget
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.gui.widget.WidgetButtonBase;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.types.Color;
-import org.lwjgl.nanovg.NanoVG;
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.language.TranslateText
+import eu.shoroa.contrib.render.Blur
+import org.lwjgl.nanovg.NanoVG
+import com.shindoclient.gui.widget.WidgetButtonBase
+import com.shindoclient.types.Color
 
-public class WidgetPlayButton extends WidgetButtonBase {
-    private final TranslateText text;
+class WidgetPlayButton(
+    private val text: TranslateText,
+    x: Float,
+    y: Float,
+    width: Float,
+    height: Float,
+    onClick: Runnable?
+) : WidgetButtonBase(x, y, width, height, onClick) {
+    private val COLOR = Color(0x78E0E0E0)
 
-    private final Color COLOR = new Color(0x78E0E0E0);
+    override fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float) {
+        super.render(renderer, mouseX, mouseY)
 
-    public WidgetPlayButton(TranslateText text, float x, float y, float width, float height, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.text = text;
-    }
+        if (isHovered) hoverAnimation.forceFinish()
 
-    @Override
-    public void render(NanoVGManager renderer, float mouseX, float mouseY) {
-        super.render(renderer, mouseX, mouseY);
+        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f)
 
-        if (isHovered) hoverAnimation.forceFinish();
-
-        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f);
-
-        Blur.drawBlurMod(getBounds(), 4.5F);
-        renderer.drawRoundedRect(getBounds(), 4.5F, COLOR.toARGB());
-        renderer.drawBlurredText(text.getText(), getX() + getWidth() / 2f, getY() + getHeight() / 2f, 0xFF000000, 12f, 9.5F, NanoVG.NVG_ALIGN_CENTER | NanoVG.NVG_ALIGN_MIDDLE, Fonts.SEMIBOLD);
-        renderer.drawCenteredText(text.getText(), getX() + getWidth() / 2f, getY() + getHeight() / 2f, -1, 9.5F, Fonts.SEMIBOLD);
+        Blur.drawBlurMod(getBounds(), 4.5f)
+        renderer.drawRoundedRect(getBounds(), 4.5f, COLOR.toARGB())
+        renderer.drawBlurredText(text.getText(), getX() + getWidth() / 2f, getY() + getHeight() / 2f, -0x1000000, 12f, 9.5f, NanoVG.NVG_ALIGN_CENTER or NanoVG.NVG_ALIGN_MIDDLE, Fonts.SEMIBOLD)
+        renderer.drawCenteredText(text.getText(), getX() + getWidth() / 2f, getY() + getHeight() / 2f, -1, 9.5f, Fonts.SEMIBOLD)
     }
 }

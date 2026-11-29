@@ -1,20 +1,9 @@
-package com.shindoclient.management.command;
+package com.shindoclient.management.command
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.Minecraft
 
-public class Command {
+open class Command(val prefix: String?) {
+    var mc: Minecraft? = Minecraft.getMinecraft()
 
-	public Minecraft mc = Minecraft.getMinecraft();
-	
-	private String prefix;
-	
-	public Command(String prefix) {
-		this.prefix = prefix;
-	}
-
-	public void onCommand(String message) {}
-	
-	public String getPrefix() {
-		return prefix;
-	}
+    open fun onCommand(message: String?) {}
 }

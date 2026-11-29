@@ -1,44 +1,30 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-public class TimerUtils {
-	
-    public long lastMs;
+class TimerUtils {
+    @JvmField var lastMs: Long = 0L
 
-    public TimerUtils() {
-        this.lastMs = 0L;
+    fun reset() {
+        this.lastMs = System.currentTimeMillis()
     }
 
-    public void reset() {
-        this.lastMs = System.currentTimeMillis();
+    fun delay(nextDelay: Long): Boolean {
+        return System.currentTimeMillis() - lastMs >= nextDelay
     }
 
-    public boolean delay(long nextDelay) {
-        return System.currentTimeMillis() - lastMs >= nextDelay;
-    }
-
-    public boolean delay(float nextDelay, boolean reset) {
+    fun delay(nextDelay: Float, reset: Boolean): Boolean {
         if (System.currentTimeMillis() - lastMs >= nextDelay) {
             if (reset) {
-                this.reset();
+                this.reset()
             }
-            return true;
+            return true
         }
-        return false;
+        return false
     }
 
-    public boolean isDelayComplete(double valueState) {
-        return System.currentTimeMillis() - lastMs >= valueState;
+    fun isDelayComplete(valueState: Double): Boolean {
+        return System.currentTimeMillis() - lastMs >= valueState
     }
 
-    public long getElapsedTime() {
-        return System.currentTimeMillis() - this.lastMs;
-    }
-
-	public long getLastMs() {
-		return lastMs;
-	}
-
-	public void setLastMs(long lastMs) {
-		this.lastMs = lastMs;
-	}
+    val elapsedTime: Long
+        get() = System.currentTimeMillis() - this.lastMs
 }

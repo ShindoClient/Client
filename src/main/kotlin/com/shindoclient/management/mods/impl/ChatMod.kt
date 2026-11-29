@@ -1,56 +1,27 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
 
-public class ChatMod extends Mod {
+class ChatMod : Mod(Icons.CHAT_SETTINGS_24, TranslateText.CHAT, TranslateText.CHAT_DESCRIPTION, ModCategory.OTHER, "betterchatting", false) {
+    @JvmField val smoothSetting: BooleanSetting = BooleanSetting(TranslateText.SMOOTH, this, true)
+    @JvmField val smoothSpeedSetting: NumberSetting = NumberSetting(TranslateText.SMOOTH_SPEED, this, 4.0, 1.0, 10.0, true)
+    @JvmField val headSetting: BooleanSetting = BooleanSetting(TranslateText.HEAD, this, false)
 
-	private static ChatMod instance;
-	
-	private BooleanSetting smoothSetting = new BooleanSetting(TranslateText.SMOOTH, this, true);
-	private NumberSetting smoothSpeedSetting = new NumberSetting(TranslateText.SMOOTH_SPEED, this, 4, 1, 10, true);
-	private BooleanSetting headSetting = new BooleanSetting(TranslateText.HEAD, this, false);
-	
-	private BooleanSetting infinitySetting = new BooleanSetting(TranslateText.INFINITY, this, false);
-	private BooleanSetting backgroundSetting = new BooleanSetting(TranslateText.BACKGROUND, this, true);
-	
-	private BooleanSetting compactSetting = new BooleanSetting(TranslateText.COMPACT, this, false);
-	
-	public ChatMod() {
-		super(Icons.CHAT_SETTINGS_24, TranslateText.CHAT, TranslateText.CHAT_DESCRIPTION, ModCategory.OTHER, "betterchatting", false);
-		
-		instance = this;
-	}
+    @JvmField val infinitySetting: BooleanSetting = BooleanSetting(TranslateText.INFINITY, this, false)
+    @JvmField val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
 
-	public static ChatMod getInstance() {
-		return instance;
-	}
+    @JvmField val compactSetting: BooleanSetting = BooleanSetting(TranslateText.COMPACT, this, false)
 
-	public BooleanSetting getSmoothSetting() {
-		return smoothSetting;
-	}
+    init {
+        instance = this
+    }
 
-	public NumberSetting getSmoothSpeedSetting() {
-		return smoothSpeedSetting;
-	}
-
-	public BooleanSetting getHeadSetting() {
-		return headSetting;
-	}
-
-	public BooleanSetting getInfinitySetting() {
-		return infinitySetting;
-	}
-
-	public BooleanSetting getBackgroundSetting() {
-		return backgroundSetting;
-	}
-
-	public BooleanSetting getCompactSetting() {
-		return compactSetting;
-	}
+    companion object {
+        @JvmField val instance: ChatMod?
+    }
 }

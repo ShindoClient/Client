@@ -1,150 +1,176 @@
-package com.shindoclient.types;
+package com.shindoclient.types
 
-public final class Rect {
-    public float x;
-    public float y;
-    public float width;
-    public float height;
+import kotlin.math.max
+import kotlin.math.min
 
-    public Rect() {
-        this(0f, 0f, 0f, 0f);
+class Rect @JvmOverloads constructor(
+    x: Float = 0f,
+    y: Float = 0f,
+    width: Float = 0f,
+    height: Float = 0f,
+) {
+    @JvmField var x = 0f
+
+    @JvmField var y = 0f
+
+    @JvmField var width = 0f
+
+    @JvmField var height = 0f
+
+    operator fun set(
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+    ): Rect {
+        this.x = x
+        this.y = y
+        this.width = w
+        this.height = h
+        return this
     }
 
-    public Rect(float x, float y, float width, float height) {
-        set(x, y, width, height);
+    fun set(r: Rect): Rect {
+        this.x = r.x
+        this.y = r.y
+        this.width = r.width
+        this.height = r.height
+        return this
     }
 
-    public Rect set(float x, float y, float w, float h) {
-        this.x = x;
-        this.y = y;
-        this.width = w;
-        this.height = h;
-        return this;
+    fun setPosition(
+        x: Float,
+        y: Float,
+    ): Rect {
+        this.x = x
+        this.y = y
+        return this
     }
 
-    public Rect set(Rect r) {
-        this.x = r.x;
-        this.y = r.y;
-        this.width = r.width;
-        this.height = r.height;
-        return this;
+    fun setSize(
+        w: Float,
+        h: Float,
+    ): Rect {
+        this.width = w
+        this.height = h
+        return this
     }
 
-    public Rect setPosition(float x, float y) {
-        this.x = x;
-        this.y = y;
-        return this;
+    fun translate(
+        dx: Float,
+        dy: Float,
+    ): Rect {
+        this.x += dx
+        this.y += dy
+        return this
     }
 
-    public Rect setSize(float w, float h) {
-        this.width = w;
-        this.height = h;
-        return this;
+    fun inflate(
+        dw: Float,
+        dh: Float,
+    ): Rect {
+        this.width += dw
+        this.height += dh
+        return this
     }
 
-    public Rect translate(float dx, float dy) {
-        this.x += dx;
-        this.y += dy;
-        return this;
-    }
+    fun contains(
+        px: Float,
+        py: Float,
+    ): Boolean = px >= x && py >= y && px < x + width && py < y + height
 
-    public Rect inflate(float dw, float dh) {
-        this.width += dw;
-        this.height += dh;
-        return this;
-    }
+    fun intersects(r: Rect): Boolean = x < r.x + r.width && x + width > r.x && y < r.y + r.height && y + height > r.y
 
-    public boolean contains(float px, float py) {
-        return px >= x && py >= y && px < x + width && py < y + height;
-    }
-
-    public boolean intersects(Rect r) {
-        return this.x < r.x + r.width && this.x + this.width > r.x && this.y < r.y + r.height && this.y + this.height > r.y;
-    }
-
-    public boolean intersection(Rect r, Rect dest) {
-        float nx = Math.max(this.x, r.x);
-        float ny = Math.max(this.y, r.y);
-        float nx2 = Math.min(this.x + this.width, r.x + r.width);
-        float ny2 = Math.min(this.y + this.height, r.y + r.height);
-        float nw = nx2 - nx;
-        float nh = ny2 - ny;
+    fun intersection(
+        r: Rect,
+        dest: Rect,
+    ): Boolean {
+        val nx = max(x, r.x)
+        val ny = max(y, r.y)
+        val nx2 = min(x + width, r.x + r.width)
+        val ny2 = min(y + height, r.y + r.height)
+        val nw = nx2 - nx
+        val nh = ny2 - ny
         if (nw > 0f && nh > 0f) {
-            dest.x = nx;
-            dest.y = ny;
-            dest.width = nw;
-            dest.height = nh;
-            return true;
+            dest.x = nx
+            dest.y = ny
+            dest.width = nw
+            dest.height = nh
+            return true
         }
-
-        dest.x = nx;
-        dest.y = ny;
-        dest.width = 0f;
-        dest.height = 0f;
-        return false;
+        dest.x = nx
+        dest.y = ny
+        dest.width = 0f
+        dest.height = 0f
+        return false
     }
 
-    public Rect expandToInclude(float px, float py) {
+    fun expandToInclude(
+        px: Float,
+        py: Float,
+    ): Rect {
         if (width <= 0f || height <= 0f) {
-            this.x = px;
-            this.y = py;
-            this.width = 0f;
-            this.height = 0f;
-            return this;
+            x = px
+            y = py
+            width = 0f
+            height = 0f
+            return this
         }
-        float minX = Math.min(this.x, px);
-        float minY = Math.min(this.y, py);
-        float maxX = Math.max(this.x + this.width, px);
-        float maxY = Math.max(this.y + this.height, py);
-        this.x = minX;
-        this.y = minY;
-        this.width = maxX - minX;
-        this.height = maxY - minY;
-        return this;
+        val minX = min(x, px)
+        val minY = min(y, py)
+        val maxX = max(x + width, px)
+        val maxY = max(y + height, py)
+        x = minX
+        y = minY
+        width = maxX - minX
+        height = maxY - minY
+        return this
     }
 
-    public boolean isEmpty() {
-        return this.width <= 0f || this.height <= 0f;
+    val isEmpty: Boolean
+        get() = width <= 0f || height <= 0f
+
+    fun copyTo(dest: Rect) {
+        dest.x = x
+        dest.y = y
+        dest.width = width
+        dest.height = height
     }
 
-    public void copyTo(Rect dest) {
-        dest.x = this.x;
-        dest.y = this.y;
-        dest.width = this.width;
-        dest.height = this.height;
-    }
+    override fun toString(): String = "Rect[x=$x, y=$y, w=$width, h=$height]"
 
-    public static Rect cover(Size src, Rect target, Rect dest) {
-        if (src == null || target == null || dest == null) {
-            throw new IllegalArgumentException("src, target and dest must be non-null");
+    companion object {
+        fun cover(
+            src: Size?,
+            target: Rect?,
+            dest: Rect?,
+        ): Rect {
+            require(!(src == null || target == null || dest == null)) { "src, target and dest must be non-null" }
+            val sw = src.width
+            val sh = src.height
+            if (sw <= 0f || sh <= 0f) {
+                dest.x = target.x
+                dest.y = target.y
+                dest.width = 0f
+                dest.height = 0f
+                return dest
+            }
+            val scaleX = target.width / sw
+            val scaleY = target.height / sh
+            val scale = max(scaleX, scaleY)
+            val rw = sw * scale
+            val rh = sh * scale
+            val rx = target.x + (target.width - rw) * 0.5f
+            val ry = target.y + (target.height - rh) * 0.5f
+            dest.x = rx
+            dest.y = ry
+            dest.width = rw
+            dest.height = rh
+            return dest
         }
-        float sw = src.width;
-        float sh = src.height;
-        if (sw <= 0f || sh <= 0f) {
-            dest.x = target.x;
-            dest.y = target.y;
-            dest.width = 0f;
-            dest.height = 0f;
-            return dest;
-        }
-
-        float scaleX = target.width / sw;
-        float scaleY = target.height / sh;
-        float scale = Math.max(scaleX, scaleY);
-        float rw = sw * scale;
-        float rh = sh * scale;
-
-        float rx = target.x + (target.width - rw) * 0.5f;
-        float ry = target.y + (target.height - rh) * 0.5f;
-        dest.x = rx;
-        dest.y = ry;
-        dest.width = rw;
-        dest.height = rh;
-        return dest;
     }
 
-    @Override
-    public String toString() {
-        return "Rect[x=" + x + ", y=" + y + ", w=" + width + ", h=" + height + "]";
+    init {
+        set(x, y, width, height)
     }
 }

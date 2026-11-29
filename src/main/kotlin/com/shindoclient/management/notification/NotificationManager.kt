@@ -1,22 +1,21 @@
-package com.shindoclient.management.notification;
+package com.shindoclient.management.notification
 
-import java.util.concurrent.LinkedBlockingQueue;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import java.util.concurrent.LinkedBlockingQueue
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
+class NotificationManager {
+    private val notifications = LinkedBlockingQueue<Notification?>()
 
-public class NotificationManager {
+    init {
+        Shindo.Companion.getInstance().getEventManager().register(NotificationHandler(notifications))
+    }
 
-	private LinkedBlockingQueue<Notification> notifications = new LinkedBlockingQueue<Notification>();
-	
-	public NotificationManager() {
-		Shindo.getInstance().getEventManager().register(new NotificationHandler(notifications));
-	}
-	
-	public void post(TranslateText title, TranslateText message, NotificationType type) {
-		notifications.add(new Notification(title, message, type));
-	}
-	public void post(String title, String message, NotificationType type) {
-		notifications.add(new Notification(title, message, type));
-	}
+    fun post(title: TranslateText, message: TranslateText, type: NotificationType?) {
+        notifications.add(Notification(title, message, type))
+    }
+
+    fun post(title: String?, message: String?, type: NotificationType?) {
+        notifications.add(Notification(title, message, type))
+    }
 }

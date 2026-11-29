@@ -1,33 +1,20 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
 
-public class TabEditorMod extends Mod {
+class TabEditorMod : Mod(Icons.TEXT_BULLET_LIST_SQUARE_EDIT_24, TranslateText.TAB_EDITOR, TranslateText.TAB_EDITOR_DESCRIPTION, ModCategory.RENDER, "", false) {
+    @JvmField val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
+    @JvmField val headSetting: BooleanSetting = BooleanSetting(TranslateText.HEAD, this, true)
 
-	private static TabEditorMod instance;
-	
-	private BooleanSetting backgroundSetting = new BooleanSetting(TranslateText.BACKGROUND, this, true);
-    private BooleanSetting headSetting = new BooleanSetting(TranslateText.HEAD, this, true);
-    
-	public TabEditorMod() {
-		super(Icons.TEXT_BULLET_LIST_SQUARE_EDIT_24, TranslateText.TAB_EDITOR, TranslateText.TAB_EDITOR_DESCRIPTION, ModCategory.RENDER, "", false);
-		
-		instance = this;
-	}
+    init {
+        instance = this
+    }
 
-	public static TabEditorMod getInstance() {
-		return instance;
-	}
-
-	public BooleanSetting getBackgroundSetting() {
-		return backgroundSetting;
-	}
-
-	public BooleanSetting getHeadSetting() {
-		return headSetting;
-	}
+    companion object {
+        @JvmField val instance: TabEditorMod?
+    }
 }

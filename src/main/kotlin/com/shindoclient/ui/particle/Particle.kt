@@ -1,115 +1,89 @@
-package com.shindoclient.ui.particle;
+package com.shindoclient.ui.particle
 
-import java.util.Random;
+import com.shindoclient.utils.TimerUtils
+import net.minecraft.client.Minecraft
+import com.shindoclient.utils.render.RenderUtils
+import net.minecraft.client.gui.ScaledResolution
+import java.util.Random
 
-import com.shindoclient.utils.TimerUtils;
-import com.shindoclient.utils.render.RenderUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ScaledResolution;
+class Particle(x: Int, y: Int) {
+    private val mc: Minecraft = Minecraft.getMinecraft()
+    val timer: TimerUtils = TimerUtils()
 
-public class Particle {
+    var x: Float
+        private set
+    var y: Float
+        private set
+    val size: Float
+    private val ySpeed = Random().nextInt(5).toFloat()
+    private val xSpeed = Random().nextInt(5).toFloat()
+    val height: Int = 0
+    val width: Int = 0
 
-	private Minecraft mc = Minecraft.getMinecraft();
-	private TimerUtils timer = new TimerUtils();
-	
-	private float x;
-    private float y;
-    private final float size;
-    private final float ySpeed = new Random().nextInt(5);
-    private final float xSpeed = new Random().nextInt(5);
-    private int height;
-    private int width;
-
-    public Particle(int x, int y) {
-        this.x = x;
-        this.y = y;
-        this.size = genRandom() + 0.4F;
+    init {
+        this.x = x.toFloat()
+        this.y = y.toFloat()
+        this.size = genRandom() + 0.4f
     }
 
-    private float lint1(float f) {
-        return ((float) 1.02 * (1.0f - f)) + ((float) 1.0 * f);
+    private fun lint1(f: Float): Float {
+        return (1.02.toFloat() * (1.0f - f)) + (1.0.toFloat() * f)
     }
 
-    private float lint2(float f) {
-        return (float) 1.02 + f * ((float) 1.0 - (float) 1.02);
+    private fun lint2(f: Float): Float {
+        return 1.02.toFloat() + f * (1.0.toFloat() - 1.02.toFloat())
     }
 
-    public void connect(float x, float y) {
-        RenderUtils.connectPoints(getX(), getY(), x, y);
+    fun connect(x: Float, y: Float) {
+        RenderUtils.connectPoints(this.x, this.y, x, y)
     }
 
-    public void interpolation() {
-    	
-        for(int n = 0; n <= 64; ++n) {
-            final float f = n / 64.0f;
-            final float p1 = lint1(f);
-            final float p2 = lint2(f);
+    fun interpolation() {
+        for (n in 0..64) {
+            val f = n / 64.0f
+            val p1 = lint1(f)
+            val p2 = lint2(f)
 
-            if(p1 != p2) {
-                y -= f;
-                x -= f;
+            if (p1 != p2) {
+                y -= f
+                x -= f
             }
         }
     }
 
-    public void fall() {
-    	
-		ScaledResolution sr = new ScaledResolution(mc);
-		
-        y = (y + ySpeed);
-        x = (x + xSpeed);
+    fun fall() {
+        val sr = ScaledResolution(mc)
 
-        if(y > mc.displayHeight) {
-            y = 1;
+        y = (y + ySpeed)
+        x = (x + xSpeed)
+
+        if (y > mc.displayHeight) {
+            y = 1f
         }
 
-        if(x > mc.displayWidth) {
-            x = 1;
+        if (x > mc.displayWidth) {
+            x = 1f
         }
 
-        if(x < 1) {
-            x = sr.getScaledWidth();
+        if (x < 1) {
+            x = sr.getScaledWidth().toFloat()
         }
 
-        if(y < 1) {
-            y = sr.getScaledHeight();
+        if (y < 1) {
+            y = sr.getScaledHeight().toFloat()
         }
     }
 
-    private float genRandom() {
-        return (float) (0.3f + Math.random() * (0.6f - 0.3f + 1.0F));
+    private fun genRandom(): Float {
+        return (0.3f + Math.random() * (0.6f - 0.3f + 1.0f)).toFloat()
     }
 
-	public float getX() {
-		return x;
-	}
+    fun getySpeed(): Float {
+        return ySpeed
+    }
 
-	public float getY() {
-		return y;
-	}
-
-	public float getSize() {
-		return size;
-	}
-
-	public float getySpeed() {
-		return ySpeed;
-	}
-
-	public float getxSpeed() {
-		return xSpeed;
-	}
-
-	public int getHeight() {
-		return height;
-	}
-
-	public int getWidth() {
-		return width;
-	}
-
-	public TimerUtils getTimer() {
-		return timer;
-	}
+    fun getxSpeed(): Float {
+        return xSpeed
+    }
 }
 

@@ -1,33 +1,24 @@
-package com.shindoclient.management.notification;
+package com.shindoclient.management.notification
 
-import java.util.concurrent.LinkedBlockingQueue;
+import com.shindoclient.events.impl.EventRenderNotification
+import com.shindoclient.events.EventTarget
+import java.util.concurrent.LinkedBlockingQueue
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventRenderNotification;
+class NotificationHandler(private val notifications: LinkedBlockingQueue<Notification?>) {
+    private var currentNotification: Notification? = null
 
-public class NotificationHandler {
+    @EventTarget fun onRenderNotification(event: EventRenderNotification?) {
+        if (currentNotification != null && !currentNotification!!.isShown()) {
+            currentNotification = null
+        }
 
-	private LinkedBlockingQueue<Notification> notifications;
-	private Notification currentNotification;
-	
-	public NotificationHandler(LinkedBlockingQueue<Notification> notifications) {
-		this.notifications = notifications;
-	}
-	
-	@EventTarget
-	public void onRenderNotification(EventRenderNotification event) {
-		
-		if(currentNotification != null && !currentNotification.isShown()) {
-			currentNotification = null;
-		}
-		
-		if(currentNotification == null && !notifications.isEmpty()) {
-			currentNotification = notifications.poll();
-			currentNotification.show();
-		}
-		
-		if(currentNotification != null) {
-			currentNotification.draw();
-		}
-	}
+        if (currentNotification == null && !notifications.isEmpty()) {
+            currentNotification = notifications.poll()
+            currentNotification!!.show()
+        }
+
+        if (currentNotification != null) {
+            currentNotification!!.draw()
+        }
+    }
 }

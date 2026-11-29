@@ -1,142 +1,140 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
+
+import com.google.common.collect.Lists
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.animation.normal.Animation
+import com.shindoclient.animation.normal.easing.EaseBackIn
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.utils.buffer.ScreenAnimation
+import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.events.impl.EventRender2D
+import com.shindoclient.utils.render.EntityProjection
+import net.minecraft.client.entity.AbstractClientPlayer
+import net.minecraft.entity.EntityLivingBase
+import com.shindoclient.animation.normal.Direction
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import com.shindoclient.types.Rect
+import net.minecraft.entity.Entity
+import net.minecraft.util.ResourceLocation
+import kotlin.math.min
 
 
-import com.google.common.collect.Lists;
-import com.shindoclient.Shindo;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventRender2D;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.HUDMod;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
-import com.shindoclient.types.Rect;
-import com.shindoclient.animation.normal.Animation;
-import com.shindoclient.animation.normal.Direction;
-import com.shindoclient.animation.normal.easing.EaseBackIn;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import com.shindoclient.utils.buffer.ScreenAnimation;
-import com.shindoclient.utils.render.EntityProjection;
-import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.ResourceLocation;
+class TargetInfoMod : HUDMod(Icons.PERSON_NOTE_24, TranslateText.TARGET_INFO, TranslateText.TARGET_INFO_DESCRIPTION, "targethud", true) {
+    private val healthAnimation = SimpleAnimation()
+    private val armorAnimation = SimpleAnimation()
+    private val screenAnimation = ScreenAnimation()
+    private var introAnimation: Animation? = null
 
-public class TargetInfoMod extends HUDMod {
+    private val positionType = ComboSetting(TranslateText.POSITION, this, TranslateText.HUD, Lists.newArrayList<Option?>(
+        Option(TranslateText.HUD),
+        Option(TranslateText.WORLD)
+    ))
 
-    private SimpleAnimation healthAnimation = new SimpleAnimation();
-    private SimpleAnimation armorAnimation = new SimpleAnimation();
-    private ScreenAnimation screenAnimation = new ScreenAnimation();
-    private Animation introAnimation;
+    private var name: String? = null
+    private var health = 0f
+    private var armor = 0f
+    private var head: ResourceLocation? = null
+    private var target: Entity? = null
+    private var x = 0f
+    private var y = 0f
+    private var w = 0f
+    private var h = 0f
 
-    private ComboSetting positionType = new ComboSetting(TranslateText.POSITION, this, TranslateText.HUD, Lists.<Option>newArrayList(
-            new Option(TranslateText.HUD),
-            new Option(TranslateText.WORLD)
-    ));
-
-    private String name;
-    private float health, armor;
-    private ResourceLocation head;
-    private Entity target;
-    private float x, y, w, h;
-
-    public TargetInfoMod() {
-        super(Icons.PERSON_NOTE_24, TranslateText.TARGET_INFO, TranslateText.TARGET_INFO_DESCRIPTION, "targethud", true);
+    override fun setup() {
+        introAnimation = EaseBackIn(320, 1.0, 2.0f)
+        introAnimation!!.setDirection(Direction.BACKWARDS)
     }
 
-    @Override
-    public void setup() {
-        introAnimation = new EaseBackIn(320, 1.0F, 2.0F);
-        introAnimation.setDirection(Direction.BACKWARDS);
-    }
-
-    @EventTarget
-    public void onRender2D(EventRender2D event) {
-        if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit instanceof AbstractClientPlayer) {
-            AbstractClientPlayer player = (AbstractClientPlayer) mc.objectMouseOver.entityHit;
+    @EventTarget fun onRender2D(event: EventRender2D?) {
+        if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit is AbstractClientPlayer) {
+            val player = mc.objectMouseOver.entityHit as AbstractClientPlayer
             if (!player.isInvisible() && !player.isDead) {
-                target = player;
+                target = player
             }
         }
         if (this.isEditing()) {
-            target = mc.thePlayer;
+            target = mc.thePlayer
         }
-        introAnimation.setDirection(!(mc.objectMouseOver != null && mc.objectMouseOver.entityHit instanceof AbstractClientPlayer && !mc.objectMouseOver.entityHit.isInvisible() && !mc.objectMouseOver.entityHit.isDead) ? Direction.BACKWARDS : Direction.FORWARDS);
+        introAnimation!!.setDirection(if (!(mc.objectMouseOver != null && mc.objectMouseOver.entityHit is AbstractClientPlayer && !mc.objectMouseOver.entityHit.isInvisible() && !mc.objectMouseOver.entityHit.isDead)) Direction.BACKWARDS else Direction.FORWARDS)
         if (target != null) {
-            name = target.getName();
-            if (target instanceof EntityLivingBase) {
-                health = ((EntityLivingBase) target).getHealth() / ((EntityLivingBase) target).getMaxHealth();
-                armor = Math.min(((EntityLivingBase) target).getTotalArmorValue(), 20);
-                if (target instanceof AbstractClientPlayer) {
-                    head = ((AbstractClientPlayer) target).getLocationSkin();
-                    name = ((AbstractClientPlayer) target).getGameProfile().getName();
+            name = target!!.getName()
+            if (target is EntityLivingBase) {
+                health = (target as EntityLivingBase).getHealth() / (target as EntityLivingBase).getMaxHealth()
+                armor = min((target as EntityLivingBase).getTotalArmorValue(), 20).toFloat()
+                if (target is AbstractClientPlayer) {
+                    head = (target as AbstractClientPlayer).getLocationSkin()
+                    name = (target as AbstractClientPlayer).getGameProfile().getName()
                 } else {
-                    head = null;
+                    head = null
                 }
             }
         }
-        ScaledResolution sr = new ScaledResolution(mc);
-        int factor = sr.getScaleFactor();
+        val sr = ScaledResolution(mc)
+        val factor = sr.getScaleFactor()
         if (positionType.getOption().getTranslate() == TranslateText.WORLD) {
-            Rect position = EntityProjection.getInstance().getPositionMap().get(target);
+            val position: Rect? = EntityProjection.Companion.getInstance().getPositionMap().get(target)
             if (position != null) {
-                x = position.x / factor;
-                y = position.y / factor;
-                w = position.width / factor;
-                h = position.height / factor;
+                x = position.x / factor
+                y = position.y / factor
+                w = position.width / factor
+                h = position.height / factor
             }
         } else {
-            x = this.getX();
-            y = this.getY();
-            w = this.getWidth();
-            h = this.getHeight();
+            x = this.getX().toFloat()
+            y = this.getY().toFloat()
+            w = this.getWidth().toFloat()
+            h = this.getHeight().toFloat()
         }
-        Entity finalTarget = target;
-        screenAnimation.wrap(() -> drawNanoVG(finalTarget), x, y, w, h, 2 - introAnimation.getValueFloat(), introAnimation.getValueFloat());
+        val finalTarget = target
+        screenAnimation.wrap(Runnable { drawNanoVG(finalTarget) }, x, y, w, h, 2 - introAnimation!!.getValueFloat(), introAnimation!!.getValueFloat())
     }
 
-    private void drawNanoVG(Entity target) {
+    private fun drawNanoVG(target: Entity?) {
         if (name == null || head == null) {
-            return;
+            return
         }
 
-        float nameWidth = this.getTextWidth(name, 10.2F, getHudFont(2));
-        int width = 140;
+        val nameWidth = this.getTextWidth(name, 10.2f, getHudFont(2))
+        var width = 140
 
-        if (nameWidth + 48F > width) {
-            width = (int) (width + nameWidth - 89);
+        if (nameWidth + 48f > width) {
+            width = (width + nameWidth - 89).toInt()
         }
 
-        healthAnimation.setAnimation(health, 16);
-        armorAnimation.setAnimation(armor, 16);
+        healthAnimation.setAnimation(health, 16.0)
+        armorAnimation.setAnimation(armor, 16.0)
 
-        NanoVGManager nvg = Shindo.getInstance().getNanoVGManager();
+        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
 
-        this.drawBackground(-(getX() * getScale()) + (x - (width - w) / 2f), -(getY() * getScale()) + (y - (getHeight() - h) / 2f), getWidth(), 43, 6 * getScale());
-        nvg.translate(x - (width - w) / 2f, y - (getHeight() - h) / 2f);
-        nvg.translate(-(getX() * getScale()), -(getY() * getScale()));
+        this.drawBackground(-(getX() * getScale()) + (x - (width - w) / 2f), -(getY() * getScale()) + (y - (getHeight() - h) / 2f), getWidth().toFloat(), 43f, 6 * getScale())
+        nvg.translate(x - (width - w) / 2f, y - (getHeight() - h) / 2f)
+        nvg.translate(-(getX() * getScale()), -(getY() * getScale()))
 
         if (head != null) {
-            this.drawPlayerHead(head, 5, 5, 36, 36, 6);
+            this.drawPlayerHead(head, 5f, 5f, 36f, 36f, 6f)
         }
-        this.drawText(name, 45.5F, 8F, 10.2F, getHudFont(2));
+        this.drawText(name, 45.5f, 8f, 10.2f, getHudFont(2))
 
-        this.drawText(LegacyIcon.HEART_FILL, 51, 25.5F, 11, Fonts.LEGACYICON);
-        this.drawText(LegacyIcon.HEART, 51, 25.5F, 11, Fonts.LEGACYICON);
-        this.drawArc(56.5F, 30.5F, 9F, -90F, -90F + 360, 1.6F, this.getFontColor(120));
-        this.drawArc(56.5F, 30.5F, 9F, -90F, -90F + (360 * healthAnimation.getValue()), 1.6F);
+        this.drawText(LegacyIcon.HEART_FILL, 51f, 25.5f, 11f, Fonts.LEGACYICON)
+        this.drawText(LegacyIcon.HEART, 51f, 25.5f, 11f, Fonts.LEGACYICON)
+        this.drawArc(56.5f, 30.5f, 9f, -90f, -90f + 360, 1.6f, this.getFontColor(120))
+        this.drawArc(56.5f, 30.5f, 9f, -90f, -90f + (360 * healthAnimation.getValue()), 1.6f)
 
-        this.drawText(LegacyIcon.SHIELD_FILL, 75F, 25.5F, 11, Fonts.LEGACYICON);
-        this.drawText(LegacyIcon.SHIELD, 75F, 25.5F, 11, Fonts.LEGACYICON);
-        this.drawArc(80.5F, 30.5F, 9F, -90F, -90F + 360, 1.6F, this.getFontColor(120));
-        this.drawArc(80.5F, 30.5F, 9F, -90F, -90F + (18 * armorAnimation.getValue()), 1.6F);
+        this.drawText(LegacyIcon.SHIELD_FILL, 75f, 25.5f, 11f, Fonts.LEGACYICON)
+        this.drawText(LegacyIcon.SHIELD, 75f, 25.5f, 11f, Fonts.LEGACYICON)
+        this.drawArc(80.5f, 30.5f, 9f, -90f, -90f + 360, 1.6f, this.getFontColor(120))
+        this.drawArc(80.5f, 30.5f, 9f, -90f, -90f + (18 * armorAnimation.getValue()), 1.6f)
 
-        this.setWidth(width);
-        this.setHeight(46);
+        this.setWidth(width)
+        this.setHeight(46)
     }
 }
 

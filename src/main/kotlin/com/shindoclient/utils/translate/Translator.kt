@@ -1,101 +1,93 @@
-package com.shindoclient.utils.translate;
+package com.shindoclient.utils.translate
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.StringJoiner;
+import com.google.gson.JsonParser
+import com.shindoclient.utils.TimerUtils
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.lang.Exception
+import java.lang.StringBuilder
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.StringJoiner
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+object Translator {
+    private var authCache: String? = null
+    private var timer: TimerUtils? = null
 
-import com.shindoclient.utils.TimerUtils;
+    const val AUTO_DETECT: String = ""
+    const val ENGLISH: String = "en"
+    const val JAPANESE: String = "ja"
+    const val CHINESE_SIMPLIFIED: String = "zh-Hans"
+    const val CHINESE_TRADITIONAL: String = "zh-Hant"
+    const val POLISH: String = "pl"
 
-public class Translator {
-	
-	private static String authCache;
-	private static TimerUtils timer;
-	
-	public static final String AUTO_DETECT = "";
-	public static final String ENGLISH = "en";
-	public static final String JAPANESE = "ja";
-	public static final String CHINESE_SIMPLIFIED = "zh-Hans";
-	public static final String CHINESE_TRADITIONAL = "zh-Hant";
-	public static final String POLISH = "pl";
-	
-    private static String auth() throws Exception {
-    	
-    	if(timer == null) {
-    		timer = new TimerUtils();
-    	}
-    	
-    	if(timer.delay(300 * 1000) || authCache == null) {
-    		
-            URL url = new URL("https://edge.microsoft.com/translate/auth");
-            HttpURLConnection con = (HttpURLConnection) url.openConnection();
-            con.setRequestMethod("GET");
+    @Throws(Exception::class) private fun auth(): String {
+        if (timer == null) {
+            timer = TimerUtils()
+        }
 
-            BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()));
-            String inputLine;
-            StringBuffer content = new StringBuffer();
-            
-            while ((inputLine = in.readLine()) != null) {
-                content.append(inputLine);
+        if (timer!!.delay((300 * 1000).toLong()) || authCache == null) {
+            val url = URL("https://edge.microsoft.com/translate/auth")
+            val con = url.openConnection() as HttpURLConnection
+            con.setRequestMethod("GET")
+
+            val `in` = BufferedReader(InputStreamReader(con.getInputStream()))
+            var inputLine: String?
+            val content = StringBuffer()
+
+            while ((`in`.readLine().also { inputLine = it }) != null) {
+                content.append(inputLine)
             }
-            
-            in.close();
-            
-            authCache = content.toString();
-            
-            return authCache;
-    	}
 
-    	return authCache;
+            `in`.close()
+
+            authCache = content.toString()
+
+            return authCache!!
+        }
+
+        return authCache!!
     }
 
-    public static String translate(String text, String from, String to) throws Exception {
-    	
-        URL url = new URL("https://api.cognitive.microsofttranslator.com/translate?from=" + from + "&to=" + to + "&api-version=3.0&includeSentenceLength=true");
-        HttpURLConnection con = (HttpURLConnection) url.openConnection();
-        con.setRequestMethod("POST");
-        con.setRequestProperty("Content-Type", "application/json");
-        con.setRequestProperty("authorization", "Bearer " + auth());
+    @Throws(Exception::class) fun translate(text: String?, from: String?, to: String?): String {
+        val url = URL("https://api.cognitive.microsofttranslator.com/translate?from=$from&to=$to&api-version=3.0&includeSentenceLength=true")
+        val con = url.openConnection() as HttpURLConnection
+        con.setRequestMethod("POST")
+        con.setRequestProperty("Content-Type", "application/json")
+        con.setRequestProperty("authorization", "Bearer " + auth())
 
-        StringJoiner sj = new StringJoiner(",", "[", "]");
-        sj.add("{\"Text\":\"" + text + "\"}");
-        
-        String jsonInputString = sj.toString();
+        val sj = StringJoiner(",", "[", "]")
+        sj.add("{\"Text\":\"$text\"}")
 
-        con.setDoOutput(true);
-        OutputStream os = con.getOutputStream();
-        byte[] input = jsonInputString.getBytes("utf-8");
-        os.write(input, 0, input.length);
+        val jsonInputString = sj.toString()
 
-        BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream(), "utf-8"));
-        String responseLine;
-        StringBuffer responseContent = new StringBuffer();
-        while ((responseLine = br.readLine()) != null) {
-            responseContent.append(responseLine.trim());
+        con.setDoOutput(true)
+        val os = con.getOutputStream()
+        val input = jsonInputString.toByteArray(charset("utf-8"))
+        os.write(input, 0, input.size)
+
+        val br = BufferedReader(InputStreamReader(con.getInputStream(), "utf-8"))
+        var responseLine: String?
+        val responseContent = StringBuffer()
+        while ((br.readLine().also { responseLine = it }) != null) {
+            responseContent.append(responseLine!!.trim { it <= ' ' })
         }
-        br.close();
+        br.close()
 
-        JsonParser parser = new JsonParser();
-        JsonArray jsonArray = parser.parse(responseContent.toString()).getAsJsonArray();
+        val parser = JsonParser()
+        val jsonArray = parser.parse(responseContent.toString()).getAsJsonArray()
 
-        StringBuilder sb = new StringBuilder();
-        for (JsonElement json : jsonArray) {
-            JsonObject jsonObject = json.getAsJsonObject();
-            JsonArray translations = jsonObject.getAsJsonArray("translations");
-            for (JsonElement trans : translations) {
-                JsonObject translation = trans.getAsJsonObject();
-                sb.append(translation.get("text").getAsString());
-                sb.append(",");
+        val sb = StringBuilder()
+        for (json in jsonArray) {
+            val jsonObject = json.getAsJsonObject()
+            val translations = jsonObject.getAsJsonArray("translations")
+            for (trans in translations) {
+                val translation = trans.getAsJsonObject()
+                sb.append(translation.get("text").asString)
+                sb.append(",")
             }
         }
 
-        return sb.toString().replaceAll(",$", "");
+        return sb.toString().replace(",$".toRegex(), "")
     }
 }

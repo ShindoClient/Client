@@ -1,106 +1,97 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.io.IOException;
+import com.google.gson.JsonSyntaxException
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import net.minecraft.client.shader.ShaderGroup
+import com.shindoclient.injection.interfaces.IMixinShaderGroup
+import com.shindoclient.events.impl.EventShader
+import net.minecraft.client.shader.Shader
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
+import net.minecraft.util.ResourceLocation
+import java.io.IOException
+import java.util.function.Consumer
 
-import com.google.gson.JsonSyntaxException;
+class ColorSaturationMod : Mod(Icons.COLOR_BACKGROUND_24, TranslateText.COLOR_SATURATION, TranslateText.COLOR_SATURATION_DESCRIPTION, ModCategory.RENDER, "", false) {
+    private val colorsaturation = ResourceLocation("minecraft:shaders/post/colorsaturation.json")
+    private var group: ShaderGroup? = null
+    private var prevHue = 0f
+    private var prevSaturation = 0f
+    private var prevBrightness = 0f
+    private var prevContrast = 0f
+    private var prevWidth = 0
+    private var prevHeight = 0
 
-import com.shindoclient.injection.interfaces.IMixinShaderGroup;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventShader;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.nanovg.font.Icons;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.shader.ShaderGroup;
-import net.minecraft.client.shader.ShaderUniform;
-import net.minecraft.util.ResourceLocation;
+    private val hueSetting = NumberSetting(TranslateText.HUE, this, 0.0, 0.0, 1.0, false)
+    private val brightnessSetting = NumberSetting(TranslateText.BRIGHTNESS, this, 0.5, 0.0, 1.0, false)
+    private val contrastSetting = NumberSetting(TranslateText.CONTRAST, this, 0.5, 0.0, 1.0, false)
+    private val saturationSetting = NumberSetting(TranslateText.SATURATION, this, 0.5, 0.0, 1.0, false)
 
-public class ColorSaturationMod extends Mod {
+    @EventTarget fun onShader(event: EventShader) {
+        val sr = ScaledResolution(mc)
 
-	private ResourceLocation colorsaturation = new ResourceLocation("minecraft:shaders/post/colorsaturation.json");
-	private ShaderGroup group;
-	private float prevHue;
-	private float prevSaturation;
-	private float prevBrightness;
-	private float prevContrast;
-	private int prevWidth, prevHeight;
-	
-	private NumberSetting hueSetting = new NumberSetting(TranslateText.HUE, this, 0, 0, 1.0, false);
-	private NumberSetting brightnessSetting = new NumberSetting(TranslateText.BRIGHTNESS, this, 0.5, 0, 1.0, false);
-	private NumberSetting contrastSetting = new NumberSetting(TranslateText.CONTRAST, this, 0.5, 0, 1.0, false);
-	private NumberSetting saturationSetting = new NumberSetting(TranslateText.SATURATION, this, 0.5, 0, 1.0, false);
-	
-	public ColorSaturationMod() {
-		super(Icons.COLOR_BACKGROUND_24, TranslateText.COLOR_SATURATION, TranslateText.COLOR_SATURATION_DESCRIPTION, ModCategory.RENDER, "", false);
-	}
-	
-	@EventTarget
-	public void onShader(EventShader event) {
-		
-		ScaledResolution sr = new ScaledResolution(mc);
-		
-		float hue = hueSetting.getValueFloat();
-		float saturation = saturationSetting.getValueFloat();
-		float brightness = brightnessSetting.getValueFloat();
-		float contrast = contrastSetting.getValueFloat();
-		
-		if(group == null || prevWidth != sr.getScaledWidth() || prevHeight != sr.getScaledHeight()) {
-			
-			prevWidth = sr.getScaledWidth();
-			prevHeight = sr.getScaledHeight();
-			
-			prevHue = hue;
-			prevSaturation = saturation;
-			prevBrightness = brightness;
-			prevContrast = contrast;
-			
-			try {
-				group = new ShaderGroup(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), colorsaturation);
-				group.createBindFramebuffers(mc.displayWidth, mc.displayHeight);
-			} catch(JsonSyntaxException | IOException error) {
-				error.printStackTrace();
-			}
-		}
-		
-		if(prevHue != hue || prevSaturation != saturation || prevBrightness != brightness || prevContrast != contrast) {
-			((IMixinShaderGroup) group).getListShaders().forEach((shader) -> {
-				
-				ShaderUniform hueUniform = shader.getShaderManager().getShaderUniform("hue");
-				ShaderUniform contrastUniform = shader.getShaderManager().getShaderUniform("Contrast");
-				ShaderUniform brightnessUniform = shader.getShaderManager().getShaderUniform("Brightness");
-				ShaderUniform saturationUniform = shader.getShaderManager().getShaderUniform("Saturation");
-				
-				if(hueUniform != null) {
-					hueUniform.set(hue);
-				}
-				
-				if(contrastUniform != null) {
-					contrastUniform.set(contrast);
-				}
-				
-				if(brightnessUniform != null) {
-					brightnessUniform.set(brightness);
-				}
-				
-				if(saturationUniform != null) {
-					saturationUniform.set(saturation);
-				}
-			});
-			
-			prevHue = hue;
-			prevSaturation = saturation;
-			prevBrightness = brightness;
-			prevContrast = contrast;
-		}
-		
-		event.getGroups().add(group);
-	}
-	
-	@Override
-	public void onEnable() {
-		super.onEnable();
-		group = null;
-	}
+        val hue = hueSetting.getValueFloat()
+        val saturation = saturationSetting.getValueFloat()
+        val brightness = brightnessSetting.getValueFloat()
+        val contrast = contrastSetting.getValueFloat()
+
+        if (group == null || prevWidth != sr.getScaledWidth() || prevHeight != sr.getScaledHeight()) {
+            prevWidth = sr.getScaledWidth()
+            prevHeight = sr.getScaledHeight()
+
+            prevHue = hue
+            prevSaturation = saturation
+            prevBrightness = brightness
+            prevContrast = contrast
+
+            try {
+                group = ShaderGroup(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), colorsaturation)
+                group!!.createBindFramebuffers(mc.displayWidth, mc.displayHeight)
+            } catch (error: JsonSyntaxException) {
+                error.printStackTrace()
+            } catch (error: IOException) {
+                error.printStackTrace()
+            }
+        }
+
+        if (prevHue != hue || prevSaturation != saturation || prevBrightness != brightness || prevContrast != contrast) {
+            (group as IMixinShaderGroup).getListShaders().forEach(Consumer { shader: Shader? ->
+                val hueUniform = shader!!.getShaderManager().getShaderUniform("hue")
+                val contrastUniform = shader.getShaderManager().getShaderUniform("Contrast")
+                val brightnessUniform = shader.getShaderManager().getShaderUniform("Brightness")
+                val saturationUniform = shader.getShaderManager().getShaderUniform("Saturation")
+
+                if (hueUniform != null) {
+                    hueUniform.set(hue)
+                }
+
+                if (contrastUniform != null) {
+                    contrastUniform.set(contrast)
+                }
+
+                if (brightnessUniform != null) {
+                    brightnessUniform.set(brightness)
+                }
+                if (saturationUniform != null) {
+                    saturationUniform.set(saturation)
+                }
+            })
+
+            prevHue = hue
+            prevSaturation = saturation
+            prevBrightness = brightness
+            prevContrast = contrast
+        }
+
+        event.getGroups().add(group)
+    }
+
+    override fun onEnable() {
+        super.onEnable()
+        group = null
+    }
 }

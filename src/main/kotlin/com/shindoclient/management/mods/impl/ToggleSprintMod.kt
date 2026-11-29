@@ -1,105 +1,84 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.input.Keyboard;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.events.impl.EventTick
+import com.shindoclient.management.mods.SimpleHUDMod
+import com.shindoclient.events.impl.EventUpdate
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import net.minecraft.client.settings.KeyBinding
+import org.lwjgl.input.Keyboard
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventTick;
-import com.shindoclient.events.impl.EventUpdate;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.SimpleHUDMod;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import net.minecraft.client.settings.KeyBinding;
+class ToggleSprintMod : SimpleHUDMod(Icons.PERSON_ARROW_RIGHT_24, TranslateText.TOGGLE_SPRINT, TranslateText.TOGGLE_SPRINT_DESCRIPTION, "", false) {
+    private val hudSetting = BooleanSetting(TranslateText.HUD, this, true)
+    private val alwaysSetting = BooleanSetting(TranslateText.ALWAYS, this, false)
 
-public class ToggleSprintMod extends SimpleHUDMod {
+    private var startTime: Long = 0
+    private var wasDown = false
 
-	private BooleanSetting hudSetting = new BooleanSetting(TranslateText.HUD, this, true);
-	private BooleanSetting alwaysSetting = new BooleanSetting(TranslateText.ALWAYS, this, false);
+    private var state: State? = null
 
-	private long startTime;
-	private boolean wasDown;
-	
-	private State state;
-	
-	public ToggleSprintMod() {
-		super(Icons.PERSON_ARROW_RIGHT_24, TranslateText.TOGGLE_SPRINT, TranslateText.TOGGLE_SPRINT_DESCRIPTION, "", false);
-	}
-	
-	@Override
-	public void setup() {
-		state = State.WALK;
-	}
+    override fun setup() {
+        state = State.WALK
+    }
 
-	@EventTarget
-	public void onRender2D(EventNVG event) {
-		
-		if(hudSetting.isToggled()) {
-			this.draw();
-		}
-		
-		this.setDraggable(hudSetting.isToggled());
-	}
-	
-	@EventTarget
-	public void onUpdate(EventUpdate event) {
-		KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), state.equals(State.HELD) || state.equals(State.TOGGLED) || alwaysSetting.isToggled());
-	}
-	
-	@EventTarget
-	public void onTick(EventTick event) {
-		
-		boolean down = Keyboard.isKeyDown(mc.gameSettings.keyBindSprint.getKeyCode());
-		
-		if(alwaysSetting.isToggled() || mc.currentScreen != null) {
-			return;
-		}
-		
-		if(down) {
-			if(!wasDown) {
-				
-				startTime = System.currentTimeMillis();
-				
-				if(state.equals(State.TOGGLED)) {
-					state = State.HELD;
-				}else {
-					state = State.TOGGLED;
-				}
-			}else if((System.currentTimeMillis() - startTime) > 250) {
-				state = State.HELD;
-			}
-		}else if(state.equals(State.HELD) && mc.thePlayer.isSprinting()) {
-			state = State.VANILLA;
-		}else if((state.equals(State.VANILLA) || state.equals(State.HELD)) && !mc.thePlayer.isSprinting()) {
-			state = State.WALK;
-		}
-		
-		wasDown = down;
-	}
-	
-	@Override
-	public String getText() {
-		
-		String prefix = "Sprinting";
-		
-		if(alwaysSetting.isToggled()) {
-			return prefix + " (Always)";
-		}
-		
-		if(state.equals(State.WALK)) {
-			return "Walking";
-		}
-		
-		return prefix + " (" + state.name + ")";
-	}
-	
-	private  enum State {
-		WALK("Walking"), VANILLA("Vanilla"), HELD("Key Held"), TOGGLED("Toggled");
-		
-		private String name;
-		
-		private State(String name) {
-			this.name = name;
-		}
-	}
+    @EventTarget fun onRender2D(event: EventNVG?) {
+        if (hudSetting.isToggled()) {
+            this.draw()
+        }
+
+        this.setDraggable(hudSetting.isToggled())
+    }
+
+    @EventTarget fun onUpdate(event: EventUpdate?) {
+        KeyBinding.setKeyBindState(mc.gameSettings.keyBindSprint.getKeyCode(), state == State.HELD || state == State.TOGGLED || alwaysSetting.isToggled())
+    }
+
+    @EventTarget fun onTick(event: EventTick?) {
+        val down = Keyboard.isKeyDown(mc.gameSettings.keyBindSprint.getKeyCode())
+
+        if (alwaysSetting.isToggled() || mc.currentScreen != null) {
+            return
+        }
+
+        if (down) {
+            if (!wasDown) {
+                startTime = System.currentTimeMillis()
+
+                if (state == State.TOGGLED) {
+                    state = State.HELD
+                } else {
+                    state = State.TOGGLED
+                }
+            } else if ((System.currentTimeMillis() - startTime) > 250) {
+                state = State.HELD
+            }
+        } else if (state == State.HELD && mc.thePlayer.isSprinting()) {
+            state = State.VANILLA
+        } else if ((state == State.VANILLA || state == State.HELD) && !mc.thePlayer.isSprinting()) {
+            state = State.WALK
+        }
+
+        wasDown = down
+    }
+
+    override fun getText(): String {
+        val prefix = "Sprinting"
+
+        if (alwaysSetting.isToggled()) {
+            return prefix + " (Always)"
+        }
+
+        if (state == State.WALK) {
+            return "Walking"
+        }
+
+        return prefix + " (" + state.name + ")"
+    }
+
+    private enum class State(private val name: String) {
+        WALK("Walking"), VANILLA("Vanilla"), HELD("Key Held"), TOGGLED("Toggled")
+    }
 }

@@ -1,79 +1,74 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.image.BufferedImage;
+import java.awt.Graphics
+import java.awt.Image
+import java.awt.image.BufferedImage
+import kotlin.math.max
 
-public class ImageUtils {
-	
-	public static BufferedImage combine(BufferedImage img1, BufferedImage img2) {
-		
-        int width = Math.max(img1.getWidth(), img2.getWidth());
-        int height = Math.max(img1.getHeight(), img2.getHeight());
-        BufferedImage combinedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        
-	    Graphics g = combinedImage.createGraphics();
-	    g.drawImage(img1, 0, 0, null);
-	    g.drawImage(img2, 0, 0, null);
-	    
-	    return combinedImage;
-	}
-	
-	public static BufferedImage resize(BufferedImage img, int newW, int newH) { 
-		
-	    Image tmp = img.getScaledInstance(newW, newH, Image.SCALE_SMOOTH);
-	    BufferedImage image = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB);
+@Suppress("UNUSED")
+object ImageUtils {
+    fun combine(img1: BufferedImage, img2: BufferedImage): BufferedImage {
+        val width = max(img1.width, img2.width)
+        val height = max(img1.height, img2.height)
+        val combinedImage = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
 
-	    Graphics2D g2d = image.createGraphics();
-	    g2d.drawImage(tmp, 0, 0, null);
-	    g2d.dispose();
+        val g: Graphics = combinedImage.createGraphics()
+        g.drawImage(img1, 0, 0, null)
+        g.drawImage(img2, 0, 0, null)
 
-	    return image;
-	}
-	
-	public static BufferedImage scissor(BufferedImage img, int x, int y, int width, int height) {
-		
-		BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g2d = image.createGraphics();
-		
-		g2d.drawImage(img, 0, 0, width, height, x, y, x + width, y + height, null);
-		g2d.dispose();
-		
-		return image;
-	}
-	
-	public static BufferedImage flipHorizontal(BufferedImage img) {
-		
-        int width = img.getWidth();
-        int height = img.getHeight();
-        BufferedImage flippedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        return combinedImage
+    }
 
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int srcPixel = img.getRGB(x, y);
-                int destX = width - x - 1;
-                flippedImage.setRGB(destX, y, srcPixel);
+    fun resize(img: BufferedImage, newW: Int, newH: Int): BufferedImage {
+        val tmp = img.getScaledInstance(newW, newH, Image.SCALE_SMOOTH)
+        val image = BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB)
+
+        val g2d = image.createGraphics()
+        g2d.drawImage(tmp, 0, 0, null)
+        g2d.dispose()
+
+        return image
+    }
+
+    fun scissor(img: BufferedImage?, x: Int, y: Int, width: Int, height: Int): BufferedImage {
+        val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+        val g2d = image.createGraphics()
+
+        g2d.drawImage(img, 0, 0, width, height, x, y, x + width, y + height, null)
+        g2d.dispose()
+
+        return image
+    }
+
+    fun flipHorizontal(img: BufferedImage): BufferedImage {
+        val width = img.width
+        val height = img.height
+        val flippedImage = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+
+        for (y in 0..<height) {
+            for (x in 0..<width) {
+                val srcPixel = img.getRGB(x, y)
+                val destX = width - x - 1
+                flippedImage.setRGB(destX, y, srcPixel)
             }
         }
-        
-        return flippedImage;
-	}
-	
-	public static BufferedImage flipVertical(BufferedImage img) {
-		
-        int width = img.getWidth();
-        int height = img.getHeight();
-        BufferedImage flippedImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int srcPixel = img.getRGB(x, y);
-                int destY = height - y - 1;
-                flippedImage.setRGB(x, destY, srcPixel);
+        return flippedImage
+    }
+
+    fun flipVertical(img: BufferedImage): BufferedImage {
+        val width = img.width
+        val height = img.height
+        val flippedImage = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+
+        for (y in 0..<height) {
+            for (x in 0..<width) {
+                val srcPixel = img.getRGB(x, y)
+                val destY = height - y - 1
+                flippedImage.setRGB(x, destY, srcPixel)
             }
         }
-        
-        return flippedImage;
-	}
+
+        return flippedImage
+    }
 }

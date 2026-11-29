@@ -1,44 +1,34 @@
-package com.shindoclient.utils.vector;
+package com.shindoclient.utils.vector
 
-import org.lwjgl.util.vector.Vector3f;
+import com.shindoclient.management.mods.impl.skin3d.SkinDirection
+import org.lwjgl.util.vector.Vector3f
 
-import com.shindoclient.management.mods.impl.skin3d.SkinDirection;
+class Polygon(vertexs: Array<Vertex?>, f: Float, g: Float, h: Float, i: Float, j: Float, k: Float, bl: Boolean, dir: SkinDirection) {
+    val vertices: Array<Vertex?>?
+    val normal: Vector3f
 
-public class Polygon {
-	
-    private final Vertex[] vertices;
-    private final Vector3f normal;
+    init {
+        this.vertices = vertexs
+        val l = 0.0f / j
+        val m = 0.0f / k
+        vertexs[0] = vertexs[0]!!.remap(h / j - l, g / k + m)
+        vertexs[1] = vertexs[1]!!.remap(f / j + l, g / k + m)
+        vertexs[2] = vertexs[2]!!.remap(f / j + l, i / k - m)
+        vertexs[3] = vertexs[3]!!.remap(h / j - l, i / k - m)
 
-    public Polygon(Vertex[] vertexs, float f, float g, float h, float i, float j, float k, boolean bl, SkinDirection dir) {
-        this.vertices = vertexs;
-        float l = 0.0F / j;
-        float m = 0.0F / k;
-        vertexs[0] = vertexs[0].remap(h / j - l, g / k + m);
-        vertexs[1] = vertexs[1].remap(f / j + l, g / k + m);
-        vertexs[2] = vertexs[2].remap(f / j + l, i / k - m);
-        vertexs[3] = vertexs[3].remap(h / j - l, i / k - m);
-        
         if (bl) {
-            int n = vertexs.length;
-            for (int o = 0; o < n / 2; o++) {
-                Vertex vertex = vertexs[o];
-                vertexs[o] = vertexs[n - 1 - o];
-                vertexs[n - 1 - o] = vertex;
+            val n = vertexs.size
+            for (o in 0..<n / 2) {
+                val vertex = vertexs[o]
+                vertexs[o] = vertexs[n - 1 - o]
+                vertexs[n - 1 - o] = vertex
             }
         }
-        
-        this.normal = dir.step();
-        
+
+        this.normal = dir.step()
+
         if (bl) {
-            this.normal.setX(this.normal.getX()*-1);
+            this.normal.setX(this.normal.getX() * -1)
         }
     }
-
-	public Vertex[] getVertices() {
-		return vertices;
-	}
-
-	public Vector3f getNormal() {
-		return normal;
-	}
 }

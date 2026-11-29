@@ -1,23 +1,22 @@
-package com.shindoclient.types;
+package com.shindoclient.types
 
-public class CircQueue<T> {
-    private final T[] arr;
-    private int head = 0;
-    private int size = 0;
+class CircQueue<T> @SafeVarargs constructor(
+    vararg arr: T,
+) {
+    private val arr: Array<T>
+    private var head = 0
+    private var size = 0
 
-    @SafeVarargs
-    public CircQueue(T... arr) {
-        this.arr = arr;
-        this.size = arr.length;
+    fun peek(): T = arr[head]
+
+    fun poll(): T {
+        val `val` = arr[head]
+        head = (head + 1) % size
+        return `val`
     }
 
-    public T peek() {
-        return arr[head];
-    }
-
-    public T poll() {
-        T val = arr[head];
-        head = (head + 1) % size;
-        return val;
+    init {
+        this.arr = arr as Array<T>
+        size = arr.size
     }
 }

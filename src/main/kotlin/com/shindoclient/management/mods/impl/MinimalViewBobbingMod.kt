@@ -1,21 +1,16 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
 
-public class MinimalViewBobbingMod extends Mod {
+class MinimalViewBobbingMod : Mod(Icons.DATA_SUNBURST_24, TranslateText.MINIMAL_VIEW_BOBBING, TranslateText.MINIMAL_VIEW_BOBBING_DESCRIPTION, ModCategory.RENDER, "", false) {
+    init {
+        instance = this
+    }
 
-	private static MinimalViewBobbingMod instance;
-	
-	public MinimalViewBobbingMod() {
-		super(Icons.DATA_SUNBURST_24, TranslateText.MINIMAL_VIEW_BOBBING, TranslateText.MINIMAL_VIEW_BOBBING_DESCRIPTION, ModCategory.RENDER, "", false);
-		
-		instance = this;
-	}
-
-	public static MinimalViewBobbingMod getInstance() {
-		return instance;
-	}
+    companion object {
+        @JvmField val instance: MinimalViewBobbingMod?
+    }
 }

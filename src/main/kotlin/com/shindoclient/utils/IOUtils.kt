@@ -1,83 +1,87 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import java.awt.Image;
-import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.StringSelection;
-import java.io.File;
-import java.io.FileInputStream;
-import java.nio.Buffer;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
+import com.shindoclient.logger.ShindoLogger
+import com.shindoclient.utils.transferable.ImageTransferable
+import net.minecraft.client.Minecraft
+import net.minecraft.util.ResourceLocation
+import org.apache.commons.io.IOUtils
+import java.awt.Image
+import java.awt.Toolkit
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.StringSelection
+import java.io.File
+import java.io.FileInputStream
+import java.nio.Buffer
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
-import com.shindoclient.logger.GlideLogger;
-import com.shindoclient.utils.transferable.ImageTransferable;
-import net.minecraft.client.Minecraft;
-import net.minecraft.util.ResourceLocation;
+object IOUtils {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-public class IOUtils {
-
-	private static Minecraft mc = Minecraft.getMinecraft();
-	
-	public static void copyStringToClipboard(String s) {
-		StringSelection stringSelection = new StringSelection(s);
-		getToolkit().getSystemClipboard().setContents(stringSelection, null);
-	}
-	
-	public static String getStringFromClipboard() {
-		try {
-			return getToolkit().getSystemClipboard().getContents(null).getTransferData(DataFlavor.stringFlavor).toString();
-		} catch(Exception e) {
-			return null;
-		}
-	}
-	
-	public static void copyImageToClipboard(Image image) {
-		ImageTransferable imageSelection = new ImageTransferable(image);
-		getToolkit().getSystemClipboard().setContents(imageSelection, null);
-	}
-	
-	public static Image getImageFromClipboard() {
-		try {
-			return (Image) getToolkit().getSystemClipboard().getContents(null).getTransferData(DataFlavor.imageFlavor);
-		} catch (Exception e) {
-			return null;
-		}
-	}
-	
-	private static Toolkit getToolkit() {
-		return Toolkit.getDefaultToolkit();
-	}
-	
-    public static ByteBuffer resourceToByteBuffer(ResourceLocation location) {
-    	
-		try {
-			byte[] bytes = org.apache.commons.io.IOUtils.toByteArray(mc.getResourceManager().getResource(location).getInputStream());
-			
-	        ByteBuffer data = ByteBuffer.allocateDirect(bytes.length).order(ByteOrder.nativeOrder()).put(bytes);
-	        ((Buffer) data).flip();
-	        
-	        return data;
-		} catch (Exception e) {
-			GlideLogger.error("Failed to load resource", e);
-		}
-        
-		return null;
+    @JvmStatic
+    fun copyStringToClipboard(s: String?) {
+        val stringSelection = StringSelection(s)
+        getToolkit().systemClipboard.setContents(stringSelection, null)
     }
-    
-    public static ByteBuffer resourceToByteBuffer(File file) {
-    	
-		try {
-			byte[] bytes = org.apache.commons.io.IOUtils.toByteArray(new FileInputStream(file));
-			
-	        ByteBuffer data = ByteBuffer.allocateDirect(bytes.length).order(ByteOrder.nativeOrder()).put(bytes);
-	        ((Buffer) data).flip();
-	        
-	        return data;
-		} catch (Exception e) {
-			GlideLogger.error("Failed to load resource", e);
-		}
-        
-		return null;
+
+    @JvmStatic
+    fun getStringFromClipboard(): String? {
+
+        return try {
+            getToolkit().systemClipboard.getContents(null).getTransferData(DataFlavor.stringFlavor).toString()
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    @JvmStatic
+    fun copyImageToClipboard(image: Image?) {
+        val imageSelection = ImageTransferable(image!!)
+        getToolkit().systemClipboard.setContents(imageSelection, null)
+    }
+
+    @JvmStatic
+     fun  getImageFromClipboard(): Image? {
+         return try {
+             getToolkit().systemClipboard.getContents(null).getTransferData(DataFlavor.imageFlavor) as Image
+         } catch (e: Exception) {
+             null
+         }
+        }
+
+    private fun getToolkit(): Toolkit {
+        return Toolkit.getDefaultToolkit()
+    }
+
+    @JvmStatic
+    fun resourceToByteBuffer(location: ResourceLocation?): ByteBuffer? {
+        try {
+            val bytes = IOUtils.toByteArray(mc.resourceManager.getResource(location).inputStream)
+
+            val data = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
+            (data as Buffer).flip()
+
+            return data
+        } catch (e: Exception) {
+            ShindoLogger.error("Failed to load resource", e)
+        }
+
+        return null
+    }
+
+    @JvmStatic
+    fun resourceToByteBuffer(file: File): ByteBuffer? {
+        try {
+            val bytes = IOUtils.toByteArray(FileInputStream(file))
+
+            val data = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
+            (data as Buffer).flip()
+
+            return data
+        } catch (e: Exception) {
+            ShindoLogger.error("Failed to load resource", e)
+        }
+
+        return null
     }
 }

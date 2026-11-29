@@ -1,86 +1,77 @@
-package com.shindoclient.gui.widget;
+package com.shindoclient.gui.widget
 
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.types.Rect;
-import com.shindoclient.types.Size;
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.types.Rect
+import com.shindoclient.types.Size
 
-public abstract class Widget {
-    private float x, y, width, height;
-    private final Rect bounds = new Rect();
+abstract class Widget(private var x: Float, private var y: Float, private var width: Float, private var height: Float) {
+    val bounds: Rect = Rect()
 
-    public Widget(float x, float y, float width, float height) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-        updateBounds();
+    init {
+        updateBounds()
     }
 
-    public void updateBounds() {
-        bounds.set(x, y, width, height);
+    fun updateBounds() {
+        bounds.set(x, y, width, height)
     }
 
-    public abstract void render(NanoVGManager renderer, float mouseX, float mouseY);
-    public abstract boolean mouseClicked(float mouseX, float mouseY, int button);
-    public abstract boolean mouseReleased(float mouseX, float mouseY, int button);
+    abstract fun render(renderer: NanoVGManager?, mouseX: Float, mouseY: Float)
+    abstract fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean
+    abstract fun mouseReleased(mouseX: Float, mouseY: Float, button: Int): Boolean
 
-    public boolean isHovered(float mouseX, float mouseY) {
-        return bounds.contains(mouseX, mouseY);
+    fun isHovered(mouseX: Float, mouseY: Float): Boolean {
+        return bounds.contains(mouseX, mouseY)
     }
 
-    public float getX() {
-        return x;
+    fun getX(): Float {
+        return x
     }
 
-    public void setX(float x) {
-        this.x = x;
-        updateBounds();
+    fun setX(x: Float) {
+        this.x = x
+        updateBounds()
     }
 
-    public float getY() {
-        return y;
+    fun getY(): Float {
+        return y
     }
 
-    public void setY(float y) {
-        this.y = y;
-        updateBounds();
+    fun setY(y: Float) {
+        this.y = y
+        updateBounds()
     }
 
-    public float getWidth() {
-        return width;
+    fun getWidth(): Float {
+        return width
     }
 
-    public void setWidth(float width) {
-        this.width = width;
-        updateBounds();
+    fun setWidth(width: Float) {
+        this.width = width
+        updateBounds()
     }
 
-    public float getHeight() {
-        return height;
+    fun getHeight(): Float {
+        return height
     }
 
-    public void setHeight(float height) {
-        this.height = height;
-        updateBounds();
+    fun setHeight(height: Float) {
+        this.height = height
+        updateBounds()
     }
 
-    public Rect getBounds() {
-        return bounds;
+    fun setPosition(x: Float, y: Float) {
+        this.x = x
+        this.y = y
+        updateBounds()
     }
 
-    public void setPosition(float x, float y) {
-        this.x = x;
-        this.y = y;
-        updateBounds();
+    fun setSize(width: Float, height: Float) {
+        this.width = width
+        this.height = height
+        updateBounds()
     }
 
-    public void setSize(float width, float height) {
-        this.width = width;
-        this.height = height;
-        updateBounds();
-    }
-
-    public void setSize(Size size) {
-        setSize(size.width, size.height);
+    fun setSize(size: Size) {
+        setSize(size.width, size.height)
     }
 }

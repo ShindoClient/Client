@@ -1,158 +1,144 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Locale;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import com.shindoclient.management.nanovg.font.Icons
+import org.lwjgl.nanovg.NanoVG
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.management.mods.SimpleHUDMod
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.ArrayList
+import java.util.Arrays
+import java.util.Calendar
+import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.nanovg.NVGColor;
-import org.lwjgl.nanovg.NanoVG;
+class ClockMod : SimpleHUDMod(Icons.CLOCK_24, TranslateText.CLOCK, TranslateText.CLOCK_DESCRIPTION, "", false) {
+    private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
-import com.shindoclient.Shindo;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.SimpleHUDMod;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
+    private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
 
-public class ClockMod extends SimpleHUDMod {
+    private val df: DateFormat = SimpleDateFormat("HH:mm a", Locale.US)
 
-	private BooleanSetting iconSetting = new BooleanSetting(TranslateText.ICON, this, true);
-	
-	private ComboSetting modeSetting = new ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.SIMPLE), new Option(TranslateText.FANCY))));
-	
-	private DateFormat df = new SimpleDateFormat("HH:mm a", Locale.US);
-	
-	public ClockMod() {
-		super(Icons.CLOCK_24, TranslateText.CLOCK, TranslateText.CLOCK_DESCRIPTION, "", false);
-	}
+    override fun getText(): String? {
+        return df.format(Calendar.getInstance().getTime())
+    }
 
-	@Override
-	public String getText() {
-		return df.format(Calendar.getInstance().getTime());
-	}
+    override fun getIcon(): String? {
+        return if (iconSetting.isToggled()) LegacyIcon.CLOCK else null
+    }
 
-	@Override
-	public String getIcon() {
-		return iconSetting.isToggled() ? LegacyIcon.CLOCK : null;
-	}
+    @EventTarget fun onRenderNVG(event: EventNVG?) {
+        if (modeSetting.getOption().getTranslate() == TranslateText.FANCY) {
+            this.drawNanoVG()
+        } else {
+            this.draw()
+        }
+    }
 
-	@EventTarget
-	public void onRenderNVG(EventNVG event) {
-		if(modeSetting.getOption().getTranslate().equals(TranslateText.FANCY)) {
-			this.drawNanoVG();
-		} else {
-			this.draw();
-		}
-	}
-	
-	private void drawNanoVG() {
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		
-		float scale = this.getScale();
-		int size = 128;
-		float center = size / 2;
-		float scaledSize = 128 * scale;
-		float radius = center * this.getScale();
-		String[] numbers = {"3", "6", "9", "12"};
-		float lineLength = 4 * scale;
-		int index = 0;
-		Calendar c = Calendar.getInstance();
-		
-		this.drawBackground(size, size, radius);
-		
-		nvg.drawCircle(this.getX() + (scaledSize / 2), this.getY() + (scaledSize / 2), 2 * scale, this.getFontColor());
-		
-		for(int i = 0; i < 4; i++) {
-			
-			float angle = (float) Math.toRadians(360.0 / 4.0 * i);
-			
-		    float textX = center + ((radius / scale) - 6F) * (float) Math.cos(angle);
-		    float textY = center + ((radius / scale) - 6F) * (float) Math.sin(angle);
-		    
-			this.drawCenteredText(numbers[i], textX, textY + 1, 8, getHudFont(2));
-		}
-		
-	    NVGColor nvgColor = nvg.getColor(this.getFontColor().getRGB());
-	    NVGColor nvgColor2 = nvg.getColor(this.getFontColor(180).getRGB());
-	    
-		for(int i = 0; i < 12; i++) {
-			
-			if(i == index * 3) {
-				index++;
-				continue;
-			}
-			
-			float angle = (float) Math.toRadians(360.0 / 12.0 * i);
-			
-		    float startX = (center * scale) + (radius - lineLength - 4) * (float) Math.cos(angle);
-		    float startY = (center * scale) + (radius - lineLength - 4) * (float) Math.sin(angle);
-		    float endX = (center * scale) + (radius - 4) * (float) Math.cos(angle);
-		    float endY = (center * scale) + (radius - 4) * (float) Math.sin(angle);
-		    
-		    NanoVG.nvgBeginPath(nvg.getContext());
-		    NanoVG.nvgMoveTo(nvg.getContext(), this.getX() + startX, this.getY() + startY);
-		    NanoVG.nvgLineTo(nvg.getContext(), this.getX() + endX, this.getY() + endY);		     
-		    NanoVG.nvgStrokeColor(nvg.getContext(), nvgColor);
-		    NanoVG.nvgStroke(nvg.getContext());
-		}
-		
-		index = 0;
-		lineLength = 2 * scale;
-		
-		for(int i = 0; i < 60; i++) {
-			
-			if(i == index * 5) {
-				index++;
-				continue;
-			}
-			
-			float angle = (float) Math.toRadians(360.0 / 60.0 * i);
-			
-		    float startX = (center * scale) + (radius - lineLength - 6) * (float) Math.cos(angle);
-		    float startY = (center * scale) + (radius - lineLength - 6) * (float) Math.sin(angle);
-		    float endX = (center * scale) + (radius - 6) * (float) Math.cos(angle);
-		    float endY = (center * scale) + (radius - 6) * (float) Math.sin(angle);
-		    
-		    NanoVG.nvgBeginPath(nvg.getContext());
-		    NanoVG.nvgMoveTo(nvg.getContext(), this.getX() + startX, this.getY() + startY);
-		    NanoVG.nvgLineTo(nvg.getContext(), this.getX() + endX, this.getY() + endY);		     
-		    NanoVG.nvgStrokeColor(nvg.getContext(), nvgColor2);
-		    NanoVG.nvgStrokeWidth(nvg.getContext(), 0.5F);
-		    NanoVG.nvgStroke(nvg.getContext());
-		}
-		
-		float secondAngle = (float) Math.toRadians(360.0 / 60.0 * c.get(Calendar.SECOND)) - (float) Math.toRadians(90);
-		
-	    float secondX = (center * scale) + (radius - (14F * scale)) * (float) Math.cos(secondAngle);
-	    float secondY = (center * scale) + (radius - (14F * scale)) * (float) Math.sin(secondAngle);
-	    
-		float minuteAngle = (float) Math.toRadians(360.0 / 60.0 * c.get(Calendar.MINUTE));
-		float hourAngle = (float) Math.toRadians(360.0 / 12.0 * (c.get(Calendar.HOUR) + c.get(Calendar.MINUTE) / 60.0));
-		
-	    nvg.drawCircle(this.getX() + secondX, this.getY() + secondY, 1.3F * scale, this.getFontColor());
-	    
-	    nvg.save();
-	    nvg.rotate(this.getX(), this.getY(), scaledSize, scaledSize, minuteAngle - (float) Math.toRadians(90));
-	    nvg.drawRoundedRect(this.getX() + (scaledSize / 2) - (6 * scale), this.getY() + (scaledSize / 2) - scale, 48 * scale, 2 * scale, scale, this.getFontColor());
-	    nvg.restore();
-	    
-	    nvg.save();
-	    nvg.rotate(this.getX(), this.getY(), scaledSize, scaledSize, hourAngle - (float) Math.toRadians(90));
-	    nvg.drawRoundedRect(this.getX() + (scaledSize / 2) - (6 * scale), this.getY() + (scaledSize / 2) - scale, 38 * scale, 2 * scale, scale, this.getFontColor());
-	    nvg.restore();
-	    
-		this.setWidth(size);
-		this.setHeight(size);
-	}
+    private fun drawNanoVG() {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+
+        val scale = this.getScale()
+        val size = 128
+        val center = (size / 2).toFloat()
+        val scaledSize = 128 * scale
+        val radius = center * this.getScale()
+        val numbers = arrayOf<String?>("3", "6", "9", "12")
+        var lineLength = 4 * scale
+        var index = 0
+        val c = Calendar.getInstance()
+
+        this.drawBackground(size.toFloat(), size.toFloat(), radius)
+
+        nvg.drawCircle(this.getX() + (scaledSize / 2), this.getY() + (scaledSize / 2), 2 * scale, this.getFontColor())
+
+        for (i in 0..3) {
+            val angle = Math.toRadians(360.0 / 4.0 * i).toFloat()
+
+            val textX = center + ((radius / scale) - 6f) * cos(angle.toDouble()).toFloat()
+            val textY = center + ((radius / scale) - 6f) * sin(angle.toDouble()).toFloat()
+
+            this.drawCenteredText(numbers[i], textX, textY + 1, 8f, getHudFont(2))
+        }
+
+        val nvgColor = nvg.getColor(this.getFontColor().getRGB())
+        val nvgColor2 = nvg.getColor(this.getFontColor(180).getRGB())
+
+        for (i in 0..11) {
+            if (i == index * 3) {
+                index++
+                continue
+            }
+
+            val angle = Math.toRadians(360.0 / 12.0 * i).toFloat()
+
+            val startX = (center * scale) + (radius - lineLength - 4) * cos(angle.toDouble()).toFloat()
+            val startY = (center * scale) + (radius - lineLength - 4) * sin(angle.toDouble()).toFloat()
+            val endX = (center * scale) + (radius - 4) * cos(angle.toDouble()).toFloat()
+            val endY = (center * scale) + (radius - 4) * sin(angle.toDouble()).toFloat()
+
+            NanoVG.nvgBeginPath(nvg.getContext())
+            NanoVG.nvgMoveTo(nvg.getContext(), this.getX() + startX, this.getY() + startY)
+            NanoVG.nvgLineTo(nvg.getContext(), this.getX() + endX, this.getY() + endY)
+            NanoVG.nvgStrokeColor(nvg.getContext(), nvgColor)
+            NanoVG.nvgStroke(nvg.getContext())
+        }
+
+        index = 0
+        lineLength = 2 * scale
+
+        for (i in 0..59) {
+            if (i == index * 5) {
+                index++
+                continue
+            }
+
+            val angle = Math.toRadians(360.0 / 60.0 * i).toFloat()
+
+            val startX = (center * scale) + (radius - lineLength - 6) * cos(angle.toDouble()).toFloat()
+            val startY = (center * scale) + (radius - lineLength - 6) * sin(angle.toDouble()).toFloat()
+            val endX = (center * scale) + (radius - 6) * cos(angle.toDouble()).toFloat()
+            val endY = (center * scale) + (radius - 6) * sin(angle.toDouble()).toFloat()
+
+            NanoVG.nvgBeginPath(nvg.getContext())
+            NanoVG.nvgMoveTo(nvg.getContext(), this.getX() + startX, this.getY() + startY)
+            NanoVG.nvgLineTo(nvg.getContext(), this.getX() + endX, this.getY() + endY)
+            NanoVG.nvgStrokeColor(nvg.getContext(), nvgColor2)
+            NanoVG.nvgStrokeWidth(nvg.getContext(), 0.5f)
+            NanoVG.nvgStroke(nvg.getContext())
+        }
+
+        val secondAngle = Math.toRadians(360.0 / 60.0 * c.get(Calendar.SECOND)).toFloat() - Math.toRadians(90.0).toFloat()
+
+        val secondX = (center * scale) + (radius - (14f * scale)) * cos(secondAngle.toDouble()).toFloat()
+        val secondY = (center * scale) + (radius - (14f * scale)) * sin(secondAngle.toDouble()).toFloat()
+
+        val minuteAngle = Math.toRadians(360.0 / 60.0 * c.get(Calendar.MINUTE)).toFloat()
+        val hourAngle = Math.toRadians(360.0 / 12.0 * (c.get(Calendar.HOUR) + c.get(Calendar.MINUTE) / 60.0)).toFloat()
+
+        nvg.drawCircle(this.getX() + secondX, this.getY() + secondY, 1.3f * scale, this.getFontColor())
+
+        nvg.save()
+        nvg.rotate(this.getX().toFloat(), this.getY().toFloat(), scaledSize, scaledSize, minuteAngle - Math.toRadians(90.0).toFloat())
+        nvg.drawRoundedRect(this.getX() + (scaledSize / 2) - (6 * scale), this.getY() + (scaledSize / 2) - scale, 48 * scale, 2 * scale, scale, this.getFontColor())
+        nvg.restore()
+
+        nvg.save()
+        nvg.rotate(this.getX().toFloat(), this.getY().toFloat(), scaledSize, scaledSize, hourAngle - Math.toRadians(90.0).toFloat())
+        nvg.drawRoundedRect(this.getX() + (scaledSize / 2) - (6 * scale), this.getY() + (scaledSize / 2) - scale, 38 * scale, 2 * scale, scale, this.getFontColor())
+        nvg.restore()
+
+        this.setWidth(size)
+        this.setHeight(size)
+    }
 }

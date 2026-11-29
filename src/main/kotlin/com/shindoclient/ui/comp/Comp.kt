@@ -1,35 +1,11 @@
-package com.shindoclient.ui.comp;
+package com.shindoclient.ui.comp
 
-public class Comp {
+open class Comp(var x: Float, var y: Float) {
+    open fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {}
 
-	private float x, y;
-	
-	public Comp(float x, float y) {
-		this.x = x;
-		this.y = y;
-	}
-	
-	public void draw(int mouseX, int mouseY, float partialTicks) {}
-	
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void mouseReleased(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void keyTyped(char typedChar, int keyCode) {}
+    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-	public float getX() {
-		return x;
-	}
+    open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-	public void setX(float x) {
-		this.x = x;
-	}
-
-	public float getY() {
-		return y;
-	}
-
-	public void setY(float y) {
-		this.y = y;
-	}
+    open fun keyTyped(typedChar: Char, keyCode: Int) {}
 }

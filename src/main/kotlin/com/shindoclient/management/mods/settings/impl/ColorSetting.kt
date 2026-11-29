@@ -1,92 +1,84 @@
-package com.shindoclient.management.mods.settings.impl;
+package com.shindoclient.management.mods.settings.impl
 
-import java.awt.Color;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.utils.ColorUtils
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.Setting
+import java.awt.Color
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.settings.Setting;
-import com.shindoclient.utils.ColorUtils;
+class ColorSetting(text: TranslateText?, parent: Mod?, private var color: Color, showAlpha: Boolean) : Setting(text, parent) {
+    private var hue: Float
+    private var saturation: Float
+    private var brightness: Float
+    private var alpha: Int
+    private val defaultColor: Color
+    val isShowAlpha: Boolean
 
-public class ColorSetting extends Setting {
+    init {
+        this.defaultColor = color
+        this.hue = ColorUtils.getHue(color)
+        this.saturation = ColorUtils.getSaturation(color)
+        this.brightness = ColorUtils.getBrightness(color)
+        this.alpha = color.getAlpha()
+        this.isShowAlpha = showAlpha
 
-	private float hue, saturation, brightness;
-	private int alpha;
-	private Color defaultColor, color;
-	private boolean showAlpha;
-	
-	public ColorSetting(TranslateText text, Mod parent, Color color, boolean showAlpha) {
-		super(text, parent);
-		
-		this.color = color;
-		this.defaultColor = color;
-		this.hue = ColorUtils.getHue(color);
-		this.saturation = ColorUtils.getSaturation(color);
-		this.brightness = ColorUtils.getBrightness(color);
-		this.alpha = color.getAlpha();
-		this.showAlpha = showAlpha;
-		
-		Shindo.getInstance().getModManager().addSettings(this);
-	}
-	
-	@Override
-	public void reset() {
-		this.color = defaultColor;
-		this.hue = ColorUtils.getHue(color);
-		this.saturation = ColorUtils.getSaturation(color);
-		this.brightness = ColorUtils.getBrightness(color);
-		this.alpha = color.getAlpha();
-	}
+        Shindo.Companion.getInstance().getModManager().addSettings(this)
+    }
 
-	public Color getColor() {
-		return color;
-	}
+    override fun reset() {
+        this.color = defaultColor
+        this.hue = ColorUtils.getHue(color)
+        this.saturation = ColorUtils.getSaturation(color)
+        this.brightness = ColorUtils.getBrightness(color)
+        this.alpha = color.getAlpha()
+    }
 
-	public void setColor(Color color) {
-		this.color = color;
-	}
+    fun getColor(): Color? {
+        return color
+    }
 
-	public Color getDefaultColor() {
-		return defaultColor;
-	}
+    fun setColor(color: Color) {
+        this.color = color
+    }
 
-	public float getHue() {
-		return hue;
-	}
+    fun getDefaultColor(): Color? {
+        return defaultColor
+    }
 
-	public void setHue(float hue) {
-		this.hue = hue;
-		this.color = ColorUtils.applyAlpha(Color.getHSBColor(hue, saturation, brightness), alpha);
-	}
+    fun getHue(): Float {
+        return hue
+    }
 
-	public float getSaturation() {
-		return saturation;
-	}
+    fun setHue(hue: Float) {
+        this.hue = hue
+        this.color = ColorUtils.applyAlpha(Color.getHSBColor(hue, saturation, brightness), alpha)
+    }
 
-	public void setSaturation(float saturation) {
-		this.saturation = saturation;
-		this.color = ColorUtils.applyAlpha(Color.getHSBColor(hue, saturation, brightness), alpha);
-	}
+    fun getSaturation(): Float {
+        return saturation
+    }
 
-	public float getBrightness() {
-		return brightness;
-	}
+    fun setSaturation(saturation: Float) {
+        this.saturation = saturation
+        this.color = ColorUtils.applyAlpha(Color.getHSBColor(hue, saturation, brightness), alpha)
+    }
 
-	public void setBrightness(float brightness) {
-		this.brightness = brightness;
-		this.color = ColorUtils.applyAlpha(Color.getHSBColor(hue, saturation, brightness), alpha);
-	}
+    fun getBrightness(): Float {
+        return brightness
+    }
 
-	public int getAlpha() {
-		return alpha;
-	}
+    fun setBrightness(brightness: Float) {
+        this.brightness = brightness
+        this.color = ColorUtils.applyAlpha(Color.getHSBColor(hue, saturation, brightness), alpha)
+    }
 
-	public void setAlpha(int alpha) {
-		this.alpha = alpha;
-		this.color = ColorUtils.applyAlpha(color, alpha);
-	}
+    fun getAlpha(): Int {
+        return alpha
+    }
 
-	public boolean isShowAlpha() {
-		return showAlpha;
-	}
+    fun setAlpha(alpha: Int) {
+        this.alpha = alpha
+        this.color = ColorUtils.applyAlpha(color, alpha)
+    }
 }

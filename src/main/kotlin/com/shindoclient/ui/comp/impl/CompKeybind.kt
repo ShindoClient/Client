@@ -1,75 +1,58 @@
-package com.shindoclient.ui.comp.impl;
+package com.shindoclient.ui.comp.impl
 
-import java.awt.Color;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.ui.comp.Comp
+import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.management.mods.settings.impl.KeybindSetting
+import org.lwjgl.input.Keyboard
+import java.awt.Color
 
-import org.lwjgl.input.Keyboard;
+class CompKeybind : Comp {
+    private val setting: KeybindSetting
+    private val width: Float
+    var isBinding: Boolean = false
+        private set
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.management.color.ColorManager;
-import com.shindoclient.management.mods.settings.impl.KeybindSetting;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.ui.comp.Comp;
-import com.shindoclient.utils.mouse.MouseUtils;
+    constructor(x: Float, y: Float, width: Float, setting: KeybindSetting) : super(x, y) {
+        this.setting = setting
+        this.width = width
+    }
 
-public class CompKeybind extends Comp {
+    constructor(width: Float, setting: KeybindSetting) : super(0f, 0f) {
+        this.width = width
+        this.setting = setting
+    }
 
-	private KeybindSetting setting;
-	private float width;
-	private boolean binding;
-	
-	public CompKeybind(float x, float y, float width, KeybindSetting setting) {
-		super(x, y);
-		this.setting = setting;
-		this.width = width;
-	}
-	
-	public CompKeybind(float width, KeybindSetting setting) {
-		super(0, 0);
-		this.width = width;
-		this.setting = setting;
-	}
+    override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val colorManager = instance.getColorManager()
+        val accentColor = colorManager.getCurrentColor()
 
-	@Override
-	public void draw(int mouseX, int mouseY, float partialTicks) {
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		ColorManager colorManager = instance.getColorManager();
-		AccentColor accentColor = colorManager.getCurrentColor();
-		
-		String info = binding ? "Binding..." : Keyboard.getKeyName(setting.getKeyCode());
-		
-		nvg.drawGradientRoundedRect(this.getX(), this.getY(), width, 16, 4, accentColor.getColor1(), accentColor.getColor2());
-		
-		nvg.drawCenteredText(info, this.getX() + (width / 2), this.getY() + 9f, new Color(255, 255, 255), 8, Fonts.REGULAR);
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mosueY, int mouseButton) {
-		if(MouseUtils.isInside(mouseX, mosueY, this.getX(), this.getY(), width, 16) && mouseButton == 0) {
-			binding = !binding;
-		}
-	}
-	
-	@Override
-	public void keyTyped(char typedChar, int keyCode) {
-		
-		if(binding) {
-			
-			if(keyCode == Keyboard.KEY_ESCAPE) {
-				setting.setKeyCode(Keyboard.KEY_NONE);
-				binding = false;
-				return;
-			}
-			
-			setting.setKeyCode(keyCode);
-			binding = false;
-		}
-	}
+        val info = if (this.isBinding) "Binding..." else Keyboard.getKeyName(setting.getKeyCode())
 
-	public boolean isBinding() {
-		return binding;
-	}
+        nvg.drawGradientRoundedRect(this.getX(), this.getY(), width, 16f, 4f, accentColor.getColor1(), accentColor.getColor2())
+
+        nvg.drawCenteredText(info, this.getX() + (width / 2), this.getY() + 9f, Color(255, 255, 255), 8f, Fonts.REGULAR)
+    }
+
+    override fun mouseClicked(mouseX: Int, mosueY: Int, mouseButton: Int) {
+        if (MouseUtils.isInside(mouseX, mosueY, this.getX().toDouble(), this.getY().toDouble(), width.toDouble(), 16.0) && mouseButton == 0) {
+            this.isBinding = !this.isBinding
+        }
+    }
+
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
+        if (this.isBinding) {
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                setting.setKeyCode(Keyboard.KEY_NONE)
+                this.isBinding = false
+                return
+            }
+
+            setting.setKeyCode(keyCode)
+            this.isBinding = false
+        }
+    }
 }

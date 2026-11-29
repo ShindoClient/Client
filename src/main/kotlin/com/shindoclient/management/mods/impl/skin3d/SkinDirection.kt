@@ -1,33 +1,22 @@
-package com.shindoclient.management.mods.impl.skin3d;
+package com.shindoclient.management.mods.impl.skin3d
 
-import org.lwjgl.util.vector.Vector3f;
+import net.minecraft.util.Vec3i
+import org.lwjgl.util.vector.Vector3f
 
-import net.minecraft.util.Vec3i;
+enum class SkinDirection(private val normal: Vec3i) {
+    DOWN(Vec3i(0, -1, 0)), UP(Vec3i(0, 1, 0)), NORTH(Vec3i(0, 0, -1)), SOUTH(Vec3i(0, 0, 1)),
+    WEST(Vec3i(-1, 0, 0)), EAST(Vec3i(1, 0, 0));
 
-public enum SkinDirection {
-	
-    DOWN(new Vec3i(0, -1, 0)), UP(new Vec3i(0, 1, 0)), NORTH(new Vec3i(0, 0, -1)), SOUTH(new Vec3i(0, 0, 1)),
-    WEST(new Vec3i(-1, 0, 0)), EAST(new Vec3i(1, 0, 0));
+    val stepX: Int
+        get() = this.normal.getX()
 
-    private SkinDirection(Vec3i normal) {
-        this.normal = normal;
-    }
+    val stepY: Int
+        get() = this.normal.getY()
 
-    private final Vec3i normal;
+    val stepZ: Int
+        get() = this.normal.getZ()
 
-    public int getStepX() {
-        return this.normal.getX();
-    }
-
-    public int getStepY() {
-        return this.normal.getY();
-    }
-
-    public int getStepZ() {
-        return this.normal.getZ();
-    }
-
-    public Vector3f step() {
-        return new Vector3f(getStepX(), getStepY(), getStepZ());
+    fun step(): Vector3f {
+        return Vector3f(this.stepX.toFloat(), this.stepY.toFloat(), this.stepZ.toFloat())
     }
 }

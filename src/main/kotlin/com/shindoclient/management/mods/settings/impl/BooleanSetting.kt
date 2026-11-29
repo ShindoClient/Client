@@ -1,37 +1,20 @@
-package com.shindoclient.management.mods.settings.impl;
+package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.settings.Setting;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.Setting
 
-public class BooleanSetting extends Setting {
+class BooleanSetting(text: TranslateText?, parent: Mod?, var isToggled: Boolean) : Setting(text, parent) {
+    val isDefaultValue: Boolean
 
-	private boolean defaultValue, toggled;
-	
-	public BooleanSetting(TranslateText text, Mod parent, boolean toggled) {
-		super(text, parent);
-		
-		this.toggled = toggled;
-		this.defaultValue = toggled;
-		
-		Shindo.getInstance().getModManager().addSettings(this);
-	}
-	
-	@Override
-	public void reset() {
-		this.toggled = defaultValue;
-	}
-	
-	public boolean isToggled() {
-		return toggled;
-	}
+    init {
+        this.isDefaultValue = isToggled
 
-	public void setToggled(boolean toggle) {
-		this.toggled = toggle;
-	}
+        Shindo.Companion.getInstance().getModManager().addSettings(this)
+    }
 
-	public boolean isDefaultValue() {
-		return defaultValue;
-	}
+    override fun reset() {
+        this.isToggled = this.isDefaultValue
+    }
 }

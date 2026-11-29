@@ -1,52 +1,30 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
 
-public class Skin3DMod extends Mod {
+class Skin3DMod : Mod(Icons.STACK_24, TranslateText.SKIN_3D, TranslateText.SKIN_3D_DESCRIPTION, ModCategory.RENDER, "", false) {
+    @JvmField val baseVoxelSize: Float = 1.15f
+    val bodyVoxelWidthSize: Float = 1.05f
+    val headVoxelSize: Float = 1.18f
 
-	private static Skin3DMod instance;
-	
-	private float baseVoxelSize = 1.15F;
-	private float bodyVoxelWidthSize = 1.05F;
-	private float headVoxelSize = 1.18F;
+    @JvmField val renderDistanceLOD: Int = 14
 
-	private int renderDistanceLOD = 14;
-	
-	public Skin3DMod() {
-		super(Icons.STACK_24, TranslateText.SKIN_3D, TranslateText.SKIN_3D_DESCRIPTION, ModCategory.RENDER, "", false);
-		
-		instance = this;
-	}
-	
-	@Override
-	public void onEnable() {
-		super.onEnable();
-		
-		if(MoBendsMod.getInstance().isToggled()) {
-			MoBendsMod.getInstance().setToggled(false);
-		}
-	}
+    init {
+        instance = this
+    }
 
-	public static Skin3DMod getInstance() {
-		return instance;
-	}
+    override fun onEnable() {
+        super.onEnable()
 
-	public float getBaseVoxelSize() {
-		return baseVoxelSize;
-	}
+        if (MoBendsMod.Companion.getInstance().isToggled()) {
+            MoBendsMod.Companion.getInstance().setToggled(false)
+        }
+    }
 
-	public float getBodyVoxelWidthSize() {
-		return bodyVoxelWidthSize;
-	}
-
-	public float getHeadVoxelSize() {
-		return headVoxelSize;
-	}
-
-	public int getRenderDistanceLOD() {
-		return renderDistanceLOD;
-	}
+    companion object {
+        @JvmField val instance: Skin3DMod?
+    }
 }

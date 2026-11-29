@@ -1,41 +1,38 @@
-package com.shindoclient.gui.mainmenu.widget;
+package com.shindoclient.gui.mainmenu.widget
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.gui.widget.WidgetButtonBase;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Font;
-import com.shindoclient.types.Color;
-import com.shindoclient.utils.MathUtils;
-import org.lwjgl.nanovg.NanoVG;
+import com.shindoclient.management.nanovg.NanoVGManager
+import eu.shoroa.contrib.render.Blur
+import org.lwjgl.nanovg.NanoVG
+import com.shindoclient.gui.widget.WidgetButtonBase
+import com.shindoclient.management.nanovg.font.Font
+import com.shindoclient.types.Color
+import com.shindoclient.utils.MathUtils
 
-public class WidgetMenuIconButton extends WidgetButtonBase {
-    private final Font iconFont;
-    private final String icon;
-    private final Color hoverColor;
+class WidgetMenuIconButton(
+    private val iconFont: Font,
+    private val icon: String?,
+    private val hoverColor: Color,
+    x: Float,
+    y: Float,
+    width: Float,
+    height: Float,
+    onClick: Runnable?
+) : WidgetButtonBase(x, y, width, height, onClick) {
+    private val COLOR = Color(0x78E0E0E0)
+    private val TEXT_BASE = Color(-1)
+    private val TEXT = Color(-1)
 
-    private final Color COLOR = new Color(0x78E0E0E0);
-    private final Color TEXT_BASE = new Color(-1);
-    private final Color TEXT = new Color(-1);
+    override fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float) {
+        super.render(renderer, mouseX, mouseY)
 
-    public WidgetMenuIconButton(Font iconFont, String icon, Color hoverColor, float x, float y, float width, float height, Runnable onClick) {
-        super(x, y, width, height, onClick);
-        this.iconFont = iconFont;
-        this.icon = icon;
-        this.hoverColor = hoverColor;
-    }
+        if (isHovered) hoverAnimation.forceFinish()
 
-    @Override
-    public void render(NanoVGManager renderer, float mouseX, float mouseY) {
-        super.render(renderer, mouseX, mouseY);
+        Color.Companion.Interpolate(TEXT_BASE, hoverColor, hoverAnimation.getLinearValue(), TEXT)
+        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f)
 
-        if (isHovered) hoverAnimation.forceFinish();
-
-        Color.Interpolate(TEXT_BASE, hoverColor, hoverAnimation.getLinearValue(), TEXT);
-        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f);
-
-        Blur.drawBlurMod(getBounds(), 4.5F);
-        renderer.drawRoundedRect(getBounds(), 4.5F, COLOR.toARGB());
-        renderer.drawBlurredText(icon, getX() + getWidth() / 2f, getY() + getHeight() / 2f, MathUtils.interpolateARGB(0xB2000000, hoverColor.toARGB(), hoverAnimation.getLinearValue()), 12f, 16F, NanoVG.NVG_ALIGN_CENTER | NanoVG.NVG_ALIGN_MIDDLE, iconFont);
-        renderer.drawCenteredText(icon, getX() + getWidth() / 2f, getY() + getHeight() / 2f, TEXT.toARGB(), 16F, iconFont);
+        Blur.drawBlurMod(getBounds(), 4.5f)
+        renderer.drawRoundedRect(getBounds(), 4.5f, COLOR.toARGB())
+        renderer.drawBlurredText(icon, getX() + getWidth() / 2f, getY() + getHeight() / 2f, MathUtils.interpolateARGB(-0x4e000000, hoverColor.toARGB(), hoverAnimation.getLinearValue()), 12f, 16f, NanoVG.NVG_ALIGN_CENTER or NanoVG.NVG_ALIGN_MIDDLE, iconFont)
+        renderer.drawCenteredText(icon, getX() + getWidth() / 2f, getY() + getHeight() / 2f, TEXT.toARGB(), 16f, iconFont)
     }
 }

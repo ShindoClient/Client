@@ -1,120 +1,76 @@
-package com.shindoclient.gui.modmenu.category;
+package com.shindoclient.gui.modmenu.category
 
-import com.shindoclient.gui.modmenu.GuiModMenu;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.ui.comp.impl.field.CompSearchBox;
-import com.shindoclient.animation.ColorAnimation;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import com.shindoclient.utils.mouse.Scroll;
-import net.minecraft.client.Minecraft;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.animation.ColorAnimation
+import net.minecraft.client.Minecraft
+import com.shindoclient.utils.mouse.Scroll
+import com.shindoclient.gui.modmenu.GuiModMenu
+import com.shindoclient.ui.comp.impl.field.CompSearchBox
 
-public class Category {
+open class Category(
+    private val parent: GuiModMenu,
+    private val nameTranslate: TranslateText,
+    val icon: String?,
+    val isShowSearchBox: Boolean,
+    val isShowTitle: Boolean
+) {
+    var mc: Minecraft? = Minecraft.getMinecraft()
 
-	public Minecraft mc = Minecraft.getMinecraft();
-	
-	private String icon;
-	private GuiModMenu parent;
-	
-	private TranslateText nameTranslate;
-	
-	private SimpleAnimation textAnimation = new SimpleAnimation();
-	private ColorAnimation textColorAnimation = new ColorAnimation();
-	private SimpleAnimation categoryAnimation = new SimpleAnimation();
-	
-	private boolean initialized;
-	
-	public Scroll scroll;
-	
-	private boolean showSearchBox;
-	private boolean showTitle;
+    val textAnimation: SimpleAnimation = SimpleAnimation()
+    val textColorAnimation: ColorAnimation = ColorAnimation()
+    val categoryAnimation: SimpleAnimation = SimpleAnimation()
 
-	public Category(GuiModMenu parent, TranslateText nameTranslate, String icon, boolean showSearchBox, boolean showTitle) {
-		this.nameTranslate = nameTranslate;
-		this.parent = parent;
-		this.icon = icon;
-		this.initialized = false;
-		this.scroll = parent.getScroll();
-		this.showSearchBox = showSearchBox;
-		this.showTitle = showTitle;
-	}
-	
-	public void initGui() {}
-	
-	public void initCategory() {}
-	
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {}
-	
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void mouseReleased(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void keyTyped(char typedChar, int keyCode) {}
-	
-	public String getName() {
-		return nameTranslate.getText();
-	}
+    var isInitialized: Boolean = false
 
-	public String getNameKey() {
-		return nameTranslate.getKey();
-	}
+    var scroll: Scroll?
 
-	public String getIcon() {
-		return icon;
-	}
+    init {
+        this.scroll = parent.getScroll()
+    }
 
-	public int getX() {
-		return parent.getX() + 32;
-	}
-	
-	public int getY() {
-		int yOff = (showTitle) ? 31 : 0;
-		return parent.getY() + yOff;
-	}
-	
-	public int getWidth() {
-		return parent.getWidth() - 32;
-	}
-	
-	public int getHeight() {
-		int yOff = (showTitle) ? 31 : 0;
-		return parent.getHeight() - yOff;
-	}
+    open fun initGui() {}
 
-	public ColorAnimation getTextColorAnimation() {
-		return textColorAnimation;
-	}
+    open fun initCategory() {}
 
-	public SimpleAnimation getTextAnimation() {
-		return textAnimation;
-	}
+    open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
 
-	public boolean isInitialized() {
-		return initialized;
-	}
+    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-	public void setInitialized(boolean initialized) {
-		this.initialized = initialized;
-	}
+    open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-	public SimpleAnimation getCategoryAnimation() {
-		return categoryAnimation;
-	}
+    open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-	public boolean isShowSearchBox() {
-		return showSearchBox;
-	}
+    val name: String?
+        get() = nameTranslate.getText()
 
-	public boolean isShowTitle() {return showTitle;}
-	
-	public CompSearchBox getSearchBox() {
-		return parent.getSearchBox();
-	}
-	
-	public boolean isCanClose() {
-		return parent.isCanClose();
-	}
-	
-	public void setCanClose(boolean canClose) {
-		parent.setCanClose(canClose);
-	}
+    val nameKey: String?
+        get() = nameTranslate.getKey()
+
+    val x: Int
+        get() = parent.getX() + 32
+
+    val y: Int
+        get() {
+            val yOff = if (this.isShowTitle) 31 else 0
+            return parent.getY() + yOff
+        }
+
+    val width: Int
+        get() = parent.getWidth() - 32
+
+    val height: Int
+        get() {
+            val yOff = if (this.isShowTitle) 31 else 0
+            return parent.getHeight() - yOff
+        }
+
+    val searchBox: CompSearchBox?
+        get() = parent.getSearchBox()
+
+    var isCanClose: Boolean
+        get() = parent.isCanClose()
+        set(canClose) {
+            parent.setCanClose(canClose)
+        }
 }

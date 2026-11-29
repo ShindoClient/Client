@@ -1,15 +1,5 @@
-package com.shindoclient.management.color.palette;
+package com.shindoclient.management.color.palette
 
-public enum ColorType {
-	DARK(0), NORMAL(1);
-	
-	private int index;
-	
-	private ColorType(int index) {
-		this.index = index;
-	}
-
-	public int getIndex() {
-		return index;
-	}
+enum class ColorType(val index: Int) {
+    DARK(0), NORMAL(1)
 }

@@ -1,68 +1,63 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import java.nio.ByteBuffer;
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.GlStateManager
+import org.lwjgl.opengl.GL11
+import net.minecraft.client.shader.Framebuffer
+import java.nio.ByteBuffer
 
-import org.lwjgl.opengl.GL11;
+object GlUtils {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.shader.Framebuffer;
-
-public class GlUtils {
-
-	private static Minecraft mc = Minecraft.getMinecraft();
-	
-    public static void bindTexture(int texture) {
-    	GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
-    }
-    
-    public static void getTexImage(int i, int j, int k, int l, ByteBuffer m) {
-        GL11.glGetTexImage(i, j, k, l, m);
-    }
-    
-    public static void pixelStore(int i, int j) {
-        GL11.glPixelStorei(i, j);
-    }
-    
-    public static void startScale(float x, float y, float scale) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(x, y, 0);
-        GlStateManager.scale(scale, scale, 1);
-        GlStateManager.translate(-x, -y, 0);
-    }
-    
-    public static void startScale(float x, float y, float width, float height, float scale) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translate((x + (x + width)) / 2, (y + (y + height)) / 2, 0);
-        GlStateManager.scale(scale, scale, 1);
-        GlStateManager.translate(-(x + (x + width)) / 2, -(y + (y + height)) / 2, 0);
+    fun bindTexture(texture: Int) {
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture)
     }
 
-    public static void stopScale() {
-        GlStateManager.popMatrix();
+    fun getTexImage(i: Int, j: Int, k: Int, l: Int, m: ByteBuffer) {
+        GL11.glGetTexImage(i, j, k, l, m)
     }
-    
-    public static void startTranslate(float x, float y) {
-    	GlStateManager.pushMatrix();
-    	GlStateManager.translate(x, y, 0);
+
+    fun pixelStore(i: Int, j: Int) {
+        GL11.glPixelStorei(i, j)
     }
-    
-    public static void stopTranslate() {
-    	GlStateManager.popMatrix();
+
+    fun startScale(x: Float, y: Float, scale: Float) {
+        GlStateManager.pushMatrix()
+        GlStateManager.translate(x, y, 0f)
+        GlStateManager.scale(scale, scale, 1f)
+        GlStateManager.translate(-x, -y, 0f)
     }
-    
-    public static Framebuffer createFrameBuffer(Framebuffer framebuffer) {
+
+    fun startScale(x: Float, y: Float, width: Float, height: Float, scale: Float) {
+        GlStateManager.pushMatrix()
+        GlStateManager.translate((x + (x + width)) / 2, (y + (y + height)) / 2, 0f)
+        GlStateManager.scale(scale, scale, 1f)
+        GlStateManager.translate(-(x + (x + width)) / 2, -(y + (y + height)) / 2, 0f)
+    }
+
+    fun stopScale() {
+        GlStateManager.popMatrix()
+    }
+
+    fun startTranslate(x: Float, y: Float) {
+        GlStateManager.pushMatrix()
+        GlStateManager.translate(x, y, 0f)
+    }
+
+    fun stopTranslate() {
+        GlStateManager.popMatrix()
+    }
+
+    fun createFrameBuffer(framebuffer: Framebuffer?): Framebuffer {
         if (framebuffer == null || framebuffer.framebufferWidth != mc.displayWidth || framebuffer.framebufferHeight != mc.displayHeight) {
-            if (framebuffer != null) {
-                framebuffer.deleteFramebuffer();
-            }
-            return new Framebuffer(mc.displayWidth, mc.displayHeight, true);
+            framebuffer?.deleteFramebuffer()
+            return Framebuffer(mc.displayWidth, mc.displayHeight, true)
         }
-        return framebuffer;
+        return framebuffer
     }
-    
-    public static void setAlphaLimit(float limit) {
-        GlStateManager.enableAlpha();
-        GlStateManager.alphaFunc(GL11.GL_GREATER, (float) (limit * .01));
+
+    fun setAlphaLimit(limit: Float) {
+        GlStateManager.enableAlpha()
+        GlStateManager.alphaFunc(GL11.GL_GREATER, (limit * .01).toFloat())
     }
 }

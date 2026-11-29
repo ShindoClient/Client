@@ -1,29 +1,37 @@
-package com.shindoclient.logger;
+package com.shindoclient.logger
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager
+import org.apache.logging.log4j.Logger
+import java.lang.Exception
 
-public class GlideLogger {
-	
-    public static final Logger logger = LogManager.getLogger("Glide Client");
-    
-    public static void info(String message) {
-    	logger.info("[GC/INFO] " + message);
+object ShindoLogger {
+    val logger: Logger = LogManager.getLogger("Glide Client")
+
+    @JvmStatic fun info(message: String?) {
+        logger.info("[GC/INFO] " + message)
     }
-    
-    public static void warn(String message) {logger.warn("[GC/WARN] " + message);}
 
-    public static void warn(String message, Throwable t) {logger.warn("[GC/WARN] " + message, t);}
-
-    public static void error(String message) {
-    	logger.error("[GC/ERROR] " + message);
+    @JvmStatic fun warn(message: String?) {
+        logger.warn("[GC/WARN] " + message)
     }
-    
-    public static void error(String message, Exception e) {logger.error("[GC/ERROR] " + message, e);}
 
-    public static void error(String message, Throwable t) {logger.error("[GC/ERROR] " + message, t);}
+    @JvmStatic fun warn(message: String?, t: Throwable?) {
+        logger.warn("[GC/WARN] " + message, t)
+    }
 
-	public static Logger getLogger() {
-		return logger;
-	}
+    fun error(message: String?) {
+        logger.error("[GC/ERROR] " + message)
+    }
+
+    @JvmStatic fun error(message: String?, e: Exception?) {
+        logger.error("[GC/ERROR] " + message, e)
+    }
+
+    @JvmStatic fun error(message: String?, t: Throwable?) {
+        logger.error("[GC/ERROR] " + message, t)
+    }
+
+    fun getLogger(): Logger? {
+        return logger
+    }
 }

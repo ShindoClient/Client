@@ -1,37 +1,14 @@
-package com.shindoclient.management.quickplay;
+package com.shindoclient.management.quickplay
 
-import java.util.ArrayList;
+import net.minecraft.util.ResourceLocation
+import java.util.ArrayList
 
-import net.minecraft.util.ResourceLocation;
+open class QuickPlay(val name: String?, val icon: ResourceLocation?) {
+    var commands: ArrayList<QuickPlayCommand?>? = ArrayList<QuickPlayCommand?>()
 
-public class QuickPlay {
+    init {
+        this.addCommands()
+    }
 
-	private ArrayList<QuickPlayCommand> commands = new ArrayList<QuickPlayCommand>();
-	
-	private String name;
-	private ResourceLocation icon;
-	
-	public QuickPlay(String name, ResourceLocation icon) {
-		this.name = name;
-		this.icon = icon;
-		this.addCommands();
-	}
-	
-	public void addCommands() {}
-
-	public String getName() {
-		return name;
-	}
-	
-	public ArrayList<QuickPlayCommand> getCommands() {
-		return commands;
-	}
-
-	public ResourceLocation getIcon() {
-		return icon;
-	}
-
-	public void setCommands(ArrayList<QuickPlayCommand> commands) {
-		this.commands = commands;
-	}
+    open fun addCommands() {}
 }

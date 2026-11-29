@@ -1,36 +1,20 @@
-package com.shindoclient.management.mods.settings.impl;
+package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.settings.Setting;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.Setting
 
-public class TextSetting extends Setting {
+class TextSetting(tText: TranslateText?, parent: Mod?, var text: String?) : Setting(tText, parent) {
+    val defaultText: String?
 
-	private String defaultText, text;
-	
-	public TextSetting(TranslateText tText, Mod parent, String text) {
-		super(tText, parent);
-		this.text = text;
-		this.defaultText = text;
-		
-		Shindo.getInstance().getModManager().addSettings(this);
-	}
-	
-	@Override
-	public void reset() {
-		this.text = defaultText;
-	}
+    init {
+        this.defaultText = text
 
-	public String getText() {
-		return text;
-	}
+        Shindo.Companion.getInstance().getModManager().addSettings(this)
+    }
 
-	public void setText(String text) {
-		this.text = text;
-	}
-
-	public String getDefaultText() {
-		return defaultText;
-	}
+    override fun reset() {
+        this.text = defaultText
+    }
 }

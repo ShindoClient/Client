@@ -1,301 +1,293 @@
-package com.shindoclient.gui;
+package com.shindoclient.gui
 
-import java.awt.Color;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.utils.mouse.MouseUtils
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.animation.normal.Animation
+import com.shindoclient.animation.normal.easing.EaseBackIn
+import com.shindoclient.management.mods.impl.InternalSettingsMod
+import eu.shoroa.contrib.render.Blur
+import net.minecraft.client.gui.GuiScreen
+import com.shindoclient.events.impl.EventRenderNotification
+import org.lwjgl.nanovg.NanoVG
+import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.events.impl.EventRender2D
+import com.shindoclient.animation.normal.Direction
+import com.shindoclient.management.color.palette.ColorType
+import com.shindoclient.utils.MathUtils
+import org.lwjgl.input.Keyboard
+import org.lwjgl.input.Mouse
+import java.awt.Color
+import java.io.IOException
+import java.util.ArrayList
+import java.util.Collections
+import kotlin.math.max
+import kotlin.math.min
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.mods.impl.InternalSettingsMod;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
+class GuiEditHUD(private val fromModMenu: Boolean) : GuiScreen() {
+    private var introAnimation: Animation? = null
+    private var snapping = false
+    private var canSnap = false
+    private val mods: ArrayList<HUDMod>
+    var localMouseX: Int = -1
+    var localMouseY: Int = -1
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.color.palette.ColorPalette;
-import com.shindoclient.management.color.palette.ColorType;
-import com.shindoclient.events.impl.EventRender2D;
-import com.shindoclient.events.impl.EventRenderNotification;
-import com.shindoclient.management.mods.HUDMod;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.utils.MathUtils;
-import com.shindoclient.animation.normal.Animation;
-import com.shindoclient.animation.normal.Direction;
-import com.shindoclient.animation.normal.easing.EaseBackIn;
-import com.shindoclient.utils.mouse.MouseUtils;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.ScaledResolution;
-import org.lwjgl.nanovg.NanoVG;
+    init {
+        this.mods = Shindo.Companion.getInstance().getModManager().getHudMods()
+        Collections.reverse(mods)
+    }
 
-public class GuiEditHUD extends GuiScreen {
+    override fun initGui() {
+        for (m in mods) {
+            m.setDragging(false)
+            m.getAnimation().setValue(0.0f)
+        }
 
-	private Animation introAnimation;
-	private boolean fromModMenu;
-	private boolean snapping, canSnap;
-	private ArrayList<HUDMod> mods;
-	int localMouseX = -1, localMouseY = -1;
-	
-	public GuiEditHUD(boolean fromModMenu) {
-		this.fromModMenu = fromModMenu;
-		this.mods = Shindo.getInstance().getModManager().getHudMods();
-		Collections.reverse(mods);
-	}
-	
-	@Override
-	public void initGui() {
-		
-		for(HUDMod m : mods) {
-			m.setDragging(false);
-			m.getAnimation().setValue(0.0F);
-		}
-		
-		introAnimation = new EaseBackIn(500, 1.0F, 0F);
-		introAnimation.setDirection(Direction.FORWARDS);
-	}
-	
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		
-		ScaledResolution sr = new ScaledResolution(mc);
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		ColorPalette palette = instance.getColorManager().getPalette();
-		boolean shift = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
-		localMouseX = mouseX;
-		localMouseY = mouseY;
+        introAnimation = EaseBackIn(500, 1.0, 0f)
+        introAnimation!!.setDirection(Direction.FORWARDS)
+    }
 
-	    snapping = false;
-	    
-		if(introAnimation.isDone(Direction.BACKWARDS)) {
-			mc.displayGuiScreen(null);
-		}
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val sr = ScaledResolution(mc)
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val palette = instance.getColorManager().getPalette()
+        val shift = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)
+        localMouseX = mouseX
+        localMouseY = mouseY
 
-        Blur.drawScreen(nvg, sr, introAnimation.getValueFloat() * 5);
-		
-		nvg.setupAndDraw(() -> {
+        snapping = false
 
-			nvg.save();
-			NanoVG.nvgGlobalAlpha(nvg.getContext(), (float) introAnimation.getValue());
-			if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
-				Blur.drawBlur(() -> nvg.drawRect(0,0, sr.getScaledWidth(), sr.getScaledHeight(), Color.WHITE));
-			}
-			nvg.restore();
-			nvg.drawRect(0,0, sr.getScaledWidth(), sr.getScaledHeight(), new Color(0,0,0, (int) (introAnimation.getValue() * 100)));
-			int halfScreenWidth = sr.getScaledWidth() / 2;
-			int halfScreenHeight = sr.getScaledHeight() / 2;
+        if (introAnimation!!.isDone(Direction.BACKWARDS)) {
+            mc.displayGuiScreen(null)
+        }
 
-			// guide lines
-			nvg.drawRect(0, halfScreenHeight, sr.getScaledWidth(), 0.5F, palette.getBackgroundColor(ColorType.DARK));
-			nvg.drawRect(halfScreenWidth, 0, 0.5F, sr.getScaledHeight(), palette.getBackgroundColor(ColorType.DARK));
-			// todo add more splashers
-			nvg.drawCenteredText("You can resize elements by scrolling over them. Use shift for more control.", sr.getScaledWidth() / 2F, sr.getScaledHeight() - 24, new Color(255,255,255, 200), 8F, Fonts.REGULAR);
+        Blur.drawScreen(nvg, sr, introAnimation!!.getValueFloat() * 5)
 
-			for(HUDMod m : mods) {
-				
-				if(m.isToggled() && !m.isHide()) {
-					
-					boolean isInside = MouseUtils.isInside(mouseX, mouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight()) && mods.stream().filter(m2 -> m2.isToggled() && 
-							MouseUtils.isInside(mouseX, mouseY, m2.getX(), m2.getY(), m2.getWidth(), m2.getHeight())).findFirst().get().equals(m);
-					
-					if(isInside) {
-						
-						int dWheel = Mouse.getDWheel();
+        nvg.setupAndDraw(Runnable {
+            nvg.save()
+            NanoVG.nvgGlobalAlpha(nvg.getContext(), introAnimation!!.getValue().toFloat())
+            if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) {
+                Blur.drawBlur(Runnable { nvg.drawRect(0f, 0f, sr.getScaledWidth().toFloat(), sr.getScaledHeight().toFloat(), Color.WHITE) })
+            }
+            nvg.restore()
+            nvg.drawRect(0f, 0f, sr.getScaledWidth().toFloat(), sr.getScaledHeight().toFloat(), Color(0, 0, 0, (introAnimation!!.getValue() * 100).toInt()))
+            val halfScreenWidth = sr.getScaledWidth() / 2
+            val halfScreenHeight = sr.getScaledHeight() / 2
 
-						if (dWheel != 0) {
-							float scaleChange = shift ? 0.02F : 0.1F;
+            // guide lines
+            nvg.drawRect(0f, halfScreenHeight.toFloat(), sr.getScaledWidth().toFloat(), 0.5f, palette.getBackgroundColor(ColorType.DARK))
+            nvg.drawRect(halfScreenWidth.toFloat(), 0f, 0.5f, sr.getScaledHeight().toFloat(), palette.getBackgroundColor(ColorType.DARK))
+            // todo add more splashers
+            nvg.drawCenteredText("You can resize elements by scrolling over them. Use shift for more control.", sr.getScaledWidth() / 2f, (sr.getScaledHeight() - 24).toFloat(), Color(255, 255, 255, 200), 8f, Fonts.REGULAR)
 
-							float newScale = m.getScale();
+            for (m in mods) {
+                if (m.isToggled() && !m.isHide()) {
+                    val isInside = MouseUtils.isInside(mouseX, mouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight()
+                        .toDouble()) && mods.stream().filter { m2: HUDMod? ->
+                        m2!!.isToggled() &&
+                                MouseUtils.isInside(mouseX, mouseY, m2.getX().toDouble(), m2.getY().toDouble(), m2.getWidth().toDouble(), m2.getHeight()
+                                    .toDouble())
+                    }.findFirst().get() == m
 
-							if (dWheel > 0) {
-								newScale += scaleChange;
-							}
+                    if (isInside) {
+                        val dWheel = Mouse.getDWheel()
 
-							if (dWheel < 0) {
-								newScale -= scaleChange;
-							}
+                        if (dWheel != 0) {
+                            val scaleChange = if (shift) 0.02f else 0.1f
 
-							float roundedScale = Math.round(newScale * 100.0F) / 100.0F;
+                            var newScale = m.getScale()
 
-							m.setScale(roundedScale);
-						}
-					}
-					if(shift) canSnap = false;
-					m.getAnimation().setAnimation(isInside ? 1.0F : 0.0F, 14);
-					
-					if(m.isDragging()) {
-						m.setX(mouseX + m.getDraggingX());
-						m.setY(mouseY + m.getDraggingY());
-					}
-					
-					int modX = m.getX();
-					int modY = m.getY();
-					int modWidth = m.getWidth();
-					int modHeight = m.getHeight();
-					
-					int snapRange = 5;
-					
-					m.setX(Math.max(0, Math.min(modX, sr.getScaledWidth() - modWidth)));
-					m.setY(Math.max(0, Math.min(modY, sr.getScaledHeight() - modHeight)));
-					
-					if(canSnap) {
-				        if (MathUtils.isInRange(modX + (modWidth / 2f), halfScreenWidth - snapRange, halfScreenWidth + snapRange)) {
-				            m.setX(halfScreenWidth - (modWidth / 2));
-				        }
+                            if (dWheel > 0) {
+                                newScale += scaleChange
+                            }
 
-				        if (MathUtils.isInRange(modY + (modHeight / 2f), halfScreenHeight - snapRange, halfScreenHeight + snapRange)) {
-				            m.setY(halfScreenHeight - (modHeight / 2));
-				        }
-					}
-			        
-					for(HUDMod m2 : instance.getModManager().getHudMods()) {
-						
-						if(m2.isToggled() && m.isDragging() && !m2.equals(m) && !snapping && canSnap ) {
-							
-							int mod2X = m2.getX();
-							int mod2Y = m2.getY();
-							int mod2Width = m2.getWidth();
-							int mod2Height = m2.getHeight();
-							
-			                if (MathUtils.isInRange(mod2X, modX - snapRange, modX + snapRange)) {
-			                	nvg.drawRect(mod2X, 0, 0.5F, sr.getScaledHeight(), new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setX(mod2X);
-			                }
+                            if (dWheel < 0) {
+                                newScale -= scaleChange
+                            }
 
-			                if (MathUtils.isInRange(mod2Y, modY - snapRange, modY + snapRange)) {
-			                	nvg.drawRect(0, mod2Y, sr.getScaledWidth(), 0.5F, new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setY(mod2Y);
-			                }
+                            val roundedScale = Math.round(newScale * 100.0f) / 100.0f
 
-			                if (MathUtils.isInRange(mod2X + mod2Width, modX - snapRange, modX + snapRange)) {
-			                	nvg.drawRect(mod2X + mod2Width, 0, 0.5F, sr.getScaledHeight(), new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setX(mod2X + mod2Width);
-			                }
+                            m.setScale(roundedScale)
+                        }
+                    }
+                    if (shift) canSnap = false
+                    m.getAnimation().setAnimation(if (isInside) 1.0f else 0.0f, 14.0)
 
-			                if (MathUtils.isInRange(mod2Y + mod2Height, modY - snapRange, modY + snapRange)) {
-			                	nvg.drawRect(0, mod2Y + mod2Height, sr.getScaledWidth(), 0.5F, new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setY(mod2Y + mod2Height);
-			                }
+                    if (m.isDragging()) {
+                        m.setX(mouseX + m.getDraggingX())
+                        m.setY(mouseY + m.getDraggingY())
+                    }
 
-			                if (MathUtils.isInRange(mod2X, modX + modWidth - snapRange, modX + modWidth + snapRange)) {
-			                	nvg.drawRect(mod2X, 0, 0.5F, sr.getScaledHeight(), new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setX(mod2X - modWidth);
-			                }
+                    val modX = m.getX()
+                    val modY = m.getY()
+                    val modWidth = m.getWidth()
+                    val modHeight = m.getHeight()
 
-			                if (MathUtils.isInRange(mod2Y, modY + modHeight - snapRange, modY + modHeight + snapRange)) {
-			                	nvg.drawRect(0, mod2Y, sr.getScaledWidth(), 0.5F, new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setY(mod2Y - modHeight);
-			                }
+                    val snapRange = 5
 
-			                if (MathUtils.isInRange(mod2X + mod2Width, modX + modWidth - snapRange, modX + modWidth + snapRange)) {
-			                	nvg.drawRect(mod2X + mod2Width, 0, 0.5F, sr.getScaledHeight(), new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setX(mod2X + mod2Width - modWidth);
-			                }
-			                
-			                if (MathUtils.isInRange(mod2Y + mod2Height, modY + modHeight - snapRange, modY + modHeight + snapRange)) {
-			                    nvg.drawRect(0, mod2Y + mod2Height, sr.getScaledWidth(), 0.5F, new Color(217, 60, 255));
-			                    snapping = true;
-			                    m.setY(mod2Y + mod2Height - modHeight);
-			                }
-						}
-					}
-				}
-				
-				nvg.drawOutlineRoundedRect(m.getX() - 2, m.getY() - 2, m.getWidth() + 4, m.getHeight() + 4, 6.5F * m.getScale(), 2, palette.getBackgroundColor(ColorType.DARK, (int) (m.getAnimation().getValue() * 255)));
-			}
+                    m.setX(max(0, min(modX, sr.getScaledWidth() - modWidth)))
+                    m.setY(max(0, min(modY, sr.getScaledHeight() - modHeight)))
 
-			new EventNVG(partialTicks).call();
-		});
+                    if (canSnap) {
+                        if (MathUtils.isInRange(modX + (modWidth / 2f), (halfScreenWidth - snapRange).toFloat(), (halfScreenWidth + snapRange).toFloat())) {
+                            m.setX(halfScreenWidth - (modWidth / 2))
+                        }
 
-		new EventRender2D(partialTicks).call();
-		new EventRenderNotification().call();
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		
-		for(HUDMod m : mods) {
-			if(m.isToggled() && !m.isHide()) {
-				
-				boolean isInside = MouseUtils.isInside(mouseX, mouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight()) && mods.stream().filter(m2 -> m2.isToggled() && 
-						MouseUtils.isInside(mouseX, mouseY, m2.getX(), m2.getY(), m2.getWidth(), m2.getHeight())).findFirst().get().equals(m);
-				
-				if(mouseButton == 0) {
-					canSnap = true;
-				}
+                        if (MathUtils.isInRange(modY + (modHeight / 2f), (halfScreenHeight - snapRange).toFloat(), (halfScreenHeight + snapRange).toFloat())) {
+                            m.setY(halfScreenHeight - (modHeight / 2))
+                        }
+                    }
 
-				// right click to remove
-				if(mouseButton == 1) {
-					if(isInside) {
-						m.toggle();
-						initGui();
-						return;
-					}
-				}
-				// middle click resets scale
-				if(mouseButton == 2 && isInside) {
-					m.setScale(1.0F);
-				}
-				
-				if(isInside) {
-					m.setDragging(true);
-					m.setDraggingX(m.getX() - mouseX);
-					m.setDraggingY(m.getY() - mouseY);
-				}
-			}
-		}
-		
-		super.drawScreen(mouseX, mouseY, mouseButton);
-	}
-	
-	@Override
-	public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-		
-		for(HUDMod m : mods) {
-			m.setDragging(false);
-		}
-		
-		try {
-			super.mouseClicked(mouseX, mouseY, mouseButton);
-		} catch (IOException e) {}
-	}
-	
-	@Override
-	public void keyTyped(char typedChar, int keyCode) {
-		if(keyCode == Keyboard.KEY_ESCAPE) {
-			if(fromModMenu) {
-				mc.displayGuiScreen(Shindo.getInstance().getModMenu());
-			}else {
-				introAnimation.setDirection(Direction.BACKWARDS);
-			}
-		}
-		for(HUDMod m : mods) {
-			if(m.isToggled() && !m.isHide()) {
+                    for (m2 in instance.getModManager().getHudMods()) {
+                        if (m2.isToggled() && m.isDragging() && (m2 != m) && !snapping && canSnap) {
+                            val mod2X = m2.getX()
+                            val mod2Y = m2.getY()
+                            val mod2Width = m2.getWidth()
+                            val mod2Height = m2.getHeight()
 
-				boolean isInside = MouseUtils.isInside(localMouseX, localMouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight()) && mods.stream().filter(m2 -> m2.isToggled() &&
-						MouseUtils.isInside(localMouseX, localMouseY, m2.getX(), m2.getY(), m2.getWidth(), m2.getHeight())).findFirst().get().equals(m);
+                            if (MathUtils.isInRange(mod2X.toFloat(), (modX - snapRange).toFloat(), (modX + snapRange).toFloat())) {
+                                nvg.drawRect(mod2X.toFloat(), 0f, 0.5f, sr.getScaledHeight().toFloat(), Color(217, 60, 255))
+                                snapping = true
+                                m.setX(mod2X)
+                            }
 
-				// backspace to remove
-				if(keyCode == Keyboard.KEY_BACK || keyCode == Keyboard.KEY_DELETE) {
-					if(isInside) {
-						m.toggle();
-						initGui();
-						return;
-					}
-				}
-			}
-		}
-	}
-	
-	@Override
-	public boolean doesGuiPauseGame() {
-		return false;
-	}
+                            if (MathUtils.isInRange(mod2Y.toFloat(), (modY - snapRange).toFloat(), (modY + snapRange).toFloat())) {
+                                nvg.drawRect(0f, mod2Y.toFloat(), sr.getScaledWidth().toFloat(), 0.5f, Color(217, 60, 255))
+                                snapping = true
+                                m.setY(mod2Y)
+                            }
+
+                            if (MathUtils.isInRange((mod2X + mod2Width).toFloat(), (modX - snapRange).toFloat(), (modX + snapRange).toFloat())) {
+                                nvg.drawRect((mod2X + mod2Width).toFloat(), 0f, 0.5f, sr.getScaledHeight().toFloat(), Color(217, 60, 255))
+                                snapping = true
+                                m.setX(mod2X + mod2Width)
+                            }
+
+                            if (MathUtils.isInRange((mod2Y + mod2Height).toFloat(), (modY - snapRange).toFloat(), (modY + snapRange).toFloat())) {
+                                nvg.drawRect(0f, (mod2Y + mod2Height).toFloat(), sr.getScaledWidth().toFloat(), 0.5f, Color(217, 60, 255))
+                                snapping = true
+                                m.setY(mod2Y + mod2Height)
+                            }
+
+                            if (MathUtils.isInRange(mod2X.toFloat(), (modX + modWidth - snapRange).toFloat(), (modX + modWidth + snapRange).toFloat())) {
+                                nvg.drawRect(mod2X.toFloat(), 0f, 0.5f, sr.getScaledHeight().toFloat(), Color(217, 60, 255))
+                                snapping = true
+                                m.setX(mod2X - modWidth)
+                            }
+
+                            if (MathUtils.isInRange(mod2Y.toFloat(), (modY + modHeight - snapRange).toFloat(), (modY + modHeight + snapRange).toFloat())) {
+                                nvg.drawRect(0f, mod2Y.toFloat(), sr.getScaledWidth().toFloat(), 0.5f, Color(217, 60, 255))
+                                snapping = true
+                                m.setY(mod2Y - modHeight)
+                            }
+
+                            if (MathUtils.isInRange((mod2X + mod2Width).toFloat(), (modX + modWidth - snapRange).toFloat(), (modX + modWidth + snapRange).toFloat())) {
+                                nvg.drawRect((mod2X + mod2Width).toFloat(), 0f, 0.5f, sr.getScaledHeight().toFloat(), Color(217, 60, 255))
+                                snapping = true
+                                m.setX(mod2X + mod2Width - modWidth)
+                            }
+
+                            if (MathUtils.isInRange((mod2Y + mod2Height).toFloat(), (modY + modHeight - snapRange).toFloat(), (modY + modHeight + snapRange).toFloat())) {
+                                nvg.drawRect(0f, (mod2Y + mod2Height).toFloat(), sr.getScaledWidth().toFloat(), 0.5f, Color(217, 60, 255))
+                                snapping = true
+                                m.setY(mod2Y + mod2Height - modHeight)
+                            }
+                        }
+                    }
+                }
+
+                nvg.drawOutlineRoundedRect((m.getX() - 2).toFloat(), (m.getY() - 2).toFloat(), (m.getWidth() + 4).toFloat(), (m.getHeight() + 4).toFloat(), 6.5f * m.getScale(), 2f, palette.getBackgroundColor(ColorType.DARK, (m.getAnimation()
+                    .getValue() * 255).toInt()))
+            }
+            EventNVG(partialTicks).call()
+        })
+
+        EventRender2D(partialTicks).call()
+        EventRenderNotification().call()
+    }
+
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        for (m in mods) {
+            if (m.isToggled() && !m.isHide()) {
+                val isInside = MouseUtils.isInside(mouseX, mouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight()
+                    .toDouble()) && mods.stream().filter { m2: HUDMod? ->
+                    m2!!.isToggled() &&
+                            MouseUtils.isInside(mouseX, mouseY, m2.getX().toDouble(), m2.getY().toDouble(), m2.getWidth().toDouble(), m2.getHeight()
+                                .toDouble())
+                }.findFirst().get() == m
+
+                if (mouseButton == 0) {
+                    canSnap = true
+                }
+
+                // right click to remove
+                if (mouseButton == 1) {
+                    if (isInside) {
+                        m.toggle()
+                        initGui()
+                        return
+                    }
+                }
+                // middle click resets scale
+                if (mouseButton == 2 && isInside) {
+                    m.setScale(1.0f)
+                }
+
+                if (isInside) {
+                    m.setDragging(true)
+                    m.setDraggingX(m.getX() - mouseX)
+                    m.setDraggingY(m.getY() - mouseY)
+                }
+            }
+        }
+
+        super.drawScreen(mouseX, mouseY, mouseButton.toFloat())
+    }
+
+    public override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        for (m in mods) {
+            m.setDragging(false)
+        }
+
+        try {
+            super.mouseClicked(mouseX, mouseY, mouseButton)
+        } catch (e: IOException) {
+        }
+    }
+
+    public override fun keyTyped(typedChar: Char, keyCode: Int) {
+        if (keyCode == Keyboard.KEY_ESCAPE) {
+            if (fromModMenu) {
+                mc.displayGuiScreen(Shindo.Companion.getInstance().getModMenu())
+            } else {
+                introAnimation!!.setDirection(Direction.BACKWARDS)
+            }
+        }
+        for (m in mods) {
+            if (m.isToggled() && !m.isHide()) {
+                val isInside = MouseUtils.isInside(localMouseX, localMouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight()
+                    .toDouble()) && mods.stream().filter { m2: HUDMod? ->
+                    m2!!.isToggled() &&
+                            MouseUtils.isInside(localMouseX, localMouseY, m2.getX().toDouble(), m2.getY().toDouble(), m2.getWidth()
+                                .toDouble(), m2.getHeight().toDouble())
+                }.findFirst().get() == m
+
+                // backspace to remove
+                if (keyCode == Keyboard.KEY_BACK || keyCode == Keyboard.KEY_DELETE) {
+                    if (isInside) {
+                        m.toggle()
+                        initGui()
+                        return
+                    }
+                }
+            }
+        }
+    }
+
+    override fun doesGuiPauseGame(): Boolean {
+        return false
+    }
 }

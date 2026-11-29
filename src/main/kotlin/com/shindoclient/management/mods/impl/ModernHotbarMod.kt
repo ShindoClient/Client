@@ -1,199 +1,191 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.awt.Color;
-import java.util.ArrayList;
-import java.util.Arrays;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.utils.ColorUtils
+import com.shindoclient.management.color.AccentColor
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.management.nanovg.font.Icons
+import net.minecraft.client.renderer.GlStateManager
+import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.events.impl.EventRender2D
+import net.minecraft.client.renderer.RenderHelper
+import net.minecraft.entity.player.EntityPlayer
+import com.shindoclient.events.impl.EventRenderTooltip
+import com.shindoclient.events.impl.EventRenderExpBar
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import java.awt.Color
+import java.util.ArrayList
+import java.util.Arrays
+import kotlin.math.max
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.events.impl.EventRender2D;
-import com.shindoclient.events.impl.EventRenderExpBar;
-import com.shindoclient.events.impl.EventRenderTooltip;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.HUDMod;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.utils.ColorUtils;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
+class ModernHotbarMod : HUDMod(Icons.EXTENDED_DOCK_24, TranslateText.MODERN_HOTBAR, TranslateText.MODERN_HOTBAR_DESCRIPTION, "", false) {
+    private val animation = SimpleAnimation(0.0f)
 
-public class ModernHotbarMod extends HUDMod {
+    private var barX = 0f
+    private var barY = 0f
+    private var barWidth = 0f
+    private var barHeight = 0f
+    private var selX = 0f
 
-	private SimpleAnimation animation = new SimpleAnimation(0.0F);
-	
-	private float barX, barY, barWidth, barHeight, selX;
-	
-	private ComboSetting designSetting = new ComboSetting(TranslateText.DESIGN, this, TranslateText.CLIENT, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.NORMAL), new Option(TranslateText.SHINDO), new Option(TranslateText.CHILL), new Option(TranslateText.CLIENT))));
-	
-	private BooleanSetting smoothSetting = new BooleanSetting(TranslateText.SMOOTH, this, true);
+    private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.CLIENT, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.NORMAL), Option(TranslateText.SHINDO), Option(TranslateText.CHILL), Option(TranslateText.CLIENT))))
 
-	private ComboSetting pickupAnimation = new ComboSetting(TranslateText.PICKUP_ANIM, this, TranslateText.PICKUP_POP, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.PICKUP_POP), new Option(TranslateText.PICKUP_BREAD), new Option(TranslateText.PICKUP_VANILLA))));
+    private val smoothSetting = BooleanSetting(TranslateText.SMOOTH, this, true)
 
-	public ModernHotbarMod() {
-		super(Icons.EXTENDED_DOCK_24, TranslateText.MODERN_HOTBAR, TranslateText.MODERN_HOTBAR_DESCRIPTION, "", false);
-		
-		this.setDraggable(false);
-	}
+    private val pickupAnimation = ComboSetting(TranslateText.PICKUP_ANIM, this, TranslateText.PICKUP_POP, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.PICKUP_POP), Option(TranslateText.PICKUP_BREAD), Option(TranslateText.PICKUP_VANILLA))))
 
-	@EventTarget
-	public void onRenderNVG(EventNVG event) {
-		drawNanoVG(event.renderer());
-	}
+    init {
+        this.setDraggable(false)
+    }
 
-	@EventTarget
-	public void onRender2D(EventRender2D event) {
-		ScaledResolution sr = new ScaledResolution(mc);
-		Option option = designSetting.getOption();
-		if(this.isEditing()){return;}
-		
-        if (mc.getRenderViewEntity() instanceof EntityPlayer) {
-        	
-            EntityPlayer entityplayer = (EntityPlayer) mc.getRenderViewEntity();
-            
-            GlStateManager.enableRescaleNormal();
-            GlStateManager.enableBlend();
-            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-            RenderHelper.enableGUIStandardItemLighting();
+    @EventTarget fun onRenderNVG(event: EventNVG) {
+        drawNanoVG(event.renderer())
+    }
 
-            for (int j = 0; j < 9; ++j) {
-                int k = sr.getScaledWidth() / 2 - 90 + j * 20 + 2;
-                int l = sr.getScaledHeight() - 16 - 3;
-                
-            	if(option.getTranslate().equals(TranslateText.CHILL)) {
-                	l = l + 4;
-                }
-                
-                renderHotBarItem(j, k, l - 4, event.getPartialTicks(), entityplayer);
-            }
-
-            RenderHelper.disableStandardItemLighting();
-            GlStateManager.disableRescaleNormal();
-            GlStateManager.disableBlend();
+    @EventTarget fun onRender2D(event: EventRender2D) {
+        val sr = ScaledResolution(mc)
+        val option = designSetting.getOption()
+        if (this.isEditing()) {
+            return
         }
-	}
-	
-    private void renderHotBarItem(int index, int xPos, int yPos, float partialTicks, EntityPlayer entityPlayer) {
-		Option option = pickupAnimation.getOption();
-		ItemStack itemstack =  entityPlayer.inventory.mainInventory[index];
-		boolean animTreatment = option.getTranslate().equals(TranslateText.PICKUP_BREAD);
 
-		if (itemstack != null) {
-			float take = (animTreatment) ? partialTicks / 2 : partialTicks;
-			float progress = (float)itemstack.animationsToGo - take;
-			if (progress > 0.0F) {
-				// from betterhotbarmod
-				GlStateManager.pushMatrix();
-				GlStateManager.translate(xPos + 8, yPos + 12, 0.0F);
-				if(option.getTranslate().equals(TranslateText.PICKUP_BREAD)) {
-					float scaleAmount = 1.0F + progress / 2.5F;
-					GlStateManager.scale(Math.max(1.0F, scaleAmount / (1.0F / (scaleAmount/2))), scaleAmount, 1.0F);
-				} else if(option.getTranslate().equals(TranslateText.PICKUP_POP)) {
-					float scaleAmount = 1.0F + progress / 5.0F;
-					GlStateManager.scale(scaleAmount, scaleAmount, 1.0F);
-				} else {
-					float scaleAmount = 1.0F + progress / 5.0F;
-					GlStateManager.scale(1.0F / scaleAmount, (scaleAmount + 1.0F) / 2.0F, 1.0F);
-				}
+        if (mc.getRenderViewEntity() is EntityPlayer) {
+            val entityplayer = mc.getRenderViewEntity() as EntityPlayer
 
-				GlStateManager.translate(-(xPos + 8), -(yPos + 12), 0.0F);
-			}
+            GlStateManager.enableRescaleNormal()
+            GlStateManager.enableBlend()
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
+            RenderHelper.enableGUIStandardItemLighting()
 
-			mc.getRenderItem().renderItemAndEffectIntoGUI(itemstack, xPos, yPos);
+            for (j in 0..8) {
+                val k = sr.getScaledWidth() / 2 - 90 + j * 20 + 2
+                var l = sr.getScaledHeight() - 16 - 3
 
-            if (progress > 0.0F) {
-                GlStateManager.popMatrix();
+                if (option.getTranslate() == TranslateText.CHILL) {
+                    l = l + 4
+                }
+
+                renderHotBarItem(j, k, l - 4, event.getPartialTicks(), entityplayer)
             }
 
-			mc.getRenderItem().renderItemOverlays(mc.fontRendererObj, itemstack, xPos, yPos);
+            RenderHelper.disableStandardItemLighting()
+            GlStateManager.disableRescaleNormal()
+            GlStateManager.disableBlend()
         }
     }
-    
-	private void drawNanoVG(NanoVGManager nvg) {
-		
-		ScaledResolution sr = new ScaledResolution(mc);
-		Option option = designSetting.getOption();
-		AccentColor currentColor = Shindo.getInstance().getColorManager().getCurrentColor();
-		boolean isText = InternalSettingsMod.getInstance().getModThemeSetting().getOption().getTranslate().equals(TranslateText.TEXT);
-		
-        if (mc.getRenderViewEntity() instanceof EntityPlayer) {
-        	
-        	if(!option.getTranslate().equals(TranslateText.CHILL)) {
-    			
-    			barX = sr.getScaledWidth() / 2.0F - 91;
-    			barY = sr.getScaledHeight() - 26;
-    			barWidth = 91 * 2;
-    			barHeight = 22;
-    			
-    			if(option.getTranslate().equals(TranslateText.SHINDO)) {
-    				nvg.drawShadow(barX, barY, barWidth, barHeight, 6);
-    				nvg.drawGradientRoundedRect(barX, barY, barWidth, barHeight, 6, ColorUtils.applyAlpha(currentColor.getColor1(), 190), ColorUtils.applyAlpha(currentColor.getColor2(), 190));
-    			} else if(option.getTranslate().equals(TranslateText.CLIENT)){
-					if(isText){
-						nvg.drawShadow(barX, barY, barWidth, barHeight, 6);
-					}
-					this.setScale(1f);
-					this.setX((int) barX);
-					this.setY((int) barY);
-					drawBackground(barWidth, barHeight, 6);
-				} else {
-    				nvg.drawShadow(barX, barY, barWidth, barHeight, 6);
-    				nvg.drawRoundedRect(barX, barY, barWidth, barHeight, 6, new Color(0, 0, 0, 100));
-    			}
-    		}else {
-    			
-    			barX = 0;
-    			barY = sr.getScaledHeight() - 22;
-    			barWidth = sr.getScaledWidth();
-    			barHeight = 22;
-    			
-    			nvg.drawShadow(barX, barY, barWidth, barHeight, 0);
-    			nvg.drawRect(barX, barY, barWidth, barHeight, new Color(20, 20, 20, 180));
-    		}
-    		
-            EntityPlayer entityplayer = (EntityPlayer) mc.getRenderViewEntity();
-            
-            int i = sr.getScaledWidth() / 2;
 
-            if (smoothSetting.isToggled()) {
-            	animation.setAnimation(i - 91 - 1 + entityplayer.inventory.currentItem * 20, 18);
-            	selX = animation.getValue();
-            } else {
-                selX = i - 91 - 1 + entityplayer.inventory.currentItem * 20;
+    private fun renderHotBarItem(index: Int, xPos: Int, yPos: Int, partialTicks: Float, entityPlayer: EntityPlayer) {
+        val option = pickupAnimation.getOption()
+        val itemstack = entityPlayer.inventory.mainInventory[index]
+        val animTreatment = option.getTranslate() == TranslateText.PICKUP_BREAD
+
+        if (itemstack != null) {
+            val take = if (animTreatment) partialTicks / 2 else partialTicks
+            val progress = itemstack.animationsToGo.toFloat() - take
+            if (progress > 0.0f) {
+                // from betterhotbarmod
+                GlStateManager.pushMatrix()
+                GlStateManager.translate((xPos + 8).toFloat(), (yPos + 12).toFloat(), 0.0f)
+                if (option.getTranslate() == TranslateText.PICKUP_BREAD) {
+                    val scaleAmount = 1.0f + progress / 2.5f
+                    GlStateManager.scale(max(1.0f, scaleAmount / (1.0f / (scaleAmount / 2))), scaleAmount, 1.0f)
+                } else if (option.getTranslate() == TranslateText.PICKUP_POP) {
+                    val scaleAmount = 1.0f + progress / 5.0f
+                    GlStateManager.scale(scaleAmount, scaleAmount, 1.0f)
+                } else {
+                    val scaleAmount = 1.0f + progress / 5.0f
+                    GlStateManager.scale(1.0f / scaleAmount, (scaleAmount + 1.0f) / 2.0f, 1.0f)
+                }
+
+                GlStateManager.translate(-(xPos + 8).toFloat(), -(yPos + 12).toFloat(), 0.0f)
             }
 
-        	if(!option.getTranslate().equals(TranslateText.CHILL)) {
-    			if(option.getTranslate().equals(TranslateText.SHINDO)) {
-    				nvg.drawRoundedRect(selX + 1, sr.getScaledHeight() - 22 - 4, 22, 22, 6, new Color(255, 255, 255, 140));
-        		}else {
-        			nvg.drawRoundedRect(selX + 1, sr.getScaledHeight() - 22 - 4, 22, 22, 6, new Color(0, 0, 0, 100));
-        		}
-    		}else {
-    			nvg.drawRect(selX + 1, sr.getScaledHeight() - 22, 22, 22, new Color(230, 230, 230, 180));
-    		}
+            mc.getRenderItem().renderItemAndEffectIntoGUI(itemstack, xPos, yPos)
+
+            if (progress > 0.0f) {
+                GlStateManager.popMatrix()
+            }
+
+            mc.getRenderItem().renderItemOverlays(mc.fontRendererObj, itemstack, xPos, yPos)
         }
-	}
-	
-	@EventTarget
-	public void onRenderTooltip(EventRenderTooltip event) {
-		event.setCancelled(true);
-	}
-	
-	@EventTarget
-	public void onRenderExpBar(EventRenderExpBar event) {
-		
-		Option option = designSetting.getOption();
-		
-		event.setCancelled(!option.getTranslate().equals(TranslateText.CHILL));
-	}
+    }
+
+    private fun drawNanoVG(nvg: NanoVGManager) {
+        val sr = ScaledResolution(mc)
+        val option = designSetting.getOption()
+        val currentColor: AccentColor = Shindo.Companion.getInstance().getColorManager().getCurrentColor()
+        val isText = InternalSettingsMod.Companion.getInstance().getModThemeSetting().getOption().getTranslate() == TranslateText.TEXT
+
+        if (mc.getRenderViewEntity() is EntityPlayer) {
+            if (option.getTranslate() != TranslateText.CHILL) {
+                barX = sr.getScaledWidth() / 2.0f - 91
+                barY = (sr.getScaledHeight() - 26).toFloat()
+                barWidth = (91 * 2).toFloat()
+                barHeight = 22f
+
+                if (option.getTranslate() == TranslateText.SHINDO) {
+                    nvg.drawShadow(barX, barY, barWidth, barHeight, 6f)
+                    nvg.drawGradientRoundedRect(barX, barY, barWidth, barHeight, 6f, ColorUtils.applyAlpha(currentColor.getColor1(), 190), ColorUtils.applyAlpha(currentColor.getColor2(), 190))
+                } else if (option.getTranslate() == TranslateText.CLIENT) {
+                    if (isText) {
+                        nvg.drawShadow(barX, barY, barWidth, barHeight, 6f)
+                    }
+                    this.setScale(1f)
+                    this.setX(barX.toInt())
+                    this.setY(barY.toInt())
+                    drawBackground(barWidth, barHeight, 6f)
+                } else {
+                    nvg.drawShadow(barX, barY, barWidth, barHeight, 6f)
+                    nvg.drawRoundedRect(barX, barY, barWidth, barHeight, 6f, Color(0, 0, 0, 100))
+                }
+            } else {
+                barX = 0f
+                barY = (sr.getScaledHeight() - 22).toFloat()
+                barWidth = sr.getScaledWidth().toFloat()
+                barHeight = 22f
+
+                nvg.drawShadow(barX, barY, barWidth, barHeight, 0f)
+                nvg.drawRect(barX, barY, barWidth, barHeight, Color(20, 20, 20, 180))
+            }
+
+            val entityplayer = mc.getRenderViewEntity() as EntityPlayer
+
+            val i = sr.getScaledWidth() / 2
+
+            if (smoothSetting.isToggled()) {
+                animation.setAnimation((i - 91 - 1 + entityplayer.inventory.currentItem * 20).toFloat(), 18.0)
+                selX = animation.getValue()
+            } else {
+                selX = (i - 91 - 1 + entityplayer.inventory.currentItem * 20).toFloat()
+            }
+
+            if (option.getTranslate() != TranslateText.CHILL) {
+                if (option.getTranslate() == TranslateText.SHINDO) {
+                    nvg.drawRoundedRect(selX + 1, (sr.getScaledHeight() - 22 - 4).toFloat(), 22f, 22f, 6f, Color(255, 255, 255, 140))
+                } else {
+                    nvg.drawRoundedRect(selX + 1, (sr.getScaledHeight() - 22 - 4).toFloat(), 22f, 22f, 6f, Color(0, 0, 0, 100))
+                }
+            } else {
+                nvg.drawRect(selX + 1, (sr.getScaledHeight() - 22).toFloat(), 22f, 22f, Color(230, 230, 230, 180))
+            }
+        }
+    }
+
+    @EventTarget fun onRenderTooltip(event: EventRenderTooltip) {
+        event.setCancelled(true)
+    }
+
+    @EventTarget fun onRenderExpBar(event: EventRenderExpBar) {
+        val option = designSetting.getOption()
+
+        event.setCancelled(option.getTranslate() != TranslateText.CHILL)
+    }
 }

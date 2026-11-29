@@ -1,33 +1,13 @@
-package com.shindoclient.management.profile.mainmenu.impl;
+package com.shindoclient.management.profile.mainmenu.impl
 
-import com.shindoclient.management.language.TranslateText;
-import net.minecraft.util.ResourceLocation;
+import com.shindoclient.management.language.TranslateText
+import net.minecraft.util.ResourceLocation
 
-public class DefaultBackground extends Background {
-
-	private TranslateText nameTranslate;
-	private ResourceLocation image;
-	
-	public DefaultBackground(int id, TranslateText nameTranslate, ResourceLocation image) {
-		super(id, nameTranslate.getText());
-		this.nameTranslate = nameTranslate;
-		this.image = image;
-	}
-	
-	@Override
-	public String getName() {
-		return nameTranslate.getText();
-	}
-
-    public TranslateText getNameTranslate() {
-        return nameTranslate;
+class DefaultBackground(id: Int, val nameTranslate: TranslateText, val image: ResourceLocation?) : Background(id, nameTranslate.getText()) {
+    override fun getName(): String? {
+        return nameTranslate.getText()
     }
 
-	public String getNameKey() {
-		return nameTranslate.getKey();
-	}
-
-	public ResourceLocation getImage() {
-		return image;
-	}
+    val nameKey: String?
+        get() = nameTranslate.getKey()
 }

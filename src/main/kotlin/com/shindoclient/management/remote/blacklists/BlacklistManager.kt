@@ -1,60 +1,47 @@
-package com.shindoclient.management.remote.blacklists;
+package com.shindoclient.management.remote.blacklists
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.utils.JsonUtils;
-import com.shindoclient.utils.Multithreading;
-import com.shindoclient.utils.network.HttpUtils;
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.shindoclient.utils.Multithreading
+import com.shindoclient.ShindoMeta
+import com.shindoclient.utils.JsonUtils
+import java.util.concurrent.CopyOnWriteArrayList
 
-import java.util.concurrent.CopyOnWriteArrayList;
+class BlacklistManager {
+    val blacklist: CopyOnWriteArrayList<Server?> = CopyOnWriteArrayList<Server?>()
 
-public class BlacklistManager {
+    init {
+        check()
+    }
 
-	private final CopyOnWriteArrayList<Server> blacklist = new CopyOnWriteArrayList<>();
-	
-	public BlacklistManager() {
-		check();
-	}
+    fun check() {
+        Multithreading.runAsync(Runnable { this.loadBlacklists() })
+    }
 
-	public void check(){
-		Multithreading.runAsync(this::loadBlacklists);
-	}
+    private fun loadBlacklists() {
+        val jsonObject: JsonObject? = readJson(ShindoMeta.API + "/data/servers/blacklist.json", null)
 
-	private void loadBlacklists() {
-		
-		JsonObject jsonObject = HttpUtils.readJson(ShindoMeta.API + "/data/servers/blacklist.json", null);
-		
-		if(jsonObject != null) {
-			
-			JsonArray jsonArray = JsonUtils.getArrayProperty(jsonObject, "blacklist");
-			
-			if(jsonArray != null) {
+        if (jsonObject != null) {
+            val jsonArray = JsonUtils.getArrayProperty(jsonObject, "blacklist")
 
-                for (JsonElement jsonElement : jsonArray) {
+            if (jsonArray != null) {
+                for (jsonElement in jsonArray) {
+                    val gson = Gson()
+                    val serverJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
 
-                    Gson gson = new Gson();
-                    JsonObject serverJsonObject = gson.fromJson(jsonElement, JsonObject.class);
-
-                    String serverIp = JsonUtils.getStringProperty(serverJsonObject, "serverip", "null");
-                    JsonArray modsArray = JsonUtils.getArrayProperty(serverJsonObject, "mods");
-                    CopyOnWriteArrayList<String> modsList = new CopyOnWriteArrayList<>();
+                    val serverIp = JsonUtils.getStringProperty(serverJsonObject, "serverip", "null")
+                    val modsArray = JsonUtils.getArrayProperty(serverJsonObject, "mods")
+                    val modsList = CopyOnWriteArrayList<String?>()
 
                     if (modsArray != null) {
-                        for (JsonElement modElement : modsArray) {
-                            modsList.add(modElement.getAsString());
+                        for (modElement in modsArray) {
+                            modsList.add(modElement.getAsString())
                         }
                     }
 
-                    blacklist.add(new Server(serverIp, modsList));
+                    blacklist.add(Server(serverIp, modsList))
                 }
-			}
-		}
-	}
-
-	public CopyOnWriteArrayList<Server> getBlacklist() {
-		return blacklist;
-	}
+            }
+        }
+    }
 }

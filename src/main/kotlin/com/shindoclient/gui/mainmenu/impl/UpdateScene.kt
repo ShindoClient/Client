@@ -1,85 +1,78 @@
-package com.shindoclient.gui.mainmenu.impl;
+package com.shindoclient.gui.mainmenu.impl
 
-import java.awt.*;
-import java.net.URI;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.utils.mouse.MouseUtils
+import net.minecraft.client.gui.ScaledResolution
+import eu.shoroa.contrib.render.Blur
+import com.shindoclient.ShindoMeta
+import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.MainMenuScene
+import org.lwjgl.input.Keyboard
+import java.awt.Color
+import java.awt.Desktop
+import java.lang.Exception
+import java.net.URI
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu;
-import com.shindoclient.management.remote.update.Update;
-import com.shindoclient.utils.mouse.MouseUtils;
-import org.lwjgl.input.Keyboard;
+class UpdateScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val sr = ScaledResolution(mc)
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.mainmenu.MainMenuScene;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import net.minecraft.client.gui.ScaledResolution;
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
 
-public class UpdateScene extends MainMenuScene {
+        nvg.setupAndDraw(Runnable { drawNanoVG(mouseX, mouseY, sr, instance, nvg) })
+    }
 
-	public UpdateScene(GuiGlideMainMenu parent) {
-		super(parent);
-	}
+    private fun drawNanoVG(mouseX: Int, mouseY: Int, sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager) {
+        nvg.drawRect(0f, 0f, sr.getScaledWidth().toFloat(), sr.getScaledHeight().toFloat(), Color(0, 0, 0, 100))
+        val acWidth = 220
+        val acHeight = 190
+        val acX = sr.getScaledWidth() / 2 - (acWidth / 2)
+        val acY = sr.getScaledHeight() / 2 - (acHeight / 2)
+        val u = instance.getUpdateInstance()
+        Blur.drawBlurMod(acX.toFloat(), acY.toFloat(), acWidth.toFloat(), acHeight.toFloat(), 8f)
+        nvg.drawRoundedRect(acX.toFloat(), acY.toFloat(), acWidth.toFloat(), acHeight.toFloat(), 8f, this.getBackgroundColor())
+        nvg.drawCenteredText("Update Available", (acX + (acWidth / 2)).toFloat(), (acY + 12).toFloat(), Color.WHITE, 14f, Fonts.MEDIUM)
+        nvg.drawCenteredText("Would you like to update?", (acX + (acWidth / 2)).toFloat(), (acY + 30).toFloat(), Color.WHITE, 9f, Fonts.REGULAR)
+        nvg.drawCenteredText(ShindoMeta.VERSION_NUMBER + " -> " + u.getVersionString(), (acX + (acWidth / 2)).toFloat(), (acY + 48).toFloat(), Color.WHITE, 9f, Fonts.REGULAR)
+        nvg.drawCenteredText(ShindoMeta.VERSION_IDENTIFIER.toString() + " -> " + u.getBuildID(), (acX + (acWidth / 2)).toFloat(), (acY + 60).toFloat(), Color.WHITE, 5f, Fonts.REGULAR)
+        nvg.drawRoundedRect((acX + acWidth / 2 - 90).toFloat(), (acY + acHeight - 64).toFloat(), 180f, 20f, 4.5f, this.getBackgroundColor())
+        nvg.drawCenteredText("Go to update", (acX + acWidth / 2).toFloat(), acY + acHeight - 54 - (nvg.getTextHeight("Go to update", 9.5f, Fonts.REGULAR) / 2), Color.WHITE, 9.5f, Fonts.REGULAR)
+        nvg.drawRoundedRect((acX + acWidth / 2 - 90).toFloat(), (acY + acHeight - 32).toFloat(), 180f, 20f, 4.5f, this.getBackgroundColor())
+        nvg.drawCenteredText("Maybe Later", (acX + acWidth / 2).toFloat(), acY + acHeight - 22 - (nvg.getTextHeight("Maybe Later", 9.5f, Fonts.REGULAR) / 2), Color.WHITE, 9.5f, Fonts.REGULAR)
+    }
 
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		
-		ScaledResolution sr = new ScaledResolution(mc);
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		
-		nvg.setupAndDraw(() -> drawNanoVG(mouseX, mouseY, sr, instance, nvg));
-	}
+    fun exitGui() {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        instance.setUpdateNeeded(false)
+        this.setCurrentScene(this.getSceneByClass(MainScene::class.java))
+    }
 
-	private void drawNanoVG(int mouseX, int mouseY, ScaledResolution sr, Shindo instance, NanoVGManager nvg) {
-		nvg.drawRect(0,0, sr.getScaledWidth(), sr.getScaledHeight(), new Color(0,0,0, 100));
-		int acWidth = 220;
-		int acHeight = 190;
-		int acX = sr.getScaledWidth() / 2 - (acWidth / 2);
-		int acY = sr.getScaledHeight() / 2 - (acHeight / 2);
-		Update u = instance.getUpdateInstance();
-		Blur.drawBlurMod(acX, acY, acWidth, acHeight, 8);
-		nvg.drawRoundedRect(acX, acY, acWidth, acHeight, 8, this.getBackgroundColor());
-		nvg.drawCenteredText("Update Available", acX + (acWidth / 2), acY + 12, Color.WHITE, 14, Fonts.MEDIUM);
-		nvg.drawCenteredText("Would you like to update?", acX + (acWidth / 2), acY + 30, Color.WHITE, 9, Fonts.REGULAR);
-		nvg.drawCenteredText(ShindoMeta.VERSION_NUMBER + " -> " + u.getVersionString(), acX + (acWidth / 2), acY + 48, Color.WHITE, 9, Fonts.REGULAR);
-		nvg.drawCenteredText(ShindoMeta.VERSION_IDENTIFIER + " -> " + u.getBuildID(), acX + (acWidth / 2), acY + 60, Color.WHITE, 5, Fonts.REGULAR);
-		nvg.drawRoundedRect(acX + acWidth/2 - 90, acY + acHeight - 64, 180, 20, 4.5F, this.getBackgroundColor());
-		nvg.drawCenteredText("Go to update", acX + acWidth/2, acY + acHeight - 54 - (nvg.getTextHeight("Go to update", 9.5F, Fonts.REGULAR)/2), Color.WHITE, 9.5F, Fonts.REGULAR);
-		nvg.drawRoundedRect(acX + acWidth/2 - 90, acY + acHeight - 32, 180, 20, 4.5F, this.getBackgroundColor());
-		nvg.drawCenteredText("Maybe Later", acX + acWidth/2, acY + acHeight - 22 - (nvg.getTextHeight("Maybe Later", 9.5F, Fonts.REGULAR)/2), Color.WHITE, 9.5F, Fonts.REGULAR);
-	}
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        if (mouseButton == 0) {
+            val sr = ScaledResolution(mc)
+            val acWidth = 220
+            val acHeight = 190
+            val acX = sr.getScaledWidth() / 2 - (acWidth / 2)
+            val acY = sr.getScaledHeight() / 2 - (acHeight / 2)
+            val instance: Shindo = Shindo.Companion.getInstance()
+            if (MouseUtils.isInside(mouseX, mouseY, (acX + acWidth / 2 - 90).toDouble(), (acY + acHeight - 64).toDouble(), 180.0, 20.0)) {
+                try {
+                    Desktop.getDesktop().browse(URI(instance.getUpdateInstance().getUpdateLink()))
+                } catch (ignored: Exception) {
+                }
+            }
+            if (MouseUtils.isInside(mouseX, mouseY, (acX + acWidth / 2 - 90).toDouble(), (acY + acHeight - 32).toDouble(), 180.0, 20.0)) {
+                exitGui()
+            }
+        }
+    }
 
-	public void exitGui(){
-		Shindo instance = Shindo.getInstance();
-		instance.setUpdateNeeded(false);
-		this.setCurrentScene(this.getSceneByClass(MainScene.class));
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		if (mouseButton == 0) {
-			ScaledResolution sr = new ScaledResolution(mc);
-			int acWidth = 220;
-			int acHeight = 190;
-			int acX = sr.getScaledWidth() / 2 - (acWidth / 2);
-			int acY = sr.getScaledHeight() / 2 - (acHeight / 2);
-			Shindo instance = Shindo.getInstance();
-			if (MouseUtils.isInside(mouseX, mouseY, acX + acWidth/2 - 90, acY + acHeight - 64, 180, 20)) {
-				try{ Desktop.getDesktop().browse(new URI(instance.getUpdateInstance().getUpdateLink())); } catch (Exception ignored) {}
-			}
-			if (MouseUtils.isInside(mouseX, mouseY, acX + acWidth/2 - 90, acY + acHeight - 32, 180, 20)) {
-				exitGui();
-			}
-		}
-	}
-
-	@Override
-	public void keyTyped(char typedChar, int keyCode) {
-		if (keyCode == Keyboard.KEY_ESCAPE) {
-			exitGui();
-		}
-	}
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
+        if (keyCode == Keyboard.KEY_ESCAPE) {
+            exitGui()
+        }
+    }
 }

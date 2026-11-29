@@ -1,21 +1,11 @@
-package com.shindoclient.utils.vector;
+package com.shindoclient.utils.vector
 
-public class Pose {
-	
-	public final Matrix4f pose;
-
-	public final Matrix3f normal;
-
-	public Pose(Matrix4f matrix4f, Matrix3f matrix3f) {
-        this.pose = matrix4f;
-        this.normal = matrix3f;
+class Pose(val pose: Matrix4f, val normal: Matrix3f) {
+    fun pose(): Matrix4f {
+        return this.pose
     }
 
-    public Matrix4f pose() {
-        return this.pose;
-    }
-
-    public Matrix3f normal() {
-        return this.normal;
+    fun normal(): Matrix3f {
+        return this.normal
     }
 }

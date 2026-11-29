@@ -1,149 +1,142 @@
-package com.shindoclient.gui.modmenu.category.impl.game.impl;
+package com.shindoclient.gui.modmenu.category.impl.game.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.modmenu.category.impl.GamesCategory;
-import com.shindoclient.gui.modmenu.category.impl.game.GameScene;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.management.color.ColorManager;
-import com.shindoclient.management.color.palette.ColorPalette;
-import com.shindoclient.management.color.palette.ColorType;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
-import com.shindoclient.utils.mouse.MouseUtils;
-import net.minecraft.util.ResourceLocation;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.management.color.AccentColor
+import com.shindoclient.gui.modmenu.category.impl.GamesCategory
+import com.shindoclient.gui.modmenu.category.impl.game.GameScene
+import com.shindoclient.management.color.palette.ColorType
+import net.minecraft.util.ResourceLocation
+import java.awt.Color
+import java.util.Random
 
-import java.awt.*;
-import java.util.Random;
+class ClickyCatScene(parent: GamesCategory?) : GameScene(parent, "Clicky Cat", "Test your reaction time!", LegacyIcon.PLAY) {
+    // I wrote this barely awake don't bully me too hard please -breadcat
+    private val catImage = ResourceLocation("shindo/breadcat.png")
 
-public class ClickyCatScene extends GameScene {
+    // cat stuff
+    private var catX = 0f
+    private var catY = 0f
+    private var rounds = 0
+    private var currentRound = 0
 
-	// I wrote this barely awake don't bully me too hard please -breadcat
+    // score stuff
+    private var lastAverage = 0f
+    private var currentTimeStart: Long? = null
+    private var currentTimeAverage = 0f
 
-	private final ResourceLocation catImage =  new ResourceLocation("shindo/breadcat.png");
+    // game logic stuff
+    private var showTitle = true
+    private var gameStarted = false
+    private var gameFinished = false
+    private var gameFinishedTime = 0L
 
-	// cat stuff
-	private float catX = 0, catY = 0;
-	private int rounds, currentRound;
+    // display stuff
+    private var progressBarProgress = 0f
 
-	// score stuff
-	private float lastAverage;
-	private Long currentTimeStart;
-	private float currentTimeAverage;
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        DeltaTime.Companion.getInstance().update()
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val colorManager = instance.getColorManager()
+        val palette = colorManager.getPalette()
+        val currentColor = colorManager.getCurrentColor()
+        deltaTime = DeltaTime.Companion.getInstance().getDeltaTime()
 
-	// game logic stuff
-	private boolean showTitle = true;
-	private boolean gameStarted = false;
-	private boolean gameFinished = false;
-	private long gameFinishedTime = 0L;
-	private static float deltaTime;
+        nvg.save()
+        nvg.scissor(getX().toFloat(), getY().toFloat(), getWidth().toFloat(), getHeight().toFloat())
 
-	// display stuff
-	private float progressBarProgress = 0;
+        drawBackground(nvg, palette)
+        if (gameStarted) {
+            gameLogic(nvg, currentColor)
+        } else {
+            // menus
+            if (showTitle) {
+                nvg.drawCenteredText("Welcome to Clicky Cat!", getX() + (getWidth() / 2f), getY() + (getHeight() / 2f) - 12, palette.getFontColor(ColorType.NORMAL), 15f, Fonts.SEMIBOLD)
+                nvg.drawCenteredText("CLICK to start!", getX() + (getWidth() / 2f), getY() + (getHeight() / 2f), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
+            } else if (gameFinished) {
+                nvg.drawCenteredText("Game Finished!", getX() + (getWidth() / 2f), getY() + (getHeight() / 2f) - 12, Color(255, 31, 57), 15f, Fonts.SEMIBOLD)
+                nvg.drawCenteredText("Your average is " + (lastAverage).toInt() + " MS", getX() + (getWidth() / 2f), getY() + (getHeight() / 2f), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
+                if ((System.currentTimeMillis() - gameFinishedTime) > 400) {
+                    nvg.drawCenteredText("Click to play again!", getX() + (getWidth() / 2f), (getY() + (getHeight()) - 16).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
+                }
+            }
+        }
+        nvg.restore()
+        // make the game rounded xd
+        nvg.drawOutlineRoundedRect(getX().toFloat(), getY().toFloat(), getWidth().toFloat(), getHeight().toFloat(), 10f, 8f, palette.getBackgroundColor(ColorType.NORMAL))
+    }
 
-	private static final Random random = new Random();
+    private fun gameLogic(nvg: NanoVGManager, currentColor: AccentColor) {
+        currentTimeAverage = (System.currentTimeMillis() - currentTimeStart!!).toFloat()
+        progressBarProgress = GameScene.Companion.anim(progressBarProgress, (currentRound.toFloat() / rounds.toFloat()) * (getWidth() - 8f), 3f, deltaTime)
+        nvg.drawRoundedRect((getX() + 4).toFloat(), (getY() + getHeight() - 6).toFloat(), progressBarProgress, 3f, 1.5f, currentColor.getColor1())
+        drawCat(nvg, catX, catY)
+        nvg.drawText(currentTimeAverage.toString() + " MS", (getX() + 10).toFloat(), (getY() + 10).toFloat(), currentColor.getColor1(), 8f, Fonts.MEDIUM)
+        if (currentRound >= rounds) { // end of game
+            progressBarProgress = 0f
+            gameFinished = true
+            gameStarted = false
+            gameFinishedTime = System.currentTimeMillis()
+        }
+        if (catX < getX() || catX > (getX() + getWidth())) {
+            catX = this.newCatX
+        }
+        if (catY < getY() || catY > (getY() + getHeight())) {
+            catY = this.newCatY
+        }
+    }
 
-	public ClickyCatScene(GamesCategory parent) {
-		super(parent, "Clicky Cat", "Test your reaction time!", LegacyIcon.PLAY);
-	}
-	
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		DeltaTime.getInstance().update();
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		ColorManager colorManager = instance.getColorManager();
-		ColorPalette palette = colorManager.getPalette();
-		AccentColor currentColor = colorManager.getCurrentColor();
-		deltaTime = DeltaTime.getInstance().getDeltaTime();
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        if (gameStarted) {
+            if (MouseUtils.isInside(mouseX, mouseY, catX.toDouble(), catY.toDouble(), 32.0, 32.0)) {
+                // cat clicked
+                catX = this.newCatX
+                catY = this.newCatY
+                lastAverage = (lastAverage + currentTimeAverage) / 2
+                currentTimeStart = System.currentTimeMillis()
+                currentRound += 1
+            }
+        } else {
+            if ((System.currentTimeMillis() - gameFinishedTime) > 200 || showTitle) {
+                // start the game
+                showTitle = false
+                gameStarted = true
+                gameFinished = false
+                gameFinishedTime = 0L
+                startGame()
+            }
+        }
+    }
 
-		nvg.save();
-		nvg.scissor(getX(), getY(), getWidth(), getHeight());
+    private fun startGame() {
+        catX = this.newCatX
+        catY = this.newCatY
+        rounds = this.catQuantity
+        currentRound = 0
+        lastAverage = 0f
+        currentTimeAverage = 0f
+        currentTimeStart = System.currentTimeMillis()
+    }
 
-		drawBackground(nvg, palette);
-		if (gameStarted){
-			gameLogic(nvg, currentColor);
-		} else {
-			// menus
-			if (showTitle){
-				nvg.drawCenteredText("Welcome to Clicky Cat!", getX() + (getWidth()/2F), getY() + (getHeight()/2F) - 12, palette.getFontColor(ColorType.NORMAL), 15, Fonts.SEMIBOLD);
-				nvg.drawCenteredText("CLICK to start!", getX() + (getWidth()/2F), getY() + (getHeight()/2F), palette.getFontColor(ColorType.DARK), 8, Fonts.MEDIUM);
-			} else if (gameFinished) {
-				nvg.drawCenteredText("Game Finished!", getX() + (getWidth()/2F), getY() + (getHeight()/2F) - 12, new Color(255, 31, 57), 15, Fonts.SEMIBOLD);
-				nvg.drawCenteredText("Your average is " + (int)(lastAverage) + " MS", getX() + (getWidth()/2F), getY() + (getHeight()/2F), palette.getFontColor(ColorType.DARK), 8, Fonts.MEDIUM);
-				if ((System.currentTimeMillis() - gameFinishedTime) > 400) {
-					nvg.drawCenteredText("Click to play again!", getX() + (getWidth()/2F), getY() + (getHeight()) - 16, palette.getFontColor(ColorType.DARK), 8, Fonts.MEDIUM);
-				}
-			}
-		}
-		nvg.restore();
-		// make the game rounded xd
-		nvg.drawOutlineRoundedRect(getX(), getY(), getWidth(), getHeight(), 10, 8, palette.getBackgroundColor(ColorType.NORMAL));
-	}
+    val newCatX: Float
+        get() = (getX() - 4) + (random.nextFloat() * ((getWidth() - 4) - 32))
+    val newCatY: Float
+        get() = (getY() - 4) + (random.nextFloat() * ((getHeight() - 6) - 32))
 
-	private void gameLogic(NanoVGManager nvg, AccentColor currentColor) {
-		currentTimeAverage = (float) (System.currentTimeMillis() - currentTimeStart);
-		progressBarProgress = anim(progressBarProgress, ((float) currentRound / (float) rounds) * (getWidth() - 8F), 3F, deltaTime);
-		nvg.drawRoundedRect(getX() + 4, getY() + getHeight() - 6, progressBarProgress, 3, 1.5F, currentColor.getColor1());
-		drawCat(nvg, catX, catY);
-		nvg.drawText(currentTimeAverage  + " MS", getX() + 10, getY() + 10, currentColor.getColor1(), 8, Fonts.MEDIUM);
-		if (currentRound >= rounds){ // end of game
-			progressBarProgress = 0;
-			gameFinished = true;
-			gameStarted = false;
-			gameFinishedTime = System.currentTimeMillis();
-		}
-		if (catX < getX() || catX > (getX() + getWidth())){ catX = getNewCatX(); }
-		if (catY < getY() || catY > (getY() + getHeight())){ catY = getNewCatY(); }
-	}
+    val catQuantity: Int
+        get() = (5 + (random.nextFloat() * 15)).toInt()
 
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		if(gameStarted){
-			if (MouseUtils.isInside(mouseX,mouseY, catX, catY, 32, 32)){
-				// cat clicked
-				catX = getNewCatX();
-				catY = getNewCatY();
-				lastAverage = (lastAverage + currentTimeAverage) / 2;
-				currentTimeStart = System.currentTimeMillis();
-				currentRound += 1;
-			}
-		} else {
-			if ((System.currentTimeMillis() - gameFinishedTime) > 200 || showTitle) {
-				// start the game
-				showTitle = false;
-				gameStarted = true;
-				gameFinished = false;
-				gameFinishedTime = 0L;
-				startGame();
-			}
-		}
+    private fun drawCat(nvg: NanoVGManager, x: Float, y: Float) {
+        nvg.drawImage(catImage, x, y, 32f, 32f)
+    }
 
-	}
+    companion object {
+        private var deltaTime = 0f
 
-	private void startGame() {
-		catX = getNewCatX();
-		catY = getNewCatY();
-		rounds = getCatQuantity();
-		currentRound = 0;
-		lastAverage = 0;
-		currentTimeAverage = 0;
-		currentTimeStart = System.currentTimeMillis();
-	}
-
-	public float getNewCatX() {
-		return (getX() - 4) + (random.nextFloat() * ((getWidth()-4) - 32));
-	}
-	public float getNewCatY() {
-		return (getY()-4) + (random.nextFloat() * ((getHeight()-6) - 32));
-	}
-
-	public int getCatQuantity(){
-		return (int)(5 + (random.nextFloat() * 15));
-	}
-
-	private void drawCat(NanoVGManager nvg, float x, float y){
-		nvg.drawImage(catImage, x, y, 32,32);
-	}
-
+        private val random = Random()
+    }
 }

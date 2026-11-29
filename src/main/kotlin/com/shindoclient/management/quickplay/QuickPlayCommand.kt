@@ -1,20 +1,3 @@
-package com.shindoclient.management.quickplay;
+package com.shindoclient.management.quickplay
 
-public class QuickPlayCommand {
-
-	private String name;
-	private String command;
-	
-	public QuickPlayCommand(String name, String command) {
-		this.name = name;
-		this.command = command;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getCommand() {
-		return command;
-	}
-}
+class QuickPlayCommand(val name: String?, val command: String?)

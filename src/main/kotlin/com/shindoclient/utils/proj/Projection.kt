@@ -1,39 +1,38 @@
-package com.shindoclient.utils.proj;
+package com.shindoclient.utils.proj
 
-import net.minecraft.util.Vec3;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.util.glu.GLU;
+import net.minecraft.util.Vec3
+import org.lwjgl.util.glu.GLU
+import org.lwjgl.BufferUtils
+import java.nio.FloatBuffer
+import java.nio.IntBuffer
 
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
+object Projection {
+    lateinit var MODELVIEW: FloatBuffer
+    lateinit var PROJECTION: FloatBuffer
+    lateinit var VIEWPORT: IntBuffer
+    var SCREEN_COORDS: FloatBuffer = BufferUtils.createFloatBuffer(3)
 
-public class Projection {
-    public static FloatBuffer MODELVIEW;
-    public static FloatBuffer PROJECTION;
-    public static IntBuffer VIEWPORT;
-    public static FloatBuffer SCREEN_COORDS = BufferUtils.createFloatBuffer(3);
-
-    public static void update(FloatBuffer modelView, FloatBuffer projection, IntBuffer viewport) {
-        MODELVIEW = modelView;
-        PROJECTION = projection;
-        VIEWPORT = viewport;
+    @JvmStatic fun update(modelView: FloatBuffer, projection: FloatBuffer, viewport: IntBuffer) {
+        MODELVIEW = modelView
+        PROJECTION = projection
+        VIEWPORT = viewport
     }
 
-    public static Vec3 w2s(float x, float y, float z) {
-        SCREEN_COORDS.clear();
+    fun w2s(x: Float, y: Float, z: Float): Vec3? {
+        SCREEN_COORDS.clear()
 
-        boolean valid = GLU.gluProject(x, y, z, MODELVIEW, PROJECTION, VIEWPORT, SCREEN_COORDS);
+        val valid = GLU.gluProject(x, y, z, MODELVIEW, PROJECTION, VIEWPORT, SCREEN_COORDS)
 
-        if (!valid) return null;
+        if (!valid) return null
 
-        float screenX = SCREEN_COORDS.get(0);
-        float screenY = SCREEN_COORDS.get(1);
-        float screenZ = SCREEN_COORDS.get(2);
+        val screenX = SCREEN_COORDS.get(0)
+        val screenY = SCREEN_COORDS.get(1)
+        val screenZ = SCREEN_COORDS.get(2)
 
-        if (screenZ < 0 || screenZ > 1) {
-            return null;
+        if (screenZ !in 0.0..1.0) {
+            return null
         }
 
-        return new Vec3(screenX, VIEWPORT.get(3) - screenY, screenZ);
+        return Vec3(screenX.toDouble(), (VIEWPORT!!.get(3) - screenY).toDouble(), screenZ.toDouble())
     }
 }

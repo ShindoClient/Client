@@ -1,21 +1,16 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
 
-public class DamageTiltMod extends Mod {
+class DamageTiltMod : Mod(Icons.VIDEO_PERSON_24, TranslateText.DAMAGE_TILT, TranslateText.DAMAGE_TILT_DESCRIPTION, ModCategory.PLAYER, "true", false) {
+    init {
+        instance = this
+    }
 
-	private static DamageTiltMod instance;
-	
-	public DamageTiltMod() {
-		super(Icons.VIDEO_PERSON_24, TranslateText.DAMAGE_TILT, TranslateText.DAMAGE_TILT_DESCRIPTION, ModCategory.PLAYER, "true", false);
-		
-		instance = this;
-	}
-
-	public static DamageTiltMod getInstance() {
-		return instance;
-	}
+    companion object {
+        @JvmField val instance: DamageTiltMod?
+    }
 }

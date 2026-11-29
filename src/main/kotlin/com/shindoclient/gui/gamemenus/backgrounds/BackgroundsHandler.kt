@@ -1,55 +1,52 @@
-package com.shindoclient.gui.gamemenus.backgrounds;
+package com.shindoclient.gui.gamemenus.backgrounds
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.gamemenus.backgrounds.impl.AbstractBackground;
-import com.shindoclient.gui.gamemenus.backgrounds.impl.CustomBackgroundRenderer;
-import com.shindoclient.gui.gamemenus.backgrounds.impl.DefaultBackgroundRenderer;
-import com.shindoclient.gui.gamemenus.backgrounds.impl.PanoramaBackgroundRenderer;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.profile.mainmenu.impl.Background;
-import com.shindoclient.management.profile.mainmenu.impl.CustomBackground;
-import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground;
-import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground;
-import net.minecraft.client.gui.ScaledResolution;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
+import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground
+import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
+import com.shindoclient.management.profile.mainmenu.impl.Background
+import com.shindoclient.gui.gamemenus.backgrounds.impl.AbstractBackground
+import com.shindoclient.gui.gamemenus.backgrounds.impl.PanoramaBackgroundRenderer
+import com.shindoclient.gui.gamemenus.backgrounds.impl.DefaultBackgroundRenderer
+import com.shindoclient.gui.gamemenus.backgrounds.impl.CustomBackgroundRenderer
 
-public class BackgroundsHandler {
+class BackgroundsHandler {
+    private var currentBackground: AbstractBackground? = null
+    private var lastBackground: Background? = null
 
-    private AbstractBackground currentBackground;
-    private Background lastBackground;
-
-    public BackgroundsHandler() {
-        selectBackground(Shindo.getInstance());
+    init {
+        selectBackground(Shindo.Companion.getInstance())
     }
 
-    private void selectBackground(Shindo instance) {
+    private fun selectBackground(instance: Shindo) {
+        val background = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 
-        Background background = instance.getProfileManager().getBackgroundManager().getCurrentBackground();
-
-        if (background instanceof DefaultBackground) {
-            currentBackground = new DefaultBackgroundRenderer();
-        } else if (background instanceof CustomBackground) {
-            currentBackground = new CustomBackgroundRenderer();
-        } else if (background instanceof PanoramaBackground) {
-            currentBackground = new PanoramaBackgroundRenderer();
+        if (background is DefaultBackground) {
+            currentBackground = DefaultBackgroundRenderer()
+        } else if (background is CustomBackground) {
+            currentBackground = CustomBackgroundRenderer()
+        } else if (background is PanoramaBackground) {
+            currentBackground = PanoramaBackgroundRenderer()
         }
 
-        currentBackground.init();
+        currentBackground!!.init()
 
-        this.lastBackground = background;
+        this.lastBackground = background
     }
 
-    public void update(float width, float height) {
-        currentBackground.update(width, height);
+    fun update(width: Float, height: Float) {
+        currentBackground!!.update(width, height)
     }
 
-    public void draw(ScaledResolution sr, Shindo instance, NanoVGManager nvg, float partialTicks) {
-        Background currentBg = instance.getProfileManager().getBackgroundManager().getCurrentBackground();
+    fun draw(sr: ScaledResolution?, instance: Shindo, nvg: NanoVGManager?, partialTicks: Float) {
+        val currentBg = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 
-        if (currentBg != lastBackground) {
-            selectBackground(instance);
+        if (currentBg !== lastBackground) {
+            selectBackground(instance)
         }
 
-        currentBackground.draw(sr, instance, nvg, partialTicks);
+        currentBackground!!.draw(sr, instance, nvg, partialTicks)
     }
-
 }

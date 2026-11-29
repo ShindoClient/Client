@@ -15,7 +15,7 @@ import com.sun.jna.Native;
 import com.sun.jna.win32.StdCallLibrary;
 
 import com.shindoclient.injection.transformer.LwjglTransformer;
-import com.shindoclient.logger.GlideLogger;
+import com.shindoclient.logger.ShindoLogger;
 import net.minecraft.launchwrapper.ITweaker;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.launchwrapper.LaunchClassLoader;
@@ -36,9 +36,9 @@ public class ShindoTweaker implements ITweaker {
             hasOptifine = true;
         } catch(ClassNotFoundException e) {
             if (ShindoMeta.BUILD_TYPE == ShindoMeta.Type.DEV){
-                GlideLogger.info("Optifine not present, continuing without Optifine");
+                ShindoLogger.info("Optifine not present, continuing without Optifine");
             } else {
-                GlideLogger.warn("Optifine is not present, contact us on discord if you think this is a mistake", e);
+                ShindoLogger.warn("Optifine is not present, contact us on discord if you think this is a mistake", e);
             }
         }
 
@@ -97,7 +97,7 @@ public class ShindoTweaker implements ITweaker {
             Object o = transformerExceptions.get(Launch.classLoader);
             ((Set<String>) o).remove("org.lwjgl.");
         } catch (NoSuchFieldException | IllegalAccessException e) {
-            GlideLogger.error("Could not unlock LWJGL, this could have disastrous impacts on the ability of glide to launch", e);
+            ShindoLogger.error("Could not unlock LWJGL, this could have disastrous impacts on the ability of glide to launch", e);
         }
     }
 
@@ -110,9 +110,9 @@ public class ShindoTweaker implements ITweaker {
         try {
             boolean success = User32Ext.INSTANCE.SetProcessDPIAware();
 
-            if (!success) { GlideLogger.warn("SetProcessDPIAware() has failed."); }
+            if (!success) { ShindoLogger.warn("SetProcessDPIAware() has failed."); }
         } catch (Throwable t) {
-            GlideLogger.error("Failed to set process DPI awareness", t);
+            ShindoLogger.error("Failed to set process DPI awareness", t);
         }
     }
 

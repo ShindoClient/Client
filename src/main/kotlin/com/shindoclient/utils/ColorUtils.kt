@@ -1,125 +1,119 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import java.awt.Color;
+import net.minecraft.client.renderer.GlStateManager
+import java.awt.Color
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
-import net.minecraft.client.renderer.GlStateManager;
-
-public class ColorUtils {
-
-    public static Color getRainbow(int index, double speed, int alpha) {
-        int angle = (int) ((System.currentTimeMillis() / speed + index) % 360);
-        float hue = angle / 360f;
-        int color = Color.HSBtoRGB(hue, 1F, 1);
-        Color c =  new Color(color);
-        return new Color(c.getRed(), c.getGreen(), c.getBlue(), alpha);
+object ColorUtils {
+    fun getRainbow(index: Int, speed: Double, alpha: Int): Color {
+        val angle = ((System.currentTimeMillis() / speed + index) % 360).toInt()
+        val hue = angle / 360f
+        val color = Color.HSBtoRGB(hue, 1f, 1f)
+        val c = Color(color)
+        return Color(c.red, c.green, c.blue, alpha)
     }
-    
-    public static Color interpolateColors(int speed, int index, Color start, Color end) {
-    	
-        int angle = (int) (((System.currentTimeMillis()) / speed + index) % 360);
-        angle = (angle >= 180 ? 360 - angle : angle) * 2;
-        
-        return ColorUtils.interpolateColorHue(start, end, angle / 360f);
+
+    fun interpolateColors(speed: Int, index: Int, start: Color, end: Color): Color {
+        var angle = (((System.currentTimeMillis()) / speed + index) % 360).toInt()
+        angle = (if (angle >= 180) 360 - angle else angle) * 2
+
+        return interpolateColorHue(start, end, angle / 360f)
     }
-    
-    private static Color interpolateColorHue(Color color1, Color color2, float amount) {
-    	
-        amount = Math.min(1, Math.max(0, amount));
 
-        float[] color1HSB = Color.RGBtoHSB(color1.getRed(), color1.getGreen(), color1.getBlue(), null);
-        float[] color2HSB = Color.RGBtoHSB(color2.getRed(), color2.getGreen(), color2.getBlue(), null);
+    private fun interpolateColorHue(color1: Color, color2: Color, amount: Float): Color {
+        var amount = amount
+        amount = min(1f, max(0f, amount))
 
-        Color resultColor = Color.getHSBColor(MathUtils.interpolateFloat(color1HSB[0], color2HSB[0], amount), MathUtils.interpolateFloat(color1HSB[1], color2HSB[1], amount), MathUtils.interpolateFloat(color1HSB[2], color2HSB[2], amount));
+        val color1HSB = Color.RGBtoHSB(color1.red, color1.green, color1.blue, null)
+        val color2HSB = Color.RGBtoHSB(color2.red, color2.green, color2.blue, null)
 
-        return new Color(resultColor.getRed(), resultColor.getGreen(), resultColor.getBlue(), MathUtils.interpolateInt(color1.getAlpha(), color2.getAlpha(), amount));
+        val resultColor = Color.getHSBColor(MathUtils.interpolateFloat(color1HSB[0], color2HSB[0], amount.toDouble()), MathUtils.interpolateFloat(color1HSB[1], color2HSB[1], amount.toDouble()), MathUtils.interpolateFloat(color1HSB[2], color2HSB[2], amount.toDouble()))
+
+        return Color(resultColor.red, resultColor.green, resultColor.blue, MathUtils.interpolateInt(color1.alpha, color2.alpha, amount.toDouble()))
     }
-    
-	public static float getHue(Color color) {
-		return rgbToHsb(color)[0];
-	}
-	
-	public static float getSaturation(Color color) {
-		return rgbToHsb(color)[1];
-	}
-	
-	public static float getBrightness(Color color) {
-		return rgbToHsb(color)[2];
-	}
-	
-	private static float[] rgbToHsb(Color color) {
-		
-        float[] hsv = new float[3];
-        
-        Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), hsv);
-        
-        return hsv;
-	}
-	
-	public static String removeColorCode(String text) {
-		return text.replaceAll("\\u00a7" + "1", "").replaceAll("\\u00a7" + "2", "").replaceAll("\\u00a7" + "3", "")
-				.replaceAll("\\u00a7" + "4", "").replaceAll("\\u00a7" + "5", "").replaceAll("\\u00a7" + "6", "")
-				.replaceAll("\\u00a7" + "7", "").replaceAll("\\u00a7" + "8", "").replaceAll("\\u00a7" + "9", "")
-				.replaceAll("\\u00a7" + "a", "").replaceAll("\\u00a7" + "b", "").replaceAll("\\u00a7" + "c", "")
-				.replaceAll("\\u00a7" + "d", "").replaceAll("\\u00a7" + "e", "").replaceAll("\\u00a7" + "f", "")
-				.replaceAll("\\u00a7" + "g", "").replaceAll("\\u00a7" + "k", "").replaceAll("\\u00a7" + "l", "")
-				.replaceAll("\\u00a7" + "m", "").replaceAll("\\u00a7" + "n", "").replaceAll("\\u00a7" + "o", "")
-				.replaceAll("\\u00a7" + "r", "");
-	}
-	
-	public static void setColor(int color, float alpha) {
-		
-        float r = (float) (color >> 16 & 255) / 255.0F;
-        float g = (float) (color >> 8 & 255) / 255.0F;
-        float b = (float) (color & 255) / 255.0F;
-        
-        GlStateManager.color(r, g, b, alpha);
-	}
-	
-	public static Color getColorByInt(int color) {
-		
-        float r = (float) (color >> 16 & 255) / 255.0F;
-        float g = (float) (color >> 8 & 255) / 255.0F;
-        float b = (float) (color & 255) / 255.0F;
-        float a = (float)(color >> 24 & 255) / 255.0F;
-        
-        return new Color(r, g, b, a);
-	}
-	
-	public static void setColor(int color) {
-		setColor(color, (float) (color >> 24 & 255) / 255.0F);
-	}
-	
-	public static void resetColor() {
-		GlStateManager.color(1F, 1F, 1F, 1F);
-	}
-	
-	public static Color applyAlpha(Color color, int alpha) {
-		
-		int r = color.getRed();
-		int g = color.getGreen();
-		int b = color.getBlue();
-		
-		return new Color(r, g, b, alpha);
-	}
 
-	public static int applyAlpha(int color, int alpha) {
+    fun getHue(color: Color): Float {
+        return rgbToHsb(color)[0]
+    }
 
-		int r = (color >> 16) & 255;
-		int g = (color >> 8) & 255;
-		int b = color & 255;
+    fun getSaturation(color: Color): Float {
+        return rgbToHsb(color)[1]
+    }
 
-	 return (alpha << 24) | (r << 16) | (g << 8) | b;
-	}
-	
-	public static float getAlphaByInt(int color) {
-		
-        float a = (float)(color >> 24 & 255) / 255.0F;
-        
-        return a;
-	}
+    fun getBrightness(color: Color): Float {
+        return rgbToHsb(color)[2]
+    }
 
-	public static Color applyAlpha(Color color, float alphaFactor) {
-		int alpha = Math.max(0, Math.min(255, Math.round(color.getAlpha() * alphaFactor)));
-		return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
-	}
+    private fun rgbToHsb(color: Color): FloatArray {
+        val hsv = FloatArray(3)
+
+        Color.RGBtoHSB(color.red, color.green, color.blue, hsv)
+
+        return hsv
+    }
+
+    fun removeColorCode(text: String): String {
+        return text.replace(("\\u00a7" + "1").toRegex(), "").replace(("\\u00a7" + "2").toRegex(), "").replace(("\\u00a7" + "3").toRegex(), "")
+            .replace(("\\u00a7" + "4").toRegex(), "").replace(("\\u00a7" + "5").toRegex(), "").replace(("\\u00a7" + "6").toRegex(), "")
+            .replace(("\\u00a7" + "7").toRegex(), "").replace(("\\u00a7" + "8").toRegex(), "").replace(("\\u00a7" + "9").toRegex(), "")
+            .replace(("\\u00a7" + "a").toRegex(), "").replace(("\\u00a7" + "b").toRegex(), "").replace(("\\u00a7" + "c").toRegex(), "")
+            .replace(("\\u00a7" + "d").toRegex(), "").replace(("\\u00a7" + "e").toRegex(), "").replace(("\\u00a7" + "f").toRegex(), "")
+            .replace(("\\u00a7" + "g").toRegex(), "").replace(("\\u00a7" + "k").toRegex(), "").replace(("\\u00a7" + "l").toRegex(), "")
+            .replace(("\\u00a7" + "m").toRegex(), "").replace(("\\u00a7" + "n").toRegex(), "").replace(("\\u00a7" + "o").toRegex(), "")
+            .replace(("\\u00a7" + "r").toRegex(), "")
+    }
+
+    @JvmStatic fun setColor(color: Int, alpha: Float) {
+        val r = (color shr 16 and 255).toFloat() / 255.0f
+        val g = (color shr 8 and 255).toFloat() / 255.0f
+        val b = (color and 255).toFloat() / 255.0f
+
+        GlStateManager.color(r, g, b, alpha)
+    }
+
+    fun getColorByInt(color: Int): Color {
+        val r = (color shr 16 and 255).toFloat() / 255.0f
+        val g = (color shr 8 and 255).toFloat() / 255.0f
+        val b = (color and 255).toFloat() / 255.0f
+        val a = (color shr 24 and 255).toFloat() / 255.0f
+
+        return Color(r, g, b, a)
+    }
+
+    fun setColor(color: Int) {
+        setColor(color, (color shr 24 and 255).toFloat() / 255.0f)
+    }
+
+    fun resetColor() {
+        GlStateManager.color(1f, 1f, 1f, 1f)
+    }
+
+    fun applyAlpha(color: Color, alpha: Int): Color {
+        val r = color.red
+        val g = color.green
+        val b = color.blue
+
+        return Color(r, g, b, alpha)
+    }
+
+    fun applyAlpha(color: Int, alpha: Int): Int {
+        val r = (color shr 16) and 255
+        val g = (color shr 8) and 255
+        val b = color and 255
+
+        return (alpha shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
+    fun getAlphaByInt(color: Int): Float {
+        val a = (color shr 24 and 255).toFloat() / 255.0f
+
+        return a
+    }
+
+    fun applyAlpha(color: Color, alphaFactor: Float): Color {
+        val alpha = max(0, min(255, (color.alpha * alphaFactor).roundToInt()))
+        return Color(color.red, color.green, color.blue, alpha)
+    }
 }

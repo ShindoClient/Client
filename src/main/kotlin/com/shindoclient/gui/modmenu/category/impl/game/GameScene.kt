@@ -1,79 +1,56 @@
-package com.shindoclient.gui.modmenu.category.impl.game;
+package com.shindoclient.gui.modmenu.category.impl.game
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.gui.modmenu.category.impl.GamesCategory;
-import com.shindoclient.management.color.palette.ColorPalette;
-import com.shindoclient.management.color.palette.ColorType;
-import com.shindoclient.management.mods.impl.InternalSettingsMod;
-import com.shindoclient.management.nanovg.NanoVGManager;
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.gui.modmenu.category.impl.GamesCategory
+import com.shindoclient.management.mods.impl.InternalSettingsMod
+import eu.shoroa.contrib.render.Blur
+import com.shindoclient.management.color.palette.ColorPalette
+import com.shindoclient.management.color.palette.ColorType
+import java.awt.Color
+import kotlin.math.max
+import kotlin.math.min
 
-import java.awt.*;
+open class GameScene(private val parent: GamesCategory, val name: String?, val description: String?, val icon: String?) {
+    open fun initGui() {}
 
-public class GameScene {
+    open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
 
-	private GamesCategory parent;
-	private String icon;
-	private String name, description;
+    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-	public GameScene(GamesCategory parent, String name, String description, String icon) {
-		this.parent = parent;
-		this.name = name;
-		this.description = description;
-		this.icon = icon;
-	}
+    fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-	public void initGui() {}
-	
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {}
-	
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void mouseReleased(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void keyTyped(char typedChar, int keyCode) {}
-	
-	public String getIcon() {
-		return icon;
-	}
+    open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-	public String getName() {
-		return name;
-	}
-	
-	public String getDescription() {return description;}
-	
-	public int getX() {
-		return parent.getSceneX();
-	}
-	
-	public int getY() {
-		return parent.getSceneY();
-	}
-	
-	public int getWidth() {
-		return parent.getSceneWidth();
-	}
-	
-	public int getHeight() {
-		return parent.getSceneHeight();
-	}
+    val x: Int
+        get() = parent.getSceneX()
 
-	public static float anim(float prevVal, float finalVal, float rate, float dt) {
-		if (prevVal == finalVal || rate == 0) { return finalVal; }
-		float difference = finalVal - prevVal;
-		float nextValue = prevVal + (difference * (dt * rate));
-		return finalVal > prevVal
-				? Math.min(nextValue, finalVal)
-				: Math.max(nextValue, finalVal);
-	}
+    val y: Int
+        get() = parent.getSceneY()
 
-	public void drawBackground(NanoVGManager nvg, ColorPalette palette) {
-		if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
-			Blur.drawBlur(() -> nvg.drawRect(getX(), getY(), getWidth(), getHeight(),  palette.getBackgroundColor(ColorType.DARK)));
-			Color colsidebar = palette.getBackgroundColor(ColorType.DARK);
-			nvg.drawRect(getX(), getY(), getWidth(), getHeight(),  new Color(colsidebar.getRed(), colsidebar.getGreen(), colsidebar.getBlue(), 210));
-		} else {
-			nvg.drawRect(getX(), getY(), getWidth(), getHeight(),  palette.getBackgroundColor(ColorType.DARK));
-		}
-	}
+    val width: Int
+        get() = parent.getSceneWidth()
+
+    val height: Int
+        get() = parent.getSceneHeight()
+
+    fun drawBackground(nvg: NanoVGManager, palette: ColorPalette) {
+        if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) {
+            Blur.drawBlur(Runnable { nvg.drawRect(this.x.toFloat(), this.y.toFloat(), this.width.toFloat(), this.height.toFloat(), palette.getBackgroundColor(ColorType.DARK)) })
+            val colsidebar = palette.getBackgroundColor(ColorType.DARK)
+            nvg.drawRect(this.x.toFloat(), this.y.toFloat(), this.width.toFloat(), this.height.toFloat(), Color(colsidebar.getRed(), colsidebar.getGreen(), colsidebar.getBlue(), 210))
+        } else {
+            nvg.drawRect(this.x.toFloat(), this.y.toFloat(), this.width.toFloat(), this.height.toFloat(), palette.getBackgroundColor(ColorType.DARK))
+        }
+    }
+
+    companion object {
+        fun anim(prevVal: Float, finalVal: Float, rate: Float, dt: Float): Float {
+            if (prevVal == finalVal || rate == 0f) {
+                return finalVal
+            }
+            val difference = finalVal - prevVal
+            val nextValue = prevVal + (difference * (dt * rate))
+            return if (finalVal > prevVal) min(nextValue, finalVal) else max(nextValue, finalVal)
+        }
+    }
 }

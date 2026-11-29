@@ -1,49 +1,49 @@
-package com.shindoclient.management.mods.impl.rearview;
+package com.shindoclient.management.mods.impl.rearview
 
-import com.shindoclient.injection.interfaces.IMixinRenderGlobal;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderGlobal;
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.RenderGlobal
+import com.shindoclient.injection.interfaces.IMixinRenderGlobal
 
-public final class RenderGlobalHelper {
-	
-    public Minecraft mc;
-    public RenderGlobal rg, orig;
-    public boolean fancy_graphics;
-    public int ambient_occlusion;
+class RenderGlobalHelper {
+    var mc: Minecraft
+    var rg: RenderGlobal?
+    var orig: RenderGlobal?
+    var fancy_graphics: Boolean = false
+    var ambient_occlusion: Int = 0
 
-    public RenderGlobalHelper() {
-        mc = Minecraft.getMinecraft();
-        rg = new RenderGlobal(mc);
-        orig = null;
+    init {
+        mc = Minecraft.getMinecraft()
+        rg = RenderGlobal(mc)
+        orig = null
     }
 
-    public void getSettings() {
-        fancy_graphics = mc.gameSettings.fancyGraphics;
-        ambient_occlusion = mc.gameSettings.ambientOcclusion;
-    }
+    val settings: Unit
+        get() {
+            fancy_graphics = mc.gameSettings.fancyGraphics
+            ambient_occlusion = mc.gameSettings.ambientOcclusion
+        }
 
-    public boolean settingsChanged() {
+    fun settingsChanged(): Boolean {
         return fancy_graphics != mc.gameSettings.fancyGraphics ||
-                ambient_occlusion != mc.gameSettings.ambientOcclusion;
+                ambient_occlusion != mc.gameSettings.ambientOcclusion
     }
 
-    public void switchTo() {
-        if (orig == null)
-            orig = mc.renderGlobal;
-        if (((IMixinRenderGlobal)orig).getWorldClient() != ((IMixinRenderGlobal)rg).getWorldClient()) {
-            rg.setWorldAndLoadRenderers(((IMixinRenderGlobal)orig).getWorldClient());
-            getSettings();
+    fun switchTo() {
+        if (orig == null) orig = mc.renderGlobal
+        if ((orig as IMixinRenderGlobal).getWorldClient() !== (rg as IMixinRenderGlobal).getWorldClient()) {
+            rg!!.setWorldAndLoadRenderers((orig as IMixinRenderGlobal).getWorldClient())
+            this.settings
         } else if (settingsChanged()) {
-            rg.loadRenderers();
-            getSettings();
+            rg!!.loadRenderers()
+            this.settings
         }
-        mc.renderGlobal = rg;
+        mc.renderGlobal = rg
     }
 
-    public void switchFrom() {
+    fun switchFrom() {
         if (orig != null) {
-        	mc.renderGlobal = orig;
+            mc.renderGlobal = orig
         }
-        orig = null;
+        orig = null
     }
 }

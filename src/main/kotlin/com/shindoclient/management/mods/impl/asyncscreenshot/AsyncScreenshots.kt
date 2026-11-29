@@ -1,93 +1,89 @@
-package com.shindoclient.management.mods.impl.asyncscreenshot;
+package com.shindoclient.management.mods.impl.asyncscreenshot
 
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import com.shindoclient.Shindo
+import net.minecraft.client.Minecraft
+import net.minecraft.util.ChatComponentText
+import net.minecraft.util.EnumChatFormatting
+import com.shindoclient.management.mods.impl.AsyncScreenshotMod
+import net.minecraft.util.ChatStyle
+import net.minecraft.event.ClickEvent
+import java.awt.image.BufferedImage
+import java.io.File
+import java.lang.Exception
+import java.text.SimpleDateFormat
+import java.util.Date
+import javax.imageio.ImageIO
 
-import javax.imageio.ImageIO;
+class AsyncScreenshots(private val width: Int, private val height: Int, private val pixelValues: IntArray) : Thread() {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.mods.impl.AsyncScreenshotMod;
-import net.minecraft.client.Minecraft;
-import net.minecraft.event.ClickEvent;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.ChatStyle;
-import net.minecraft.util.EnumChatFormatting;
+    override fun run() {
+        processPixelValues(pixelValues, width, height)
+        screenshot = timestampedPNGFileForDirectory
 
-public class AsyncScreenshots extends Thread {
-
-	private Minecraft mc = Minecraft.getMinecraft();
-	
-    private static BufferedImage image;
-    private static File screenshot;
-    private final int width, height;
-    private final int[] pixelValues;
-    
-    public AsyncScreenshots(int width, int height, int[] pixelValues) {
-        this.width = width;
-        this.height = height;
-        this.pixelValues = pixelValues;
-    }
-    
-	@Override
-	public void run() {
-		
-        processPixelValues(pixelValues, width, height);
-        screenshot = getTimestampedPNGFileForDirectory();
-        
         try {
-            image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-            image.setRGB(0, 0, width, height, pixelValues, 0, width);
-            ImageIO.write(image, "png", screenshot);
+            image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+            image!!.setRGB(0, 0, width, height, pixelValues, 0, width)
+            ImageIO.write(image, "png", screenshot)
 
-            if(AsyncScreenshotMod.getInstance().getMessageSetting().isToggled()) {
-            	mc.ingameGUI.getChatGUI().printChatMessage(new ChatComponentText(EnumChatFormatting.UNDERLINE + "Saved screenshot" + EnumChatFormatting.RESET + " ")
-            			.appendSibling(new ChatComponentText("[Open] ").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD).setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, ".shindocmd screenshot open " + screenshot.getName())))
-            					.appendSibling(new ChatComponentText("[Copy] ").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE).setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, ".shindocmd screenshot copy " + screenshot.getName())))
-            							.appendSibling(new ChatComponentText("[Delete]").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED).setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, ".shindocmd screenshot del " + screenshot.getName())))))));
+            if (AsyncScreenshotMod.Companion.getInstance().getMessageSetting().isToggled()) {
+                mc.ingameGUI.getChatGUI()
+                    .printChatMessage(ChatComponentText(EnumChatFormatting.UNDERLINE.toString() + "Saved screenshot" + EnumChatFormatting.RESET + " ")
+                        .appendSibling(ChatComponentText("[Open] ").setChatStyle(ChatStyle().setColor(EnumChatFormatting.GOLD)
+                            .setChatClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, ".shindocmd screenshot open " + screenshot!!.getName())))
+                            .appendSibling(ChatComponentText("[Copy] ").setChatStyle(ChatStyle().setColor(EnumChatFormatting.BLUE)
+                                .setChatClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, ".shindocmd screenshot copy " + screenshot!!.getName())))
+                                .appendSibling(ChatComponentText("[Delete]").setChatStyle(ChatStyle().setColor(EnumChatFormatting.RED)
+                                    .setChatClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, ".shindocmd screenshot del " + screenshot!!.getName())))))))
             }
-            
-        	if(AsyncScreenshotMod.getInstance().getClipboardSetting().isToggled()) {
-        		mc.thePlayer.sendChatMessage(".shindocmd screenshot copy " + screenshot.getName());
-        	}
-        } catch (Exception e) {}
-	}
-	
-    private void processPixelValues(int[] pixels, int displayWidth, int displayHeight) {
-        final int[] xValues = new int[displayWidth];
-        for (int yValues = displayHeight >> 1, val = 0; val < yValues; ++val) {
-            System.arraycopy(pixels, val * displayWidth, xValues, 0, displayWidth);
+
+            if (AsyncScreenshotMod.Companion.getInstance().getClipboardSetting().isToggled()) {
+                mc.thePlayer.sendChatMessage(".shindocmd screenshot copy " + screenshot!!.getName())
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun processPixelValues(pixels: IntArray, displayWidth: Int, displayHeight: Int) {
+        val xValues = IntArray(displayWidth)
+        val yValues = displayHeight shr 1
+        var `val` = 0
+        while (`val` < yValues) {
+            System.arraycopy(pixels, `val` * displayWidth, xValues, 0, displayWidth)
             System.arraycopy(
                 pixels,
-                (displayHeight - 1 - val) * displayWidth,
+                (displayHeight - 1 - `val`) * displayWidth,
                 pixels,
-                val * displayWidth,
+                `val` * displayWidth,
                 displayWidth
-            );
-            System.arraycopy(xValues, 0, pixels, (displayHeight - 1 - val) * displayWidth, displayWidth);
+            )
+            System.arraycopy(xValues, 0, pixels, (displayHeight - 1 - `val`) * displayWidth, displayWidth)
+            ++`val`
         }
     }
-    
-    public static File getTimestampedPNGFileForDirectory() {
-    	
-        String dateFormatting = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date());
-        int screenshotCount = 1;
-        File screenshot;
 
-        while (true) {
-            screenshot = new File(
-                Shindo.getInstance().getFileManager().getScreenshotDir(),
-                dateFormatting + ((screenshotCount == 1) ? "" : ("_" + screenshotCount)) + ".png"
-            );
-            if (!screenshot.exists()) {
-                break;
+    companion object {
+        private var image: BufferedImage? = null
+        private var screenshot: File? = null
+        @JvmStatic val timestampedPNGFileForDirectory: File
+            get() {
+                val dateFormatting = SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(Date())
+                var screenshotCount = 1
+                var screenshot: File
+
+                while (true) {
+                    screenshot = File(
+                        Shindo.Companion.getInstance().getFileManager().getScreenshotDir(),
+                        dateFormatting + (if (screenshotCount == 1) "" else ("_" + screenshotCount)) + ".png"
+                    )
+                    if (!screenshot.exists()) {
+                        break
+                    }
+
+                    ++screenshotCount
+                }
+
+                return screenshot
             }
-
-            ++screenshotCount;
-        }
-
-        return screenshot;
     }
-
 }

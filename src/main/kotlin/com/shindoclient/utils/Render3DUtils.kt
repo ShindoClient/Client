@@ -1,323 +1,314 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import java.awt.Color;
-import java.util.ConcurrentModificationException;
-import java.util.List;
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.Tessellator
+import net.minecraft.client.renderer.GlStateManager
+import org.lwjgl.opengl.GL11
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats
+import net.minecraft.util.Vec3
+import com.shindoclient.injection.interfaces.IMixinMinecraft
+import net.minecraft.util.AxisAlignedBB
+import com.shindoclient.injection.interfaces.IMixinRenderManager
+import net.minecraft.entity.Entity
+import net.minecraft.util.ResourceLocation
+import java.awt.Color
+import java.util.ConcurrentModificationException
+import kotlin.math.cos
+import kotlin.math.sin
 
-import net.minecraft.util.ResourceLocation;
-import org.lwjgl.opengl.GL11;
+@Suppress("UNUSED")
+object Render3DUtils {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-import com.shindoclient.injection.interfaces.IMixinMinecraft;
-import com.shindoclient.injection.interfaces.IMixinRenderManager;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.WorldRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.Vec3;
+    fun drawFillBox(box: AxisAlignedBB) {
+        GlStateManager.disableCull()
+        val tessellator = Tessellator.getInstance()
+        val worldrenderer = tessellator.worldRenderer
 
-public class Render3DUtils {
+        worldrenderer.begin(6, DefaultVertexFormats.POSITION)
+        worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.maxY, box.minZ).endVertex()
+        worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex()
+        worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex()
+        tessellator.draw()
 
-	private static Minecraft mc = Minecraft.getMinecraft();
-	
-	public static void drawFillBox(AxisAlignedBB box) {
-		
-		GlStateManager.disableCull();
-		Tessellator tessellator = Tessellator.getInstance();
-		WorldRenderer worldrenderer = tessellator.getWorldRenderer();
+        worldrenderer.begin(6, DefaultVertexFormats.POSITION)
+        worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.minY, box.maxZ).endVertex()
+        worldrenderer.pos(box.maxX, box.maxY, box.maxZ).endVertex()
+        worldrenderer.pos(box.maxX, box.maxY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex()
+        tessellator.draw()
 
-		worldrenderer.begin(6, DefaultVertexFormats.POSITION);
-		worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.maxY, box.minZ).endVertex();
-		worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex();
-		worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex();
-		tessellator.draw();
+        worldrenderer.begin(6, DefaultVertexFormats.POSITION)
+        worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex()
+        worldrenderer.pos(box.maxX, box.minY, box.maxZ).endVertex()
+        worldrenderer.pos(box.maxX, box.maxY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.maxY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex()
+        tessellator.draw()
 
-		worldrenderer.begin(6, DefaultVertexFormats.POSITION);
-		worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.minY, box.maxZ).endVertex();
-		worldrenderer.pos(box.maxX, box.maxY, box.maxZ).endVertex();
-		worldrenderer.pos(box.maxX, box.maxY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex();
-		tessellator.draw();
+        worldrenderer.begin(6, DefaultVertexFormats.POSITION)
+        worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex()
+        worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex()
+        worldrenderer.pos(box.minX, box.maxY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex()
+        tessellator.draw()
 
-		worldrenderer.begin(6, DefaultVertexFormats.POSITION);
-		worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex();
-		worldrenderer.pos(box.maxX, box.minY, box.maxZ).endVertex();
-		worldrenderer.pos(box.maxX, box.maxY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.maxY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex();
-		tessellator.draw();
+        worldrenderer.begin(6, DefaultVertexFormats.POSITION)
+        worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.maxY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.maxY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.maxY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex()
+        tessellator.draw()
 
-		worldrenderer.begin(6, DefaultVertexFormats.POSITION);
-		worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex();
-		worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex();
-		worldrenderer.pos(box.minX, box.maxY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex();
-		tessellator.draw();
+        worldrenderer.begin(6, DefaultVertexFormats.POSITION)
+        worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex()
+        worldrenderer.pos(box.maxX, box.minY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex()
+        worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex()
+        tessellator.draw()
 
-		worldrenderer.begin(6, DefaultVertexFormats.POSITION);
-		worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.maxY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.maxY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.maxY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.maxY, box.minZ).endVertex();
-		tessellator.draw();
-
-		worldrenderer.begin(6, DefaultVertexFormats.POSITION);
-		worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.minY, box.minZ).endVertex();
-		worldrenderer.pos(box.maxX, box.minY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.minY, box.maxZ).endVertex();
-		worldrenderer.pos(box.minX, box.minY, box.minZ).endVertex();
-		tessellator.draw();
-
-		GlStateManager.enableCull();
-	}
-	
-    public static void drawBoundingBox(final AxisAlignedBB aa) {
-
-    	GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ));
-        GL11.glEnd();
-
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ));
-        GL11.glEnd();
-
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ));
-        GL11.glEnd();
-
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ));
-        GL11.glEnd();
-
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ));
-        GL11.glEnd();
-
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ));
-        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ));
-        GL11.glEnd();
+        GlStateManager.enableCull()
     }
-    
-    private static void glVertex3D(Vec3 vector3d) {
-        GL11.glVertex3d(vector3d.xCoord, vector3d.yCoord, vector3d.zCoord);
+
+    fun drawBoundingBox(aa: AxisAlignedBB) {
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ))
+        GL11.glEnd()
+
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ))
+        GL11.glEnd()
+
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ))
+        GL11.glEnd()
+
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ))
+        GL11.glEnd()
+
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ))
+        GL11.glEnd()
+
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.minX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.minZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.maxY, aa.maxZ))
+        glVertex3D(getRenderPos(aa.maxX, aa.minY, aa.maxZ))
+        GL11.glEnd()
     }
-    
-    private static Vec3 getRenderPos(double x, double y, double z) {
 
-        x -= ((IMixinRenderManager)mc.getRenderManager()).getRenderPosX();
-        y -= ((IMixinRenderManager)mc.getRenderManager()).getRenderPosY();
-        z -= ((IMixinRenderManager)mc.getRenderManager()).getRenderPosZ();
-
-        return new Vec3(x, y, z);
+    private fun glVertex3D(vector3d: Vec3) {
+        GL11.glVertex3d(vector3d.xCoord, vector3d.yCoord, vector3d.zCoord)
     }
-	
-    public static void drawTargetIndicator(Entity entity, double rad, Color color) {
-    	
-        GL11.glPushMatrix();
-        GL11.glDisable(3553);
-        GL11.glEnable(2848);
-        GL11.glEnable(2832);
-        GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
-        GL11.glHint(3154, 4354);
-        GL11.glHint(3155, 4354);
-        GL11.glHint(3153, 4354);
-        GL11.glDepthMask(false);
-        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.0F);
-    	GL11.glShadeModel(GL11.GL_SMOOTH);
-        GlStateManager.disableCull();
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
 
-        double x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * ((IMixinMinecraft)mc).getTimer().renderPartialTicks - (((IMixinRenderManager)mc.getRenderManager())).getRenderPosX();
-        double y = (entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * ((IMixinMinecraft)mc).getTimer().renderPartialTicks - (((IMixinRenderManager)mc.getRenderManager())).getRenderPosY()) + Math.sin(System.currentTimeMillis() / 2E+2) + 1;
-        double z = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * ((IMixinMinecraft)mc).getTimer().renderPartialTicks - (((IMixinRenderManager)mc.getRenderManager())).getRenderPosZ();
+    private fun getRenderPos(x: Double, y: Double, z: Double): Vec3 {
+        var x = x
+        var y = y
+        var z = z
+        x -= (mc.renderManager as IMixinRenderManager).getRenderPosX()
+        y -= (mc.renderManager as IMixinRenderManager).getRenderPosY()
+        z -= (mc.renderManager as IMixinRenderManager).getRenderPosZ()
 
-        Color c;
+        return Vec3(x, y, z)
+    }
 
-        for (float i = 0; i < Math.PI * 2; i += Math.PI * 2 / 64.F) {
-        	
-            double vecX = x + rad * Math.cos(i);
-            double vecZ = z + rad * Math.sin(i);
+    fun drawTargetIndicator(entity: Entity, rad: Double, color: Color) {
+        GL11.glPushMatrix()
+        GL11.glDisable(3553)
+        GL11.glEnable(2848)
+        GL11.glEnable(2832)
+        GL11.glEnable(3042)
+        GL11.glBlendFunc(770, 771)
+        GL11.glHint(3154, 4354)
+        GL11.glHint(3155, 4354)
+        GL11.glHint(3153, 4354)
+        GL11.glDepthMask(false)
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.0f)
+        GL11.glShadeModel(GL11.GL_SMOOTH)
+        GlStateManager.disableCull()
+        GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
 
-            c = color;
+        val x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * (mc as IMixinMinecraft).getTimer().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosX()
+        val y = (entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * (mc as IMixinMinecraft).getTimer().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosY()) + sin(System.currentTimeMillis() / 2E+2) + 1
+        val z = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * (mc as IMixinMinecraft).getTimer().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosZ()
 
-            GL11.glColor4f(c.getRed() / 255.F,
-                    c.getGreen() / 255.F,
-                    c.getBlue() / 255.F,
-                    0
-            );
-            GL11.glVertex3d(vecX, y - Math.cos(System.currentTimeMillis() / 2E+2) / 2.0F, vecZ);
-            GL11.glColor4f(c.getRed() / 255.F,
-                    c.getGreen() / 255.F,
-                    c.getBlue() / 255.F,
-                    0.40F
-            );
-            GL11.glVertex3d(vecX, y, vecZ);
+        var c: Color
+
+        var i = 0f
+        while (i < Math.PI * 2) {
+            val vecX = x + rad * cos(i.toDouble())
+            val vecZ = z + rad * sin(i.toDouble())
+
+            c = color
+
+            GL11.glColor4f(c.red / 255f,
+                c.green / 255f,
+                c.blue / 255f,
+                0f
+            )
+            GL11.glVertex3d(vecX, y - cos(System.currentTimeMillis() / 2E+2) / 2.0f, vecZ)
+            GL11.glColor4f(c.red / 255f,
+                c.green / 255f,
+                c.blue / 255f,
+                0.40f
+            )
+            GL11.glVertex3d(vecX, y, vecZ)
+            i += (Math.PI * 2 / 64f).toFloat()
         }
 
-        GL11.glEnd();
-    	GL11.glShadeModel(GL11.GL_FLAT);
-        GL11.glDepthMask(true);
-        GL11.glEnable(2929);
-        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-        GlStateManager.enableCull();
-        GL11.glDisable(2848);
-        GL11.glDisable(2848);
-        GL11.glEnable(2832);
-        GL11.glEnable(3553);
-        GL11.glPopMatrix();
-        GL11.glColor3f(255, 255, 255);
+        GL11.glEnd()
+        GL11.glShadeModel(GL11.GL_FLAT)
+        GL11.glDepthMask(true)
+        GL11.glEnable(2929)
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1f)
+        GlStateManager.enableCull()
+        GL11.glDisable(2848)
+        GL11.glDisable(2848)
+        GL11.glEnable(2832)
+        GL11.glEnable(3553)
+        GL11.glPopMatrix()
+        GL11.glColor3f(255f, 255f, 255f)
     }
-    
-    private static void drawFilledCircleNoGL(final int x, final int y, final double r, final int c, final int quality) {
-    	
-        final float f = ((c >> 24) & 0xff) / 255F;
-        final float f1 = ((c >> 16) & 0xff) / 255F;
-        final float f2 = ((c >> 8) & 0xff) / 255F;
-        final float f3 = (c & 0xff) / 255F;
 
-        Tessellator tessellator = Tessellator.getInstance();
-        WorldRenderer worldrenderer = tessellator.getWorldRenderer();
+    private fun drawFilledCircleNoGL(x: Int, y: Int, r: Double, c: Int, quality: Int) {
+        val f = ((c shr 24) and 0xff) / 255f
+        val f1 = ((c shr 16) and 0xff) / 255f
+        val f2 = ((c shr 8) and 0xff) / 255f
+        val f3 = (c and 0xff) / 255f
 
-        float size = (float) r;
+        val tessellator = Tessellator.getInstance()
+        val worldrenderer = tessellator.worldRenderer
 
-        GlStateManager.disableLighting();
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GlStateManager.disableCull();
+        val size = r.toFloat()
 
-        GlStateManager.color(f1, f2, f3, f);
-        GlStateManager.translate(x, y, 0);
+        GlStateManager.disableLighting()
+        GlStateManager.enableBlend()
+        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA)
+        GlStateManager.disableCull()
 
-        mc.getTextureManager().bindTexture(new ResourceLocation("shindo/circle.png"));
-        worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        worldrenderer.pos(-size, -size, 0).tex(0,0).endVertex();
-        worldrenderer.pos(-size, size, 0).tex(0,1).endVertex();
-        worldrenderer.pos(size, size, 0).tex(1,1).endVertex();
-        worldrenderer.pos(size, -size, 0).tex(1,0).endVertex();
-        tessellator.draw();
+        GlStateManager.color(f1, f2, f3, f)
+        GlStateManager.translate(x.toFloat(), y.toFloat(), 0f)
 
-        GlStateManager.translate(-x, -y, 0);
-        GlStateManager.enableLighting();
-        GlStateManager.disableBlend();
-        GlStateManager.enableCull();
+        mc.textureManager.bindTexture(ResourceLocation("shindo/circle.png"))
+        worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX)
+        worldrenderer.pos(-size.toDouble(), -size.toDouble(), 0.0).tex(0.0, 0.0).endVertex()
+        worldrenderer.pos(-size.toDouble(), size.toDouble(), 0.0).tex(0.0, 1.0).endVertex()
+        worldrenderer.pos(size.toDouble(), size.toDouble(), 0.0).tex(1.0, 1.0).endVertex()
+        worldrenderer.pos(size.toDouble(), -size.toDouble(), 0.0).tex(1.0, 0.0).endVertex()
+        tessellator.draw()
+
+        GlStateManager.translate(-x.toFloat(), -y.toFloat(), 0f)
+        GlStateManager.enableLighting()
+        GlStateManager.disableBlend()
+        GlStateManager.enableCull()
     }
-    
-    public static void renderBreadCrumbs(final List<Vec3> vec3s, Color color) {
 
-        GlStateManager.disableDepth();
+    fun renderBreadCrumbs(vec3s: MutableList<Vec3>, color: Color) {
+        GlStateManager.disableDepth()
 
-        int i = 0;
+        var i = 0
         try {
-            for (final Vec3 v : vec3s) {
+            for (v in vec3s) {
+                i++
 
-                i++;
+                var draw = true
 
-                boolean draw = true;
+                val x = v.xCoord - (mc.renderManager as IMixinRenderManager).getRenderPosX()
+                val y = v.yCoord - (mc.renderManager as IMixinRenderManager).getRenderPosY()
+                val z = v.zCoord - (mc.renderManager as IMixinRenderManager).getRenderPosZ()
 
-                final double x = v.xCoord - ((IMixinRenderManager)mc.getRenderManager()).getRenderPosX();
-                final double y = v.yCoord -  ((IMixinRenderManager)mc.getRenderManager()).getRenderPosY();
-                final double z = v.zCoord - ((IMixinRenderManager)mc.getRenderManager()).getRenderPosZ();
+                val distanceFromPlayer = mc.thePlayer.getDistance(v.xCoord, v.yCoord - 1, v.zCoord)
+                var quality = (distanceFromPlayer * 4 + 10).toInt()
 
-                final double distanceFromPlayer = mc.thePlayer.getDistance(v.xCoord, v.yCoord - 1, v.zCoord);
-                int quality = (int) (distanceFromPlayer * 4 + 10);
-
-                if (quality > 350)
-                    quality = 350;
+                if (quality > 350) quality = 350
 
                 if (i % 10 != 0 && distanceFromPlayer > 25) {
-                    draw = false;
+                    draw = false
                 }
 
                 if (i % 3 == 0 && distanceFromPlayer > 15) {
-                    draw = false;
+                    draw = false
                 }
 
                 if (draw) {
+                    GL11.glPushMatrix()
+                    GL11.glTranslated(x, y, z)
 
-                    GL11.glPushMatrix();
-                    GL11.glTranslated(x, y, z);
+                    val scale = 0.04f
+                    GL11.glScalef(-scale, -scale, -scale)
 
-                    final float scale = 0.04f;
-                    GL11.glScalef(-scale, -scale, -scale);
+                    GL11.glRotated(-(mc.renderManager).playerViewY.toDouble(), 0.0, 1.0, 0.0)
+                    GL11.glRotated((mc.renderManager).playerViewX.toDouble(), 1.0, 0.0, 0.0)
 
-                    GL11.glRotated(-(mc.getRenderManager()).playerViewY, 0.0D, 1.0D, 0.0D);
-                    GL11.glRotated((mc.getRenderManager()).playerViewX, 1.0D, 0.0D, 0.0D);
+                    val c = color
 
-                    final Color c = color;
-
-                    drawFilledCircleNoGL(0, 0, 0.7, new Color(c.getRed(), c.getGreen(), c.getBlue(), 100).hashCode(), quality);
+                    drawFilledCircleNoGL(0, 0, 0.7, Color(c.red, c.green, c.blue, 100).hashCode(), quality)
 
                     if (distanceFromPlayer < 4) {
-                    	drawFilledCircleNoGL(0, 0, 1.4, new Color(c.getRed(), c.getGreen(), c.getBlue(), 50).hashCode(), quality);
+                        drawFilledCircleNoGL(0, 0, 1.4, Color(c.red, c.green, c.blue, 50).hashCode(), quality)
                     }
 
                     if (distanceFromPlayer < 20) {
-                    	drawFilledCircleNoGL(0, 0, 2.3, new Color(c.getRed(), c.getGreen(), c.getBlue(), 30).hashCode(), quality);
+                        drawFilledCircleNoGL(0, 0, 2.3, Color(c.red, c.green, c.blue, 30).hashCode(), quality)
                     }
 
-                    GL11.glScalef(0.8f, 0.8f, 0.8f);
+                    GL11.glScalef(0.8f, 0.8f, 0.8f)
 
-                    GL11.glPopMatrix();
-
+                    GL11.glPopMatrix()
                 }
-
             }
-        } catch (final ConcurrentModificationException ignored) {
+        } catch (ignored: ConcurrentModificationException) {
         }
 
-        GlStateManager.enableDepth();
+        GlStateManager.enableDepth()
 
-        GL11.glColor3d(255, 255, 255);
+        GL11.glColor3d(255.0, 255.0, 255.0)
     }
 }

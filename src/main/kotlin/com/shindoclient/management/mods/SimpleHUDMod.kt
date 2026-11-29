@@ -1,43 +1,40 @@
-package com.shindoclient.management.mods;
+package com.shindoclient.management.mods
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.language.TranslateText
 
-public class SimpleHUDMod extends HUDMod {
+open class SimpleHUDMod(
+    icon: String?,
+    nameTranslate: TranslateText?,
+    descriptionText: TranslateText?,
+    alias: String?,
+    restricted: Boolean
+) : HUDMod(icon, nameTranslate, descriptionText, alias, restricted) {
+    fun draw() {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val hasIcon = this.icon != null
+        val addX = if (hasIcon) this.getTextWidth(this.icon, 9.5f, Fonts.LEGACYICON) + 4 else 0f
 
-	public SimpleHUDMod(String icon, TranslateText nameTranslate, TranslateText descriptionText, String alias, boolean restricted) {
-		super(icon, nameTranslate, descriptionText, alias, restricted);
-	}
+        if (this.text != null) {
+            val bgWidth = (this.getTextWidth(this.text, 9f, getHudFont(1)) + 10) + addX
 
-	public void draw() {
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		boolean hasIcon = getIcon() != null;
-		float addX = hasIcon ? this.getTextWidth(getIcon(), 9.5F, Fonts.LEGACYICON) + 4 : 0;
-		
-		if(getText() != null) {
-			float bgWidth = (this.getTextWidth(this.getText(), 9, getHudFont(1)) + 10) + addX;
+            this.drawBackground(bgWidth, 18f)
+            this.drawText(this.text, 5.5f + addX, 5.5f, 9f, getHudFont(1))
 
-			this.drawBackground(bgWidth, 18);
-			this.drawText(this.getText(), 5.5F + addX, 5.5F, 9, getHudFont(1));
+            if (hasIcon) {
+                this.drawText(this.icon, 5.5f, 4f, 10.4f, Fonts.LEGACYICON)
+            }
 
-			if(hasIcon) {
-				this.drawText(getIcon(), 5.5F, 4F, 10.4F, Fonts.LEGACYICON);
-			}
+            this.setWidth(bgWidth.toInt())
+            this.setHeight(18)
+        }
+    }
 
-			this.setWidth((int) bgWidth);
-			this.setHeight(18);
-		}
-	}
-	
-	public String getText() {
-		return null;
-	}
-	
-	public String getIcon() {
-		return null;
-	}
+    open val text: String?
+        get() = null
+
+    open val icon: String?
+        get() = null
 }

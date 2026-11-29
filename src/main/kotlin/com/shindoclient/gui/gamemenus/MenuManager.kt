@@ -1,254 +1,245 @@
-package com.shindoclient.gui.gamemenus;
+package com.shindoclient.gui.gamemenus
 
-import eu.shoroa.contrib.render.Blur;
-import com.shindoclient.Shindo;
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.gui.gamemenus.backgrounds.BackgroundsHandler;
-import com.shindoclient.gui.gamemenus.views.BackgroundSelector;
-import com.shindoclient.gui.gamemenus.views.MainMenuClassic;
-import com.shindoclient.gui.gamemenus.views.SplashFade;
-import com.shindoclient.gui.gamemenus.views.UpdateScreen;
-import com.shindoclient.events.impl.EventRenderNotification;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.animation.normal.Animation;
-import com.shindoclient.animation.normal.easing.EaseInOutCubic;
-import com.shindoclient.utils.buffer.ScreenAlpha;
-import com.shindoclient.utils.buffer.ScreenAnimation;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.ScaledResolution;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.animation.normal.Animation
+import eu.shoroa.contrib.render.Blur
+import com.shindoclient.ShindoMeta
+import net.minecraft.client.gui.GuiScreen
+import com.shindoclient.utils.buffer.ScreenAnimation
+import com.shindoclient.events.impl.EventRenderNotification
+import com.shindoclient.utils.buffer.ScreenAlpha
+import com.shindoclient.gui.gamemenus.views.BackgroundSelector
+import com.shindoclient.gui.gamemenus.views.SplashFade
+import com.shindoclient.gui.gamemenus.backgrounds.BackgroundsHandler
+import com.shindoclient.gui.gamemenus.views.MainMenuClassic
+import com.shindoclient.animation.normal.easing.EaseInOutCubic
+import com.shindoclient.gui.gamemenus.views.UpdateScreen
+import java.awt.Color
+import java.io.IOException
+import java.util.ArrayList
+import kotlin.math.abs
 
-import java.awt.Color;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
-public class MenuManager extends GuiScreen {
-
-    private static final float MAX_ZOOM_BLUR = 8f;
-    private static final float MAX_DISSOLVE_BLUR = 5f;
-    private static final int TRANSITION_DURATION = 500;
-    private static final float LOGO_PIVOT_X = 20f;
-    private static final float LOGO_PIVOT_Y = 20f;
-
-    private enum TransitionType {
+class MenuManager : GuiScreen() {
+    private enum class TransitionType {
         NONE,
         ZOOM_FROM_LOGO,
         DISSOLVE
     }
 
-    private GlideScreen currentView;
-    private GlideScreen outgoingView;
-    private final BackgroundsHandler backgroundsHandler;
-    private final MenuBar menuBar;
-    public static MenuManager menuManager;
+    private var currentView: GlideScreen? = null
+    private var outgoingView: GlideScreen? = null
+    private val backgroundsHandler: BackgroundsHandler
+    private val menuBar: MenuBar
+    private val views: MutableList<GlideScreen> = ArrayList<GlideScreen>()
 
-    private final List<GlideScreen> views = new ArrayList<>();
+    private var transitionType = TransitionType.NONE
+    private var transitionAnimation: Animation? = null
 
-    private TransitionType transitionType = TransitionType.NONE;
-    private Animation transitionAnimation;
+    private val zoomTransition = ScreenAnimation()
+    private val outgoingDissolve = ScreenAlpha()
+    private val incomingDissolve = ScreenAlpha()
 
-    private final ScreenAnimation zoomTransition = new ScreenAnimation();
-    private final ScreenAlpha outgoingDissolve = new ScreenAlpha();
-    private final ScreenAlpha incomingDissolve = new ScreenAlpha();
-
-    public MenuManager() {
-        menuManager = this;
-        Shindo instance = Shindo.getInstance();
-        backgroundsHandler = new BackgroundsHandler();
-        menuBar = new MenuBar();
-        addViews();
-        setView(instance);
+    init {
+        menuManager = this
+        val instance: Shindo = Shindo.Companion.getInstance()
+        backgroundsHandler = BackgroundsHandler()
+        menuBar = MenuBar()
+        addViews()
+        setView(instance)
     }
 
-    @Override
-    public void initGui() {
+    override fun initGui() {
         if (currentView != null) {
-            currentView.initGui();
+            currentView!!.initGui()
         }
     }
 
-    @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        backgroundsHandler.update(width, height);
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        backgroundsHandler.update(width.toFloat(), height.toFloat())
 
-        ScaledResolution sr = new ScaledResolution(mc);
-        Shindo instance = Shindo.getInstance();
-        NanoVGManager nvg = instance.getNanoVGManager();
+        val sr = ScaledResolution(mc)
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
 
-        backgroundsHandler.draw(sr, instance, nvg, partialTicks);
-        Blur.render(5f);
+        backgroundsHandler.draw(sr, instance, nvg, partialTicks)
+        Blur.render(5f)
 
-        drawCurrentView(mouseX, mouseY, partialTicks);
+        drawCurrentView(mouseX, mouseY, partialTicks)
 
-        nvg.setupAndDraw(() -> drawNanoVG(sr, instance, nvg, mouseX, mouseY));
-        nvg.setupAndDraw(() -> new EventRenderNotification().call());
+        nvg.setupAndDraw(Runnable { drawNanoVG(sr, instance, nvg, mouseX, mouseY) })
+        nvg.setupAndDraw(Runnable { EventRenderNotification().call() })
     }
 
-    private void drawCurrentView(int mouseX, int mouseY, float partialTicks) {
-        if (currentView == null) return;
+    private fun drawCurrentView(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        if (currentView == null) return
 
-        if (transitionAnimation == null || transitionAnimation.isDone()) {
-            currentView.drawScreen(mouseX, mouseY, partialTicks);
-            return;
+        if (transitionAnimation == null || transitionAnimation!!.isDone()) {
+            currentView!!.drawScreen(mouseX, mouseY, partialTicks)
+            return
         }
 
-        float progress = transitionAnimation.getValueFloat();
+        val progress = transitionAnimation!!.getValueFloat()
 
-        switch (transitionType) {
-            case ZOOM_FROM_LOGO:
-                float zoomBlur = (1f - progress) * MAX_ZOOM_BLUR;
+        when (transitionType) {
+            TransitionType.ZOOM_FROM_LOGO -> {
+                val zoomBlur: Float = (1f - progress) * MAX_ZOOM_BLUR
                 zoomTransition.wrap(
-                        null,
-                        () -> currentView.drawScreen(mouseX, mouseY, partialTicks),
-                        LOGO_PIVOT_X, LOGO_PIVOT_Y, 0f, 0f,
-                        progress, progress, false, zoomBlur
-                );
-                break;
+                    null,
+                    Runnable { currentView!!.drawScreen(mouseX, mouseY, partialTicks) },
+                    LOGO_PIVOT_X, LOGO_PIVOT_Y, 0f, 0f,
+                    progress, progress, false, zoomBlur
+                )
+            }
 
-            case DISSOLVE:
-                float dissolveBlur = (1f - Math.abs(progress - 0.5f) * 2f) * MAX_DISSOLVE_BLUR;
+            TransitionType.DISSOLVE -> {
+                val dissolveBlur: Float = (1f - abs(progress - 0.5f) * 2f) * MAX_DISSOLVE_BLUR
                 if (outgoingView != null) {
                     outgoingDissolve.wrap(
-                            () -> outgoingView.drawScreen(mouseX, mouseY, partialTicks),
-                            1.0f - progress, dissolveBlur
-                    );
+                        Runnable { outgoingView!!.drawScreen(mouseX, mouseY, partialTicks) },
+                        1.0f - progress, dissolveBlur
+                    )
                 }
                 incomingDissolve.wrap(
-                        () -> currentView.drawScreen(mouseX, mouseY, partialTicks),
-                        progress, dissolveBlur
-                );
-                break;
+                    Runnable { currentView!!.drawScreen(mouseX, mouseY, partialTicks) },
+                    progress, dissolveBlur
+                )
+            }
 
-            default:
-                currentView.drawScreen(mouseX, mouseY, partialTicks);
+            else -> currentView!!.drawScreen(mouseX, mouseY, partialTicks)
         }
 
-        if (transitionAnimation.isDone()) {
-            transitionType = TransitionType.NONE;
-            transitionAnimation = null;
-            outgoingView = null;
+        if (transitionAnimation!!.isDone()) {
+            transitionType = TransitionType.NONE
+            transitionAnimation = null
+            outgoingView = null
         }
     }
 
-    private void drawNanoVG(ScaledResolution sr, Shindo instance, NanoVGManager nvg, int mouseX, int mouseY) {
+    private fun drawNanoVG(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, mouseX: Int, mouseY: Int) {
         if (ShindoMeta.BUILD_TYPE == ShindoMeta.Type.DEV) {
-            nvg.drawTextWithShadow("DEVELOPMENT TEST BUILD, EXPECT BROKEN STUFF", 15, height - 35, 0xFFFF2323, 10, 12, Fonts.SEMIBOLD);
-            nvg.drawTextWithShadow(ShindoMeta.VERSION_NUMBER + ", " + ShindoMeta.VERSION_IDENTIFIER + ", " + ShindoMeta.BUILD_TYPE.kind + ", " + ShindoMeta.SITE, 15, height - 22, 0xFFFF2323, 10, 10, Fonts.SEMIBOLD);
+            nvg.drawTextWithShadow("DEVELOPMENT TEST BUILD, EXPECT BROKEN STUFF", 15f, (height - 35).toFloat(), -0xdcdd, 10f, 12f, Fonts.SEMIBOLD)
+            nvg.drawTextWithShadow(ShindoMeta.VERSION_NUMBER + ", " + ShindoMeta.VERSION_IDENTIFIER + ", " + ShindoMeta.BUILD_TYPE.kind + ", " + ShindoMeta.SITE, 15f, (height - 22).toFloat(), -0xdcdd, 10f, 10f, Fonts.SEMIBOLD)
         }
 
-        menuBar.draw(sr, nvg, mouseX, mouseY, currentView);
+        menuBar.draw(sr, nvg, mouseX, mouseY, currentView)
     }
 
-    @Override
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        ScaledResolution sr = new ScaledResolution(mc);
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        val sr = ScaledResolution(mc)
 
         if (menuBar.mouseClicked(mouseX, mouseY, mouseButton, sr, currentView)) {
-            return;
+            return
         }
 
         if (currentView != null) {
-            currentView.mouseClicked(mouseX, mouseY, mouseButton);
+            currentView!!.mouseClicked(mouseX, mouseY, mouseButton)
         }
 
         try {
-            super.mouseClicked(mouseX, mouseY, mouseButton);
-        } catch (IOException ignored) {}
-    }
-
-    @Override
-    public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-        if (currentView != null) {
-            currentView.mouseReleased(mouseX, mouseY, mouseButton);
+            super.mouseClicked(mouseX, mouseY, mouseButton)
+        } catch (ignored: IOException) {
         }
     }
 
-    @Override
-    public void keyTyped(char typedChar, int keyCode) {
+    public override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
         if (currentView != null) {
-            currentView.keyTyped(typedChar, keyCode);
+            currentView!!.mouseReleased(mouseX, mouseY, mouseButton)
         }
     }
 
-    @Override
-    public void onGuiClosed() {
+    public override fun keyTyped(typedChar: Char, keyCode: Int) {
         if (currentView != null) {
-            currentView.onGuiClosed();
+            currentView!!.keyTyped(typedChar, keyCode)
         }
     }
 
-    public GlideScreen getCurrentView() {
-        return currentView;
+    override fun onGuiClosed() {
+        if (currentView != null) {
+            currentView!!.onGuiClosed()
+        }
     }
 
-    public void setCurrentView(GlideScreen newView) {
-        GlideScreen oldView = this.currentView;
+    fun getCurrentView(): GlideScreen? {
+        return currentView
+    }
+
+    fun setCurrentView(newView: GlideScreen?) {
+        val oldView = this.currentView
 
         if (oldView != null) {
-            oldView.onSceneClosed();
+            oldView.onSceneClosed()
         }
 
-        this.currentView = newView;
-        this.outgoingView = oldView;
+        this.currentView = newView
+        this.outgoingView = oldView
 
-        menuBar.onViewChange(oldView, newView);
+        menuBar.onViewChange(oldView, newView)
 
         if (oldView != null && newView != null) {
-            transitionType = (oldView instanceof SplashFade && newView instanceof MainMenuClassic)
-                    ? TransitionType.ZOOM_FROM_LOGO
-                    : TransitionType.DISSOLVE;
+            transitionType = if (oldView is SplashFade && newView is MainMenuClassic)
+                TransitionType.ZOOM_FROM_LOGO
+            else
+                TransitionType.DISSOLVE
 
-            transitionAnimation = new EaseInOutCubic(TRANSITION_DURATION, 1.0);
+            transitionAnimation = EaseInOutCubic(TRANSITION_DURATION, 1.0)
         } else {
-            transitionType = TransitionType.NONE;
-            transitionAnimation = null;
+            transitionType = TransitionType.NONE
+            transitionAnimation = null
         }
 
         if (this.currentView != null) {
-            this.currentView.initScene();
-            this.currentView.initGui();
+            this.currentView!!.initScene()
+            this.currentView!!.initGui()
         }
     }
 
-    public void addViews() {
-        views.add(new BackgroundSelector(this));
-        views.add(new MainMenuClassic(this));
-        views.add(new SplashFade(this));
-        views.add(new UpdateScreen(this));
+    fun addViews() {
+        views.add(BackgroundSelector(this))
+        views.add(MainMenuClassic(this))
+        views.add(SplashFade(this))
+        views.add(UpdateScreen(this))
     }
 
-    public void setView(Shindo instance) {
+    fun setView(instance: Shindo) {
         if (!instance.started) {
-            setCurrentView(getViewByClass(SplashFade.class));
+            setCurrentView(getViewByClass(SplashFade::class.java))
         } else if (instance.isFirstLogin()) {
-            setCurrentView(getViewByClass(MainMenuClassic.class));
+            setCurrentView(getViewByClass(MainMenuClassic::class.java))
         } else {
             if (instance.getUpdateNeeded()) {
-                setCurrentView(getViewByClass(UpdateScreen.class));
+                setCurrentView(getViewByClass(UpdateScreen::class.java))
             } else {
-                setCurrentView(getViewByClass(MainMenuClassic.class));
+                setCurrentView(getViewByClass(MainMenuClassic::class.java))
             }
         }
     }
 
-    public GlideScreen getViewByClass(Class<? extends GlideScreen> clazz) {
-        if (clazz == null){
-            clazz = MainMenuClassic.class;
+    fun getViewByClass(clazz: Class<out GlideScreen?>?): GlideScreen? {
+        var clazz = clazz
+        if (clazz == null) {
+            clazz = MainMenuClassic::class.java
         }
-        for (GlideScreen v : views) {
-            if (v.getClass().equals(clazz)) {
-                return v;
+        for (v in views) {
+            if (v.javaClass == clazz) {
+                return v
             }
         }
-        return null;
+        return null
     }
 
-    public Color getBackgroundColor() {
-        return new Color(230, 230, 230, 120);
-    }
+    val backgroundColor: Color
+        get() = Color(230, 230, 230, 120)
 
-    public static MenuManager getMenuManager() {
-        return menuManager;
+    companion object {
+        private const val MAX_ZOOM_BLUR = 8f
+        private const val MAX_DISSOLVE_BLUR = 5f
+        private const val TRANSITION_DURATION = 500
+        private const val LOGO_PIVOT_X = 20f
+        private const val LOGO_PIVOT_Y = 20f
+
+        var menuManager: MenuManager?
     }
 }

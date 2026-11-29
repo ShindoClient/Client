@@ -1,896 +1,868 @@
-package com.shindoclient.management.nanovg;
+package com.shindoclient.management.nanovg
+
+import com.shindoclient.utils.ColorUtils
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.ScaledResolution
+import org.lwjgl.nanovg.NanoVG
+import com.shindoclient.logger.ShindoLogger
+import org.lwjgl.opengl.GL11
+import org.lwjgl.nanovg.NanoVGGL2
+import org.lwjgl.nanovg.NVGPaint
+import org.lwjgl.nanovg.NVGColor
+import com.shindoclient.types.CircQueue
+import com.shindoclient.management.nanovg.asset.AssetManager
+import com.shindoclient.management.nanovg.font.Font
+import com.shindoclient.management.nanovg.font.FontManager
+import com.shindoclient.types.Rect
+import com.shindoclient.types.Size
+import com.shindoclient.utils.MathUtils
+import net.minecraft.util.ResourceLocation
+import org.lwjgl.system.MemoryUtil
+import java.awt.Color
+import java.io.File
+import java.nio.FloatBuffer
+import java.nio.IntBuffer
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
 
 /*
- * Copyright (C) 2021-2024 Polyfrost Inc. and contributors.
- * <https://polyfrost.org> <https://github.com/Polyfrost>
- *
- *  OneConfig is licensed under the terms of version 3 of the GNU Lesser
- * General Public License as published by the Free Software Foundation, AND
- * under the Additional Terms Applicable to OneConfig, as published by Polyfrost Inc.,
- * either version 1.1 of the Additional Terms, or (at your option) any later
- * version.
- *
- * A copy of version 3 of the GNU Lesser General Public License is
- * found below, along with the Additional Terms Applicable to OneConfig.
- * A copy of version 3 of the GNU General Public License, which supplements
- * version 3 of the GNU Lesser General Public License, is also found below.
- *
- * https://github.com/Polyfrost/OneConfig/blob/develop-v0/LICENSE
- */
+* Copyright (C) 2021-2024 Polyfrost Inc. and contributors.
+* <https://polyfrost.org> <https://github.com/Polyfrost>
+*
+*  OneConfig is licensed under the terms of version 3 of the GNU Lesser
+* General Public License as published by the Free Software Foundation, AND
+* under the Additional Terms Applicable to OneConfig, as published by Polyfrost Inc.,
+* either version 1.1 of the Additional Terms, or (at your option) any later
+* version.
+*
+* A copy of version 3 of the GNU Lesser General Public License is
+* found below, along with the Additional Terms Applicable to OneConfig.
+* A copy of version 3 of the GNU General Public License, which supplements
+* version 3 of the GNU Lesser General Public License, is also found below.
+*
+* https://github.com/Polyfrost/OneConfig/blob/develop-v0/LICENSE
+*/
 
-import java.awt.Color;
-import java.io.File;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
+class NanoVGManager {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-import com.shindoclient.types.CircQueue;
-import com.shindoclient.types.Rect;
-import com.shindoclient.types.Size;
-import org.lwjgl.nanovg.NVGColor;
-import org.lwjgl.nanovg.NVGPaint;
-import org.lwjgl.nanovg.NanoVG;
-import org.lwjgl.nanovg.NanoVGGL2;
-import org.lwjgl.opengl.GL11;
+    private val f4Buff: FloatBuffer = MemoryUtil.memAllocFloat(4)
+    private val i1buff1: IntBuffer = MemoryUtil.memAllocInt(1)
+    private val i1buff2: IntBuffer = MemoryUtil.memAllocInt(1)
 
-import com.shindoclient.logger.GlideLogger;
-import com.shindoclient.management.nanovg.asset.AssetManager;
-import com.shindoclient.management.nanovg.font.Font;
-import com.shindoclient.management.nanovg.font.FontManager;
-import com.shindoclient.utils.ColorUtils;
-import com.shindoclient.utils.MathUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.util.ResourceLocation;
-import org.lwjgl.system.MemoryUtil;
+    private val colorQueue = CircQueue(NVGColor.calloc(), NVGColor.calloc(), NVGColor.calloc(), NVGColor.calloc())
+    private val paintQueue = CircQueue(NVGPaint.calloc(), NVGPaint.calloc(), NVGPaint.calloc(), NVGPaint.calloc())
 
-public class NanoVGManager {
+    private var nvg: Long = 0
 
-    private final Minecraft mc = Minecraft.getMinecraft();
+    private var fontManager: FontManager? = null
+    private var assetManager: AssetManager? = null
 
-    private final FloatBuffer f4Buff = MemoryUtil.memAllocFloat(4);
-    private final IntBuffer i1buff1 = MemoryUtil.memAllocInt(1);
-    private final IntBuffer i1buff2 = MemoryUtil.memAllocInt(1);
-    private final CircQueue<NVGColor> colorQueue = new CircQueue<>(NVGColor.calloc(), NVGColor.calloc(), NVGColor.calloc(), NVGColor.calloc());
-    private final CircQueue<NVGPaint> paintQueue = new CircQueue<>(NVGPaint.calloc(), NVGPaint.calloc(), NVGPaint.calloc(), NVGPaint.calloc());
+    init {
+        nvg = NanoVGGL2.nvgCreate(NanoVGGL2.NVG_ANTIALIAS or NanoVGGL2.NVG_STENCIL_STROKES)
 
-    private final long nvg;
-
-    private final FontManager fontManager;
-    private final AssetManager assetManager;
-
-    public NanoVGManager() {
-
-        nvg = NanoVGGL2.nvgCreate(NanoVGGL2.NVG_ANTIALIAS | NanoVGGL2.NVG_STENCIL_STROKES);
-
-        if (nvg == 0) {
-            GlideLogger.error("Failed to create NanoVG context");
-            mc.shutdown();
+        if (nvg==0L) {
+            ShindoLogger.error("Failed to create NanoVG context")
+            mc.shutdown()
         }
 
-        fontManager = new FontManager();
-        fontManager.init(nvg);
+        fontManager = FontManager()
+        fontManager!!.init(nvg)
 
-        assetManager = new AssetManager();
+        assetManager = AssetManager()
     }
 
-    public void destroy() {
-        NanoVGGL2.nvgDelete(nvg);
+    fun destroy() {
+        NanoVGGL2.nvgDelete(this.nvg)
 
-        for (int i = 0; i < 4; i++) {
-            colorQueue.poll().free();
-            paintQueue.poll().free();
+        for (i in 0..3) {
+            colorQueue.poll().free()
+            paintQueue.poll().free()
         }
 
-        MemoryUtil.memFree(f4Buff);
-        MemoryUtil.memFree(i1buff1);
-        MemoryUtil.memFree(i1buff2);
+        MemoryUtil.memFree(f4Buff)
+        MemoryUtil.memFree(i1buff1)
+        MemoryUtil.memFree(i1buff2)
     }
 
-    public NVGColor getColor(Color color) {
-        return getColor(color.getRGB());
+    fun getColor(color: Color): NVGColor {
+        return getColor(color.rgb)
     }
 
-    public NVGColor getColor(float r, float g, float b, float a) {
-        NVGColor nvgColor = colorQueue.poll();
-        nvgColor.r(r);
-        nvgColor.g(g);
-        nvgColor.b(b);
-        nvgColor.a(a);
+    fun getColor(r: Float, g: Float, b: Float, a: Float): NVGColor {
+        val nvgColor = colorQueue.poll()
+        nvgColor.r(r)
+        nvgColor.g(g)
+        nvgColor.b(b)
+        nvgColor.a(a)
 
-        return nvgColor;
+        return nvgColor
     }
 
-    public NVGColor getColor(int color) {
-        return getColor((color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f, (color & 0xFF) / 255f, ((color >> 24 & 0xFF) / 255f));
+    fun getColor(color: Int): NVGColor = getColor(
+        (color shr 16 and 0xFF) / 255f,
+        (color shr 8 and 0xFF) / 255f,
+        (color and 0xFF) / 255f,
+        (color shr 24 and 0xFF) / 255f,
+    )
+
+    private fun getAvailablePaint(): NVGPaint = paintQueue.poll()
+
+    fun imageSize(imageId: Int, src: Size) {
+        NanoVG.nvgImageSize(nvg, imageId, i1buff1, i1buff2)
+        src.set(i1buff1.get(0).toFloat(), i1buff2.get(0).toFloat())
     }
 
-    public NVGPaint getAvailablePaint() {
-        return paintQueue.poll();
-    }
+    @JvmOverloads fun setupAndDraw(task: Runnable, scale: Boolean = true) {
+        val sr = ScaledResolution(mc)
 
-    public void imageSize(int imageId, Size src) {
-        NanoVG.nvgImageSize(nvg, imageId, i1buff1, i1buff2);
-        src.set(i1buff1.get(0), i1buff2.get(0));
-    }
-
-    public void setupAndDraw(Runnable task, boolean scale) {
-
-        ScaledResolution sr = new ScaledResolution(mc);
-
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-        NanoVG.nvgBeginFrame(nvg, mc.displayWidth, mc.displayHeight, 1);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS)
+        NanoVG.nvgBeginFrame(nvg, mc.displayWidth.toFloat(), mc.displayHeight.toFloat(), 1f)
 
         if (scale) {
-            NanoVG.nvgScale(nvg, sr.getScaleFactor(), sr.getScaleFactor());
+            NanoVG.nvgScale(nvg, sr.scaleFactor.toFloat(), sr.scaleFactor.toFloat())
         }
 
-        task.run();
+        task.run()
 
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        NanoVG.nvgEndFrame(nvg);
-        GL11.glPopAttrib();
+        GL11.glDisable(GL11.GL_ALPHA_TEST)
+        NanoVG.nvgEndFrame(nvg)
+        GL11.glPopAttrib()
     }
 
-    public void setupAndDraw(Runnable task) {
-        setupAndDraw(task, true);
+    fun drawAlphaBar(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color) {
+        drawAlphaBar(x, y, width, height, radius, color.rgb)
     }
 
-    public void drawAlphaBar(float x, float y, float width, float height, float radius, Color color) {
-        drawAlphaBar(x, y, width, height, radius, color.getRGB());
+    fun drawAlphaBar(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+        val nvgColor = getColor(color)
+        val nvgColor2 = getColor(0)
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, x + width, y, nvgColor2, nvgColor, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawAlphaBar(float x, float y, float width, float height, float radius, int color) {
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-        NVGColor nvgColor = getColor(color);
-        NVGColor nvgColor2 = getColor(0);
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, x + width, y, nvgColor2, nvgColor, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+    fun drawHSBBox(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color) {
+        drawHSBBox(x, y, width, height, radius, color.rgb)
     }
 
-    public void drawHSBBox(float x, float y, float width, float height, float radius, Color color) {
-        drawHSBBox(x, y, width, height, radius, color.getRGB());
+    fun drawHSBBox(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Int) {
+        drawRoundedRect(x, y, width, height, radius, color)
+
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+        val nvgColor = getColor(-1)
+        val nvgColor2 = getColor(0)
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + 8, y + 8, x + width, y, nvgColor, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
+
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+        val nvgColor3 = getColor(0)
+        val nvgColor4 = getColor(-0x1000000)
+
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + 8, y + 8, x, y + height, nvgColor3, nvgColor4, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawHSBBox(float x, float y, float width, float height, float radius, int color) {
-        drawRoundedRect(x, y, width, height, radius, color);
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-        NVGColor nvgColor = getColor(-1);
-        NVGColor nvgColor2 = getColor(0);
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + 8, y + 8, x + width, y, nvgColor, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-        NVGColor nvgColor3 = getColor(0);
-        NVGColor nvgColor4 = getColor(0xFF000000);
-
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + 8, y + 8, x, y + height, nvgColor3, nvgColor4, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+    fun drawRect(x: Float, y: Float, width: Float, height: Float, color: Color) {
+        drawRect(x, y, width, height, color.rgb)
     }
 
-    public void drawRect(float x, float y, float width, float height, Color color) {
-        drawRect(x, y, width, height, color.getRGB());
+    fun drawRect(x: Float, y: Float, width: Float, height: Float, color: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRect(nvg, x, y, width, height)
+
+        val nvgColor = getColor(color)
+
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawRect(float x, float y, float width, float height, int color) {
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRect(nvg, x, y, width, height);
-
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgFill(nvg);
+    fun drawRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Color) {
+        drawRoundedRect(x, y, width, height, radius, color.rgb)
     }
 
-    public void drawRoundedRect(float x, float y, float width, float height, float radius, Color color) {
-        drawRoundedRect(x, y, width, height, radius, color.getRGB());
+    fun drawRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+
+        val nvgColor = getColor(color)
+
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawRoundedRect(float x, float y, float width, float height, float radius, int color) {
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgFill(nvg);
+    fun drawRoundedRect(rect: Rect, radius: Float, color: Int) {
+        drawRoundedRect(rect.x, rect.y, rect.width, rect.height, radius, color)
     }
 
-    public void drawRoundedRect(Rect rect, float radius, int color) {
-        drawRoundedRect(rect.x, rect.y, rect.width, rect.height, radius, color);
+    fun drawRoundedRect(rect: Rect, radius: Float, color: Color) {
+        drawRoundedRect(rect.x, rect.y, rect.width, rect.height, radius, color)
     }
 
-    public void drawRoundedRect(Rect rect, float radius, Color color) {
-        drawRoundedRect(rect.x, rect.y, rect.width, rect.height, radius, color);
+    fun drawRoundedRectVarying(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        topLeftRadius: Float,
+        topRightRadius: Float,
+        bottomLeftRadius: Float,
+        bottomRightRadius: Float,
+        color: Color
+    ) {
+        drawRoundedRectVarying(x, y, width, height, topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius, color.rgb)
     }
 
-    public void drawRoundedRectVarying(float x, float y, float width, float height, float topLeftRadius, float topRightRadius, float bottomLeftRadius, float bottomRightRadius, Color color) {
-        drawRoundedRectVarying(x, y, width, height, topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius, color.getRGB());
+    fun drawRoundedRectVarying(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        topLeftRadius: Float,
+        topRightRadius: Float,
+        bottomLeftRadius: Float,
+        bottomRightRadius: Float,
+        color: Int
+    ) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRectVarying(nvg, x, y, width, height, topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius)
+
+        val nvgColor = getColor(color)
+
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawRoundedRectVarying(float x, float y, float width, float height, float topLeftRadius, float topRightRadius, float bottomLeftRadius, float bottomRightRadius, int color) {
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRectVarying(nvg, x, y, width, height, topLeftRadius, topRightRadius, bottomRightRadius, bottomLeftRadius);
-
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgFill(nvg);
+    fun drawVerticalGradientRect(x: Float, y: Float, width: Float, height: Float, color1: Color, color2: Color) {
+        drawVerticalGradientRect(x, y, width, height, color1.rgb, color2.rgb)
     }
 
-    public void drawVerticalGradientRect(float x, float y, float width, float height, Color color1, Color color2) {
-        drawVerticalGradientRect(x, y, width, height, color1.getRGB(), color2.getRGB());
+    fun drawVerticalGradientRect(x: Float, y: Float, width: Float, height: Float, color1: Int, color2: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRect(nvg, x, y, width, height)
+
+        val nvgColor1 = getColor(color1)
+        val nvgColor2 = getColor(color2)
+
+        NanoVG.nvgFillColor(nvg, nvgColor1)
+        NanoVG.nvgFillColor(nvg, nvgColor2)
+
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, x, y + height, nvgColor1, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawVerticalGradientRect(float x, float y, float width, float height, int color1, int color2) {
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRect(nvg, x, y, width, height);
-
-        NVGColor nvgColor1 = getColor(color1);
-        NVGColor nvgColor2 = getColor(color2);
-
-        NanoVG.nvgFillColor(nvg, nvgColor1);
-        NanoVG.nvgFillColor(nvg, nvgColor2);
-
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, x, y + height, nvgColor1, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+    fun drawHorizontalGradientRect(x: Float, y: Float, width: Float, height: Float, color1: Color, color2: Color) {
+        drawHorizontalGradientRect(x, y, width, height, color1.rgb, color2.rgb)
     }
 
-    public void drawHorizontalGradientRect(float x, float y, float width, float height, Color color1, Color color2) {
-        drawHorizontalGradientRect(x, y, width, height, color1.getRGB(), color2.getRGB());
+    fun drawHorizontalGradientRect(x: Float, y: Float, width: Float, height: Float, color1: Int, color2: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRect(nvg, x, y, width, height)
+
+        val nvgColor1 = getColor(color1)
+        val nvgColor2 = getColor(color2)
+
+        NanoVG.nvgFillColor(nvg, nvgColor1)
+        NanoVG.nvgFillColor(nvg, nvgColor2)
+
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, x + width, y, nvgColor1, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawHorizontalGradientRect(float x, float y, float width, float height, int color1, int color2) {
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRect(nvg, x, y, width, height);
-
-        NVGColor nvgColor1 = getColor(color1);
-        NVGColor nvgColor2 = getColor(color2);
-
-        NanoVG.nvgFillColor(nvg, nvgColor1);
-        NanoVG.nvgFillColor(nvg, nvgColor2);
-
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, x + width, y, nvgColor1, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+    fun drawGradientRect(x: Float, y: Float, width: Float, height: Float, color1: Color, color2: Color) {
+        drawGradientRect(x, y, width, height, color1.rgb, color2.rgb)
     }
 
-    public void drawGradientRect(float x, float y, float width, float height, Color color1, Color color2) {
-        drawGradientRect(x, y, width, height, color1.getRGB(), color2.getRGB());
+    fun drawGradientRect(x: Float, y: Float, width: Float, height: Float, color1: Int, color2: Int) {
+        val tick = ((System.currentTimeMillis() % 3600) / 570f)
+        val max = max(width, height)
+
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRect(nvg, x, y, width, height)
+
+        val nvgColor1 = getColor(color1)
+        val nvgColor2 = getColor(color2)
+
+        NanoVG.nvgFillColor(nvg, nvgColor1)
+        NanoVG.nvgFillColor(nvg, nvgColor2)
+
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + width / 2 - (max / 2) * MathUtils.cos(tick.toDouble()), y + height / 2 - (max / 2) * MathUtils.sin(tick.toDouble()), x + width / 2 + (max / 2) * MathUtils.cos(tick.toDouble()), y + height / 2 + (max + 2f) * MathUtils.sin(tick.toDouble()), nvgColor1, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawGradientRect(float x, float y, float width, float height, int color1, int color2) {
-        float tick = ((System.currentTimeMillis() % 3600) / 570F);
-        float max = Math.max(width, height);
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRect(nvg, x, y, width, height);
-
-        NVGColor nvgColor1 = getColor(color1);
-        NVGColor nvgColor2 = getColor(color2);
-
-        NanoVG.nvgFillColor(nvg, nvgColor1);
-        NanoVG.nvgFillColor(nvg, nvgColor2);
-
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + width / 2 - (max / 2) * MathUtils.cos(tick), y + height / 2 - (max / 2) * MathUtils.sin(tick), x + width / 2 + (max / 2) * MathUtils.cos(tick), y + height / 2 + (max + 2f) * MathUtils.sin(tick), nvgColor1, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+    fun drawGradientRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color1: Color, color2: Color) {
+        drawGradientRoundedRect(x, y, width, height, radius, color1.rgb, color2.rgb)
     }
 
-    public void drawGradientRoundedRect(float x, float y, float width, float height, float radius, Color color1, Color color2) {
-        drawGradientRoundedRect(x, y, width, height, radius, color1.getRGB(), color2.getRGB());
+    fun drawGradientRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, color1: Int, color2: Int) {
+        val tick = ((System.currentTimeMillis() % 3600) / 570f)
+        val max = max(width, height)
+
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+
+        val nvgColor1 = getColor(color1)
+        val nvgColor2 = getColor(color2)
+
+        NanoVG.nvgFillColor(nvg, nvgColor1)
+        NanoVG.nvgFillColor(nvg, nvgColor2)
+
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + width / 2 - (max / 2) * MathUtils.cos(tick.toDouble()), y + height / 2 - (max / 2) * MathUtils.sin(tick.toDouble()), x + width / 2 + (max / 2) * MathUtils.cos(tick.toDouble()), y + height / 2 + (max + 2f) * MathUtils.sin(tick.toDouble()), nvgColor1, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawGradientRoundedRect(float x, float y, float width, float height, float radius, int color1, int color2) {
-        float tick = ((System.currentTimeMillis() % 3600) / 570F);
-        float max = Math.max(width, height);
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-
-        NVGColor nvgColor1 = getColor(color1);
-        NVGColor nvgColor2 = getColor(color2);
-
-        NanoVG.nvgFillColor(nvg, nvgColor1);
-        NanoVG.nvgFillColor(nvg, nvgColor2);
-
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x + width / 2 - (max / 2) * MathUtils.cos(tick), y + height / 2 - (max / 2) * MathUtils.sin(tick), x + width / 2 + (max / 2) * MathUtils.cos(tick), y + height / 2 + (max + 2f) * MathUtils.sin(tick), nvgColor1, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+    fun drawOutlineRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, strokeWidth: Float, color: Color) {
+        drawOutlineRoundedRect(x, y, width, height, radius, strokeWidth, color.rgb)
     }
 
-    public void drawOutlineRoundedRect(float x, float y, float width, float height, float radius, float strokeWidth, Color color) {
-        drawOutlineRoundedRect(x, y, width, height, radius, strokeWidth, color.getRGB());
-    }
-
-    public void drawOutlineRoundedRect(float x, float y, float width, float height, float radius, float strokeWidth, int color) {
-
+    fun drawOutlineRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, strokeWidth: Float, color: Int) {
+        var radius = radius
         if (radius < 0.5f) {
-            radius = 0.5f;
+            radius = 0.5f
         }
 
-        NVGColor nvgColor = getColor(color);
+        val nvgColor = getColor(color)
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x - strokeWidth / 2f, y - strokeWidth / 2f, width + strokeWidth, height + strokeWidth, radius + strokeWidth / 2f);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-        NanoVG.nvgPathWinding(nvg, NanoVG.NVG_HOLE);
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgFill(nvg);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x - strokeWidth / 2f, y - strokeWidth / 2f, width + strokeWidth, height + strokeWidth, radius + strokeWidth / 2f)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+        NanoVG.nvgPathWinding(nvg, NanoVG.NVG_HOLE)
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawGradientOutlineRoundedRect(float x, float y, float width, float height, float radius, float strokeWidth, Color color1, Color color2) {
-        drawGradientOutlineRoundedRect(x, y, width, height, radius, strokeWidth, color1.getRGB(), color2.getRGB());
+    fun drawGradientOutlineRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, strokeWidth: Float, color1: Color, color2: Color) {
+        drawGradientOutlineRoundedRect(x, y, width, height, radius, strokeWidth, color1.rgb, color2.rgb)
     }
 
-    public void drawGradientOutlineRoundedRect(float x, float y, float width, float height, float radius, float strokeWidth, int color1, int color2) {
-        float tick = ((System.currentTimeMillis() % 3600) / 570F);
-        float max = Math.max(width, height);
+    fun drawGradientOutlineRoundedRect(x: Float, y: Float, width: Float, height: Float, radius: Float, strokeWidth: Float, color1: Int, color2: Int) {
+        val tick = ((System.currentTimeMillis() % 3600) / 570f)
+        val max = max(width, height)
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
 
-        NVGColor nvgColor1 = getColor(color1);
-        NVGColor nvgColor2 = getColor(color2);
+        val nvgColor1 = getColor(color1)
+        val nvgColor2 = getColor(color2)
 
-        NanoVG.nvgFillColor(nvg, nvgColor1);
-        NanoVG.nvgFillColor(nvg, nvgColor2);
+        NanoVG.nvgFillColor(nvg, nvgColor1)
+        NanoVG.nvgFillColor(nvg, nvgColor2)
 
-        NanoVG.nvgStrokeWidth(nvg, strokeWidth);
-        NanoVG.nvgStrokePaint(nvg, NanoVG.nvgLinearGradient(nvg, x + width / 2 - (max / 2) * MathUtils.cos(tick), y + height / 2 - (max / 2) * MathUtils.sin(tick), x + width / 2 + (max / 2) * MathUtils.cos(tick), y + height / 2 + (max + 2f) * MathUtils.sin(tick), nvgColor1, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgStroke(nvg);
+        NanoVG.nvgStrokeWidth(nvg, strokeWidth)
+        NanoVG.nvgStrokePaint(nvg, NanoVG.nvgLinearGradient(nvg, x + width / 2 - (max / 2) * MathUtils.cos(tick.toDouble()), y + height / 2 - (max / 2) * MathUtils.sin(tick.toDouble()), x + width / 2 + (max / 2) * MathUtils.cos(tick.toDouble()), y + height / 2 + (max + 2f) * MathUtils.sin(tick.toDouble()), nvgColor1, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgStroke(nvg)
     }
 
-    public void drawArrow(float x, float y, float size, float angle, Color color) {
-        drawArrow(x, y, size, angle, color.getRGB());
+    fun drawArrow(x: Float, y: Float, size: Float, angle: Float, color: Color) {
+        drawArrow(x, y, size, angle, color.rgb)
     }
 
-    public void drawArrow(float x, float y, float size, float angle, int color) {
+    fun drawArrow(x: Float, y: Float, size: Float, angle: Float, color: Int) {
+        save()
 
-        save();
+        NanoVG.nvgBeginPath(nvg)
 
-        NanoVG.nvgBeginPath(nvg);
+        val offsetX = (size * cos(Math.toRadians(angle.toDouble()))).toFloat()
+        val offsetY = (size * sin(Math.toRadians(angle.toDouble()))).toFloat()
 
-        float offsetX = (float) (size * Math.cos(Math.toRadians(angle)));
-        float offsetY = (float) (size * Math.sin(Math.toRadians(angle)));
+        val diffX = x + (offsetX / 2)
+        val diffY = y + (offsetY / 2)
 
-        float diffX = x + (offsetX / 2);
-        float diffY = y + (offsetY / 2);
+        NanoVG.nvgTranslate(nvg, diffX, diffY)
+        NanoVG.nvgRotate(nvg, Math.toRadians(angle.toDouble()).toFloat())
 
-        NanoVG.nvgTranslate(nvg, diffX, diffY);
-        NanoVG.nvgRotate(nvg, (float) Math.toRadians(angle));
+        NanoVG.nvgMoveTo(nvg, -size, -size / 2)
+        NanoVG.nvgLineTo(nvg, 0f, 0f)
+        NanoVG.nvgLineTo(nvg, -size, size / 2)
 
-        NanoVG.nvgMoveTo(nvg, -size, -size / 2);
-        NanoVG.nvgLineTo(nvg, 0, 0);
-        NanoVG.nvgLineTo(nvg, -size, size / 2);
+        NanoVG.nvgStrokeWidth(nvg, 0.8f)
+        NanoVG.nvgStrokeColor(nvg, getColor(color))
+        NanoVG.nvgStroke(nvg)
 
-        NanoVG.nvgStrokeWidth(nvg, 0.8F);
-        NanoVG.nvgStrokeColor(nvg, getColor(color));
-        NanoVG.nvgStroke(nvg);
-
-        restore();
+        restore()
     }
 
 
-    public void drawShadow(float x, float y, float width, float height, float radius, int strength) {
-        NVGPaint bg = getAvailablePaint();
+    @JvmOverloads fun drawShadow(x: Float, y: Float, width: Float, height: Float, radius: Float, strength: Int = 7) {
+        val bg = getAvailablePaint()
 
-        NanoVG.nvgBoxGradient(nvg, x, y, width, height, radius, strength * 2, getColor(0x32000000), getColor(0), bg);
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgRect(nvg, x - strength, y - strength, width + strength * 2, height + strength * 2);
-        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-        NanoVG.nvgPathWinding(nvg, NanoVG.NVG_HOLE);
-        NanoVG.nvgFillPaint(nvg, bg);
-        NanoVG.nvgFill(nvg);
+        NanoVG.nvgBoxGradient(nvg, x, y, width, height, radius, (strength * 2).toFloat(), getColor(0x32000000), getColor(0), bg)
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgRect(nvg, x - strength, y - strength, width + strength * 2, height + strength * 2)
+        NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+        NanoVG.nvgPathWinding(nvg, NanoVG.NVG_HOLE)
+        NanoVG.nvgFillPaint(nvg, bg)
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawShadow(float x, float y, float width, float height, float radius) {
-        drawShadow(x, y, width, height, radius, 7);
+    fun drawGradientShadow(x: Float, y: Float, width: Float, height: Float, radius: Float, color1: Color, color2: Color) {
+        drawGradientShadow(x, y, width, height, radius, color1.rgb, color2.rgb)
     }
 
-    public void drawGradientShadow(float x, float y, float width, float height, float radius, Color color1, Color color2) {
-        drawGradientShadow(x, y, width, height, radius, color1.getRGB(), color2.getRGB());
-    }
+    fun drawGradientShadow(x: Float, y: Float, width: Float, height: Float, radius: Float, color1: Int, color2: Int) {
+        var alpha = 1
 
-    public void drawGradientShadow(float x, float y, float width, float height, float radius, int color1, int color2) {
+        for (f in 10 downTo 1) {
+            drawGradientOutlineRoundedRect(x - (f / 2), y - (f / 2), width + f, height + f, radius + 2, f.toFloat(), ColorUtils.applyAlpha(color1, alpha), ColorUtils.applyAlpha(color2, alpha))
 
-        int alpha = 1;
-
-        for (float f = 10; f > 0; f--) {
-            drawGradientOutlineRoundedRect(x - (f / 2), y - (f / 2), width + f, height + f, radius + 2, f, ColorUtils.applyAlpha(color1, alpha), ColorUtils.applyAlpha(color2, alpha));
-
-            alpha += 3;
+            alpha += 3
         }
     }
 
-    public void drawRoundedGlow(float x, float y, float width, float height, float radius, Color color1, int strength) {
-        drawRoundedGlow(x, y, width, height, radius, color1.getRGB(), strength);
+    fun drawRoundedGlow(x: Float, y: Float, width: Float, height: Float, radius: Float, color1: Color, strength: Int) {
+        drawRoundedGlow(x, y, width, height, radius, color1.rgb, strength)
     }
 
-    public void drawRoundedGlow(float x, float y, float width, float height, float radius, int color1, int strength) {
+    fun drawRoundedGlow(x: Float, y: Float, width: Float, height: Float, radius: Float, color1: Int, strength: Int) {
+        var alpha = 1
 
-        int alpha = 1;
+        for (f in strength downTo 1) {
+            drawGradientOutlineRoundedRect(x - (f / 2), y - (f / 2), width + f, height + f, radius + 2, f.toFloat(), ColorUtils.applyAlpha(color1, alpha), ColorUtils.applyAlpha(color1, alpha))
 
-        for (float f = strength; f > 0; f--) {
-            drawGradientOutlineRoundedRect(x - (f / 2), y - (f / 2), width + f, height + f, radius + 2, f, ColorUtils.applyAlpha(color1, alpha), ColorUtils.applyAlpha(color1, alpha));
-
-            alpha += 2;
+            alpha += 2
         }
     }
 
-    public void drawCircle(float x, float y, float radius, Color color) {
-        drawCircle(x, y, radius, color.getRGB());
+    fun drawCircle(x: Float, y: Float, radius: Float, color: Color) {
+        drawCircle(x, y, radius, color.rgb)
     }
 
-    public void drawCircle(float x, float y, float radius, int color) {
+    fun drawCircle(x: Float, y: Float, radius: Float, color: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgCircle(nvg, x, y, radius)
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgCircle(nvg, x, y, radius);
+        val nvgColor = getColor(color)
 
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgFill(nvg);
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgFill(nvg)
     }
 
-    public void drawArc(float x, float y, float radius, float startAngle, float endAngle, float strokeWidth, Color color) {
-        drawArc(x, y, radius, startAngle, endAngle, strokeWidth, color.getRGB());
+    fun drawArc(x: Float, y: Float, radius: Float, startAngle: Float, endAngle: Float, strokeWidth: Float, color: Color) {
+        drawArc(x, y, radius, startAngle, endAngle, strokeWidth, color.rgb)
     }
 
-    public void drawArc(float x, float y, float radius, float startAngle, float endAngle, float strokeWidth, int color) {
+    fun drawArc(x: Float, y: Float, radius: Float, startAngle: Float, endAngle: Float, strokeWidth: Float, color: Int) {
+        val nvgColor = getColor(color)
 
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgArc(nvg, x, y, radius, (float) Math.toRadians(startAngle), (float) Math.toRadians(endAngle), NanoVG.NVG_CW);
-        NanoVG.nvgStrokeWidth(nvg, strokeWidth);
-        NanoVG.nvgStrokeColor(nvg, nvgColor);
-        NanoVG.nvgStroke(nvg);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgArc(nvg, x, y, radius, Math.toRadians(startAngle.toDouble()).toFloat(), Math.toRadians(endAngle.toDouble()).toFloat(), NanoVG.NVG_CW)
+        NanoVG.nvgStrokeWidth(nvg, strokeWidth)
+        NanoVG.nvgStrokeColor(nvg, nvgColor)
+        NanoVG.nvgStroke(nvg)
     }
 
-    public void drawGradientCircle(float x, float y, float radius, Color color1, Color color2) {
-        drawGradientCircle(x, y, radius, color1.getRGB(), color2.getRGB());
+    fun drawGradientCircle(x: Float, y: Float, radius: Float, color1: Color, color2: Color) {
+        drawGradientCircle(x, y, radius, color1.rgb, color2.rgb)
     }
 
-    public void drawGradientCircle(float x, float y, float radius, int color1, int color2) {
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgCircle(nvg, x, y, radius);
+    fun drawGradientCircle(x: Float, y: Float, radius: Float, color1: Int, color2: Int) {
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgCircle(nvg, x, y, radius)
 
-        NVGColor nvgColor1 = getColor(color1);
-        NVGColor nvgColor2 = getColor(color2);
+        val nvgColor1 = getColor(color1)
+        val nvgColor2 = getColor(color2)
 
-        NanoVG.nvgFillColor(nvg, nvgColor1);
-        NanoVG.nvgFillColor(nvg, nvgColor2);
+        NanoVG.nvgFillColor(nvg, nvgColor1)
+        NanoVG.nvgFillColor(nvg, nvgColor2)
 
-        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, radius, radius, nvgColor1, nvgColor2, getAvailablePaint()));
-        NanoVG.nvgFill(nvg);
+        NanoVG.nvgFillPaint(nvg, NanoVG.nvgLinearGradient(nvg, x, y, radius, radius, nvgColor1, nvgColor2, getAvailablePaint()))
+        NanoVG.nvgFill(nvg)
     }
 
-    public void fontBlur(float blur) {
-        NanoVG.nvgFontBlur(nvg, blur);
+    fun fontBlur(blur: Float) {
+        NanoVG.nvgFontBlur(nvg, blur)
     }
 
-    public void drawText(String text, float x, float y, Color color, float size, Font font) {
-        drawText(text, x, y, color.getRGB(), size, font);
+    fun drawText(text: String, x: Float, y: Float, color: Color, size: Float, font: Font) {
+        drawText(text, x, y, color.rgb, size, font)
     }
 
-    public void drawText(String text, float x, float y, int color, float size, Font font) {
-        y += size / 2;
+    fun drawText(text: String, x: Float, y: Float, color: Int, size: Float, font: Font) {
+        var y = y
+        y += size / 2
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_MIDDLE);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_MIDDLE)
 
-        NVGColor nvgColor = getColor(color);
+        val nvgColor = getColor(color)
 
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgText(nvg, x, y, text);
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgText(nvg, x, y, text)
     }
 
-    public void drawBlurredText(String text, float x, float y, Color color, float blurRadius, float size, int align, Font font) {
-        drawBlurredText(text, x, y, color.getRGB(), blurRadius, size, align, font);
+    fun drawBlurredText(text: String, x: Float, y: Float, color: Color, blurRadius: Float, size: Float, align: Int, font: Font) {
+        drawBlurredText(text, x, y, color.rgb, blurRadius, size, align, font)
     }
 
-    public void drawBlurredText(String text, float x, float y, int color, float blurRadius, float size, int align, Font font) {
-//        y += size / 2;
+    fun drawBlurredText(text: String, x: Float, y: Float, color: Int, blurRadius: Float, size: Float, align: Int, font: Font) {
+        //        y += size / 2;
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgFontBlur(nvg, blurRadius);
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextAlign(nvg, align);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgFontBlur(nvg, blurRadius)
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextAlign(nvg, align)
 
-        NVGColor nvgColor = getColor(color);
+        val nvgColor = getColor(color)
 
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgText(nvg, x, y, text);
-        NanoVG.nvgFontBlur(nvg, 0f);
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgText(nvg, x, y, text)
+        NanoVG.nvgFontBlur(nvg, 0f)
     }
 
-    public void drawTextWithShadow(String text, float x, float y, int color, float blurRadius, float size, Font font) {
-        save();
-        fontBlur(blurRadius);
-        drawText(text, x, y, 0x62000000, size, font);
-        fontBlur(0);
-        restore();
-        drawText(text, x, y, color, size, font);
+    fun drawTextWithShadow(text: String, x: Float, y: Float, color: Int, blurRadius: Float, size: Float, font: Font) {
+        save()
+        fontBlur(blurRadius)
+        drawText(text, x, y, 0x62000000, size, font)
+        fontBlur(0f)
+        restore()
+        drawText(text, x, y, color, size, font)
     }
 
-    public void drawCenteredTextWithShadow(String text, float x, float y, int color, float blurRadius, float size, Font font) {
-        save();
-        fontBlur(blurRadius);
-        drawCenteredText(text, x, y, 0x62000000, size, font);
-        fontBlur(0);
-        restore();
-        drawCenteredText(text, x, y, color, size, font);
+    fun drawCenteredTextWithShadow(text: String, x: Float, y: Float, color: Int, blurRadius: Float, size: Float, font: Font) {
+        save()
+        fontBlur(blurRadius)
+        drawCenteredText(text, x, y, 0x62000000, size, font)
+        fontBlur(0f)
+        restore()
+        drawCenteredText(text, x, y, color, size, font)
     }
 
-    public void drawTextGlowing(String text, float x, float y, Color color, float blurRadius, float size, Font font) {
-        drawTextGlowing(text, x, y, color.getRGB(), blurRadius, size, font);
+    fun drawTextGlowing(text: String, x: Float, y: Float, color: Color, blurRadius: Float, size: Float, font: Font) {
+        drawTextGlowing(text, x, y, color.rgb, blurRadius, size, font)
     }
 
-    public void drawTextGlowing(String text, float x, float y, int color, float blurRadius, float size, Font font) {
-        drawTextGlowingBg(text, x, y, color, size, blurRadius, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_MIDDLE, font);
-        drawText(text, x, y, color, size, font);
+    fun drawTextGlowing(text: String, x: Float, y: Float, color: Int, blurRadius: Float, size: Float, font: Font) {
+        drawTextGlowingBg(text, x, y, color, size, blurRadius, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_MIDDLE, font)
+        drawText(text, x, y, color, size, font)
     }
 
-    public void drawCenteredTextGlowing(String text, float x, float y, Color color, float blurRadius, float size, Font font) {
-        drawCenteredTextGlowing(text, x, y, color.getRGB(), blurRadius, size, font);
+    fun drawCenteredTextGlowing(text: String, x: Float, y: Float, color: Color, blurRadius: Float, size: Float, font: Font) {
+        drawCenteredTextGlowing(text, x, y, color.rgb, blurRadius, size, font)
     }
 
-    public void drawCenteredTextGlowing(String text, float x, float y, int color, float blurRadius, float size, Font font) {
-        drawTextGlowingBg(text, x, y, color, size, blurRadius, NanoVG.NVG_ALIGN_CENTER | NanoVG.NVG_ALIGN_MIDDLE, font);
-        drawCenteredText(text, x, y, color, size, font);
+    fun drawCenteredTextGlowing(text: String, x: Float, y: Float, color: Int, blurRadius: Float, size: Float, font: Font) {
+        drawTextGlowingBg(text, x, y, color, size, blurRadius, NanoVG.NVG_ALIGN_CENTER or NanoVG.NVG_ALIGN_MIDDLE, font)
+        drawCenteredText(text, x, y, color, size, font)
     }
 
-    private void drawTextGlowingBg(String text, float x, float y, Color color, float size, float blurRadius, int align, Font font) {
-        drawTextGlowingBg(text, x, y, color.getRGB(), size, blurRadius, align, font);
+    private fun drawTextGlowingBg(text: String, x: Float, y: Float, color: Color, size: Float, blurRadius: Float, align: Int, font: Font) {
+        drawTextGlowingBg(text, x, y, color.rgb, size, blurRadius, align, font)
     }
 
-    private void drawTextGlowingBg(String text, float x, float y, int color, float size, float blurRadius, int align, Font font) {
-        y += size / 2;
+    private fun drawTextGlowingBg(text: String, x: Float, y: Float, color: Int, size: Float, blurRadius: Float, align: Int, font: Font) {
+        var y = y
+        y += size / 2
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextAlign(nvg, align);
-        NVGColor nvgColor = getColor(color);
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        save();
-        fontBlur(blurRadius);
-        NanoVG.nvgText(nvg, x, y, text);
-        restore();
-    }
-
-
-    public void drawTextBox(String text, float x, float y, float maxWidth, Color color, float size, Font font) {
-        drawTextBox(text, x, y, maxWidth, color.getRGB(), size, font);
-    }
-
-    public void drawTextBox(String text, float x, float y, float maxWidth, int color, float size, Font font) {
-
-        y += size / 2;
-
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_MIDDLE);
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgTextBox(nvg, x, y, maxWidth, text);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextAlign(nvg, align)
+        val nvgColor = getColor(color)
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        save()
+        fontBlur(blurRadius)
+        NanoVG.nvgText(nvg, x, y, text)
+        restore()
     }
 
 
-    public void drawCenteredText(String text, float x, float y, Color color, float size, Font font) {
-        drawCenteredText(text, x, y, color.getRGB(), size, font);
+    fun drawTextBox(text: String, x: Float, y: Float, maxWidth: Float, color: Color, size: Float, font: Font) {
+        drawTextBox(text, x, y, maxWidth, color.rgb, size, font)
     }
 
-    public void drawCenteredText(String text, float x, float y, int color, float size, Font font) {
-//        y += size / 2;
+    fun drawTextBox(text: String, x: Float, y: Float, maxWidth: Float, color: Int, size: Float, font: Font) {
+        var y = y
+        y += size / 2
 
-        NanoVG.nvgBeginPath(nvg);
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_CENTER | NanoVG.NVG_ALIGN_MIDDLE);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_MIDDLE)
+        val nvgColor = getColor(color)
 
-        NVGColor nvgColor = getColor(color);
-
-        NanoVG.nvgFillColor(nvg, nvgColor);
-        NanoVG.nvgText(nvg, x, y, text);
-    }
-
-    public float getTextWidth(String text, float size, Font font) {
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextBounds(nvg, 0, 0, text, f4Buff);
-        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_MIDDLE);
-
-        return f4Buff.get(2) - f4Buff.get(0);
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgTextBox(nvg, x, y, maxWidth, text)
     }
 
 
-    public float getTextHeight(String text, float size, Font font) {
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextBounds(nvg, 0, 0, text, f4Buff);
-
-        return f4Buff.get(3) - f4Buff.get(1);
+    fun drawCenteredText(text: String, x: Float, y: Float, color: Color, size: Float, font: Font) {
+        drawCenteredText(text, x, y, color.rgb, size, font)
     }
 
-    public float getTextBoxHeight(String text, float size, Font font, float maxWidth) {
-        NanoVG.nvgFontSize(nvg, size);
-        NanoVG.nvgFontFace(nvg, font.getName());
-        NanoVG.nvgTextBoxBounds(nvg, 0, 0, maxWidth, text, f4Buff);
+    fun drawCenteredText(text: String, x: Float, y: Float, color: Int, size: Float, font: Font) {
+        //        y += size / 2;
 
-        return f4Buff.get(3) - f4Buff.get(1);
+        NanoVG.nvgBeginPath(nvg)
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_CENTER or NanoVG.NVG_ALIGN_MIDDLE)
+
+        val nvgColor = getColor(color)
+
+        NanoVG.nvgFillColor(nvg, nvgColor)
+        NanoVG.nvgText(nvg, x, y, text)
     }
 
-    public String getLimitText(String inputText, float fontSize, Font font, float width) {
+    fun getTextWidth(text: String, size: Float, font: Font): Float {
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextBounds(nvg, 0f, 0f, text, f4Buff)
+        NanoVG.nvgTextAlign(nvg, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_MIDDLE)
 
-        String text = inputText;
-        boolean isInRange = false;
-        boolean isRemoved = false;
+        return f4Buff.get(2) - f4Buff.get(0)
+    }
+
+
+    fun getTextHeight(text: String, size: Float, font: Font): Float {
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextBounds(nvg, 0f, 0f, text, f4Buff)
+
+        return f4Buff.get(3) - f4Buff.get(1)
+    }
+
+    fun getTextBoxHeight(text: String, size: Float, font: Font, maxWidth: Float): Float {
+        NanoVG.nvgFontSize(nvg, size)
+        NanoVG.nvgFontFace(nvg, font.name)
+        NanoVG.nvgTextBoxBounds(nvg, 0f, 0f, maxWidth, text, f4Buff)
+
+        return f4Buff.get(3) - f4Buff.get(1)
+    }
+
+    fun getLimitText(inputText: String, fontSize: Float, font: Font, width: Float): String {
+        var text = inputText
+        var isInRange = false
+        var isRemoved = false
 
         while (!isInRange) {
-
             if (getTextWidth(text, fontSize, font) > width) {
-                text = text.substring(0, text.length() - 1);
-                isRemoved = true;
+                text = text.substring(0, text.length - 1)
+                isRemoved = true
             } else {
-                isInRange = true;
+                isInRange = true
             }
         }
 
-        return text + (isRemoved ? "..." : "");
+        return text + (if (isRemoved) "..." else "")
     }
 
-    public void scale(float x, float y, float scale) {
-        NanoVG.nvgTranslate(nvg, x, y);
-        NanoVG.nvgScale(nvg, scale, scale);
-        NanoVG.nvgTranslate(nvg, -x, -y);
+    fun drawSvg(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float, color: Color) {
+        drawSvg(location, x, y, width, height, color.rgb)
     }
 
-    public void scale(float x, float y, float width, float height, float scale) {
-        NanoVG.nvgTranslate(nvg, (x + (x + width)) / 2, (y + (y + height)) / 2);
-        NanoVG.nvgScale(nvg, scale, scale);
-        NanoVG.nvgTranslate(nvg, -(x + (x + width)) / 2, -(y + (y + height)) / 2);
-    }
+    fun drawSvg(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float, color: Int) {
+        if (assetManager!!.loadSvg(nvg, location, width, height)) {
+            val imagePaint = getAvailablePaint()
 
-    public void rotate(float x, float y, float width, float height, float angle) {
-        NanoVG.nvgTranslate(nvg, (x + (x + width)) / 2, (y + (y + height)) / 2);
-        NanoVG.nvgRotate(nvg, angle);
-        NanoVG.nvgTranslate(nvg, -(x + (x + width)) / 2, -(y + (y + height)) / 2);
-    }
+            val image = assetManager!!.getSvg(location, width, height)
 
-    public void translate(float x, float y) {
-        NanoVG.nvgTranslate(nvg, x, y);
-    }
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, 1f, imagePaint)
 
-    public void setAlpha(float alpha) {
-        NanoVG.nvgGlobalAlpha(nvg, alpha);
-    }
+            imagePaint.innerColor(getColor(color))
+            imagePaint.outerColor(getColor(color))
 
-    public void scissor(float x, float y, float width, float height) {
-        NanoVG.nvgScissor(nvg, x, y, width, height);
-    }
-
-    public void drawSvg(ResourceLocation location, float x, float y, float width, float height, Color color) {
-        drawSvg(location, x, y, width, height, color.getRGB());
-    }
-
-    public void drawSvg(ResourceLocation location, float x, float y, float width, float height, int color) {
-
-        if (assetManager.loadSvg(nvg, location, width, height)) {
-            NVGPaint imagePaint = getAvailablePaint();
-
-            int image = assetManager.getSvg(location, width, height);
-
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, 1, imagePaint);
-
-            imagePaint.innerColor(getColor(color));
-            imagePaint.outerColor(getColor(color));
-
-            NanoVG.nvgRect(nvg, x, y, width, height);
-            NanoVG.nvgFillPaint(nvg, imagePaint);
-            NanoVG.nvgFill(nvg);
+            NanoVG.nvgRect(nvg, x, y, width, height)
+            NanoVG.nvgFillPaint(nvg, imagePaint)
+            NanoVG.nvgFill(nvg)
         }
     }
 
-    public void drawImage(ResourceLocation location, Rect rect) {
-        drawImage(location, rect.x, rect.y, rect.width, rect.height);
+    fun drawImage(location: ResourceLocation, rect: Rect) {
+        drawImage(location, rect.x, rect.y, rect.width, rect.height)
     }
 
-    public void drawImage(ResourceLocation location, float x, float y, float width, float height) {
+    fun drawImage(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float) {
+        if (assetManager!!.loadImage(nvg, location)) {
+            val imagePaint = getAvailablePaint()
 
-        if (assetManager.loadImage(nvg, location)) {
-            NVGPaint imagePaint = getAvailablePaint();
+            val image = assetManager!!.getImage(location)
 
-            int image = assetManager.getImage(location);
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, 1f, imagePaint)
 
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, 1, imagePaint);
-
-            NanoVG.nvgRect(nvg, x, y, width, height);
-            NanoVG.nvgFillPaint(nvg, imagePaint);
-            NanoVG.nvgFill(nvg);
+            NanoVG.nvgRect(nvg, x, y, width, height)
+            NanoVG.nvgFillPaint(nvg, imagePaint)
+            NanoVG.nvgFill(nvg)
         }
     }
 
-    public void drawImage(File file, Rect rect) {
-        drawImage(file, rect.x, rect.y, rect.width, rect.height);
+    fun drawImage(file: File, rect: Rect) {
+        drawImage(file, rect.x, rect.y, rect.width, rect.height)
     }
 
-    public void drawImage(File file, float x, float y, float width, float height) {
+    fun drawImage(file: File, x: Float, y: Float, width: Float, height: Float) {
+        if (assetManager!!.loadImage(nvg, file)) {
+            val imagePaint = getAvailablePaint()
 
-        if (assetManager.loadImage(nvg, file)) {
-            NVGPaint imagePaint = getAvailablePaint();
+            val image = assetManager!!.getImage(file)
 
-            int image = assetManager.getImage(file);
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, 1f, imagePaint)
 
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, 1, imagePaint);
-
-            NanoVG.nvgRect(nvg, x, y, width, height);
-            NanoVG.nvgFillPaint(nvg, imagePaint);
-            NanoVG.nvgFill(nvg);
+            NanoVG.nvgRect(nvg, x, y, width, height)
+            NanoVG.nvgFillPaint(nvg, imagePaint)
+            NanoVG.nvgFill(nvg)
         }
     }
 
-    public void drawImage(int texture, float x, float y, float width, float height, float alpha, int flags) {
+    @JvmOverloads fun drawImage(texture: Int, x: Float, y: Float, width: Float, height: Float, alpha: Float = 1.0f, flags: Int = 0) {
+        if (assetManager!!.loadImage(nvg, texture, width, height, flags)) {
+            val image = assetManager!!.getImage(texture)
 
-        if (assetManager.loadImage(nvg, texture, width, height, flags)) {
-            int image = assetManager.getImage(texture);
+            NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
+            val p = getAvailablePaint()
 
-            NanoVG.nvgImageSize(nvg, image, new int[]{(int) width}, new int[]{-(int) height});
-            NVGPaint p = getAvailablePaint();
-
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, alpha, p);
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgRect(nvg, x, y, width, height);
-            NanoVG.nvgFillPaint(nvg, p);
-            NanoVG.nvgFill(nvg);
-            NanoVG.nvgClosePath(nvg);
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, p)
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgRect(nvg, x, y, width, height)
+            NanoVG.nvgFillPaint(nvg, p)
+            NanoVG.nvgFill(nvg)
+            NanoVG.nvgClosePath(nvg)
         }
     }
 
-    public void drawImage(int texture, float x, float y, float width, float height, float alpha) {
-        drawImage(texture, x, y, width, height, alpha, 0);
-    }
+    @JvmOverloads fun drawRoundedImage(texture: Int, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
+        if (assetManager!!.loadImage(nvg, texture, width, height)) {
+            val image = assetManager!!.getImage(texture)
 
-    public void drawImage(int texture, float x, float y, float width, float height) {
-        drawImage(texture, x, y, width, height, 1.0F);
-    }
+            NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
+            val p = getAvailablePaint()
 
-    public void drawRoundedImage(int texture, float x, float y, float width, float height, float radius, float alpha) {
-
-        if (assetManager.loadImage(nvg, texture, width, height)) {
-
-            int image = assetManager.getImage(texture);
-
-            NanoVG.nvgImageSize(nvg, image, new int[]{(int) width}, new int[]{-(int) height});
-            NVGPaint p = getAvailablePaint();
-
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, alpha, p);
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-            NanoVG.nvgFillPaint(nvg, p);
-            NanoVG.nvgFill(nvg);
-            NanoVG.nvgClosePath(nvg);
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, p)
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+            NanoVG.nvgFillPaint(nvg, p)
+            NanoVG.nvgFill(nvg)
+            NanoVG.nvgClosePath(nvg)
         }
     }
 
-    public void drawRoundedImage(int texture, float x, float y, float width, float height, float radius) {
-        drawRoundedImage(texture, x, y, width, height, radius, 1.0F);
-    }
 
-
-    public void drawPlayerHead(ResourceLocation location, float x, float y, float width, float height, float radius, float alpha) {
-
-        if (location == null || mc.getTextureManager().getTexture(location) == null) {
-            return;
+    @JvmOverloads fun drawPlayerHead(location: ResourceLocation?, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
+        if (location == null || mc.textureManager.getTexture(location) == null) {
+            return
         }
 
-        int texture = mc.getTextureManager().getTexture(location).getGlTextureId();
+        val texture = mc.textureManager.getTexture(location).glTextureId
 
-        if (assetManager.loadImage(nvg, texture, width, height)) {
+        if (assetManager!!.loadImage(nvg, texture, width, height)) {
+            val image = assetManager!!.getImage(texture)
 
-            int image = assetManager.getImage(texture);
+            NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
+            val p = getAvailablePaint()
 
-            NanoVG.nvgImageSize(nvg, image, new int[]{(int) width}, new int[]{-(int) height});
-            NVGPaint p = getAvailablePaint();
+            val sizeMultiplier = 8f
 
-            float sizeMultiplier = 8;
+            NanoVG.nvgImagePattern(nvg, x - width / 4 * sizeMultiplier / 2, y - height / 4 * sizeMultiplier / 2, width * sizeMultiplier, height * sizeMultiplier, 0f, image, alpha, p)
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+            NanoVG.nvgFillPaint(nvg, p)
+            NanoVG.nvgFill(nvg)
+            NanoVG.nvgClosePath(nvg)
 
-            NanoVG.nvgImagePattern(nvg, x - width / 4 * sizeMultiplier / 2, y - height / 4 * sizeMultiplier / 2, width * sizeMultiplier, height * sizeMultiplier, 0, image, alpha, p);
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-            NanoVG.nvgFillPaint(nvg, p);
-            NanoVG.nvgFill(nvg);
-            NanoVG.nvgClosePath(nvg);
-
-            NanoVG.nvgImagePattern(nvg, x - width * 3.25F * sizeMultiplier / 2, y - height / 4 * sizeMultiplier / 2, width * sizeMultiplier, height * sizeMultiplier, 0, image, alpha, p);
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-            NanoVG.nvgFillPaint(nvg, p);
-            NanoVG.nvgFill(nvg);
-            NanoVG.nvgClosePath(nvg);
+            NanoVG.nvgImagePattern(nvg, x - width * 3.25f * sizeMultiplier / 2, y - height / 4 * sizeMultiplier / 2, width * sizeMultiplier, height * sizeMultiplier, 0f, image, alpha, p)
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+            NanoVG.nvgFillPaint(nvg, p)
+            NanoVG.nvgFill(nvg)
+            NanoVG.nvgClosePath(nvg)
         }
     }
 
-    public void drawPlayerHead(ResourceLocation location, float x, float y, float width, float height, float radius) {
-        drawPlayerHead(location, x, y, width, height, radius, 1.0F);
-    }
+    @JvmOverloads fun drawRoundedImage(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
+        if (assetManager!!.loadImage(nvg, location)) {
+            val imagePaint = getAvailablePaint()
 
-    public void drawRoundedImage(ResourceLocation location, float x, float y, float width, float height, float radius, float alpha) {
+            val image = assetManager!!.getImage(location)
 
-        if (assetManager.loadImage(nvg, location)) {
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, imagePaint)
 
-            NVGPaint imagePaint = getAvailablePaint();
-
-            int image = assetManager.getImage(location);
-
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, alpha, imagePaint);
-
-            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-            NanoVG.nvgFillPaint(nvg, imagePaint);
-            NanoVG.nvgFill(nvg);
+            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+            NanoVG.nvgFillPaint(nvg, imagePaint)
+            NanoVG.nvgFill(nvg)
         }
     }
 
-    public void drawRoundedImage(ResourceLocation location, float x, float y, float width, float height, float radius) {
-        drawRoundedImage(location, x, y, width, height, radius, 1.0F);
-    }
+    @JvmOverloads fun drawRoundedImage(file: File, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
+        if (assetManager!!.loadImage(nvg, file)) {
+            val imagePaint = getAvailablePaint()
 
-    public void drawRoundedImage(File file, float x, float y, float width, float height, float radius, float alpha) {
+            val image = assetManager!!.getImage(file)
 
-        if (assetManager.loadImage(nvg, file)) {
+            NanoVG.nvgBeginPath(nvg)
+            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, imagePaint)
 
-            NVGPaint imagePaint = getAvailablePaint();
-
-            int image = assetManager.getImage(file);
-
-            NanoVG.nvgBeginPath(nvg);
-            NanoVG.nvgImagePattern(nvg, x, y, width, height, 0, image, alpha, imagePaint);
-
-            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius);
-            NanoVG.nvgFillPaint(nvg, imagePaint);
-            NanoVG.nvgFill(nvg);
+            NanoVG.nvgRoundedRect(nvg, x, y, width, height, radius)
+            NanoVG.nvgFillPaint(nvg, imagePaint)
+            NanoVG.nvgFill(nvg)
         }
     }
 
-    public void drawRoundedImage(File file, float x, float y, float width, float height, float radius) {
-        drawRoundedImage(file, x, y, width, height, radius, 1.0F);
+    fun loadImage(file: File) {
+        assetManager!!.loadImage(nvg, file)
     }
 
-    public void loadImage(File file) {
-        assetManager.loadImage(nvg, file);
+    fun loadImage(location: ResourceLocation) {
+        assetManager!!.loadImage(nvg, location)
     }
 
-    public void loadImage(ResourceLocation location) {
-        assetManager.loadImage(nvg, location);
+    fun save() {
+        NanoVG.nvgSave(nvg)
     }
 
-    public AssetManager getAssetManager() {
-        return assetManager;
+    fun restore() {
+        NanoVG.nvgRestore(nvg)
     }
 
-    public void save() {
-        NanoVG.nvgSave(nvg);
+
+    fun scale(x: Float, y: Float, scale: Float) {
+        NanoVG.nvgTranslate(nvg, x, y)
+        NanoVG.nvgScale(nvg, scale, scale)
+        NanoVG.nvgTranslate(nvg, -x, -y)
     }
 
-    public void restore() {
-        NanoVG.nvgRestore(nvg);
+    fun scale(x: Float, y: Float, width: Float, height: Float, scale: Float) {
+        NanoVG.nvgTranslate(nvg, (x + (x + width)) / 2, (y + (y + height)) / 2)
+        NanoVG.nvgScale(nvg, scale, scale)
+        NanoVG.nvgTranslate(nvg, -(x + (x + width)) / 2, -(y + (y + height)) / 2)
     }
 
-    public long getContext() {
-        return nvg;
+    fun rotate(x: Float, y: Float, width: Float, height: Float, angle: Float) {
+        NanoVG.nvgTranslate(nvg, (x + (x + width)) / 2, (y + (y + height)) / 2)
+        NanoVG.nvgRotate(nvg, angle)
+        NanoVG.nvgTranslate(nvg, -(x + (x + width)) / 2, -(y + (y + height)) / 2)
     }
+
+    fun translate(x: Float, y: Float) {
+        NanoVG.nvgTranslate(nvg, x, y)
+    }
+
+    fun setAlpha(alpha: Float) {
+        NanoVG.nvgGlobalAlpha(nvg, alpha)
+    }
+
+    fun scissor(x: Float, y: Float, width: Float, height: Float) {
+        NanoVG.nvgScissor(nvg, x, y, width, height)
+    }
+
+    fun resetScissor() {
+        NanoVG.nvgResetScissor(nvg)
+    }
+
+    fun intersectScissor(x: Float, y: Float, width: Float, height: Float) {
+        NanoVG.nvgIntersectScissor(nvg, x, y, width, height)
+    }
+
+    fun getAssetManager(): AssetManager? = assetManager
+
+    fun getContext(): Long = nvg
 }

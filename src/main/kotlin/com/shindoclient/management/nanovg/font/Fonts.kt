@@ -1,28 +1,22 @@
-package com.shindoclient.management.nanovg.font;
+package com.shindoclient.management.nanovg.font
 
-import java.util.ArrayList;
-import java.util.Arrays;
-
-import net.minecraft.util.ResourceLocation;
-
-public class Fonts {
-	
-	private static final String PATH = "shindo/fonts/";
-
-	public static final Font FALLBACK = new Font("fallback", new ResourceLocation(PATH + "fallback.ttf"));
-	public static final Font REGULAR = new Font("regular", new ResourceLocation(PATH + "inter/Inter-Regular.ttf"));
-	public static final Font MEDIUM = new Font("medium", new ResourceLocation(PATH + "inter/Inter-Medium.ttf"));
-	public static final Font SEMIBOLD = new Font("semi-bold", new ResourceLocation(PATH + "inter/Inter-SemiBold.ttf"));
-	public static final Font LEGACYICON = new Font("icon", new ResourceLocation(PATH + "Icon.ttf"));
-	public static final Font GLICONIC = new Font("gliconic", new ResourceLocation(PATH + "Gliconic.ttf"));
-	public static final Font ICON_OUTLINE = new Font("icon-outline", new ResourceLocation(PATH + "FluentSystemIcons-Regular.ttf"));
-	public static final Font ICON_FILLED = new Font("icon-filled", new ResourceLocation(PATH + "FluentSystemIcons-Filled.ttf"));
-	public static final Font MOJANGLES = new Font("mojangles", new ResourceLocation(PATH + "mojangles.ttf"));
-	public static final Font UNIFONT = new Font("unifont", new ResourceLocation(PATH + "unifont/unifont.otf"));
-	public static final Font BANGERS = new Font("bangers", new ResourceLocation(PATH + "Bangers.ttf"));
+import net.minecraft.util.ResourceLocation
+import java.util.Arrays
 
 
-	public static ArrayList<Font> getFonts() {
-		return new ArrayList<Font>(Arrays.asList(MEDIUM, SEMIBOLD, REGULAR, LEGACYICON, MOJANGLES));
-	}
+object Fonts {
+    private const val PATH = "shindo/fonts/"
+
+    @JvmField val FALLBACK = Font("fallback", ResourceLocation(PATH + "fallback.ttf"))
+    @JvmField val REGULAR = Font("regular", ResourceLocation(PATH + "inter/Inter-Regular.ttf"))
+    @JvmField val MEDIUM = Font("medium", ResourceLocation(PATH + "inter/Inter-Medium.ttf"))
+    @JvmField val SEMIBOLD = Font("semi-bold", ResourceLocation(PATH + "inter/Inter-SemiBold.ttf"))
+    @JvmField val SHINCONIC = Font("shinconic", ResourceLocation(PATH + "Shinconic.ttf"))
+    @JvmField val MOJANGLES = Font("mojangles", ResourceLocation(PATH + "mojangles.ttf"))
+    @JvmField val UNIFONT = Font("unifont", ResourceLocation(PATH + "unifont/unifont.otf"))
+    @JvmField val BANGERS = Font("bangers", ResourceLocation(PATH + "Bangers.ttf"))
+    @JvmField val LUCIDE = Font("bangers", ResourceLocation(PATH + "Lucide.ttf"))
+
+    @JvmStatic
+    fun getFonts(): ArrayList<Font> = ArrayList(listOf(MEDIUM, SEMIBOLD, REGULAR, LUCIDE, SHINCONIC, MOJANGLES))
 }

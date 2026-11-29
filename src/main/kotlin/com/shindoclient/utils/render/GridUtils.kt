@@ -1,33 +1,31 @@
-package com.shindoclient.utils.render;
+package com.shindoclient.utils.render
 
-public class GridUtils {
-
-    public static float getGridX(int index, int columns, float itemWidth, float padding){
-        return (index % columns) * (itemWidth + padding);
+object GridUtils {
+    fun getGridX(index: Int, columns: Int, itemWidth: Float, padding: Float): Float {
+        return (index % columns) * (itemWidth + padding)
     }
 
-    public static float getGridY(int index, int columns, float itemHeight, float padding){
-        int row = (index / columns);
-        return row * (itemHeight + padding);
+    fun getGridY(index: Int, columns: Int, itemHeight: Float, padding: Float): Float {
+        val row = (index / columns)
+        return row * (itemHeight + padding)
     }
 
-    public static int getGridWidth(int columns, int itemWidth, int padding) {
-        if (columns <= 0) return 0;
-        return columns * itemWidth + (columns - 1) * padding;
+    fun getGridWidth(columns: Int, itemWidth: Int, padding: Int): Int {
+        if (columns <= 0) return 0
+        return columns * itemWidth + (columns - 1) * padding
     }
 
-    public static int getGridHeight(int totalItems, int columns, int itemHeight, int padding) {
-        if (totalItems <= 0 || columns <= 0) return 0;
-        int rows = (totalItems + columns - 1) / columns; // ceiling division
-        return rows * itemHeight + (rows - 1) * padding;
+    fun getGridHeight(totalItems: Int, columns: Int, itemHeight: Int, padding: Int): Int {
+        if (totalItems <= 0 || columns <= 0) return 0
+        val rows = (totalItems + columns - 1) / columns // ceiling division
+        return rows * itemHeight + (rows - 1) * padding
     }
 
-    public static int getPossibleColumns(float availableWidth, float itemWidth, float padding) {
-        return (int) ((availableWidth + padding) / (itemWidth + padding));
+    fun getPossibleColumns(availableWidth: Float, itemWidth: Float, padding: Float): Int {
+        return ((availableWidth + padding) / (itemWidth + padding)).toInt()
     }
 
-    public static int getPossibleRows(float availableHeight, float itemHeight, float padding) {
-        return (int) ((availableHeight + padding) / (itemHeight + padding));
+    fun getPossibleRows(availableHeight: Float, itemHeight: Float, padding: Float): Int {
+        return ((availableHeight + padding) / (itemHeight + padding)).toInt()
     }
-
 }

@@ -1,6 +1,6 @@
-package com.shindoclient.utils.network;
+package com.shindoclient.utils.network
 
-public class UserAgents {
-	public static final String MOZILLA = "Mozilla/5.0";
-	public static final String SHINDO = "Shindo/1.0";
+object UserAgents {
+    const val MOZILLA: String = "Mozilla/5.0"
+    const val SHINDO: String = "Shindo/1.0"
 }

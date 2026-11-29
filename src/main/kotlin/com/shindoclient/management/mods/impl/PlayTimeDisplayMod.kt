@@ -1,40 +1,31 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.SimpleHUDMod;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.management.mods.SimpleHUDMod
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
 
-public class PlayTimeDisplayMod extends SimpleHUDMod {
+class PlayTimeDisplayMod : SimpleHUDMod(Icons.ACCESS_TIME_24, TranslateText.PLAY_TIME_DISPLAY, TranslateText.PLAY_TIME_DISPLAY_DESCRIPTION, "", false) {
+    private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
-	private BooleanSetting iconSetting = new BooleanSetting(TranslateText.ICON, this, true);
+    @EventTarget fun onRender2D(event: EventNVG?) {
+        this.draw()
+    }
 
-	public PlayTimeDisplayMod() {
-		super(Icons.ACCESS_TIME_24, TranslateText.PLAY_TIME_DISPLAY, TranslateText.PLAY_TIME_DISPLAY_DESCRIPTION, "", false);
-	}
+    override fun getText(): String {
+        var sec = ((System.currentTimeMillis() - Shindo.Companion.getInstance().getLaunchTime()) / 1000).toInt()
+        val min = (sec % 3600) / 60
+        val hour = sec / 3600
+        sec = sec % 60
 
-	@EventTarget
-	public void onRender2D(EventNVG event) {
-		this.draw();
-	}
+        return String.format("%02d", hour) + ":" + String.format("%02d", min) + ":" + String.format("%02d", sec)
+    }
 
-	@Override
-	public String getText() {
-
-		int sec = (int) ((System.currentTimeMillis() - Shindo.getInstance().getLaunchTime()) / 1000);
-		int min = (sec % 3600) / 60;
-		int hour = sec / 3600;
-		sec = sec % 60;
-
-		return String.format("%02d", hour) + ":" + String.format("%02d", min) + ":" + String.format("%02d", sec);
-	}
-
-	@Override
-	public String getIcon() {
-		return iconSetting.isToggled() ? LegacyIcon.CLOCK : null;
-	}
+    override fun getIcon(): String? {
+        return if (iconSetting.isToggled()) LegacyIcon.CLOCK else null
+    }
 }

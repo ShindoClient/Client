@@ -1,32 +1,26 @@
-package com.shindoclient.management.quickplay;
+package com.shindoclient.management.quickplay
 
-import java.util.ArrayList;
+import com.shindoclient.management.quickplay.impl.ArcadeQuickPlay
+import com.shindoclient.management.quickplay.impl.BedwarsQuickPlay
+import com.shindoclient.management.quickplay.impl.DuelsQuickPlay
+import com.shindoclient.management.quickplay.impl.MainLobbyQuickPlay
+import com.shindoclient.management.quickplay.impl.MurderMysteryQuickPlay
+import com.shindoclient.management.quickplay.impl.SkywarsQuickPlay
+import com.shindoclient.management.quickplay.impl.TNTQuickPlay
+import com.shindoclient.management.quickplay.impl.UHCQuickPlay
+import java.util.ArrayList
 
-import com.shindoclient.management.quickplay.impl.ArcadeQuickPlay;
-import com.shindoclient.management.quickplay.impl.BedwarsQuickPlay;
-import com.shindoclient.management.quickplay.impl.DuelsQuickPlay;
-import com.shindoclient.management.quickplay.impl.MainLobbyQuickPlay;
-import com.shindoclient.management.quickplay.impl.MurderMysteryQuickPlay;
-import com.shindoclient.management.quickplay.impl.SkywarsQuickPlay;
-import com.shindoclient.management.quickplay.impl.TNTQuickPlay;
-import com.shindoclient.management.quickplay.impl.UHCQuickPlay;
+class QuickPlayManager {
+    val quickPlays: ArrayList<QuickPlay?> = ArrayList<QuickPlay?>()
 
-public class QuickPlayManager {
-
-	private ArrayList<QuickPlay> quickPlays = new ArrayList<QuickPlay>();
-	
-	public QuickPlayManager() {
-		quickPlays.add(new ArcadeQuickPlay());
-		quickPlays.add(new BedwarsQuickPlay());
-		quickPlays.add(new DuelsQuickPlay());
-		quickPlays.add(new MainLobbyQuickPlay());
-		quickPlays.add(new MurderMysteryQuickPlay());
-		quickPlays.add(new SkywarsQuickPlay());
-		quickPlays.add(new TNTQuickPlay());
-		quickPlays.add(new UHCQuickPlay());
-	}
-
-	public ArrayList<QuickPlay> getQuickPlays() {
-		return quickPlays;
-	}
+    init {
+        quickPlays.add(ArcadeQuickPlay())
+        quickPlays.add(BedwarsQuickPlay())
+        quickPlays.add(DuelsQuickPlay())
+        quickPlays.add(MainLobbyQuickPlay())
+        quickPlays.add(MurderMysteryQuickPlay())
+        quickPlays.add(SkywarsQuickPlay())
+        quickPlays.add(TNTQuickPlay())
+        quickPlays.add(UHCQuickPlay())
+    }
 }

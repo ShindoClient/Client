@@ -1,98 +1,85 @@
-package com.shindoclient.ui.comp.impl;
+package com.shindoclient.ui.comp.impl
 
-import java.awt.Color;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.ui.comp.Comp
+import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import com.shindoclient.utils.MathUtils
+import java.awt.Color
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.management.color.ColorManager;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.ui.comp.Comp;
-import com.shindoclient.utils.MathUtils;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import com.shindoclient.utils.mouse.MouseUtils;
+class CompComboBox : Comp {
+    private val changeAnimation = SimpleAnimation()
+    private val setting: ComboSetting
+    private val width: Float
+    private var changeDirection: Int
 
-public class CompComboBox extends Comp {
+    constructor(x: Float, y: Float, width: Float, setting: ComboSetting) : super(x, y) {
+        this.width = width
+        this.setting = setting
+        this.changeDirection = 1
+        this.changeAnimation.setValue(1f)
+    }
 
-	private SimpleAnimation changeAnimation = new SimpleAnimation();
-	private ComboSetting setting;
-	private float width;
-	private int changeDirection;
-	
-	public CompComboBox(float x, float y, float width, ComboSetting setting) {
-		super(x, y);
-		this.width = width;
-		this.setting = setting;
-		this.changeDirection = 1;
-		this.changeAnimation.setValue(1);
-	}
-	
-	public CompComboBox(float width, ComboSetting setting) {
-		super(0, 0);
-		this.width = width;
-		this.setting = setting;
-		this.changeDirection = 1;
-		this.changeAnimation.setValue(1);
-	}
+    constructor(width: Float, setting: ComboSetting) : super(0f, 0f) {
+        this.width = width
+        this.setting = setting
+        this.changeDirection = 1
+        this.changeAnimation.setValue(1f)
+    }
 
-	@Override
-	public void draw(int mouseX, int mouseY, float partialTicks) {
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		ColorManager colorManager = instance.getColorManager();
-		AccentColor accentColor = colorManager.getCurrentColor();
-		
-		changeAnimation.setAnimation(changeDirection, 16);
-		
-		nvg.drawGradientRoundedRect(this.getX(), this.getY(), width, 16, 4, accentColor.getColor1(), accentColor.getColor2());
-		
-		nvg.drawCenteredText(setting.getOption().getName(), this.getX() + (width / 2) + ((changeDirection - changeAnimation.getValue()) * 22), this.getY() + 9F, new Color(255, 255, 255, (int) (MathUtils.abs(changeAnimation.getValue()  * 255))), 8, Fonts.REGULAR);
-		
-		nvg.drawText("<", this.getX() + 4, this.getY() + 4F, Color.WHITE, 10, Fonts.REGULAR);
-		nvg.drawText(">", this.getX() + width - 10, this.getY() + 4F, Color.WHITE, 10, Fonts.REGULAR);
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		
-		int max = setting.getOptions().size();
-		int modeIndex = setting.getOptions().indexOf(setting.getOption());
-		
-		if(mouseButton == 0) {
-			
-			if(MouseUtils.isInside(mouseX, mouseY, this.getX(), this.getY(), 16, 16)) {
-				
-				changeAnimation.setValue(0);
-				
-				if(modeIndex > 0) {
-					modeIndex--;
-				}else {
-					modeIndex = max - 1;
-				}
-				
-				changeDirection = 1;
-				setting.setOption(setting.getOptions().get(modeIndex));
-			}
-			
-			if(MouseUtils.isInside(mouseX, mouseY, this.getX() + width - 16, this.getY(), 16, 16)) {
-				
-				changeAnimation.setValue(0);
-				
-				if(modeIndex < max - 1) {
-					modeIndex++;
-				}else {
-					modeIndex = 0;
-				}
-				
-				changeDirection = -1;
-				setting.setOption(setting.getOptions().get(modeIndex));
-			}
-		}
-	}
+    override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val colorManager = instance.getColorManager()
+        val accentColor = colorManager.getCurrentColor()
 
-	public ComboSetting getSetting() {
-		return setting;
-	}
+        changeAnimation.setAnimation(changeDirection.toFloat(), 16.0)
+
+        nvg.drawGradientRoundedRect(this.getX(), this.getY(), width, 16f, 4f, accentColor.getColor1(), accentColor.getColor2())
+
+        nvg.drawCenteredText(setting.getOption()
+            .getName(), this.getX() + (width / 2) + ((changeDirection - changeAnimation.getValue()) * 22), this.getY() + 9f, Color(255, 255, 255, (MathUtils.abs((changeAnimation.getValue() * 255).toDouble())).toInt()), 8f, Fonts.REGULAR)
+
+        nvg.drawText("<", this.getX() + 4, this.getY() + 4f, Color.WHITE, 10f, Fonts.REGULAR)
+        nvg.drawText(">", this.getX() + width - 10, this.getY() + 4f, Color.WHITE, 10f, Fonts.REGULAR)
+    }
+
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        val max = setting.getOptions().size
+        var modeIndex = setting.getOptions().indexOf(setting.getOption())
+
+        if (mouseButton == 0) {
+            if (MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), 16.0, 16.0)) {
+                changeAnimation.setValue(0f)
+
+                if (modeIndex > 0) {
+                    modeIndex--
+                } else {
+                    modeIndex = max - 1
+                }
+
+                changeDirection = 1
+                setting.setOption(setting.getOptions().get(modeIndex))
+            }
+
+            if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + width - 16).toDouble(), this.getY().toDouble(), 16.0, 16.0)) {
+                changeAnimation.setValue(0f)
+
+                if (modeIndex < max - 1) {
+                    modeIndex++
+                } else {
+                    modeIndex = 0
+                }
+
+                changeDirection = -1
+                setting.setOption(setting.getOptions().get(modeIndex))
+            }
+        }
+    }
+
+    fun getSetting(): ComboSetting? {
+        return setting
+    }
 }

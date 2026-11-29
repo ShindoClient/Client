@@ -1,60 +1,51 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventNVG;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.HUDMod;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.nanovg.font.Icons;
-import net.minecraft.client.network.NetworkPlayerInfo;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.events.impl.EventNVG
+import com.shindoclient.events.EventTarget
 
-public class PlayerListMod extends HUDMod {
+class PlayerListMod : HUDMod(Icons.APPS_LIST_24, TranslateText.PLAYER_LIST, TranslateText.PLAYER_LIST_DESCRIPTION, "", false) {
+    private val maxSetting = NumberSetting(TranslateText.MAX, this, 16.0, 1.0, 100.0, true)
 
-	private NumberSetting maxSetting = new NumberSetting(TranslateText.MAX, this, 16, 1, 100, true);
-	
-	private int index;
-	private float maxName;
-	
-	public PlayerListMod() {
-		super(Icons.APPS_LIST_24, TranslateText.PLAYER_LIST, TranslateText.PLAYER_LIST_DESCRIPTION, "", false);
-	}
+    private var index = 0
+    private var maxName = 0f
 
-	@EventTarget
-	public void onRender2D(EventNVG event) {
-		int prevIndex = 0;
-		int offsetY = 23;
-		
-		this.drawBackground(maxName, (index * 15) + 24.5F);
-		this.drawText("Player List", 5.5F, 6F, 10.5F, getHudFont(1));
-		this.drawRect(0, 18, maxName, 1);
-		
-		for (NetworkPlayerInfo playerInfo : mc.getNetHandler().getPlayerInfoMap()) {
-			
-			if(playerInfo != null && playerInfo.getGameProfile() != null) {
-				
-				String name = playerInfo.getGameProfile().getName();
-				
-				if(this.getTextWidth(name, 9, getHudFont(2)) + 26 > maxName) {
-					maxName = (float) this.getTextWidth(name, 9, getHudFont(2)) + 26;
-				}
-				
-				this.drawPlayerHead(playerInfo.getLocationSkin(), 5.5F, offsetY, 12, 12, 2.5F);
-				this.drawText(name, 20, offsetY + 2.5F, 9, getHudFont(1));
-				
-				if(prevIndex > maxSetting.getValueInt()) {
-					prevIndex++;
-					index = prevIndex;
-					break;
-				}
-				
-				prevIndex++;
-				offsetY+=15;
-			}
-		}
-		
-		index = prevIndex;
-		
-		this.setWidth((int) maxName);
-		this.setHeight((index * 15) + 26);
-	}
+    @EventTarget fun onRender2D(event: EventNVG?) {
+        var prevIndex = 0
+        var offsetY = 23
+
+        this.drawBackground(maxName, (index * 15) + 24.5f)
+        this.drawText("Player List", 5.5f, 6f, 10.5f, getHudFont(1))
+        this.drawRect(0f, 18f, maxName, 1f)
+
+        for (playerInfo in mc.getNetHandler().getPlayerInfoMap()) {
+            if (playerInfo != null && playerInfo.getGameProfile() != null) {
+                val name = playerInfo.getGameProfile().getName()
+
+                if (this.getTextWidth(name, 9f, getHudFont(2)) + 26 > maxName) {
+                    maxName = this.getTextWidth(name, 9f, getHudFont(2)) + 26
+                }
+
+                this.drawPlayerHead(playerInfo.getLocationSkin(), 5.5f, offsetY.toFloat(), 12f, 12f, 2.5f)
+                this.drawText(name, 20f, offsetY + 2.5f, 9f, getHudFont(1))
+
+                if (prevIndex > maxSetting.getValueInt()) {
+                    prevIndex++
+                    index = prevIndex
+                    break
+                }
+
+                prevIndex++
+                offsetY += 15
+            }
+        }
+
+        index = prevIndex
+
+        this.setWidth(maxName.toInt())
+        this.setHeight((index * 15) + 26)
+    }
 }

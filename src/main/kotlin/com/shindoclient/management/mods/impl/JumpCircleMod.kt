@@ -1,120 +1,110 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.ArrayList;
-import java.util.List;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.color.AccentColor
+import net.minecraft.client.Minecraft
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import net.minecraft.client.renderer.GlStateManager
+import org.lwjgl.opengl.GL11
+import net.minecraft.util.Vec3
+import com.shindoclient.injection.interfaces.IMixinMinecraft
+import com.shindoclient.events.impl.EventRender3D
+import com.shindoclient.injection.interfaces.IMixinRenderManager
+import com.shindoclient.events.impl.EventUpdate
+import com.shindoclient.events.impl.EventJump
+import kotlin.math.pow
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
+import java.util.ArrayList
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.opengl.GL11;
+class JumpCircleMod : Mod(Icons.COMPONENT_2_DOUBLE_TAP_SWIPE_UP_24, TranslateText.JUMP_CIRCLE, TranslateText.JUMP_CIRCLE_DESCRIPTION, ModCategory.RENDER, "", false) {
+    private val circles: MutableList<JumpCircle> = ArrayList<JumpCircle>()
+    private var jumping = false
 
-import com.shindoclient.Shindo;
-import com.shindoclient.injection.interfaces.IMixinMinecraft;
-import com.shindoclient.injection.interfaces.IMixinRenderManager;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventJump;
-import com.shindoclient.events.impl.EventRender3D;
-import com.shindoclient.events.impl.EventUpdate;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.Vec3;
-
-public class JumpCircleMod extends Mod {
-
-	private List<JumpCircle> circles = new ArrayList<JumpCircle>();
-	private boolean jumping;
-	
-	public JumpCircleMod() {
-		super(Icons.COMPONENT_2_DOUBLE_TAP_SWIPE_UP_24, TranslateText.JUMP_CIRCLE, TranslateText.JUMP_CIRCLE_DESCRIPTION, ModCategory.RENDER, "", false);
-	}
-	
-	@EventTarget
-	public void onUpdate(EventUpdate event) {
-		
-		if(jumping && mc.thePlayer.onGround) {
-			jumping = false;
-			circles.add(new JumpCircle(mc.thePlayer.getPositionVector()));
-		}
-		
-		circles.removeIf(JumpCircle::update);
-	}
-	
-	@EventTarget
-	public void onJump(EventJump event) {
-		jumping = true;
-	}
-	
-	@EventTarget
-	public void onRender3D(EventRender3D event) {
-		
-		AccentColor currentColor = Shindo.getInstance().getColorManager().getCurrentColor();
-		
-        GL11.glPushMatrix();
-        GL11.glEnable(3042);
-        GL11.glDisable(3008);
-        GL11.glDisable(2884);
-        GL11.glDisable(3553);
-        GL11.glShadeModel(7425);
-        
-        for (JumpCircle circle : circles) {
-            GL11.glBegin(8);
-            for (int i = 0; i <= 360; i += 5) {
-            	
-                float red = (float) (currentColor.getInterpolateColor().getRGB() >> 16 & 255) / 255.0F;
-                float green = (float) (currentColor.getInterpolateColor().getRGB() >> 8 & 255) / 255.0F;
-                float blue = (float) (currentColor.getInterpolateColor().getRGB() & 255) / 255.0F;
-                
-                Vec3 pos = circle.pos();
-                double x = Math.cos(Math.toRadians(i)) * createAnimation(1.0 - circle.getAnimation(((IMixinMinecraft)mc).getTimer().renderPartialTicks)) * 0.7;
-                double z = Math.sin(Math.toRadians(i)) * createAnimation(1.0 - circle.getAnimation(((IMixinMinecraft)mc).getTimer().renderPartialTicks)) * 0.7;
-                GL11.glColor4d(red, green, blue, 0.6 * circle.getAnimation(((IMixinMinecraft)mc).getTimer().renderPartialTicks));
-                GL11.glVertex3d(pos.xCoord + x, pos.yCoord + (double)0.2f, pos.zCoord + z);
-                GL11.glColor4d(red, green, blue, 0.2 * circle.getAnimation(((IMixinMinecraft)mc).getTimer().renderPartialTicks));
-                GL11.glVertex3d(pos.xCoord + x * 1.4, pos.yCoord + (double)0.2f, pos.zCoord + z * 1.4);
-            }
-            GL11.glEnd();	
+    @EventTarget fun onUpdate(event: EventUpdate?) {
+        if (jumping && mc.thePlayer.onGround) {
+            jumping = false
+            circles.add(JumpCircle(mc.thePlayer.getPositionVector()))
         }
-        
-        GL11.glEnable(3553);
-        GL11.glDisable(3042);
-        GL11.glEnable(3008);
-        GL11.glShadeModel(7424);
-        GL11.glEnable(2884);
-        GL11.glPopMatrix();
-        GlStateManager.resetColor();
-	}
-	
-    private static double createAnimation(double value) {
-        return Math.sqrt(1.0 - Math.pow(value - 1.0, 2.0));
+
+        circles.removeIf { obj: JumpCircle? -> obj!!.update() }
     }
-    
-    private class JumpCircle {
 
-    	private Minecraft mc = Minecraft.getMinecraft();
-    	
-    	private Vec3 vector;
-    	private int tick;
-    	private int prevTick;
-    	
-    	public JumpCircle(Vec3 vector) {
-    		this.vector = vector;
-    		this.prevTick = 20;
-            this.prevTick = this.tick = 20;
-    	}
-    	
-        public double getAnimation(float pt) {
-            return ((float)this.prevTick + (float)(this.tick - this.prevTick) * pt) / 20.0f;
+    @EventTarget fun onJump(event: EventJump?) {
+        jumping = true
+    }
+
+    @EventTarget fun onRender3D(event: EventRender3D?) {
+        val currentColor: AccentColor = Shindo.Companion.getInstance().getColorManager().getCurrentColor()
+
+        GL11.glPushMatrix()
+        GL11.glEnable(3042)
+        GL11.glDisable(3008)
+        GL11.glDisable(2884)
+        GL11.glDisable(3553)
+        GL11.glShadeModel(7425)
+
+        for (circle in circles) {
+            GL11.glBegin(8)
+            var i = 0
+            while (i <= 360) {
+                val red = (currentColor.getInterpolateColor().getRGB() shr 16 and 255).toFloat() / 255.0f
+                val green = (currentColor.getInterpolateColor().getRGB() shr 8 and 255).toFloat() / 255.0f
+                val blue = (currentColor.getInterpolateColor().getRGB() and 255).toFloat() / 255.0f
+
+                val pos = circle.pos()
+                val x: Double = cos(Math.toRadians(i.toDouble())) * createAnimation(1.0 - circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks)) * 0.7
+                val z: Double = sin(Math.toRadians(i.toDouble())) * createAnimation(1.0 - circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks)) * 0.7
+                GL11.glColor4d(red.toDouble(), green.toDouble(), blue.toDouble(), 0.6 * circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks))
+                GL11.glVertex3d(pos.xCoord + x, pos.yCoord + 0.2, pos.zCoord + z)
+                GL11.glColor4d(red.toDouble(), green.toDouble(), blue.toDouble(), 0.2 * circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks))
+                GL11.glVertex3d(pos.xCoord + x * 1.4, pos.yCoord + 0.2, pos.zCoord + z * 1.4)
+                i += 5
+            }
+            GL11.glEnd()
         }
 
-        public boolean update() {
-            this.prevTick = this.tick;
-            return this.tick-- <= 0;
+        GL11.glEnable(3553)
+        GL11.glDisable(3042)
+        GL11.glEnable(3008)
+        GL11.glShadeModel(7424)
+        GL11.glEnable(2884)
+        GL11.glPopMatrix()
+        GlStateManager.resetColor()
+    }
+
+    private inner class JumpCircle(private val vector: Vec3) {
+        private val mc: Minecraft = Minecraft.getMinecraft()
+
+        private var tick = 20
+        private var prevTick = 20
+
+        init {
+            this.prevTick = this.tick
         }
 
-        public Vec3 pos() {
-            return new Vec3(this.vector.xCoord - ((IMixinRenderManager)mc.getRenderManager()).getRenderPosX(), this.vector.yCoord - ((IMixinRenderManager)mc.getRenderManager()).getRenderPosY(), this.vector.zCoord - ((IMixinRenderManager)mc.getRenderManager()).getRenderPosZ());
+        fun getAnimation(pt: Float): Double {
+            return ((this.prevTick.toFloat() + (this.tick - this.prevTick).toFloat() * pt) / 20.0f).toDouble()
+        }
+
+        fun update(): Boolean {
+            this.prevTick = this.tick
+            return this.tick-- <= 0
+        }
+
+        fun pos(): Vec3 {
+            return Vec3(this.vector.xCoord - (mc.getRenderManager() as IMixinRenderManager).getRenderPosX(), this.vector.yCoord - (mc.getRenderManager() as IMixinRenderManager).getRenderPosY(), this.vector.zCoord - (mc.getRenderManager() as IMixinRenderManager).getRenderPosZ())
+        }
+    }
+
+    companion object {
+        private fun createAnimation(value: Double): Double {
+            return sqrt(1.0 - (value - 1.0).pow(2.0))
         }
     }
 }

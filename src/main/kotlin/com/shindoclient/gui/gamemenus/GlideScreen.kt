@@ -1,81 +1,57 @@
-package com.shindoclient.gui.gamemenus;
+package com.shindoclient.gui.gamemenus
 
-import com.shindoclient.Shindo;
-import com.shindoclient.animation.simple.SimpleAnimation;
-import net.minecraft.client.Minecraft;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.Shindo
+import net.minecraft.client.Minecraft
+import java.util.ArrayList
 
-import java.awt.Color;
-import java.util.ArrayList;
-import java.util.List;
+abstract class GlideScreen(private val menuManager: MenuManager, val menuName: String?) {
+    var mc: Minecraft? = Minecraft.getMinecraft()
+    val animation: SimpleAnimation = SimpleAnimation()
+    val menuActions: MutableList<ViewMenuButton?> = ArrayList<ViewMenuButton?>()
 
-public abstract class GlideScreen {
-
-    public Minecraft mc = Minecraft.getMinecraft();
-    private final MenuManager menuManager;
-    private final SimpleAnimation animation = new SimpleAnimation();
-    private final String menuName;
-    private final List<ViewMenuButton> viewMenuButtons = new ArrayList<>();
-
-    public GlideScreen(MenuManager manager, String menuName) {
-        this.menuManager = manager;
-        this.menuName = menuName;
+    protected fun addMenuAction(action: ViewMenuButton?) {
+        this.menuActions.add(action)
     }
 
-    protected void addMenuAction(ViewMenuButton action) {
-        this.viewMenuButtons.add(action);
+    protected fun clearMenuActions() {
+        this.menuActions.clear()
     }
 
-    protected void clearMenuActions() {
-        this.viewMenuButtons.clear();
+    fun initScene() {}
+
+    open fun initGui() {}
+
+    open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
+
+    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+
+    fun keyTyped(typedChar: Char, keyCode: Int) {}
+
+    open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+
+    fun handleInput() {}
+
+    fun onGuiClosed() {}
+
+    fun onSceneClosed() {}
+
+    fun getMenuManager(): MenuManager? {
+        return menuManager
     }
 
-    public List<ViewMenuButton> getMenuActions() {
-        return viewMenuButtons;
+    fun setCurrentView(view: GlideScreen?) {
+        menuManager.setCurrentView(view)
     }
 
-    public void initScene() {}
+    val backgroundColor: Color?
+        get() = menuManager.getBackgroundColor()
 
-    public void initGui() {}
-
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {}
-
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
-
-    public void keyTyped(char typedChar, int keyCode) {}
-
-    public void mouseReleased(int mouseX, int mouseY, int mouseButton) {}
-
-    public void handleInput() {}
-
-    public void onGuiClosed() {}
-
-    public void onSceneClosed() {}
-
-    public MenuManager getMenuManager() {
-        return menuManager;
+    fun getViewByClass(clazz: Class<out GlideScreen?>?): GlideScreen? {
+        return menuManager.getViewByClass(clazz)
     }
 
-    public void setCurrentView(GlideScreen view) {
-        menuManager.setCurrentView(view);
-    }
-
-    public Color getBackgroundColor() {
-        return menuManager.getBackgroundColor();
-    }
-
-    public SimpleAnimation getAnimation() {
-        return animation;
-    }
-
-    public GlideScreen getViewByClass(Class<? extends GlideScreen> clazz) {
-        return menuManager.getViewByClass(clazz);
-    }
-
-    public String getMenuName() {
-        return this.menuName;
-    }
-
-    public void setMenu(Shindo instance) {
-        menuManager.setView(instance);
+    fun setMenu(instance: Shindo) {
+        menuManager.setView(instance)
     }
 }

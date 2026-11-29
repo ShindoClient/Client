@@ -1,68 +1,41 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.mods.settings.impl.ComboSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import java.util.ArrayList
+import java.util.Arrays
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.ComboSetting;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.management.nanovg.font.Icons;
+class WaveyCapesMod : Mod(Icons.STREAM_24, TranslateText.WAVEY_CAPES, TranslateText.WAVEY_CAPES_DESCRIPTION, ModCategory.RENDER, "clothcapesoftfabriccloak", false) {
+    val gravitySetting: NumberSetting = NumberSetting(TranslateText.GRAVITY, this, 15.0, 2.0, 30.0, false)
+    val movementSetting: ComboSetting = ComboSetting(TranslateText.MOVEMENT, this, TranslateText.BASIC, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.VANILLA), Option(TranslateText.BASIC))))
 
-public class WaveyCapesMod extends Mod {
+    val styleSetting: ComboSetting = ComboSetting(TranslateText.STYLE, this, TranslateText.SMOOTH, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.BLOCKY), Option(TranslateText.SMOOTH))))
 
-	private static WaveyCapesMod instance;
-	
-	private NumberSetting gravitySetting = new NumberSetting(TranslateText.GRAVITY, this, 15, 2, 30, false);
-	private ComboSetting movementSetting = new ComboSetting(TranslateText.MOVEMENT, this, TranslateText.BASIC, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.VANILLA), new Option(TranslateText.BASIC))));
-			
-	private ComboSetting styleSetting = new ComboSetting(TranslateText.STYLE, this, TranslateText.SMOOTH, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.BLOCKY), new Option(TranslateText.SMOOTH))));
-	
-	private ComboSetting modeSetting = new ComboSetting(TranslateText.MODE, this, TranslateText.WAVES, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.NONE), new Option(TranslateText.WAVES))));
-	
-	private NumberSetting heightMultiplierSetting = new NumberSetting(TranslateText.HEIGHT_MULTIPLIER, this, 6, 2, 10, true);
-	
-	public WaveyCapesMod() {
-		super(Icons.STREAM_24, TranslateText.WAVEY_CAPES, TranslateText.WAVEY_CAPES_DESCRIPTION, ModCategory.RENDER, "clothcapesoftfabriccloak", false);
-		
-		instance = this;
-	}
-	
-	@Override
-	public void onEnable() {
-		super.onEnable();
-		
-		if(MoBendsMod.getInstance().isToggled()) {
-			MoBendsMod.getInstance().setToggled(false);
-		}
-	}
+    val modeSetting: ComboSetting = ComboSetting(TranslateText.MODE, this, TranslateText.WAVES, ArrayList<Option?>(Arrays.asList<Option?>(
+        Option(TranslateText.NONE), Option(TranslateText.WAVES))))
 
-	public static WaveyCapesMod getInstance() {
-		return instance;
-	}
+    @JvmField val heightMultiplierSetting: NumberSetting = NumberSetting(TranslateText.HEIGHT_MULTIPLIER, this, 6.0, 2.0, 10.0, true)
 
-	public NumberSetting getGravitySetting() {
-		return gravitySetting;
-	}
+    init {
+        instance = this
+    }
 
-	public ComboSetting getMovementSetting() {
-		return movementSetting;
-	}
+    override fun onEnable() {
+        super.onEnable()
 
-	public ComboSetting getStyleSetting() {
-		return styleSetting;
-	}
+        if (MoBendsMod.Companion.getInstance().isToggled()) {
+            MoBendsMod.Companion.getInstance().setToggled(false)
+        }
+    }
 
-	public ComboSetting getModeSetting() {
-		return modeSetting;
-	}
-
-	public NumberSetting getHeightMultiplierSetting() {
-		return heightMultiplierSetting;
-	}
+    companion object {
+        @JvmField val instance: WaveyCapesMod?
+    }
 }

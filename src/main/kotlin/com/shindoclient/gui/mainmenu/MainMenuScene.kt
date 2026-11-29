@@ -1,56 +1,43 @@
-package com.shindoclient.gui.mainmenu;
+package com.shindoclient.gui.mainmenu
 
-import java.awt.Color;
+import com.shindoclient.animation.simple.SimpleAnimation
+import net.minecraft.client.Minecraft
 
-import com.shindoclient.animation.simple.SimpleAnimation;
-import net.minecraft.client.Minecraft;
+open class MainMenuScene(private val parent: GuiGlideMainMenu) {
+    var mc: Minecraft? = Minecraft.getMinecraft()
 
-public class MainMenuScene {
+    val animation: SimpleAnimation = SimpleAnimation()
 
-	public Minecraft mc = Minecraft.getMinecraft();
-	private GuiGlideMainMenu parent;
-	
-	private SimpleAnimation animation = new SimpleAnimation();
-	
-	public MainMenuScene(GuiGlideMainMenu parent) {
-		this.parent = parent;
-	}
-	
-	public void initScene() {}
-	
-	public void initGui() {}
-	
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {}
-	
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void keyTyped(char typedChar, int keyCode) {}
-	
-	public void mouseReleased(int mouseX, int mouseY, int mouseButton) {}
-	
-	public void handleInput() {}
-	
-	public void onGuiClosed() {}
-	
-	public void onSceneClosed() {}
-	
-	public GuiGlideMainMenu getParent() {
-		return parent;
-	}
+    open fun initScene() {}
 
-	public void setCurrentScene(MainMenuScene scene) {
-		parent.setCurrentScene(scene);
-	}
-	
-	public Color getBackgroundColor() {
-		return parent.getBackgroundColor();
-	}
+    fun initGui() {}
 
-	public SimpleAnimation getAnimation() {
-		return animation;
-	}
-	
-	public MainMenuScene getSceneByClass(Class<? extends MainMenuScene> clazz) {
-		return parent.getSceneByClass(clazz);
-	}
+    open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
+
+    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+
+    open fun keyTyped(typedChar: Char, keyCode: Int) {}
+
+    open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+
+    fun handleInput() {}
+
+    fun onGuiClosed() {}
+
+    fun onSceneClosed() {}
+
+    fun getParent(): GuiGlideMainMenu? {
+        return parent
+    }
+
+    fun setCurrentScene(scene: MainMenuScene?) {
+        parent.setCurrentScene(scene)
+    }
+
+    val backgroundColor: Color?
+        get() = parent.getBackgroundColor()
+
+    fun getSceneByClass(clazz: Class<out MainMenuScene?>?): MainMenuScene? {
+        return parent.getSceneByClass(clazz)
+    }
 }

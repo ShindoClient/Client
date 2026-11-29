@@ -1,74 +1,84 @@
-package com.shindoclient.gui.modmenu.category.impl.setting.impl;
+package com.shindoclient.gui.modmenu.category.impl.setting.impl
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.modmenu.category.impl.SettingCategory;
-import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene;
-import com.shindoclient.management.color.ColorManager;
-import com.shindoclient.management.color.palette.ColorPalette;
-import com.shindoclient.management.color.palette.ColorType;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.impl.InternalSettingsMod;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.ui.comp.Comp;
-import com.shindoclient.ui.comp.impl.CompKeybind;
-import com.shindoclient.ui.comp.impl.CompToggleButton;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.ui.comp.Comp
+import com.shindoclient.management.mods.impl.InternalSettingsMod
+import com.shindoclient.gui.modmenu.category.impl.SettingCategory
+import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.ui.comp.impl.CompToggleButton
+import com.shindoclient.ui.comp.impl.CompKeybind
+import com.shindoclient.management.color.palette.ColorPalette
+import com.shindoclient.management.color.palette.ColorType
 
-public class GeneralScene extends SettingScene {
+class GeneralScene(parent: SettingCategory?) : SettingScene(parent, TranslateText.GENERAL, TranslateText.GENERAL_DESCRIPTION, Icons.TEXT_BULLET_LIST_LTR_20, true) {
+    private var modMenuKeybind: CompKeybind? = null
+    private var clickEffectSetting: CompToggleButton? = null
+    private var soundsUISetting: CompToggleButton? = null
+    private var mcFontSetting: CompToggleButton? = null
 
-	private CompKeybind modMenuKeybind;
-	private CompToggleButton clickEffectSetting;
-	private CompToggleButton soundsUISetting;
-	private CompToggleButton mcFontSetting;
+    override fun initGui() {
+        modMenuKeybind = CompKeybind(75f, InternalSettingsMod.Companion.getInstance().getModMenuKeybindSetting())
+        clickEffectSetting = CompToggleButton(InternalSettingsMod.Companion.getInstance().getClickEffectsSetting())
+        soundsUISetting = CompToggleButton(InternalSettingsMod.Companion.getInstance().getSoundsUISetting())
+        mcFontSetting = CompToggleButton(InternalSettingsMod.Companion.getInstance().getMCHUDFont())
+    }
 
-	public GeneralScene(SettingCategory parent) {
-		super(parent, TranslateText.GENERAL, TranslateText.GENERAL_DESCRIPTION, Icons.TEXT_BULLET_LIST_LTR_20, true);
-	}
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val colorManager = instance.getColorManager()
+        val palette = colorManager.getPalette()
+        var offsetY = 0
+        drawItemInList(TranslateText.OPEN_MOD_MENU.getText(), "Choose which key should open this GUI", this.getY()
+            .toFloat(), offsetY.toFloat(), 87f, modMenuKeybind!!, nvg, palette, mouseX, mouseY, partialTicks)
+        offsetY += 51
+        drawItemInList(TranslateText.CLICK_EFFECT.getText(), TranslateText.CLICK_EFFECT_DESCRIPTION.getText(), this.getY()
+            .toFloat(), offsetY.toFloat(), 46f, clickEffectSetting!!, nvg, palette, mouseX, mouseY, partialTicks)
+        offsetY += 51
+        drawItemInList(TranslateText.UI_SOUNDS.getText(), TranslateText.UI_SOUNDS_DESCRIPTION.getText(), this.getY()
+            .toFloat(), offsetY.toFloat(), 46f, soundsUISetting!!, nvg, palette, mouseX, mouseY, partialTicks)
+        offsetY += 51
+        drawItemInList(TranslateText.MC_FONT.getText(), "If the client should use the minecraft font for the hud", this.getY()
+            .toFloat(), offsetY.toFloat(), 46f, mcFontSetting!!, nvg, palette, mouseX, mouseY, partialTicks)
+        offsetY += 51
+    }
 
-	@Override
-	public void initGui() {
-		modMenuKeybind = new CompKeybind(75, InternalSettingsMod.getInstance().getModMenuKeybindSetting());
-		clickEffectSetting = new CompToggleButton(InternalSettingsMod.getInstance().getClickEffectsSetting());
-		soundsUISetting  = new CompToggleButton(InternalSettingsMod.getInstance().getSoundsUISetting());
-		mcFontSetting = new CompToggleButton(InternalSettingsMod.getInstance().getMCHUDFont());
-	}
-	
-	@Override
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		
-		Shindo instance = Shindo.getInstance();
-		NanoVGManager nvg = instance.getNanoVGManager();
-		ColorManager colorManager = instance.getColorManager();
-		ColorPalette palette = colorManager.getPalette();
-		int offsetY = 0;
-		drawItemInList(TranslateText.OPEN_MOD_MENU.getText(), "Choose which key should open this GUI", this.getY(), offsetY, 87, modMenuKeybind, nvg, palette, mouseX, mouseY, partialTicks); offsetY += 51;
-		drawItemInList(TranslateText.CLICK_EFFECT.getText(), TranslateText.CLICK_EFFECT_DESCRIPTION.getText(), this.getY(), offsetY, 46, clickEffectSetting, nvg, palette, mouseX, mouseY, partialTicks); offsetY += 51;
-		drawItemInList(TranslateText.UI_SOUNDS.getText(), TranslateText.UI_SOUNDS_DESCRIPTION.getText(), this.getY(), offsetY, 46, soundsUISetting, nvg, palette, mouseX, mouseY, partialTicks); offsetY += 51;
-		drawItemInList(TranslateText.MC_FONT.getText(), "If the client should use the minecraft font for the hud", this.getY(), offsetY, 46, mcFontSetting, nvg, palette, mouseX, mouseY, partialTicks); offsetY += 51;
-	}
+    private fun drawItemInList(
+        title: String?,
+        description: String?,
+        y: Float,
+        offset: Float,
+        xRemove: Float,
+        comp: Comp,
+        nvg: NanoVGManager,
+        palette: ColorPalette,
+        mouseX: Int,
+        mouseY: Int,
+        partialTicks: Float
+    ) {
+        nvg.drawRoundedRect(this.getX().toFloat(), y + offset, this.getWidth().toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+        nvg.drawText(title, (this.getX() + 8).toFloat(), y + 9.5f + offset, palette.getFontColor(ColorType.DARK), 12.5f, Fonts.MEDIUM)
+        nvg.drawText(description, (this.getX() + 8).toFloat(), y + 23.5f + offset, palette.getFontColor(ColorType.NORMAL), 7.5f, Fonts.REGULAR)
+        comp.setX(this.getX() + this.getWidth() - xRemove)
+        comp.setY(y + 12.5f + offset)
+        comp.draw(mouseX, mouseY, partialTicks)
+    }
 
-	 private void drawItemInList(String title, String description, float y, float offset, float xRemove, Comp comp, NanoVGManager nvg, ColorPalette palette, int mouseX, int mouseY, float partialTicks) {
-		 nvg.drawRoundedRect(this.getX(), y + offset, this.getWidth(), 41, 6, palette.getBackgroundColor(ColorType.DARK));
-		 nvg.drawText(title, this.getX() + 8, y + 9.5F + offset, palette.getFontColor(ColorType.DARK), 12.5F, Fonts.MEDIUM);
-		 nvg.drawText(description, this.getX() + 8, y + 23.5F + offset,  palette.getFontColor(ColorType.NORMAL), 7.5F, Fonts.REGULAR);
-		 comp.setX(this.getX() + this.getWidth() - xRemove);
-		 comp.setY(y + 12.5F + offset);
-		 comp.draw(mouseX, mouseY, partialTicks);
-	 }
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		Shindo instance = Shindo.getInstance();
-		modMenuKeybind.mouseClicked(mouseX, mouseY, mouseButton);
-		clickEffectSetting.mouseClicked(mouseX, mouseY, mouseButton);
-		soundsUISetting.mouseClicked(mouseX, mouseY, mouseButton);
-		mcFontSetting.mouseClicked(mouseX, mouseY, mouseButton);
-	}
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        val instance: Shindo? = Shindo.Companion.getInstance()
+        modMenuKeybind!!.mouseClicked(mouseX, mouseY, mouseButton)
+        clickEffectSetting!!.mouseClicked(mouseX, mouseY, mouseButton)
+        soundsUISetting!!.mouseClicked(mouseX, mouseY, mouseButton)
+        mcFontSetting!!.mouseClicked(mouseX, mouseY, mouseButton)
+    }
 
-	public void keyTyped(char typedChar, int keyCode) {
-		if (modMenuKeybind.isBinding()) {
-			modMenuKeybind.keyTyped(typedChar, keyCode);
-		}
-	}
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
+        if (modMenuKeybind!!.isBinding()) {
+            modMenuKeybind!!.keyTyped(typedChar, keyCode)
+        }
+    }
 }

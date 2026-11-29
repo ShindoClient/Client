@@ -1,30 +1,16 @@
-package com.shindoclient.management.screenshot;
+package com.shindoclient.management.screenshot
 
-import java.io.File;
+import com.shindoclient.animation.simple.SimpleAnimation
+import java.io.File
 
-import com.shindoclient.animation.simple.SimpleAnimation;
+class Screenshot(image: File) {
+    val selectAnimation: SimpleAnimation = SimpleAnimation()
 
-public class Screenshot {
+    val name: String
+    val image: File?
 
-	private SimpleAnimation selectAnimation = new SimpleAnimation();
-	
-	private String name;
-	private File image;
-	
-	public Screenshot(File image) {
-		this.image = image;
-		this.name = image.getName().replace(".png", "");
-	}
-
-	public SimpleAnimation getSelectAnimation() {
-		return selectAnimation;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public File getImage() {
-		return image;
-	}
+    init {
+        this.image = image
+        this.name = image.getName().replace(".png", "")
+    }
 }

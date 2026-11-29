@@ -1,68 +1,63 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.nanovg.font.Icons;
-import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.util.ResourceLocation;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import net.minecraft.client.renderer.GlStateManager
+import net.minecraft.client.entity.AbstractClientPlayer
+import net.minecraft.client.renderer.entity.RenderPlayer
+import com.shindoclient.management.mods.Mod
+import net.minecraft.util.ResourceLocation
 
-public class EarsMod extends Mod {
-
-	private static EarsMod instance;
-
-	public EarsMod() {
-		super(Icons.DUAL_SCREEN_MIRROR_24, TranslateText.EARS, TranslateText.EARS_DESCRIPTION, ModCategory.PLAYER, "cosmetic", false);
-
-		instance = this;
-	}
+class EarsMod : Mod(Icons.DUAL_SCREEN_MIRROR_24, TranslateText.EARS, TranslateText.EARS_DESCRIPTION, ModCategory.PLAYER, "cosmetic", false) {
+    init {
+        instance = this
+    }
 
 
-	public static void drawLeft(AbstractClientPlayer entitylivingbaseIn, float partialTicks, RenderPlayer playerRenderer) {
-		playerRenderer.bindTexture(new ResourceLocation("shindo/cosmetics/ears/blackcatleft.png"));
-		int i = 0;
-		float f = entitylivingbaseIn.prevRotationYaw + (entitylivingbaseIn.rotationYaw - entitylivingbaseIn.prevRotationYaw) * partialTicks - (entitylivingbaseIn.prevRenderYawOffset + (entitylivingbaseIn.renderYawOffset - entitylivingbaseIn.prevRenderYawOffset) * partialTicks);
-		float f1 = entitylivingbaseIn.prevRotationPitch + (entitylivingbaseIn.rotationPitch - entitylivingbaseIn.prevRotationPitch) * partialTicks;
-		GlStateManager.pushMatrix();
-		setup(f, f1, i);
-		float f2 = 1.3333334F;
-		GlStateManager.scale(f2, f2, f2);
-		if(entitylivingbaseIn.isSneaking()){
-			GlStateManager.translate(0, .2F, 0.0F);
-		}
+    companion object {
+        @JvmField val instance: EarsMod?
 
-		playerRenderer.getMainModel().renderDeadmau5Head(0.0625F);
-		GlStateManager.popMatrix();
-	}
+        @JvmStatic fun drawLeft(entitylivingbaseIn: AbstractClientPlayer, partialTicks: Float, playerRenderer: RenderPlayer) {
+            playerRenderer.bindTexture(ResourceLocation("shindo/cosmetics/ears/blackcatleft.png"))
+            val i = 0
+            val f = entitylivingbaseIn.prevRotationYaw + (entitylivingbaseIn.rotationYaw - entitylivingbaseIn.prevRotationYaw) * partialTicks - (entitylivingbaseIn.prevRenderYawOffset + (entitylivingbaseIn.renderYawOffset - entitylivingbaseIn.prevRenderYawOffset) * partialTicks)
+            val f1 = entitylivingbaseIn.prevRotationPitch + (entitylivingbaseIn.rotationPitch - entitylivingbaseIn.prevRotationPitch) * partialTicks
+            GlStateManager.pushMatrix()
+            setup(f, f1, i.toFloat())
+            val f2 = 1.3333334f
+            GlStateManager.scale(f2, f2, f2)
+            if (entitylivingbaseIn.isSneaking()) {
+                GlStateManager.translate(0f, .2f, 0.0f)
+            }
 
-	public static void drawRight(AbstractClientPlayer entitylivingbaseIn, float pt, RenderPlayer playerRenderer) {
-		playerRenderer.bindTexture(new ResourceLocation("shindo/cosmetics/ears/blackcatright.png"));
-		int i = 1;
-		float f = entitylivingbaseIn.prevRotationYaw + (entitylivingbaseIn.rotationYaw - entitylivingbaseIn.prevRotationYaw) * pt - (entitylivingbaseIn.prevRenderYawOffset + (entitylivingbaseIn.renderYawOffset - entitylivingbaseIn.prevRenderYawOffset) * pt);
-		float f1 = entitylivingbaseIn.prevRotationPitch + (entitylivingbaseIn.rotationPitch - entitylivingbaseIn.prevRotationPitch) * pt;
-		GlStateManager.pushMatrix();
-		setup(f, f1, i);
-		float f2 = 1.3333334F;
-		GlStateManager.scale(f2, f2, f2);
-		if(entitylivingbaseIn.isSneaking()){
-			GlStateManager.translate(0, .2F, 0.0F);
-		}
-		playerRenderer.getMainModel().renderDeadmau5Head(0.0625F);
-		GlStateManager.popMatrix();
-	}
+            playerRenderer.getMainModel().renderDeadmau5Head(0.0625f)
+            GlStateManager.popMatrix()
+        }
 
-	public static void setup(float f, float f1, float i){
-		GlStateManager.rotate(f, 0.0F, 1.0F, 0.0F);
-		GlStateManager.rotate(f1, 1.0F, 0.0F, 0.0F);
-		GlStateManager.translate(0.375F * (i * 2F - 1F), 0.0F, 0.0F);
-		GlStateManager.translate(0.0F, -0.375F, 0.0F);
-		GlStateManager.rotate(-f1, 1.0F, 0.0F, 0.0F);
-		GlStateManager.rotate(-f, 0.0F, 1.0F, 0.0F);
-	}
+        @JvmStatic fun drawRight(entitylivingbaseIn: AbstractClientPlayer, pt: Float, playerRenderer: RenderPlayer) {
+            playerRenderer.bindTexture(ResourceLocation("shindo/cosmetics/ears/blackcatright.png"))
+            val i = 1
+            val f = entitylivingbaseIn.prevRotationYaw + (entitylivingbaseIn.rotationYaw - entitylivingbaseIn.prevRotationYaw) * pt - (entitylivingbaseIn.prevRenderYawOffset + (entitylivingbaseIn.renderYawOffset - entitylivingbaseIn.prevRenderYawOffset) * pt)
+            val f1 = entitylivingbaseIn.prevRotationPitch + (entitylivingbaseIn.rotationPitch - entitylivingbaseIn.prevRotationPitch) * pt
+            GlStateManager.pushMatrix()
+            setup(f, f1, i.toFloat())
+            val f2 = 1.3333334f
+            GlStateManager.scale(f2, f2, f2)
+            if (entitylivingbaseIn.isSneaking()) {
+                GlStateManager.translate(0f, .2f, 0.0f)
+            }
+            playerRenderer.getMainModel().renderDeadmau5Head(0.0625f)
+            GlStateManager.popMatrix()
+        }
 
-	public static EarsMod getInstance() {
-		return instance;
-	}
+        fun setup(f: Float, f1: Float, i: Float) {
+            GlStateManager.rotate(f, 0.0f, 1.0f, 0.0f)
+            GlStateManager.rotate(f1, 1.0f, 0.0f, 0.0f)
+            GlStateManager.translate(0.375f * (i * 2f - 1f), 0.0f, 0.0f)
+            GlStateManager.translate(0.0f, -0.375f, 0.0f)
+            GlStateManager.rotate(-f1, 1.0f, 0.0f, 0.0f)
+            GlStateManager.rotate(-f, 0.0f, 1.0f, 0.0f)
+        }
+    }
 }

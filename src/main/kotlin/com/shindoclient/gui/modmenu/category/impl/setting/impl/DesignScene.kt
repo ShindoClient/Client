@@ -1,198 +1,186 @@
-package com.shindoclient.gui.modmenu.category.impl.setting.impl;
+package com.shindoclient.gui.modmenu.category.impl.setting.impl
 
-import java.awt.Color;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.LegacyIcon
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.utils.ColorUtils
+import com.shindoclient.management.mods.impl.InternalSettingsMod
+import com.shindoclient.gui.modmenu.category.impl.SettingCategory
+import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.utils.mouse.Scroll
+import com.shindoclient.ui.comp.impl.CompComboBox
+import com.shindoclient.ui.comp.impl.CompToggleButton
+import com.shindoclient.ui.comp.impl.CompSlider
+import com.shindoclient.management.color.Theme
+import com.shindoclient.management.color.palette.ColorType
+import java.awt.Color
 
-import com.shindoclient.Shindo;
-import com.shindoclient.gui.modmenu.category.impl.SettingCategory;
-import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene;
-import com.shindoclient.management.color.AccentColor;
-import com.shindoclient.management.color.ColorManager;
-import com.shindoclient.management.color.Theme;
-import com.shindoclient.management.color.palette.ColorPalette;
-import com.shindoclient.management.color.palette.ColorType;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.impl.InternalSettingsMod;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.nanovg.font.Icons;
-import com.shindoclient.management.nanovg.font.LegacyIcon;
-import com.shindoclient.ui.comp.impl.CompComboBox;
-import com.shindoclient.ui.comp.impl.CompSlider;
-import com.shindoclient.ui.comp.impl.CompToggleButton;
-import com.shindoclient.utils.ColorUtils;
-import com.shindoclient.utils.mouse.MouseUtils;
-import com.shindoclient.utils.mouse.Scroll;
+class DesignScene(parent: SettingCategory?) : SettingScene(parent, TranslateText.APPEARANCE, TranslateText.APPEARANCE_DESCRIPTION, Icons.DESKTOP_20, true) {
+    private val themeScroll = Scroll()
+    private val accentScroll = Scroll()
+    private val sceneScroll = Scroll()
+    private var modTheme: CompComboBox? = null
+    private var uiBlur: CompToggleButton? = null
+    private var blurStrength: CompSlider? = null
 
-public class DesignScene extends SettingScene {
-
-    private Scroll themeScroll = new Scroll();
-    private Scroll accentScroll = new Scroll();
-    private Scroll sceneScroll = new Scroll();
-    private CompComboBox modTheme;
-    private CompToggleButton uiBlur;
-    private CompSlider blurStrength;
-
-    public DesignScene(SettingCategory parent) {
-        super(parent, TranslateText.APPEARANCE, TranslateText.APPEARANCE_DESCRIPTION, Icons.DESKTOP_20, true);
+    override fun initGui() {
+        modTheme = CompComboBox(110f, InternalSettingsMod.Companion.getInstance().getModThemeSetting())
+        uiBlur = CompToggleButton(InternalSettingsMod.Companion.getInstance().getBlurSetting())
+        blurStrength = CompSlider(0f, 0f, InternalSettingsMod.Companion.getInstance().getBlurStrengthSetting(), 75f)
     }
 
-    @Override
-    public void initGui() {
-        modTheme = new CompComboBox(110, InternalSettingsMod.getInstance().getModThemeSetting());
-        uiBlur = new CompToggleButton(InternalSettingsMod.getInstance().getBlurSetting());
-        blurStrength = new CompSlider(0, 0, InternalSettingsMod.getInstance().getBlurStrengthSetting(), 75);
-    }
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val nvg = instance.getNanoVGManager()
+        val colorManager = instance.getColorManager()
+        val palette = colorManager.getPalette()
+        val currentColor = colorManager.getCurrentColor()
 
-    @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        Shindo instance = Shindo.getInstance();
-        NanoVGManager nvg = instance.getNanoVGManager();
-        ColorManager colorManager = instance.getColorManager();
-        ColorPalette palette = colorManager.getPalette();
-        AccentColor currentColor = colorManager.getCurrentColor();
+        var offsetX = 0f
+        var Index1 = 1
+        var Index2 = 1
+        val yMov2 = -sceneScroll.getValue()
 
-        float offsetX = 0;
-        int Index1 = 1;
-        int Index2 = 1;
-        float yMov2 = -sceneScroll.getValue();
-
-        boolean inThemes = MouseUtils.isInside(mouseX, mouseY, this.getX(), this.getY() + 22 - yMov2, this.getWidth(), 50);
-        boolean inAccent = MouseUtils.isInside(mouseX, mouseY, this.getX(), this.getY() + 84 - yMov2, this.getWidth(), 50);
+        val inThemes = MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), (this.getY() + 22 - yMov2).toDouble(), this.getWidth().toDouble(), 50.0)
+        val inAccent = MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), (this.getY() + 84 - yMov2).toDouble(), this.getWidth().toDouble(), 50.0)
 
 
         if (!inThemes && !inAccent) {
-            sceneScroll.onScroll();
+            sceneScroll.onScroll()
         }
-        sceneScroll.onAnimation();
+        sceneScroll.onAnimation()
 
-        nvg.drawRoundedRect(this.getX(), this.getY() - yMov2, this.getWidth(), 76 + 61, 6, palette.getBackgroundColor(ColorType.DARK));
-        nvg.drawText(TranslateText.THEME.getText(), this.getX() + 8, this.getY() + 8 - yMov2, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM);
+        nvg.drawRoundedRect(this.getX().toFloat(), this.getY() - yMov2, this.getWidth()
+            .toFloat(), (76 + 61).toFloat(), 6f, palette.getBackgroundColor(ColorType.DARK))
+        nvg.drawText(TranslateText.THEME.getText(), (this.getX() + 8).toFloat(), this.getY() + 8 - yMov2, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
-        nvg.save();
-        nvg.scissor(this.getX(), this.getY() - yMov2, this.getWidth(), 72);
-        nvg.translate(themeScroll.getValue(), 0);
+        nvg.save()
+        nvg.scissor(this.getX().toFloat(), this.getY() - yMov2, this.getWidth().toFloat(), 72f)
+        nvg.translate(themeScroll.getValue(), 0f)
 
 
         if (inThemes) {
-            themeScroll.onScroll();
+            themeScroll.onScroll()
         }
-        themeScroll.onAnimation();
+        themeScroll.onAnimation()
 
-        for (Theme t : Theme.values()) {
+        for (t in Theme.entries) {
+            val alpha = (t.getAnimation().getValue() * 255).toInt()
 
-            int alpha = (int) (t.getAnimation().getValue() * 255);
+            nvg.drawRoundedRect(this.getX() + offsetX + 12, this.getY() + 28 - yMov2, 36f, 36f, 6f, t.getNormalBackgroundColor(255))
 
-            nvg.drawRoundedRect(this.getX() + offsetX + 12, this.getY() + 28 - yMov2, 36, 36, 6, t.getNormalBackgroundColor(255));
+            t.getAnimation().setAnimation(if (t == colorManager.getTheme()) 1.0f else 0.0f, 16.0)
 
-            t.getAnimation().setAnimation(t.equals(colorManager.getTheme()) ? 1.0F : 0.0F, 16);
+            nvg.drawGradientOutlineRoundedRect(this.getX() + offsetX + 12, this.getY() + 28 - yMov2, 36f, 36f, 6f, 1.4f * t.getAnimation()
+                .getValue(), ColorUtils.applyAlpha(currentColor.getColor1(), alpha), ColorUtils.applyAlpha(currentColor.getColor2(), alpha))
 
-            nvg.drawGradientOutlineRoundedRect(this.getX() + offsetX + 12, this.getY() + 28 - yMov2, 36, 36, 6, 1.4F * t.getAnimation().getValue(), ColorUtils.applyAlpha(currentColor.getColor1(), alpha), ColorUtils.applyAlpha(currentColor.getColor2(), alpha));
-
-            offsetX += 46;
-            Index1++;
+            offsetX += 46f
+            Index1++
         }
 
-        themeScroll.setMaxScroll((Index1 - 9.1F) * 46F);
+        themeScroll.setMaxScroll((Index1 - 9.1f) * 46f)
 
-        nvg.restore();
+        nvg.restore()
 
-        offsetX = 0;
+        offsetX = 0f
 
-        nvg.drawText(TranslateText.ACCENT_COLOR.getText(), this.getX() + 8, this.getY() + 73 - yMov2, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM);
+        nvg.drawText(TranslateText.ACCENT_COLOR.getText(), (this.getX() + 8).toFloat(), this.getY() + 73 - yMov2, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
-        nvg.save();
-        nvg.scissor(this.getX(), this.getY() + 91 - yMov2, this.getWidth(), 72);
-        nvg.translate(accentScroll.getValue(), 0f);
+        nvg.save()
+        nvg.scissor(this.getX().toFloat(), this.getY() + 91 - yMov2, this.getWidth().toFloat(), 72f)
+        nvg.translate(accentScroll.getValue(), 0f)
 
         if (inAccent) {
-            accentScroll.onScroll();
+            accentScroll.onScroll()
         }
-        accentScroll.onAnimation();
+        accentScroll.onAnimation()
 
-        for (AccentColor c : colorManager.getColors()) {
+        for (c in colorManager.getColors()) {
+            nvg.drawGradientRoundedRect(this.getX() + offsetX + 12, this.getY() + 93 - yMov2, 32f, 32f, 6f, c.getColor1(), c.getColor2())
 
-            nvg.drawGradientRoundedRect(this.getX() + offsetX + 12, this.getY() + 93 - yMov2, 32, 32, 6, c.getColor1(), c.getColor2());
+            c.getAnimation().setAnimation(if (c == currentColor) 1.0f else 0.0f, 16.0)
 
-            c.getAnimation().setAnimation(c.equals(currentColor) ? 1.0F : 0.0F, 16);
+            nvg.drawCenteredText(LegacyIcon.CHECK, this.getX() + offsetX + 12 + (32 / 2f), this.getY() + 108 - yMov2, Color(255, 255, 255, (c.getAnimation()
+                .getValue() * 255).toInt()), 16f, Fonts.LEGACYICON)
 
-            nvg.drawCenteredText(LegacyIcon.CHECK, this.getX() + offsetX + 12 + (32 / 2f), this.getY() + 108 - yMov2, new Color(255, 255, 255, (int) (c.getAnimation().getValue() * 255)), 16, Fonts.LEGACYICON);
-
-            offsetX += 40F;
-            Index2++;
+            offsetX += 40f
+            Index2++
         }
 
-        accentScroll.setMaxScroll((Index2 - 10.3F) * 40);
+        accentScroll.setMaxScroll((Index2 - 10.3f) * 40)
 
-        nvg.restore();
+        nvg.restore()
 
-        nvg.drawRoundedRect(this.getX(), this.getY() + 65 + 87 - yMov2, this.getWidth(), 41, 6, palette.getBackgroundColor(ColorType.DARK));
-        nvg.drawText(TranslateText.HUD_THEME.getText(), this.getX() + 8, this.getY() + 11.5F + (91 * 2) - yMov2 - 26, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM);
+        nvg.drawRoundedRect(this.getX().toFloat(), this.getY() + 65 + 87 - yMov2, this.getWidth()
+            .toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+        nvg.drawText(TranslateText.HUD_THEME.getText(), (this.getX() + 8).toFloat(), this.getY() + 11.5f + (91 * 2) - yMov2 - 26, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
-        modTheme.setX(this.getX() + this.getWidth() - 120);
-        modTheme.setY(this.getY() + 9.5F + (91 * 2) - yMov2 - 26);
-        modTheme.draw(mouseX, mouseY, partialTicks);
+        modTheme!!.setX((this.getX() + this.getWidth() - 120).toFloat())
+        modTheme!!.setY(this.getY() + 9.5f + (91 * 2) - yMov2 - 26)
+        modTheme!!.draw(mouseX, mouseY, partialTicks)
 
-        nvg.drawRoundedRect(this.getX(), this.getY() + 208 - yMov2, this.getWidth(), 41, 6, palette.getBackgroundColor(ColorType.DARK));
-        nvg.drawText(TranslateText.UI_BLUR.getText(), this.getX() + 8, this.getY() + 11.5F + 212 - yMov2, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM);
+        nvg.drawRoundedRect(this.getX().toFloat(), this.getY() + 208 - yMov2, this.getWidth().toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+        nvg.drawText(TranslateText.UI_BLUR.getText(), (this.getX() + 8).toFloat(), this.getY() + 11.5f + 212 - yMov2, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
-        uiBlur.setX(this.getX() + this.getWidth() - 44);
-        uiBlur.setY(this.getY() + 9.5F + 210 - yMov2);
-        uiBlur.draw(mouseX, mouseY, partialTicks);
+        uiBlur!!.setX((this.getX() + this.getWidth() - 44).toFloat())
+        uiBlur!!.setY(this.getY() + 9.5f + 210 - yMov2)
+        uiBlur!!.draw(mouseX, mouseY, partialTicks)
 
-        if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
-            nvg.drawRoundedRect(this.getX(), this.getY() + 264 - yMov2, this.getWidth(), 41, 6, palette.getBackgroundColor(ColorType.DARK));
-            nvg.drawText(TranslateText.BLUR_STRENGTH.getText(), this.getX() + 8, this.getY() + 11.5F + 267 - yMov2, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM);
+        if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) {
+            nvg.drawRoundedRect(this.getX().toFloat(), this.getY() + 264 - yMov2, this.getWidth()
+                .toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+            nvg.drawText(TranslateText.BLUR_STRENGTH.getText(), (this.getX() + 8).toFloat(), this.getY() + 11.5f + 267 - yMov2, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
-            blurStrength.setX(this.getX() + this.getWidth() - (float) blurStrength.getWidth() - 10);
-            blurStrength.setY(this.getY() + 264 + 41/2f - (float) blurStrength.getHeight() / 2f - yMov2);
-            blurStrength.draw(mouseX, mouseY, partialTicks);
+            blurStrength!!.setX(this.getX() + this.getWidth() - blurStrength!!.getWidth().toFloat() - 10)
+            blurStrength!!.setY(this.getY() + 264 + 41 / 2f - blurStrength!!.getHeight().toFloat() / 2f - yMov2)
+            blurStrength!!.draw(mouseX, mouseY, partialTicks)
         }
 
         // 57 is the extra off-panel height
-        sceneScroll.setMaxScroll((InternalSettingsMod.getInstance().getBlurSetting().isToggled() ? 57 : 0) );
+        sceneScroll.setMaxScroll((if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) 57 else 0).toFloat())
     }
 
-    @Override
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        val colorManager = instance.getColorManager()
 
-        Shindo instance = Shindo.getInstance();
-        ColorManager colorManager = instance.getColorManager();
+        val yScrollOff = sceneScroll.getValue()
 
-        float yScrollOff = sceneScroll.getValue();
+        var themeOffsetX = themeScroll.getValue()
 
-        float themeOffsetX = themeScroll.getValue();
-
-        for (Theme t : Theme.values()) {
-            if (MouseUtils.isInside(mouseX, mouseY, this.getX() + themeOffsetX + 12, this.getY() + 28 + yScrollOff, 36, 36) && mouseButton == 0) {
-                colorManager.setTheme(t);
+        for (t in Theme.entries) {
+            if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + themeOffsetX + 12).toDouble(), (this.getY() + 28 + yScrollOff).toDouble(), 36.0, 36.0) && mouseButton == 0) {
+                colorManager.setTheme(t)
             }
-            themeOffsetX += 46;
+            themeOffsetX += 46f
         }
 
-        float accentOffsetX = accentScroll.getValue();
+        var accentOffsetX = accentScroll.getValue()
 
-        for (AccentColor c : colorManager.getColors()) {
-            if (MouseUtils.isInside(mouseX, mouseY, this.getX() + accentOffsetX + 12, this.getY() + 93 + yScrollOff, 32, 32) && mouseButton == 0) {
-                colorManager.setCurrentColor(c);
+        for (c in colorManager.getColors()) {
+            if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + accentOffsetX + 12).toDouble(), (this.getY() + 93 + yScrollOff).toDouble(), 32.0, 32.0) && mouseButton == 0) {
+                colorManager.setCurrentColor(c)
             }
-            accentOffsetX += 40F;
+            accentOffsetX += 40f
         }
 
-        modTheme.mouseClicked(mouseX, mouseY, mouseButton);
-        uiBlur.mouseClicked(mouseX, mouseY, mouseButton);
+        modTheme!!.mouseClicked(mouseX, mouseY, mouseButton)
+        uiBlur!!.mouseClicked(mouseX, mouseY, mouseButton)
 
-        if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
-            blurStrength.mouseClicked(mouseX, mouseY, mouseButton);
+        if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) {
+            blurStrength!!.mouseClicked(mouseX, mouseY, mouseButton)
         }
     }
 
-    @Override
-    public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-        modTheme.mouseReleased(mouseX, mouseY, mouseButton);
-        uiBlur.mouseReleased(mouseX, mouseY, mouseButton);
+    override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        modTheme!!.mouseReleased(mouseX, mouseY, mouseButton)
+        uiBlur!!.mouseReleased(mouseX, mouseY, mouseButton)
 
-        if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
-            blurStrength.mouseReleased(mouseX, mouseY, mouseButton);
+        if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) {
+            blurStrength!!.mouseReleased(mouseX, mouseY, mouseButton)
         }
     }
 }

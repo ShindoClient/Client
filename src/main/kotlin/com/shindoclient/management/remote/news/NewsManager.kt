@@ -1,51 +1,36 @@
-package com.shindoclient.management.remote.news;
+package com.shindoclient.management.remote.news
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.utils.JsonUtils;
-import com.shindoclient.utils.Multithreading;
-import com.shindoclient.utils.network.HttpUtils;
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.shindoclient.utils.Multithreading
+import com.shindoclient.ShindoMeta
+import com.shindoclient.utils.JsonUtils
+import java.util.concurrent.CopyOnWriteArrayList
 
-import java.util.Iterator;
-import java.util.concurrent.CopyOnWriteArrayList;
+class NewsManager {
+    val news: CopyOnWriteArrayList<News?> = CopyOnWriteArrayList<News?>()
 
-public class NewsManager {
+    init {
+        Multithreading.runAsync(Runnable { this.loadNews() })
+    }
 
-	private final CopyOnWriteArrayList<News> news = new CopyOnWriteArrayList<News>();
-	
-	public NewsManager() {
-		Multithreading.runAsync(this::loadNews);
-	}
-	
-	private void loadNews() {
-		
-		JsonObject jsonObject = HttpUtils.readJson(ShindoMeta.API + "/data/news/news.json", null);
-		
-		if(jsonObject != null) {
-			
-			JsonArray jsonArray = JsonUtils.getArrayProperty(jsonObject, "news");
-			
-			if(jsonArray != null) {
+    private fun loadNews() {
+        val jsonObject: JsonObject? = readJson(ShindoMeta.API + "/data/news/news.json", null)
 
-				Iterator<JsonElement> iterator = jsonArray.iterator();
+        if (jsonObject != null) {
+            val jsonArray = JsonUtils.getArrayProperty(jsonObject, "news")
 
-				while(iterator.hasNext()) {
+            if (jsonArray != null) {
+                val iterator = jsonArray.iterator()
 
+                while (iterator.hasNext()) {
+                    val jsonElement = iterator.next()
+                    val gson = Gson()
+                    val changelogJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
 
-					JsonElement jsonElement = (JsonElement) iterator.next();
-                    Gson gson = new Gson();
-                    JsonObject changelogJsonObject = gson.fromJson(jsonElement, JsonObject.class);
-
-                    news.add(new News(JsonUtils.getStringProperty(changelogJsonObject, "title", "null"), JsonUtils.getStringProperty(changelogJsonObject, "subtitle", "null"), JsonUtils.getStringProperty(changelogJsonObject, "body", "null")));
+                    news.add(News(JsonUtils.getStringProperty(changelogJsonObject, "title", "null"), JsonUtils.getStringProperty(changelogJsonObject, "subtitle", "null"), JsonUtils.getStringProperty(changelogJsonObject, "body", "null")))
                 }
-			}
-		}
-	}
-
-	public CopyOnWriteArrayList<News> getNews() {
-		return news;
-	}
+            }
+        }
+    }
 }

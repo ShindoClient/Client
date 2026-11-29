@@ -1,37 +1,25 @@
-package com.shindoclient.management.mods.impl.appleskin;
+package com.shindoclient.management.mods.impl.appleskin
 
-public class FoodValues {
+class FoodValues(val hunger: Int, val saturationModifier: Float) {
+    val saturationIncrement: Float
+        get() = hunger * saturationModifier * 2f
 
-	public final int hunger;
-	public final float saturationModifier;
-	
-	public FoodValues(final int hunger, final float saturationModifier) {
-		this.hunger = hunger;
-		this.saturationModifier = saturationModifier;
-	}
-	
-	public float getSaturationIncrement() {
-		return hunger * saturationModifier * 2f;
-	}
-	
-    @Override
-    public boolean equals(final Object o) {
-        if (this == o) {
-            return true;
+    override fun equals(o: Any?): Boolean {
+        if (this === o) {
+            return true
         }
 
-        if (!(o instanceof FoodValues)) {
-            return false;
+        if (o !is FoodValues) {
+            return false
         }
 
-        final FoodValues that = (FoodValues) o;
-        return hunger == that.hunger && Float.compare(that.saturationModifier, saturationModifier) == 0;
+        val that = o
+        return hunger == that.hunger && java.lang.Float.compare(that.saturationModifier, saturationModifier) == 0
     }
-    
-    @Override
-    public int hashCode() {
-        int result = hunger;
-        result = 31 * result + (saturationModifier != + 0.0f ? Float.floatToIntBits(saturationModifier) : 0);
-        return result;
+
+    override fun hashCode(): Int {
+        var result = hunger
+        result = 31 * result + (if (saturationModifier != +0.0f) java.lang.Float.floatToIntBits(saturationModifier) else 0)
+        return result
     }
 }

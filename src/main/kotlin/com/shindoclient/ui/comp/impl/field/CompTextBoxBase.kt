@@ -1,325 +1,277 @@
-package com.shindoclient.ui.comp.impl.field;
+package com.shindoclient.ui.comp.impl.field
 
-import org.lwjgl.input.Keyboard;
+import com.shindoclient.ui.comp.Comp
+import com.shindoclient.utils.mouse.MouseUtils
+import net.minecraft.util.ChatAllowedCharacters
+import net.minecraft.util.MathHelper
+import com.shindoclient.utils.IOUtils
+import org.lwjgl.input.Keyboard
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
-import com.shindoclient.ui.comp.Comp;
-import com.shindoclient.utils.IOUtils;
-import com.shindoclient.utils.mouse.MouseUtils;
-import net.minecraft.util.ChatAllowedCharacters;
-import net.minecraft.util.MathHelper;
+open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Float) : Comp(x, y) {
+    private var text = ""
+    var isFocused: Boolean = false
+    private var cursorPosition = 0
+    var selectionEnd: Int = 0
 
-public class CompTextBoxBase extends Comp {
+    var maxStringLength: Int = 256
 
-	private float width, height;
-	
-	private String text;
-	private boolean focused;
-	private int cursorPosition;
-	private int selectionEnd;
-	
-	private int maxStringLength;
-	
-	public CompTextBoxBase(float x, float y, float width, float height) {
-		super(x, y);
-		this.width = width;
-		this.height = height;
-		this.focused = false;
-		this.text = "";
-		this.maxStringLength = 256;
-	}
-	
-	@Override
-	public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		
-		boolean flag = MouseUtils.isInside(mouseX, mouseY, this.getX(), this.getY(), this.getWidth(), this.getHeight());
-		
-		this.setFocused(flag);
-	}
-	
-	@Override
-	public void keyTyped(char typedChar, int keyCode) {
-		
-		if(!focused) {
-			return;
-		}else if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_C) {
-			IOUtils.copyStringToClipboard(this.getSelectedText());
-            return;
-		}else if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_V) {
-			writeText(IOUtils.getStringFromClipboard());
-            return;
-		}else if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_X) {
-			IOUtils.copyStringToClipboard(this.getSelectedText());
-			this.writeText("");
-            return;
-		}else if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_A) {
-            this.setCursorPosition(this.text.length());
-            this.setSelectionPos(0);
-            return;
-		}else {
-			
-			switch(keyCode) {
-				case Keyboard.KEY_BACK:
-					if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-						this.deleteWords(-1);
-					}else {
-						this.deleteFromCursor(-1);
-					}
-					return;
-				case Keyboard.KEY_HOME:
-					if(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-						this.setSelectionPos(0);
-					}else {
-						this.setCursorPosition(0);
-					}
-					return;
-				case Keyboard.KEY_LEFT:
-					if(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-						if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-							this.setSelectionPos(this.getNthWordFromPos(-1, this.selectionEnd));
-						}else {
-							this.setSelectionPos(this.selectionEnd - 1);
-						}
-					}else if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-						this.setCursorPosition(this.getNthWordFromCursor(-1));
-					}else {
-						this.moveCursorBy(-1);
-					}
-					return;
-				case Keyboard.KEY_RIGHT:
-					if(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-						if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-							this.setSelectionPos(this.getNthWordFromPos(1, this.selectionEnd));
-						}else {
-							this.setSelectionPos(this.selectionEnd + 1);
-						}
-					}else if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-						this.setCursorPosition(this.getNthWordFromCursor(1));
-					}else {
-						this.moveCursorBy(1);
-					}
-					return;
-				case Keyboard.KEY_END:
-					if(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-						this.setSelectionPos(this.text.length());
-					}else {
-						this.setCursorPosition(this.text.length());
-					}
-					return;
-				case Keyboard.KEY_DELETE:
-					if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
-						this.deleteWords(1);
-					}else {
-						this.deleteFromCursor(1);
-					}
-					return;
-				default:
-					if(ChatAllowedCharacters.isAllowedCharacter(typedChar)) {
-						this.writeText(Character.toString(typedChar));
-					}
-					return;
-			}
-		}
-	}
-	
-	private void writeText(String text) {
-		
-		String s = "";
-		String s1 = ChatAllowedCharacters.filterAllowedCharacters(text);
-		int min = Math.min(this.cursorPosition, this.selectionEnd);
-		int max = Math.max(this.cursorPosition, this.selectionEnd);
-		int len = this.maxStringLength - this.text.length() - (min - max);
-		int l;
-		
-		if(this.text.length() > 0) {
-			s = s + this.text.substring(0, min);
-		}
-		
-		if(len < s1.length()) {
-			s = s + s1.substring(0, len);
-			l = len;
-		} else {
-			s = s + s1;
-			l = s1.length();
-		}
-		
-		if(this.text.length() > 0 && max < this.text.length()) {
-			s = s + this.text.substring(max);
-		}
-		
-		this.text = s;
-		this.moveCursorBy(min - this.selectionEnd + l);
-	}
-	
-	private void deleteWords(int num) {
-		if(this.text.length() != 0) {
-			if(this.selectionEnd != this.cursorPosition) {
-				this.writeText("");
-			}else {
-				this.deleteFromCursor(this.getNthWordFromCursor(num) - this.cursorPosition);
-			}
-		}
-	}
-	
-	private String getSelectedText() {
-		
-		int min = Math.min(this.cursorPosition, this.selectionEnd);
-		int max = Math.max(this.cursorPosition, this.selectionEnd);
-		
-		return this.text.substring(min, max);
-	}
-	
-	private void deleteFromCursor(int num) {
-		
-		if(this.text.length() != 0) {
-			
-			if(this.selectionEnd != this.cursorPosition) {
-				this.writeText("");
-			}else {
-				
-				boolean negative = num < 0;
-				int i = negative ? this.cursorPosition + num : this.cursorPosition;
-				int j = negative ? this.cursorPosition : this.cursorPosition + num;
-				String s = "";
-				
-				if(i > 0) {
-					s = this.text.substring(0, i);
-				}
-				
-				if(j < this.text.length()) {
-					s = s + this.text.substring(j);
-				}
-				
-				this.text = s;
-				
-				if(negative) {
-					this.moveCursorBy(num);
-				}
-			}
-		}
-	}
-	
-	private int getNthWordFromCursor(int num) {
-		return getNthWordFromPos(num, this.cursorPosition);
-	}
-	
-	private int getNthWordFromPos(int num, int pos) {
-		
-        int i = pos;
-        boolean negative = num < 0;
-        int j = Math.abs(num);
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+        val flag = MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.width.toDouble(), this.height.toDouble())
 
-        for (int k = 0; k < j; ++k) {
+        this.isFocused = flag
+    }
+
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
+        if (!this.isFocused) {
+            return
+        } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_C) {
+            IOUtils.copyStringToClipboard(this.selectedText)
+            return
+        } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_V) {
+            writeText(IOUtils.getStringFromClipboard())
+            return
+        } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_X) {
+            IOUtils.copyStringToClipboard(this.selectedText)
+            this.writeText("")
+            return
+        } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_A) {
+            this.setCursorPosition(this.text.length)
+            this.setSelectionPos(0)
+            return
+        } else {
+            when (keyCode) {
+                Keyboard.KEY_BACK -> {
+                    if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+                        this.deleteWords(-1)
+                    } else {
+                        this.deleteFromCursor(-1)
+                    }
+                    return
+                }
+
+                Keyboard.KEY_HOME -> {
+                    if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+                        this.setSelectionPos(0)
+                    } else {
+                        this.setCursorPosition(0)
+                    }
+                    return
+                }
+
+                Keyboard.KEY_LEFT -> {
+                    if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+                        if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+                            this.setSelectionPos(this.getNthWordFromPos(-1, this.selectionEnd))
+                        } else {
+                            this.setSelectionPos(this.selectionEnd - 1)
+                        }
+                    } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+                        this.setCursorPosition(this.getNthWordFromCursor(-1))
+                    } else {
+                        this.moveCursorBy(-1)
+                    }
+                    return
+                }
+
+                Keyboard.KEY_RIGHT -> {
+                    if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+                        if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+                            this.setSelectionPos(this.getNthWordFromPos(1, this.selectionEnd))
+                        } else {
+                            this.setSelectionPos(this.selectionEnd + 1)
+                        }
+                    } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+                        this.setCursorPosition(this.getNthWordFromCursor(1))
+                    } else {
+                        this.moveCursorBy(1)
+                    }
+                    return
+                }
+
+                Keyboard.KEY_END -> {
+                    if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+                        this.setSelectionPos(this.text.length)
+                    } else {
+                        this.setCursorPosition(this.text.length)
+                    }
+                    return
+                }
+
+                Keyboard.KEY_DELETE -> {
+                    if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+                        this.deleteWords(1)
+                    } else {
+                        this.deleteFromCursor(1)
+                    }
+                    return
+                }
+
+                else -> {
+                    if (ChatAllowedCharacters.isAllowedCharacter(typedChar)) {
+                        this.writeText(typedChar.toString())
+                    }
+                    return
+                }
+            }
+        }
+    }
+
+    private fun writeText(text: String?) {
+        var s = ""
+        val s1 = ChatAllowedCharacters.filterAllowedCharacters(text)
+        val min = min(this.cursorPosition, this.selectionEnd)
+        val max = max(this.cursorPosition, this.selectionEnd)
+        val len = this.maxStringLength - this.text.length - (min - max)
+        val l: Int
+
+        if (this.text.length > 0) {
+            s = s + this.text.substring(0, min)
+        }
+
+        if (len < s1.length) {
+            s = s + s1.substring(0, len)
+            l = len
+        } else {
+            s = s + s1
+            l = s1.length
+        }
+
+        if (this.text.length > 0 && max < this.text.length) {
+            s = s + this.text.substring(max)
+        }
+
+        this.text = s
+        this.moveCursorBy(min - this.selectionEnd + l)
+    }
+
+    private fun deleteWords(num: Int) {
+        if (this.text.length != 0) {
+            if (this.selectionEnd != this.cursorPosition) {
+                this.writeText("")
+            } else {
+                this.deleteFromCursor(this.getNthWordFromCursor(num) - this.cursorPosition)
+            }
+        }
+    }
+
+    private val selectedText: String
+        get() {
+            val min = min(this.cursorPosition, this.selectionEnd)
+            val max = max(this.cursorPosition, this.selectionEnd)
+
+            return this.text.substring(min, max)
+        }
+
+    private fun deleteFromCursor(num: Int) {
+        if (this.text.length != 0) {
+            if (this.selectionEnd != this.cursorPosition) {
+                this.writeText("")
+            } else {
+                val negative = num < 0
+                val i = if (negative) this.cursorPosition + num else this.cursorPosition
+                val j = if (negative) this.cursorPosition else this.cursorPosition + num
+                var s = ""
+
+                if (i > 0) {
+                    s = this.text.substring(0, i)
+                }
+
+                if (j < this.text.length) {
+                    s = s + this.text.substring(j)
+                }
+
+                this.text = s
+
+                if (negative) {
+                    this.moveCursorBy(num)
+                }
+            }
+        }
+    }
+
+    private fun getNthWordFromCursor(num: Int): Int {
+        return getNthWordFromPos(num, this.cursorPosition)
+    }
+
+    private fun getNthWordFromPos(num: Int, pos: Int): Int {
+        var i = pos
+        val negative = num < 0
+        val j = abs(num)
+
+        for (k in 0..<j) {
             if (!negative) {
-                int l = this.text.length();
-                i = this.text.indexOf(32, i);
+                val l = this.text.length
+                i = this.text.indexOf(32.toChar(), i)
 
                 if (i == -1) {
-                    i = l;
+                    i = l
                 } else {
-                    while (i < l && this.text.charAt(i) == 32) {
-                        ++i;
+                    while (i < l && this.text.get(i).code == 32) {
+                        ++i
                     }
                 }
             } else {
-                while (i > 0 && this.text.charAt(i - 1) == 32) {
-                    --i;
+                while (i > 0 && this.text.get(i - 1).code == 32) {
+                    --i
                 }
 
-                while (i > 0 && this.text.charAt(i - 1) != 32) {
-                    --i;
+                while (i > 0 && this.text.get(i - 1).code != 32) {
+                    --i
                 }
             }
         }
 
-        return i;
-	}
-	
-	private void moveCursorBy(int i) {
-		this.setCursorPosition(this.selectionEnd + i);
-	}
-	
-	private void setCursorPosition(int i) {
-		
-		this.cursorPosition = i;
-		
-		int len = this.text.length();
-		
-		this.cursorPosition = MathHelper.clamp_int(this.cursorPosition, 0, len);
-		this.setSelectionPos(this.cursorPosition);
-	}
-	
-	private void setSelectionPos(int selectionPos) {
-		
-		int len = this.text.length();
-		
-		if(selectionPos > len) {
-			selectionPos = len;
-		}
-		
-		if(selectionPos < 0) {
-			selectionPos = 0;
-		}
-		
-		this.selectionEnd = selectionPos;
-	}
-	
-	public void setPosition(float x, float y, float width, float height) {
-		this.setX(x);
-		this.setY(y);
-		this.width = width;
-		this.height = height;
-	}
-	
-	public float getWidth() {
-		return width;
-	}
+        return i
+    }
 
-	public void setWidth(float width) {
-		this.width = width;
-	}
+    private fun moveCursorBy(i: Int) {
+        this.setCursorPosition(this.selectionEnd + i)
+    }
 
-	public float getHeight() {
-		return height;
-	}
+    private fun setCursorPosition(i: Int) {
+        this.cursorPosition = i
 
-	public void setHeight(float height) {
-		this.height = height;
-	}
+        val len = this.text.length
 
-	public String getText() {
-		return text;
-	}
+        this.cursorPosition = MathHelper.clamp_int(this.cursorPosition, 0, len)
+        this.setSelectionPos(this.cursorPosition)
+    }
 
-	public void setText(String text) {
-		this.text = text;
-		this.setCursorPosition(this.getText().length());
-	}
+    private fun setSelectionPos(selectionPos: Int) {
+        var selectionPos = selectionPos
+        val len = this.text.length
 
-	public boolean isFocused() {
-		return focused;
-	}
+        if (selectionPos > len) {
+            selectionPos = len
+        }
 
-	public void setFocused(boolean focused) {
-		this.focused = focused;
-	}
+        if (selectionPos < 0) {
+            selectionPos = 0
+        }
 
-	public int getSelectionEnd() {
-		return selectionEnd;
-	}
+        this.selectionEnd = selectionPos
+    }
 
-	public void setSelectionEnd(int selectionEnd) {
-		this.selectionEnd = selectionEnd;
-	}
+    fun setPosition(x: Float, y: Float, width: Float, height: Float) {
+        this.setX(x)
+        this.setY(y)
+        this.width = width
+        this.height = height
+    }
 
-	public int getMaxStringLength() {
-		return maxStringLength;
-	}
+    fun getText(): String? {
+        return text
+    }
 
-	public void setMaxStringLength(int maxStringLength) {
-		this.maxStringLength = maxStringLength;
-	}
+    fun setText(text: String) {
+        this.text = text
+        this.setCursorPosition(this.getText()!!.length)
+    }
 
-	public int getCursorPosition() {
-		return cursorPosition;
-	}
+    fun getCursorPosition(): Int {
+        return cursorPosition
+    }
 }

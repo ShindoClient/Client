@@ -1,52 +1,35 @@
-package com.shindoclient.management.profile;
+package com.shindoclient.management.profile
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.animation.ColorAnimation;
-import com.shindoclient.animation.simple.SimpleAnimation;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.animation.ColorAnimation
 
-public enum ProfileType {
-	ALL(0, TranslateText.ALL), FAVORITE(1, TranslateText.FAVORITE);
-	
-	private int id;
-	private TranslateText nameTranslate;
-	private ColorAnimation textColorAnimation;
-	private SimpleAnimation backgroundAnimation;
-	
-	private ProfileType(int id, TranslateText nameTranslate) {
-		this.id = id;
-		this.nameTranslate = nameTranslate;
-		this.backgroundAnimation = new SimpleAnimation();
-		this.textColorAnimation = new ColorAnimation();
-	}
+enum class ProfileType(val id: Int, private val nameTranslate: TranslateText) {
+    ALL(0, TranslateText.ALL), FAVORITE(1, TranslateText.FAVORITE);
 
-	public String getName() {
-		return nameTranslate.getText();
-	}
-	
-	public String getKey() {
-		return nameTranslate.getKey();
-	}
-	
-	public SimpleAnimation getBackgroundAnimation() {
-		return backgroundAnimation;
-	}
+    val textColorAnimation: ColorAnimation
+    val backgroundAnimation: SimpleAnimation
 
-	public ColorAnimation getTextColorAnimation() {
-		return textColorAnimation;
-	}
+    init {
+        this.backgroundAnimation = SimpleAnimation()
+        this.textColorAnimation = ColorAnimation()
+    }
 
-	public int getId() {
-		return id;
-	}
-	
-	public static ProfileType getTypeById(int id) {
-		
-		for(ProfileType type : ProfileType.values()) {
-			if(type.getId() == id) {
-				return type;
-			}
-		}
-		
-		return ProfileType.ALL;
-	}
+    val name: String?
+        get() = nameTranslate.getText()
+
+    val key: String?
+        get() = nameTranslate.getKey()
+
+    companion object {
+        fun getTypeById(id: Int): ProfileType {
+            for (type in entries) {
+                if (type.id == id) {
+                    return type
+                }
+            }
+
+            return ALL
+        }
+    }
 }

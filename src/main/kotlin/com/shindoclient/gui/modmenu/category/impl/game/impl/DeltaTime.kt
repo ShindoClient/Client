@@ -1,28 +1,21 @@
-package com.shindoclient.gui.modmenu.category.impl.game.impl;
+package com.shindoclient.gui.modmenu.category.impl.game.impl
 
-public class DeltaTime {
-    private long lastTime;
-    private float deltaTime;
+class DeltaTime {
+    private var lastTime: Long
+    var deltaTime: Float = 0f
+        private set
 
-    private static final DeltaTime dt = new DeltaTime();
-
-    public DeltaTime() {
-        lastTime = System.nanoTime();
-        deltaTime = 0;
+    init {
+        lastTime = System.nanoTime()
     }
 
-    public void update() {
-        long currentTime = System.nanoTime();
-        deltaTime = (currentTime - lastTime) / 1_000_000_000.0f;
-        lastTime = currentTime;
+    fun update() {
+        val currentTime = System.nanoTime()
+        deltaTime = (currentTime - lastTime) / 1000000000.0f
+        lastTime = currentTime
     }
 
-    public float getDeltaTime() {
-        return deltaTime;
+    companion object {
+        val instance: DeltaTime = DeltaTime()
     }
-
-    public static DeltaTime getInstance() {
-        return dt;
-    }
-
 }

@@ -1,101 +1,120 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import com.shindoclient.Shindo
+import com.shindoclient.events.EventTarget
+import com.shindoclient.events.impl.EventKey
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.settings.impl.*
+import com.shindoclient.management.mods.settings.impl.combo.Option
+import com.shindoclient.management.nanovg.font.Icons
+import org.lwjgl.input.Keyboard
 
-import com.shindoclient.management.mods.settings.impl.*;
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.input.Keyboard;
 
-import com.shindoclient.Shindo;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventKey;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.combo.Option;
+class InternalSettingsMod : Mod(Icons.GLIDE, TranslateText.NONE, TranslateText.NONE, ModCategory.OTHER, "", false) {
+    private val modThemeSetting: ComboSetting = ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, ArrayList<Option>(listOf(
+        Option(TranslateText.NORMAL), Option(TranslateText.GLOW), Option(TranslateText.OUTLINE), Option(TranslateText.VANILLA),
+        Option(TranslateText.OUTLINE_GLOW), Option(TranslateText.VANILLA_GLOW), Option(TranslateText.SHADOW),
+        Option(TranslateText.DARK), Option(TranslateText.LIGHT), Option(TranslateText.RECT), Option(TranslateText.MODERN),
+        Option(TranslateText.TEXT), Option(TranslateText.GRADIENT_SIMPLE))))
 
-public class InternalSettingsMod extends Mod {
+    private val blurSetting: BooleanSetting = BooleanSetting(TranslateText.UI_BLUR, this, true)
 
-	private static InternalSettingsMod instance;
+    private val blurStrengthSetting: NumberSetting = NumberSetting(TranslateText.BLUR_STRENGTH, this, 10.0, 1.0, 20.0, false)
 
-	private final ComboSetting modThemeSetting = new ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, new ArrayList<Option>(Arrays.asList(
-			new Option(TranslateText.NORMAL), new Option(TranslateText.GLOW), new Option(TranslateText.OUTLINE), new Option(TranslateText.VANILLA),
-			new Option(TranslateText.OUTLINE_GLOW), new Option(TranslateText.VANILLA_GLOW), new Option(TranslateText.SHADOW),
-			new Option(TranslateText.DARK), new Option(TranslateText.LIGHT), new Option(TranslateText.RECT), new Option(TranslateText.MODERN),
-			new Option(TranslateText.TEXT), new Option(TranslateText.GRADIENT_SIMPLE))));
+    private val mcFontSetting: BooleanSetting = BooleanSetting(TranslateText.MC_FONT, this, false)
 
-	private final BooleanSetting blurSetting = new BooleanSetting(TranslateText.UI_BLUR, this, true);
+    private val volumeSetting: NumberSetting = NumberSetting(TranslateText.VOLUME, this, 0.8, 0.0, 1.0, false)
 
-	private final NumberSetting blurStrengthSetting = new NumberSetting(TranslateText.BLUR_STRENGTH, this, 10, 1, 20, false);
+    private val modMenuKeybindSetting: KeybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_RSHIFT)
 
-	private final BooleanSetting mcFontSetting = new BooleanSetting(TranslateText.MC_FONT, this, false);
+    private val capeNameSetting = TextSetting(TranslateText.CUSTOM_CAPE, this, "None")
 
-	private final NumberSetting volumeSetting = new NumberSetting(TranslateText.VOLUME, this, 0.8, 0, 1, false);
+    private val clickEffectsSetting: BooleanSetting = BooleanSetting(TranslateText.CLICK_EFFECT, this, true)
 
-	private final KeybindSetting modMenuKeybindSetting = new KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_RSHIFT);
+    private val soundsUISetting: BooleanSetting = BooleanSetting(TranslateText.UI_SOUNDS, this, true)
 
-	private final TextSetting capeNameSetting = new TextSetting(TranslateText.CUSTOM_CAPE, this, "None");
+    init {
+        instance = this
+    }
 
-	private final BooleanSetting clickEffectsSetting = new BooleanSetting(TranslateText.CLICK_EFFECT, this, true);
+    override fun setup() {
+        this.setHide(true)
+        this.setToggled(true)
+    }
 
-	private final BooleanSetting soundsUISetting = new BooleanSetting(TranslateText.UI_SOUNDS, this, true);
+    @EventTarget fun onKey(event: EventKey) {
+        if (event.keyCode == modMenuKeybindSetting.keyCode) {
+            mc.displayGuiScreen(Shindo.getInstance().getModMenu())
+        }
 
-	public InternalSettingsMod() {
-		super(Icons.GLIDE, TranslateText.NONE, TranslateText.NONE, ModCategory.OTHER, "", false);
+        //		Uncomment to enable the ability to change the theme of the mod menu using the down arrow key
+        //		if (events.getKeyCode() == Keyboard.KEY_DOWN) {
+        //			int max = modThemeSetting.getOptions().size();
+        //			int modeIndex = modThemeSetting.getOptions().indexOf(modThemeSetting.getOption());
+        //
+        //			if (modeIndex > 0) {
+        //				modeIndex--;
+        //			} else {
+        //				modeIndex = max - 1;
+        //			}
+        //
+        //			//mcFontSetting.setToggled(!mcFontSetting.isToggled());
+        //
+        //			modThemeSetting.setOption(modThemeSetting.getOptions().get(modeIndex));
+        //
+        //		}
+    }
 
-		instance = this;
-	}
+    fun getInstance(): InternalSettingsMod {
+        return instance
+    }
 
-	@Override
-	public void setup() {
-		this.setHide(true);
-		this.setToggled(true);
-	}
+    fun getClickEffectsSetting(): BooleanSetting {
+        return clickEffectsSetting
+    }
 
-	@EventTarget
-	public void onKey(EventKey event) {
-		if(event.getKeyCode() == modMenuKeybindSetting.getKeyCode()) {
-			mc.displayGuiScreen(Shindo.getInstance().getModMenu());
-		}
+    fun getSoundsUISetting(): BooleanSetting {
+        return soundsUISetting
+    }
 
-//		Uncomment to enable the ability to change the theme of the mod menu using the down arrow key
-//		if (events.getKeyCode() == Keyboard.KEY_DOWN) {
-//			int max = modThemeSetting.getOptions().size();
-//			int modeIndex = modThemeSetting.getOptions().indexOf(modThemeSetting.getOption());
-//
-//			if (modeIndex > 0) {
-//				modeIndex--;
-//			} else {
-//				modeIndex = max - 1;
-//			}
-//
-//			//mcFontSetting.setToggled(!mcFontSetting.isToggled());
-//
-//			modThemeSetting.setOption(modThemeSetting.getOptions().get(modeIndex));
-//
-//		}
-	}
+    fun getVolumeSetting(): NumberSetting {
+        return volumeSetting
+    }
 
-	public static InternalSettingsMod getInstance() {return instance;}
+    fun getModThemeSetting(): ComboSetting {
+        return modThemeSetting
+    }
 
-	public BooleanSetting getClickEffectsSetting(){return clickEffectsSetting;}
+    fun getBlurSetting(): BooleanSetting {
+        return blurSetting
+    }
 
-	public BooleanSetting getSoundsUISetting(){return soundsUISetting;}
+    fun getBlurStrengthSetting(): NumberSetting {
+        return blurStrengthSetting
+    }
 
-	public NumberSetting getVolumeSetting() {return volumeSetting;}
+    fun getModMenuKeybindSetting(): KeybindSetting {
+        return modMenuKeybindSetting
+    }
 
-	public ComboSetting getModThemeSetting() {return modThemeSetting;}
+    fun getMCHUDFont(): BooleanSetting {
+        return mcFontSetting
+    }
 
-	public BooleanSetting getBlurSetting() {return blurSetting;}
+    fun getCapeConfigName(): String {
+        return capeNameSetting.text!!
+    }
 
-	public NumberSetting getBlurStrengthSetting() {return blurStrengthSetting;}
+    fun setCapeConfigName(a: String) {
+        capeNameSetting.text = a
+    }
 
-	public KeybindSetting getModMenuKeybindSetting() {return modMenuKeybindSetting;}
+    companion object {
+        private lateinit var instance: InternalSettingsMod
 
-	public BooleanSetting getMCHUDFont() {return mcFontSetting;}
-
-	public String getCapeConfigName(){return capeNameSetting.getText();}
-
-	public void setCapeConfigName(String a){capeNameSetting.setText(a);}
+        @JvmStatic
+        fun getInstance() = instance
+    }
 }

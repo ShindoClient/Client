@@ -1,49 +1,45 @@
-package com.shindoclient.management.mods;
+package com.shindoclient.management.mods
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.notification.NotificationType;
-import com.shindoclient.management.remote.blacklists.BlacklistManager;
-import com.shindoclient.management.remote.blacklists.Server;
-import com.shindoclient.utils.ServerUtils;
+import com.shindoclient.Shindo
+import com.shindoclient.utils.ServerUtils
+import com.shindoclient.management.notification.NotificationType
+import com.shindoclient.management.remote.blacklists.BlacklistManager
+import com.shindoclient.management.remote.blacklists.Server
 
-import java.util.List;
+class RestrictedMod {
+    var currentServerIP: String = ""
+    var shouldCheck: Boolean = true
 
-public class RestrictedMod {
+    var blm: BlacklistManager = Shindo.Companion.getInstance().getBlacklistManager()
 
-    String currentServerIP = "";
-    public Boolean shouldCheck = true;
-
-    BlacklistManager blm = Shindo.getInstance().getBlacklistManager();
-
-    public boolean checkAllowed(Mod m) {
+    fun checkAllowed(m: Mod): Boolean {
         if (shouldCheck) {
-            List<Server> servers = blm.getBlacklist();
-            for (Server server : servers) {
+            val servers: MutableList<Server> = blm.getBlacklist()
+            for (server in servers) {
                 if (currentServerIP.contains(server.getServerIp())) {
-                    List<String> blacklistedMods = server.getMods();
+                    val blacklistedMods: MutableList<String?> = server.getMods()
                     if (blacklistedMods.contains(m.getNameKey())) {
-                        m.setAllowed(false);
-                        return false;
+                        m.setAllowed(false)
+                        return false
                     }
                 }
             }
         }
-        m.setAllowed(true);
-        return true;
+        m.setAllowed(true)
+        return true
     }
 
-    public void joinServer(String ip) {
-        blm.check();
+    fun joinServer(ip: String?) {
+        blm.check()
     }
 
-    public void joinWorld(){
-        this.currentServerIP = ServerUtils.getServerIP();
-        for(Mod m : Shindo.getInstance().getModManager().getMods()){
-            if(!checkAllowed(m) && m.isToggled()){
-                m.setToggled(false);
-                Shindo.getInstance().getNotificationManager().post(m.getName(),  "Disabled due to serverside blacklist" , NotificationType.INFO);
+    fun joinWorld() {
+        this.currentServerIP = ServerUtils.getServerIP()
+        for (m in Shindo.Companion.getInstance().getModManager().getMods()) {
+            if (!checkAllowed(m) && m.isToggled()) {
+                m.setToggled(false)
+                Shindo.Companion.getInstance().getNotificationManager().post(m.getName(), "Disabled due to serverside blacklist", NotificationType.INFO)
             }
         }
     }
-
 }

@@ -1,163 +1,127 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.awt.Color;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.ColorSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.injection.interfaces.IMixinMinecraft
+import net.minecraft.client.entity.AbstractClientPlayer
+import com.shindoclient.events.impl.EventTick
+import net.minecraft.entity.player.EntityPlayer
+import com.shindoclient.events.impl.EventPreRenderTick
+import com.shindoclient.mobends.data.Data_Player
+import com.shindoclient.events.impl.EventRenderPlayer
+import com.shindoclient.mobends.AnimatedEntity
+import com.shindoclient.mobends.client.model.entity.ModelBendsPlayer
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import org.lwjgl.util.vector.Vector3f
+import java.awt.Color
+import java.util.ArrayList
+import java.util.UUID
 
-import com.shindoclient.management.nanovg.font.Icons;
-import org.lwjgl.util.vector.Vector3f;
+class MoBendsMod : Mod(Icons.GESTURE_24, TranslateText.MO_BENDS, TranslateText.MO_BENDS_DESCRIPTION, ModCategory.PLAYER, "", false) {
+    var currentlyRenderedEntities: MutableList<UUID?> = ArrayList<UUID?>()
 
-import com.shindoclient.injection.interfaces.IMixinMinecraft;
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventPreRenderTick;
-import com.shindoclient.events.impl.EventRenderPlayer;
-import com.shindoclient.events.impl.EventTick;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.BooleanSetting;
-import com.shindoclient.management.mods.settings.impl.ColorSetting;
-import com.shindoclient.mobends.AnimatedEntity;
-import com.shindoclient.mobends.client.model.entity.ModelBendsPlayer;
-import com.shindoclient.mobends.client.renderer.entity.RenderBendsPlayer;
-import com.shindoclient.mobends.data.Data_Player;
-import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
+    private val loaded = false
+    var isRenderingGuiScreen: Boolean = false
 
-public class MoBendsMod extends Mod {
+    @JvmField val customColorSetting: BooleanSetting = BooleanSetting(TranslateText.CUSTOM_COLOR, this, false)
+    @JvmField val colorSetting: ColorSetting = ColorSetting(TranslateText.COLOR, this, Color.RED, false)
 
-	private static MoBendsMod instance;
-	
-    public List<UUID> currentlyRenderedEntities = new ArrayList<UUID>();
-    
-	private boolean loaded, renderingGuiScreen;
-	
-	private BooleanSetting customColorSetting = new BooleanSetting(TranslateText.CUSTOM_COLOR, this, false);
-	private ColorSetting colorSetting = new ColorSetting(TranslateText.COLOR, this, Color.RED, false);
-	
-	public MoBendsMod() {
-		super(Icons.GESTURE_24, TranslateText.MO_BENDS, TranslateText.MO_BENDS_DESCRIPTION, ModCategory.PLAYER, "", false);
-		
-		instance = this;
-		loaded = false;
-		renderingGuiScreen = false;
-	}
+    init {
+        instance = this
+    }
 
-	@EventTarget
-	public void onPreRenderTick(EventPreRenderTick event) {
-		
-		if(mc.theWorld == null) {
-			return;
-		}
-		
-        for(int i = 0;i < Data_Player.dataList.size();i++){
-            Data_Player.dataList.get(i).update(((IMixinMinecraft)mc).getTimer().renderPartialTicks);
+    @EventTarget fun onPreRenderTick(event: EventPreRenderTick?) {
+        if (mc.theWorld == null) {
+            return
         }
-	}
-	
-	@EventTarget
-	public void onTick(EventTick event) {
-		
-        if(mc.theWorld == null){
-            return;
+
+        for (i in Data_Player.dataList.indices) {
+            Data_Player.dataList.get(i).update((mc as IMixinMinecraft).getTimer().renderPartialTicks)
         }
-        
-        for(int i = 0;i < Data_Player.dataList.size();i++){
-        	
-            Data_Player data = Data_Player.dataList.get(i);
-            Entity entity = mc.theWorld.getEntityByID(data.entityID);
-            
-            if(entity != null){
-                if(!data.entityType.equalsIgnoreCase(entity.getName())){
-                    Data_Player.dataList.remove(data);
-                    Data_Player.add(new Data_Player(entity.getEntityId()));
-                }else{
+    }
 
-                    data.motion_prev.set(data.motion);
+    @EventTarget fun onTick(event: EventTick?) {
+        if (mc.theWorld == null) {
+            return
+        }
 
-                    data.motion.x=(float) entity.posX-data.position.x;
-                    data.motion.y=(float) entity.posY-data.position.y;
-                    data.motion.z=(float) entity.posZ-data.position.z;
+        for (i in Data_Player.dataList.indices) {
+            val data = Data_Player.dataList.get(i)
+            val entity = mc.theWorld.getEntityByID(data.entityID)
 
-                    data.position = new Vector3f((float)entity.posX,(float)entity.posY,(float)entity.posZ);
+            if (entity != null) {
+                if (!data.entityType.equals(entity.getName(), ignoreCase = true)) {
+                    Data_Player.dataList.remove(data)
+                    Data_Player.add(Data_Player(entity.getEntityId()))
+                } else {
+                    data.motion_prev.set(data.motion)
+
+                    data.motion.x = entity.posX.toFloat() - data.position.x
+                    data.motion.y = entity.posY.toFloat() - data.position.y
+                    data.motion.z = entity.posZ.toFloat() - data.position.z
+
+                    data.position = Vector3f(entity.posX.toFloat(), entity.posY.toFloat(), entity.posZ.toFloat())
                 }
-            }else{
-                Data_Player.dataList.remove(data);
+            } else {
+                Data_Player.dataList.remove(data)
             }
         }
-	}
-	
-	@EventTarget
-	public void onRenderPlayer(EventRenderPlayer event) {
-		
-        if(!(event.getEntity() instanceof EntityPlayer)){
-            return;
+    }
+
+    @EventTarget fun onRenderPlayer(event: EventRenderPlayer) {
+        if (event.getEntity() !is EntityPlayer) {
+            return
         }
 
-        if(AnimatedEntity.getByEntity(event.getEntity()) == null){
-            return;
+        if (AnimatedEntity.getByEntity(event.getEntity()) == null) {
+            return
         }
 
-        if(AnimatedEntity.getByEntity(event.getEntity()).animate){
-            AbstractClientPlayer player = (AbstractClientPlayer) event.getEntity();
+        if (AnimatedEntity.getByEntity(event.getEntity()).animate) {
+            val player = event.getEntity() as AbstractClientPlayer?
 
-            if(!currentlyRenderedEntities.contains(event.getEntity().getUniqueID())){
-                currentlyRenderedEntities.add(event.getEntity().getUniqueID());
-                event.setCancelled(true);
+            if (!currentlyRenderedEntities.contains(event.getEntity().getUniqueID())) {
+                currentlyRenderedEntities.add(event.getEntity().getUniqueID())
+                event.setCancelled(true)
 
-                RenderBendsPlayer renderer = AnimatedEntity.getPlayerRenderer(player);
-                ModelBendsPlayer model = (ModelBendsPlayer) renderer.getMainModel();
+                val renderer = AnimatedEntity.getPlayerRenderer(player)
+                val model = renderer.getMainModel() as ModelBendsPlayer
 
-                model.bipedHead.isHidden = false;
-                model.bipedHeadwear.isHidden = false;
+                model.bipedHead.isHidden = false
+                model.bipedHeadwear.isHidden = false
 
-                float entityYaw = event.getEntity().prevRotationYaw + (event.getEntity().rotationYaw - event.getEntity().prevRotationYaw) * event.getPartialTicks();
-                AnimatedEntity.getPlayerRenderer(player).doRender(player, event.getX(), event.getY(), event.getZ(), entityYaw, event.getPartialTicks());
-                currentlyRenderedEntities.remove(event.getEntity().getUniqueID());
+                val entityYaw = event.getEntity().prevRotationYaw + (event.getEntity().rotationYaw - event.getEntity().prevRotationYaw) * event.getPartialTicks()
+                AnimatedEntity.getPlayerRenderer(player).doRender(player, event.getX(), event.getY(), event.getZ(), entityYaw, event.getPartialTicks())
+                currentlyRenderedEntities.remove(event.getEntity().getUniqueID())
             }
         }
-	}
-	
-	@Override
-	public void onEnable() {
-		super.onEnable();
-		
-		if(Skin3DMod.getInstance().isToggled()) {
-			Skin3DMod.getInstance().setToggled(false);
-		}
-		
-		if(WaveyCapesMod.getInstance().isToggled()) {
-			WaveyCapesMod.getInstance().setToggled(false);
-		}
+    }
 
-		if(FemaleGenderMod.getInstance().isToggled()) {
-			FemaleGenderMod.getInstance().setToggled(false);
-		}
-		
-		if(!loaded) {
-			AnimatedEntity.register();
-		}
-	}
-	
-	public static MoBendsMod getInstance() {
-		return instance;
-	}
+    override fun onEnable() {
+        super.onEnable()
 
-	public ColorSetting getColorSetting() {
-		return colorSetting;
-	}
+        if (Skin3DMod.Companion.getInstance().isToggled()) {
+            Skin3DMod.Companion.getInstance().setToggled(false)
+        }
 
-	public BooleanSetting getCustomColorSetting() {
-		return customColorSetting;
-	}
+        if (WaveyCapesMod.Companion.getInstance().isToggled()) {
+            WaveyCapesMod.Companion.getInstance().setToggled(false)
+        }
 
-	public boolean isRenderingGuiScreen() {
-		return renderingGuiScreen;
-	}
+        if (FemaleGenderMod.Companion.getInstance().isToggled()) {
+            FemaleGenderMod.Companion.getInstance().setToggled(false)
+        }
 
-	public void setRenderingGuiScreen(boolean renderingGuiScreen) {
-		this.renderingGuiScreen = renderingGuiScreen;
-	}
+        if (!loaded) {
+            AnimatedEntity.register()
+        }
+    }
+
+    companion object {
+        @JvmField val instance: MoBendsMod?
+    }
 }

@@ -1,32 +1,24 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.events.EventTarget;
-import com.shindoclient.events.impl.EventGamma;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.events.impl.EventGamma
+import com.shindoclient.events.EventTarget
+import com.shindoclient.management.mods.Mod
 
-public class FullbrightMod extends Mod {
+class FullbrightMod : Mod(Icons.FLASHLIGHT_24, TranslateText.FULLBRIGHT, TranslateText.FULLBRIGHT_DESCRIPTION, ModCategory.PLAYER, "nightvision", false) {
+    @EventTarget fun onGamma(event: EventGamma) {
+        event.setGamma(20f)
+    }
 
-	public FullbrightMod() {
-		super(Icons.FLASHLIGHT_24, TranslateText.FULLBRIGHT, TranslateText.FULLBRIGHT_DESCRIPTION, ModCategory.PLAYER, "nightvision", false);
-	}
+    override fun onEnable() {
+        super.onEnable()
+        mc.renderGlobal.loadRenderers()
+    }
 
-	@EventTarget
-	public void onGamma(EventGamma event) {
-		event.setGamma(20F);
-	}
-	
-	@Override
-	public void onEnable() {
-		super.onEnable();
-        mc.renderGlobal.loadRenderers();
-	}
-	
-	@Override
-	public void onDisable() {
-		super.onDisable();
-        mc.renderGlobal.loadRenderers();
-	}
+    override fun onDisable() {
+        super.onDisable()
+        mc.renderGlobal.loadRenderers()
+    }
 }

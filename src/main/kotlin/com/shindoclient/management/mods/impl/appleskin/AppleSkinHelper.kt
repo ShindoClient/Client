@@ -1,32 +1,30 @@
-package com.shindoclient.management.mods.impl.appleskin;
+package com.shindoclient.management.mods.impl.appleskin
 
-import com.shindoclient.injection.interfaces.IMixinItemFood;
-import net.minecraft.item.ItemFood;
-import net.minecraft.item.ItemStack;
-import net.minecraft.potion.Potion;
+import net.minecraft.item.ItemStack
+import net.minecraft.item.ItemFood
+import com.shindoclient.injection.interfaces.IMixinItemFood
+import net.minecraft.potion.Potion
 
-public class AppleSkinHelper {
+object AppleSkinHelper {
+    fun getFoodValues(stack: ItemStack): FoodValues {
+        val food = stack.getItem() as ItemFood?
+        val hunger = if (food != null) food.getHealAmount(stack) else 0
+        val saturationModifier = if (food != null) food.getSaturationModifier(stack) else 0f
 
-	public static FoodValues getFoodValues(final ItemStack stack) {
-		final ItemFood food = (ItemFood) stack.getItem();
-		final int hunger = food != null ? food.getHealAmount(stack) : 0;
-		final float saturationModifier = food != null ? food.getSaturationModifier(stack) : 0;
-		
-		return new FoodValues(hunger, saturationModifier);
-	}
-	
-	public static boolean isRottenFood(final ItemStack stack) {
-		
-        if (!(stack.getItem() instanceof ItemFood)) {
-            return false;
+        return FoodValues(hunger, saturationModifier)
+    }
+
+    fun isRottenFood(stack: ItemStack): Boolean {
+        if (stack.getItem() !is ItemFood) {
+            return false
         }
 
-        final ItemFood food = (ItemFood) stack.getItem();
+        val food = stack.getItem() as ItemFood
 
         if (food.getPotionEffect(stack) != null) {
-            return Potion.potionTypes[((IMixinItemFood)food).getPotionID()].isBadEffect();
+            return Potion.potionTypes[(food as IMixinItemFood).getPotionID()].isBadEffect()
         }
 
-        return false;
-	}
+        return false
+    }
 }

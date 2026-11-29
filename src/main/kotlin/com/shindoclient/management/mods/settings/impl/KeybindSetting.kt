@@ -1,44 +1,26 @@
-package com.shindoclient.management.mods.settings.impl;
+package com.shindoclient.management.mods.settings.impl
 
-import org.lwjgl.input.Keyboard;
+import com.shindoclient.Shindo
+import com.shindoclient.management.language.TranslateText
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Gui
+import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.Setting
+import org.lwjgl.input.Keyboard
 
-import com.shindoclient.Shindo;
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.settings.Setting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+class KeybindSetting(text: TranslateText?, parent: Mod?, val defaultKeyCode: Int) : Setting(text, parent) {
+    var keyCode: Int
 
-public class KeybindSetting extends Setting {
+    init {
+        this.keyCode = defaultKeyCode
 
-	private int defaultKeyCode, keyCode;
-	
-	public KeybindSetting(TranslateText text, Mod parent, int keyCode) {
-		super(text, parent);
-		this.defaultKeyCode = keyCode;
-		this.keyCode = keyCode;
-		
-		Shindo.getInstance().getModManager().addSettings(this);
-	}
+        Shindo.Companion.getInstance().getModManager().addSettings(this)
+    }
 
-	@Override
-	public void reset() {
-		this.keyCode = defaultKeyCode;
-	}
-	
-	public int getKeyCode() {
-		return keyCode;
-	}
+    override fun reset() {
+        this.keyCode = defaultKeyCode
+    }
 
-	public void setKeyCode(int keyCode) {
-		this.keyCode = keyCode;
-	}
-
-	public int getDefaultKeyCode() {
-		return defaultKeyCode;
-	}
-	
-	public boolean isKeyDown() {
-		return Keyboard.isKeyDown(keyCode) && !(Minecraft.getMinecraft().currentScreen instanceof Gui);
-	}
+    val isKeyDown: Boolean
+        get() = Keyboard.isKeyDown(keyCode) && Minecraft.getMinecraft().currentScreen !is Gui
 }

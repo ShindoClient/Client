@@ -1,37 +1,27 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.mods.settings.impl.NumberSetting;
-import com.shindoclient.management.nanovg.font.Icons;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.impl.NumberSetting
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.Mod
 
-public class ItemPhysicsMod extends Mod {
+class ItemPhysicsMod : Mod(Icons.ARROW_SQUARE_DOWN_24, TranslateText.ITEM_PHYSICS, TranslateText.ITEM_PHYSICS_DESCRIPTION, ModCategory.RENDER, "gravity", false) {
+    val speedSetting: NumberSetting = NumberSetting(TranslateText.SPEED, this, 1.0, 0.5, 4.0, false)
 
-	private static ItemPhysicsMod instance;
-	
-	private NumberSetting speedSetting = new NumberSetting(TranslateText.SPEED, this, 1, 0.5, 4, false);
-	
-	public ItemPhysicsMod() {
-		super(Icons.ARROW_SQUARE_DOWN_24, TranslateText.ITEM_PHYSICS, TranslateText.ITEM_PHYSICS_DESCRIPTION, ModCategory.RENDER, "gravity", false);
-		
-		instance = this;
-	}
+    init {
+        instance = this
+    }
 
-	@Override
-	public void onEnable() {
-		super.onEnable();
-		
-		if(Items2DMod.getInstance().isToggled()) {
-			Items2DMod.getInstance().setToggled(false);
-		}
-	}
-	
-	public static ItemPhysicsMod getInstance() {
-		return instance;
-	}
+    override fun onEnable() {
+        super.onEnable()
 
-	public NumberSetting getSpeedSetting() {
-		return speedSetting;
-	}
+        if (Items2DMod.Companion.getInstance().isToggled()) {
+            Items2DMod.Companion.getInstance().setToggled(false)
+        }
+    }
+
+    companion object {
+        val instance: ItemPhysicsMod?
+    }
 }

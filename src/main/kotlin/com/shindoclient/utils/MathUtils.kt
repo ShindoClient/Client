@@ -1,92 +1,94 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
-public class MathUtils {
+import java.lang.Float.floatToIntBits
+import java.lang.Float.intBitsToFloat
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.math.min
 
-    public static boolean isOdd(int number) {
-        return number % 2 != 0;
-    }
-    
-    public static float clamp(float value) {
-        return (double) value < 0.0D ? 0.0F : ((double) value > 1.0D ? 1.0F : value);
-    }
-    
-    public static float clamp(float number, float min, float max) {
-        return number < min ? min : Math.min(number, max);
-    }
-    
-    public static Double interpolate(double oldValue, double newValue, double interpolationValue){
-        return (oldValue + (newValue - oldValue) * interpolationValue);
+@Suppress("UNUSED")
+object MathUtils {
+    fun isOdd(number: Int): Boolean {
+        return number % 2 != 0
     }
 
-    public static float interpolateFloat(float oldValue, float newValue, double interpolationValue){
-        return interpolate(oldValue, newValue, (float) interpolationValue).floatValue();
+    fun clamp(value: Float): Float {
+        return if (value.toDouble() < 0.0) 0.0f else (if (value.toDouble() > 1.0) 1.0f else value)
     }
 
-    public static int interpolateInt(int oldValue, int newValue, double interpolationValue){
-        return interpolate(oldValue, newValue, (float) interpolationValue).intValue();
+    fun clamp(number: Float, min: Float, max: Float): Float {
+        return if (number < min) min else min(number, max)
     }
 
-    public static int interpolateARGB(int start, int end, float progress) {
-        int a = interpolateInt((start >> 24) & 0xFF, (end >> 24) & 0xFF, progress);
-        int r = interpolateInt((start >> 16) & 0xFF, (end >> 16) & 0xFF, progress);
-        int g = interpolateInt((start >> 8) & 0xFF, (end >> 8) & 0xFF, progress);
-        int b = interpolateInt(start & 0xFF, end & 0xFF, progress);
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-    
-    public static boolean isInRange(float value, float min, float max) {
-    	return value > min && value < max;
-    }
-    
-    public static float sin(double value) {
-    	return (float) Math.sin(value);
-    }
-    
-    public static float cos(double value) {
-    	return (float) Math.cos(value);
-    }
-    
-    public static float lerp(float f, float g, float h) {
-        return g + f * (h - g);
+    fun interpolate(oldValue: Double, newValue: Double, interpolationValue: Double): Double {
+        return (oldValue + (newValue - oldValue) * interpolationValue)
     }
 
-    public static double lerp(double d, double e, double f) {
-        return e + d * (f - e);
+    fun interpolateFloat(oldValue: Float, newValue: Float, interpolationValue: Double): Float {
+        return interpolate(oldValue.toDouble(), newValue.toDouble(), interpolationValue.toFloat().toDouble()).toFloat()
     }
-    
-    public static float fastInvSqrt(float f) {
-        float g = 0.5F * f;
-        int i = Float.floatToIntBits(f);
-        i = 1597463007 - (i >> 1);
-        f = Float.intBitsToFloat(i);
-        f *= 1.5F - g * f * f;
-        return f;
+
+    fun interpolateInt(oldValue: Int, newValue: Int, interpolationValue: Double): Int {
+        return interpolate(oldValue.toDouble(), newValue.toDouble(), interpolationValue.toFloat().toDouble()).toInt()
     }
-    
-    public static float fastInvCubeRoot(float f) {
-        int i = Float.floatToIntBits(f);
-        i = 1419967116 - i / 3;
-        float g = Float.intBitsToFloat(i);
-        g = 0.6666667F * g + 1.0F / 3.0F * g * g * f;
-        g = 0.6666667F * g + 1.0F / 3.0F * g * g * f;
-        return g;
+
+    fun interpolateARGB(start: Int, end: Int, progress: Float): Int {
+        val a = interpolateInt((start shr 24) and 0xFF, (end shr 24) and 0xFF, progress.toDouble())
+        val r = interpolateInt((start shr 16) and 0xFF, (end shr 16) and 0xFF, progress.toDouble())
+        val g = interpolateInt((start shr 8) and 0xFF, (end shr 8) and 0xFF, progress.toDouble())
+        val b = interpolateInt(start and 0xFF, end and 0xFF, progress.toDouble())
+        return (a shl 24) or (r shl 16) or (g shl 8) or b
     }
-    
-    public static double roundToPlace(double value, int places) {
-    	
-        if (places < 0) {
-            throw new IllegalArgumentException();
-        }
-        
-        BigDecimal bd = new BigDecimal(value);
-        bd = bd.setScale(places, RoundingMode.HALF_UP);
-        return bd.doubleValue();
+
+    fun isInRange(value: Float, min: Float, max: Float): Boolean {
+        return value > min && value < max
     }
-    
-    public static double abs(double value) {
-        return value >= 0.0F ? value : -value;
+
+    fun sin(value: Double): Float {
+        return kotlin.math.sin(value).toFloat()
+    }
+
+    fun cos(value: Double): Float {
+        return kotlin.math.cos(value).toFloat()
+    }
+
+    fun lerp(f: Float, g: Float, h: Float): Float {
+        return g + f * (h - g)
+    }
+
+    fun lerp(d: Double, e: Double, f: Double): Double {
+        return e + d * (f - e)
+    }
+
+    fun fastInvSqrt(f: Float): Float {
+        var f = f
+        val g = 0.5f * f
+        var i = floatToIntBits(f)
+        i = 1597463007 - (i shr 1)
+        f = intBitsToFloat(i)
+        f *= 1.5f - g * f * f
+        return f
+    }
+
+    fun fastInvCubeRoot(f: Float): Float {
+        var i = floatToIntBits(f)
+        i = 1419967116 - i / 3
+        var g = intBitsToFloat(i)
+        g = 0.6666667f * g + 1.0f / 3.0f * g * g * f
+        g = 0.6666667f * g + 1.0f / 3.0f * g * g * f
+        return g
+    }
+
+    fun roundToPlace(value: Double, places: Int): Double {
+        require(places >= 0)
+
+        var bd = BigDecimal(value)
+        bd = bd.setScale(places, RoundingMode.HALF_UP)
+        return bd.toDouble()
+    }
+
+    fun abs(value: Double): Double {
+        return if (value >= 0.0f) value else -value
     }
 }

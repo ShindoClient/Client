@@ -1,69 +1,63 @@
-package com.shindoclient.ui.particle;
+package com.shindoclient.ui.particle
 
-import java.awt.Color;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import net.minecraft.client.Minecraft
+import com.shindoclient.utils.render.RenderUtils
+import java.awt.Color
+import java.util.ArrayList
+import java.util.Random
 
-import com.shindoclient.utils.render.RenderUtils;
-import net.minecraft.client.Minecraft;
+class ParticleEngine {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-public class ParticleEngine {
+    private val particles: MutableList<Particle> = ArrayList<Particle>()
+    private var amount = 0
 
-	private Minecraft mc = Minecraft.getMinecraft();
-	
-    private final List<Particle> particles = new ArrayList<>();
-    private int amount;
+    private var prevWidth = 0
+    private var prevHeight = 0
 
-    private int prevWidth;
-    private int prevHeight;
-
-    public void draw(int mouseX, int mouseY) {
-    	
-        if(particles.isEmpty() || prevWidth != mc.displayWidth || prevHeight != mc.displayHeight) {
-            particles.clear();
-            amount = (mc.displayWidth + mc.displayHeight) / 8;
-            create();
+    fun draw(mouseX: Int, mouseY: Int) {
+        if (particles.isEmpty() || prevWidth != mc.displayWidth || prevHeight != mc.displayHeight) {
+            particles.clear()
+            amount = (mc.displayWidth + mc.displayHeight) / 8
+            create()
         }
 
-        prevWidth = mc.displayWidth;
-        prevHeight = mc.displayHeight;
+        prevWidth = mc.displayWidth
+        prevHeight = mc.displayHeight
 
-        for(final Particle particle : particles) {
-        	
-        	if(particle.getTimer().delay(1000 / 60)) {
-        		
-                particle.fall();
-                particle.interpolation();
-                
-        		particle.getTimer().reset();
-        	}
+        for (particle in particles) {
+            if (particle.getTimer().delay((1000 / 60).toLong())) {
+                particle.fall()
+                particle.interpolation()
 
-            int range = 50;
-            final boolean mouseOver = (mouseX >= particle.getX() - range) && 
-            		(mouseY >= particle.getY() - range) && 
-            		(mouseX <= particle.getX() + range) && 
-            		(mouseY <= particle.getY() + range);
-
-            if(mouseOver) {
-                particles.stream()
-                        .filter(part -> (part.getX() > particle.getX() && part.getX() - particle.getX() < range
-                                && particle.getX() - part.getX() < range)
-                                && (part.getY() > particle.getY() && part.getY() - particle.getY() < range
-                                || particle.getY() > part.getY() && particle.getY() - part.getY() < range))
-                        .forEach(connectable -> particle.connect(connectable.getX(), connectable.getY()));
+                particle.getTimer().reset()
             }
 
-            RenderUtils.drawRect(particle.getX(), particle.getY(), particle.getSize(), particle.getSize(), Color.WHITE);
+            val range = 50
+            val mouseOver = (mouseX >= particle.getX() - range) &&
+                    (mouseY >= particle.getY() - range) &&
+                    (mouseX <= particle.getX() + range) &&
+                    (mouseY <= particle.getY() + range)
+
+            if (mouseOver) {
+                particles.stream()
+                    .filter { part: Particle? ->
+                        (part!!.getX() > particle.getX() && part.getX() - particle.getX() < range && particle.getX() - part.getX() < range)
+                                && (part.getY() > particle.getY() && part.getY() - particle.getY() < range
+                                || particle.getY() > part.getY() && particle.getY() - part.getY() < range)
+                    }
+                    .forEach { connectable: Particle? -> particle.connect(connectable!!.getX(), connectable.getY()) }
+            }
+
+            RenderUtils.drawRect(particle.getX(), particle.getY(), particle.getSize(), particle.getSize(), Color.WHITE)
         }
     }
 
-    private void create() {
-    	
-        Random random = new Random();
+    private fun create() {
+        val random = Random()
 
-        for(int i = 0; i < amount; i++) {
-            particles.add(new Particle(random.nextInt(mc.displayWidth), random.nextInt(mc.displayHeight)));
+        for (i in 0..<amount) {
+            particles.add(Particle(random.nextInt(mc.displayWidth), random.nextInt(mc.displayHeight)))
         }
     }
 }

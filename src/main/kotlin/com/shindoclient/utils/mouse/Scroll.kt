@@ -1,72 +1,76 @@
-package com.shindoclient.utils.mouse;
+package com.shindoclient.utils.mouse
 
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
+import com.shindoclient.animation.simple.SimpleAnimation
+import org.lwjgl.input.Keyboard
+import org.lwjgl.input.Mouse
+import kotlin.math.max
+import kotlin.math.min
 
-import com.shindoclient.animation.simple.SimpleAnimation;
+class Scroll {
+    private var maxScroll = Float.MAX_VALUE
+    private val minScroll = 0f
+    private var rawScroll = 0f
+    private val scrollAnimation = SimpleAnimation(0.0f)
 
-public class Scroll {
+    fun onScroll() {
+        onScroll(2)
+    }
 
-	private float maxScroll = Float.MAX_VALUE, minScroll = 0, rawScroll;
-	private SimpleAnimation scrollAnimation = new SimpleAnimation(0.0F);
-	
-	public void onScroll() {
-		onScroll(2);
-	}
-	
-	public void onAnimation() {
-		onAnimation(14);
-	}
-	
-	private void onScroll(int scrollSpeed) {
-		
-		int dWheel = Mouse.getDWheel();
-		
-		if(Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-	        rawScroll += dWheel / scrollSpeed;
-		}else {
-	        rawScroll += dWheel / (scrollSpeed * 2);
-		}
+    fun onAnimation() {
+        onAnimation(14)
+    }
 
-        rawScroll = Math.max(Math.min(minScroll, rawScroll), -maxScroll);
-	}
+    private fun onScroll(scrollSpeed: Int) {
+        val dWheel = Mouse.getDWheel()
 
-	public void onKey(int keyCode) {
-		int amount = 0;
-		if(keyCode == Keyboard.KEY_DOWN) {amount = -30;}
-		if(keyCode == Keyboard.KEY_UP) {amount = 30;}
-		rawScroll += amount;
-		rawScroll = Math.max(Math.min(minScroll, rawScroll), -maxScroll);
-	}
+        rawScroll += if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+            (dWheel / scrollSpeed).toFloat()
+        } else {
+            (dWheel / (scrollSpeed * 2)).toFloat()
+        }
 
-	public void manualScroll(int amount) {
-		rawScroll += amount;
-		rawScroll = Math.max(Math.min(minScroll, rawScroll), -maxScroll);
-	}
-	
-	private void onAnimation(int animationSpeed) {
-		scrollAnimation.setAnimation(rawScroll, animationSpeed);
-	}
-	
-	public void setMaxScroll(float scroll) {
-		maxScroll = scroll;
-	}
-	
-	public float getValue() {
-        return scrollAnimation.getValue();
-	}
-	
-	public void setScrollPosition(float scroll) {
-		rawScroll = scroll;
-		scrollAnimation.setValue(scroll);
-	}
+        rawScroll = max(min(minScroll, rawScroll), -maxScroll)
+    }
 
-	public void reset() {
-		rawScroll = minScroll;
-	}
-	
-	public void resetAll() {
-		rawScroll = minScroll;
-		scrollAnimation.setValue(minScroll);
-	}
+    fun onKey(keyCode: Int) {
+        var amount = 0
+        if (keyCode == Keyboard.KEY_DOWN) {
+            amount = -30
+        }
+        if (keyCode == Keyboard.KEY_UP) {
+            amount = 30
+        }
+        rawScroll += amount.toFloat()
+        rawScroll = max(min(minScroll, rawScroll), -maxScroll)
+    }
+
+    fun manualScroll(amount: Int) {
+        rawScroll += amount.toFloat()
+        rawScroll = max(min(minScroll, rawScroll), -maxScroll)
+    }
+
+    private fun onAnimation(animationSpeed: Int) {
+        scrollAnimation.setAnimation(rawScroll, animationSpeed.toDouble())
+    }
+
+    fun setMaxScroll(scroll: Float) {
+        maxScroll = scroll
+    }
+
+    val value: Float
+        get() = scrollAnimation.value
+
+    fun setScrollPosition(scroll: Float) {
+        rawScroll = scroll
+        scrollAnimation.value = scroll
+    }
+
+    fun reset() {
+        rawScroll = minScroll
+    }
+
+    fun resetAll() {
+        rawScroll = minScroll
+        scrollAnimation.value = minScroll
+    }
 }

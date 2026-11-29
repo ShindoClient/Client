@@ -1,33 +1,23 @@
-package com.shindoclient.utils.transferable;
+package com.shindoclient.utils.transferable
 
-import java.awt.Image;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.Image
+import java.awt.datatransfer.DataFlavor
+import java.awt.datatransfer.Transferable
+import java.awt.datatransfer.UnsupportedFlavorException
 
-public class ImageTransferable implements Transferable {
-	
-    private final Image image;
-
-    public ImageTransferable(Image image) {
-        this.image = image;
+class ImageTransferable(private val image: Image) : Transferable {
+    override fun getTransferDataFlavors(): Array<DataFlavor?> {
+        return arrayOf(DataFlavor.imageFlavor)
     }
 
-    @Override
-    public DataFlavor[] getTransferDataFlavors() {
-        return new DataFlavor[]{DataFlavor.imageFlavor};
+    override fun isDataFlavorSupported(flavor: DataFlavor?): Boolean {
+        return DataFlavor.imageFlavor.equals(flavor)
     }
 
-    @Override
-    public boolean isDataFlavorSupported(DataFlavor flavor) {
-        return DataFlavor.imageFlavor.equals(flavor);
-    }
-
-    @Override
-    public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
+    @Throws(UnsupportedFlavorException::class) override fun getTransferData(flavor: DataFlavor?): Any {
         if (!DataFlavor.imageFlavor.equals(flavor)) {
-            throw new UnsupportedFlavorException(flavor);
+            throw UnsupportedFlavorException(flavor)
         }
-        return image;
+        return image
     }
 }

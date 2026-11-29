@@ -1,22 +1,23 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import javax.swing.JOptionPane;
+import java.lang.Exception
+import javax.swing.JOptionPane
 
-public class DialogUtils {
-	
-	public static void info(String title, String message) {
-        JOptionPane.showMessageDialog(null, message, title, JOptionPane.INFORMATION_MESSAGE);
-	}
-	
-	public static void warn(String title, String message) {
-        JOptionPane.showMessageDialog(null, message, title, JOptionPane.WARNING_MESSAGE);
-	}
-	
-	public static void error(String title, String message) {
-        JOptionPane.showMessageDialog(null, message, title, JOptionPane.ERROR_MESSAGE);
-	}
-	
-	public static void error(Exception e) {
-		error("Error occurred", e.toString());
-	}
+@Suppress("UNUSED")
+object DialogUtils {
+    fun info(title: String?, message: String?) {
+        JOptionPane.showMessageDialog(null, message, title, JOptionPane.INFORMATION_MESSAGE)
+    }
+
+    fun warn(title: String?, message: String?) {
+        JOptionPane.showMessageDialog(null, message, title, JOptionPane.WARNING_MESSAGE)
+    }
+
+    fun error(title: String?, message: String?) {
+        JOptionPane.showMessageDialog(null, message, title, JOptionPane.ERROR_MESSAGE)
+    }
+
+    fun error(e: Exception) {
+        error("Error occurred", e.toString())
+    }
 }

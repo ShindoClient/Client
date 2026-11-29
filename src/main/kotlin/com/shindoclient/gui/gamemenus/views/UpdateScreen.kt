@@ -1,62 +1,52 @@
-package com.shindoclient.gui.gamemenus.views;
+package com.shindoclient.gui.gamemenus.views
 
-import com.shindoclient.Shindo;
-import com.shindoclient.ShindoMeta;
-import com.shindoclient.gui.gamemenus.GlideScreen;
-import com.shindoclient.gui.gamemenus.MenuManager;
-import com.shindoclient.management.nanovg.NanoVGManager;
-import com.shindoclient.management.nanovg.font.Fonts;
-import com.shindoclient.management.remote.changelog.Changelog;
-import com.shindoclient.management.remote.update.Update;
-import net.minecraft.client.gui.ScaledResolution;
+import com.shindoclient.Shindo
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.ShindoMeta
+import com.shindoclient.gui.gamemenus.MenuManager
+import com.shindoclient.gui.gamemenus.GlideScreen
+import com.shindoclient.management.remote.update.Update
+import java.awt.Color
+import java.lang.Exception
 
-import java.awt.*;
+class UpdateScreen(manager: MenuManager?) : GlideScreen(manager, "Update Available") {
+    var startX: Int = 15
+    var startY: Int = 35
+    var u: Update? = null
 
-public class UpdateScreen extends GlideScreen {
-
-    int startX = 15, startY = 35;
-    Update u;
-
-    public UpdateScreen(MenuManager manager) {
-        super(manager, "Update Available");
+    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+        val instance: Shindo = Shindo.Companion.getInstance()
+        u = instance.getUpdateInstance()
+        val nvg = instance.getNanoVGManager()
+        nvg.setupAndDraw(Runnable { drawNanoVG(nvg, instance, mouseX, mouseY) })
     }
 
-    @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        Shindo instance = Shindo.getInstance();
-        u = instance.getUpdateInstance();
-        NanoVGManager nvg = instance.getNanoVGManager();
-        nvg.setupAndDraw(() -> drawNanoVG(nvg, instance, mouseX, mouseY));
-    }
-
-    private void drawNanoVG(NanoVGManager nvg, Shindo shindoInstance, int mouseX, int mouseY) {
-        ScaledResolution sr = new ScaledResolution(mc);
-        float posY = startY;
-        nvg.drawTextWithShadow("Ready to update?", startX, posY, 0xBBFFFFFF, 5, 16, Fonts.MEDIUM);
-        posY += nvg.getTextHeight("Ready to update?", 16, Fonts.MEDIUM) + 4;
-        nvg.drawTextWithShadow("A new version of GlideClient is now available!", startX, posY, 0xBBFFFFFF, 5, 12, Fonts.REGULAR);
-        posY += nvg.getTextHeight("A new version of GlideClient is now available!", 12, Fonts.REGULAR) + 4;
-        nvg.drawTextWithShadow(String.format("%s (%s) -> %s (%s)", ShindoMeta.VERSION_NUMBER, ShindoMeta.VERSION_IDENTIFIER, u.getVersionString(), u.getBuildID()), startX, posY, 0xBBFFFFFF, 5, 8, Fonts.REGULAR);
-        posY += 15;
+    private fun drawNanoVG(nvg: NanoVGManager, shindoInstance: Shindo, mouseX: Int, mouseY: Int) {
+        val sr = ScaledResolution(mc)
+        var posY = startY.toFloat()
+        nvg.drawTextWithShadow("Ready to update?", startX.toFloat(), posY, -0x44000001, 5f, 16f, Fonts.MEDIUM)
+        posY += nvg.getTextHeight("Ready to update?", 16f, Fonts.MEDIUM) + 4
+        nvg.drawTextWithShadow("A new version of GlideClient is now available!", startX.toFloat(), posY, -0x44000001, 5f, 12f, Fonts.REGULAR)
+        posY += nvg.getTextHeight("A new version of GlideClient is now available!", 12f, Fonts.REGULAR) + 4
+        nvg.drawTextWithShadow(String.format("%s (%s) -> %s (%s)", ShindoMeta.VERSION_NUMBER, ShindoMeta.VERSION_IDENTIFIER, u!!.getVersionString(), u!!.getBuildID()), startX.toFloat(), posY, -0x44000001, 5f, 8f, Fonts.REGULAR)
+        posY += 15f
         try {
-            for(Changelog c : u.updateChangelog.getChangelogs()) {
-                float tbSize = nvg.getTextBoxHeight(c.getText(), 8, Fonts.MEDIUM, 250);
-                nvg.drawRoundedRect(startX, posY, 13, 13, 7F, c.getType().getColor());
-                nvg.drawCenteredTextWithShadow(c.getType().getText(), startX + 6.5F, posY + 6.5F, 0xFFFFFFFF, 5, 7, Fonts.LEGACYICON);
-                nvg.drawTextBox(c.getText(), (float) startX + 17F, posY + 4, 250, Color.WHITE, 8F, Fonts.MEDIUM);
-                posY += (tbSize + 12);
+            for (c in u!!.updateChangelog.getChangelogs()) {
+                val tbSize = nvg.getTextBoxHeight(c.getText(), 8f, Fonts.MEDIUM, 250f)
+                nvg.drawRoundedRect(startX.toFloat(), posY, 13f, 13f, 7f, c.getType().getColor())
+                nvg.drawCenteredTextWithShadow(c.getType().getText(), startX + 6.5f, posY + 6.5f, -0x1, 5f, 7f, Fonts.LEGACYICON)
+                nvg.drawTextBox(c.getText(), startX.toFloat() + 17f, posY + 4, 250f, Color.WHITE, 8f, Fonts.MEDIUM)
+                posY += (tbSize + 12)
             }
-        } catch (Exception ignored) {}
-
+        } catch (ignored: Exception) {
+        }
     }
 
-    @Override
-    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {}
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-    @Override
-    public void mouseReleased(int mouseX, int mouseY, int mouseButton) {}
-
-    /*
+    override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {} /*
 
 	private void drawNanoVG(int mouseX, int mouseY, ScaledResolution sr, Glide instance, NanoVGManager nvg) {
 		nvg.drawRect(0,0, sr.getScaledWidth(), sr.getScaledHeight(), new Color(0,0,0, 100));

@@ -1,43 +1,5 @@
-package com.shindoclient.management.waypoint;
+package com.shindoclient.management.waypoint
 
-import java.awt.Color;
+import java.awt.Color
 
-public class Waypoint {
-
-	private String world, name;
-	private double x, y, z;
-	private Color color;
-	
-	public Waypoint(String world, String name, double x, double y, double z, Color color) {
-		this.world = world;
-		this.name = name;
-		this.x = x;
-		this.y = y;
-		this.z = z;
-		this.color = color;
-	}
-
-	public String getWorld() {
-		return world;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public double getX() {
-		return x;
-	}
-
-	public double getY() {
-		return y;
-	}
-
-	public double getZ() {
-		return z;
-	}
-
-	public Color getColor() {
-		return color;
-	}
-}
+class Waypoint(val world: String?, val name: String?, val x: Double, val y: Double, val z: Double, val color: Color?)

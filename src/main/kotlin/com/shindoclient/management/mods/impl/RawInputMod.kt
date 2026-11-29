@@ -1,118 +1,101 @@
-package com.shindoclient.management.mods.impl;
+package com.shindoclient.management.mods.impl
 
-import java.util.ArrayList;
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.mods.ModCategory
+import net.java.games.input.ControllerEnvironment
+import com.shindoclient.management.mods.Mod
+import net.java.games.input.Mouse
+import java.lang.Exception
+import java.util.ArrayList
+import kotlin.concurrent.Volatile
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.management.mods.Mod;
-import com.shindoclient.management.mods.ModCategory;
-import com.shindoclient.management.nanovg.font.Icons;
-import net.java.games.input.Controller;
-import net.java.games.input.ControllerEnvironment;
-import net.java.games.input.Mouse;
+class RawInputMod : Mod(Icons.CONTROL_BUTTON_24, TranslateText.RAW_INPUT, TranslateText.RAW_INPUT_DESCRIPTION, ModCategory.OTHER, "", false) {
+    private val mouseList = ArrayList<Mouse>()
+    private var thread: MouseThread? = null
 
-public class RawInputMod extends Mod {
+    private var initialised = false
+    var isAvailable: Boolean = false
+        private set
+    @Volatile var dx: Float = 0f
+        private set
+    @Volatile var dy: Float = 0f
+        private set
 
-	private static RawInputMod instance;
-	
-	private ArrayList<Mouse> mouseList = new ArrayList<Mouse>();
-	private MouseThread thread;
-	
-	private boolean initialised, available;
-	private volatile float dx, dy;
-	private volatile boolean running;
-	
-	public RawInputMod() {
-		super(Icons.CONTROL_BUTTON_24, TranslateText.RAW_INPUT, TranslateText.RAW_INPUT_DESCRIPTION, ModCategory.OTHER, "", false);
-		
-		instance = this;
-	}
+    @Volatile
+    private var running = false
 
-	@Override
-	public void onEnable() {
-		super.onEnable();
-		
-		if(!initialised) {
-			
-			initialised = true;
-			available = true;
-			
-			try {
-				ControllerEnvironment env = ControllerEnvironment.getDefaultEnvironment();
-				
-				if (env.isSupported()) {
-					for (Controller controller : env.getControllers()) {
-						if(controller instanceof Mouse) {
-							mouseList.add((Mouse) controller);
-						}
-					}
-				}else {
-					available = false;
-				}
-			} catch(Exception e) {
-				available = false;
-			}
-		}
-		
-		running = true;
-		thread = new MouseThread();
-		thread.setDaemon(true);
-		thread.start();
-	}
-	
-	@Override
-	public void onDisable() {
-		super.onDisable();
-		running = false;
-	}
-	
-	public static RawInputMod getInstance() {
-		return instance;
-	}
+    init {
+        instance = this
+    }
 
-	public MouseThread getThread() {
-		return thread;
-	}
+    override fun onEnable() {
+        super.onEnable()
 
-	public float getDx() {
-		return dx;
-	}
+        if (!initialised) {
+            initialised = true
+            this.isAvailable = true
 
-	public float getDy() {
-		return dy;
-	}
+            try {
+                val env = ControllerEnvironment.getDefaultEnvironment()
 
-	public boolean isAvailable() {
-		return available;
-	}
+                if (env.isSupported()) {
+                    for (controller in env.getControllers()) {
+                        if (controller is Mouse) {
+                            mouseList.add(controller)
+                        }
+                    }
+                } else {
+                    this.isAvailable = false
+                }
+            } catch (e: Exception) {
+                this.isAvailable = false
+            }
+        }
 
-	public class MouseThread extends Thread {
-		
-		@Override
-		public void run() {
-			while(running) {
-				
-				available = !mouseList.isEmpty();
-				
-				for (Mouse mouse : mouseList) {
-					
-					if (!mouse.poll()) {
-						continue;
-					}
+        running = true
+        thread = MouseThread()
+        thread!!.setDaemon(true)
+        thread!!.start()
+    }
 
-					float dx = mouse.getX().getPollData();
-					float dy = mouse.getY().getPollData();
+    override fun onDisable() {
+        super.onDisable()
+        running = false
+    }
 
-					if (org.lwjgl.input.Mouse.isGrabbed()) {
-						RawInputMod.this.dx += dx;
-						RawInputMod.this.dy += dy;
-					}
-				}
-			}
-		}
-		
-		public void reset() {
-			RawInputMod.this.dx = 0;
-			RawInputMod.this.dy = 0;
-		}
-	}
+    fun getThread(): MouseThread {
+        return thread!!
+    }
+
+    inner class MouseThread : Thread() {
+        override fun run() {
+            while (running) {
+                this.isAvailable = !mouseList.isEmpty()
+
+                for (mouse in mouseList) {
+                    if (!mouse.poll()) {
+                        continue
+                    }
+
+                    val dx = mouse.getX().getPollData()
+                    val dy = mouse.getY().getPollData()
+
+                    if (org.lwjgl.input.Mouse.isGrabbed()) {
+                        this@RawInputMod.dx += dx
+                        this@RawInputMod.dy += dy
+                    }
+                }
+            }
+        }
+
+        fun reset() {
+            this@RawInputMod.dx = 0f
+            this@RawInputMod.dy = 0f
+        }
+    }
+
+    companion object {
+        @JvmField val instance: RawInputMod?
+    }
 }

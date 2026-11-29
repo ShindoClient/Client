@@ -1,42 +1,38 @@
-package com.shindoclient.types;
+package com.shindoclient.types
 
-public final class Size {
-    public float width;
-    public float height;
+class Size @JvmOverloads constructor(
+    width: Float = 0f,
+    height: Float = 0f,
+) {
+    var width = 0f
+    var height = 0f
 
-    public Size() {
-        this(0f, 0f);
+    operator fun set(
+        w: Float,
+        h: Float,
+    ): Size {
+        width = w
+        height = h
+        return this
     }
 
-    public Size(float width, float height) {
-        set(width, height);
+    fun set(s: Size): Size {
+        width = s.width
+        height = s.height
+        return this
     }
 
-    public Size set(float w, float h) {
-        this.width = w;
-        this.height = h;
-        return this;
+    fun aspect(): Float = if (height==0f) 0f else width / height
+
+    fun scale(factor: Float): Size {
+        width *= factor
+        height *= factor
+        return this
     }
 
-    public Size set(Size s) {
-        this.width = s.width;
-        this.height = s.height;
-        return this;
-    }
+    override fun toString(): String = "Size[w=$width, h=$height]"
 
-    public float aspect() {
-        return this.height == 0f ? 0f : this.width / this.height;
-    }
-
-    public Size scale(float factor) {
-        this.width *= factor;
-        this.height *= factor;
-        return this;
-    }
-
-    @Override
-    public String toString() {
-        return "Size[w=" + width + ", h=" + height + "]";
+    init {
+        set(width, height)
     }
 }
-

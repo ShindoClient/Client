@@ -1,29 +1,17 @@
-package com.shindoclient.management.cape;
+package com.shindoclient.management.cape
 
-import com.shindoclient.management.language.TranslateText;
-import com.shindoclient.animation.ColorAnimation;
-import com.shindoclient.animation.simple.SimpleAnimation;
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.animation.ColorAnimation
 
-public enum CapeCategory {
-	ALL(TranslateText.ALL.getText()), MINECON("Minecon"), FLAG("Flags"), SOAR("Soar"), CARTOON("Cartoon"), MISC("Misc"), CUSTOM("Custom");
-	
-	private String name;
-	private SimpleAnimation backgroundAnimation = new SimpleAnimation();
-	private ColorAnimation textColorAnimation = new ColorAnimation();
-	
-	private CapeCategory(String name) {
-		this.name = name;
-	}
+enum class CapeCategory(name: String) {
+    ALL(TranslateText.ALL.getText()), MINECON("Minecon"), FLAG("Flags"), SOAR("Soar"), CARTOON("Cartoon"), MISC("Misc"), CUSTOM("Custom");
 
-	public String getName() {
-		return name;
-	}
+    val name: String?
+    val backgroundAnimation: SimpleAnimation = SimpleAnimation()
+    val textColorAnimation: ColorAnimation = ColorAnimation()
 
-	public SimpleAnimation getBackgroundAnimation() {
-		return backgroundAnimation;
-	}
-
-	public ColorAnimation getTextColorAnimation() {
-		return textColorAnimation;
-	}
+    init {
+        this.name = name
+    }
 }

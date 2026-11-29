@@ -1,56 +1,59 @@
-package com.shindoclient.utils;
+package com.shindoclient.utils
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.network.NetworkPlayerInfo;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.Minecraft
+import net.minecraft.entity.Entity
 
-public class ServerUtils {
 
-	private static Minecraft mc = Minecraft.getMinecraft();
-	
-	public static boolean isInTablist(Entity entity) {
-		if(isJoinServer()) {
-			for (NetworkPlayerInfo item : mc.getNetHandler().getPlayerInfoMap()) {
-				NetworkPlayerInfo playerInfo = (NetworkPlayerInfo) item;
+object ServerUtils {
+    private val mc: Minecraft = Minecraft.getMinecraft()
 
-				if (playerInfo != null && playerInfo.getGameProfile() != null && playerInfo.getGameProfile().getName().contains(entity.getName())) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-	
-	public static boolean isJoinServer() {
-		return !mc.isSingleplayer() && mc.getCurrentServerData() != null;
-	}
-	
-	public static String getServerIP() {
-		
-		String ip;
-		
-		if(isJoinServer()) {
-			ip = mc.getCurrentServerData().serverIP;
-		}else {
-			ip = "Single Player";
-		}
-		
-		return ip;
-	}
-	
-	public static int getPing() {
-		if(mc.isSingleplayer() || !isJoinServer()) {
-			return 0;
-		}else {
-			return (int) mc.getCurrentServerData().pingToServer;
-		}
-	}
-	
-	public static boolean isHypixel() {
-		return getServerIP().contains("hypixel");
-	}
-	
-	public static boolean isMinemen() {
-		return getServerIP().contains("minemen");
-	}
+    @JvmStatic
+    fun isInTablist(entity: Entity): Boolean {
+        if (isJoinServer()) {
+            for (item in mc.netHandler.playerInfoMap) {
+                val playerInfo = item
+
+                if (playerInfo != null && playerInfo.gameProfile != null && playerInfo.gameProfile.name.contains(entity.name)) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    @JvmStatic
+    fun isJoinServer(): Boolean {
+        return !mc.isSingleplayer && mc.currentServerData != null
+    }
+
+    @JvmStatic
+    fun getServerIP(): String {
+
+        val ip: String = if (isJoinServer()) {
+            mc.currentServerData.serverIP
+        } else {
+            "Single Player"
+        }
+
+        return ip
+    }
+
+    @JvmStatic
+    fun getPing(): Int {
+        return if (mc.isSingleplayer || !isJoinServer()) {
+            0
+        } else {
+            mc.currentServerData.pingToServer.toInt()
+        }
+    }
+
+    @JvmStatic
+    fun isHypixel(): Boolean {
+        return getServerIP().contains("hypixel")
+    }
+
+    @JvmStatic
+    fun isMinemen(): Boolean {
+        return getServerIP().contains("minemen")
+    }
 }

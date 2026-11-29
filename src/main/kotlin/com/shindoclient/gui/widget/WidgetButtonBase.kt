@@ -1,63 +1,55 @@
-package com.shindoclient.gui.widget;
+package com.shindoclient.gui.widget
 
-import eu.shoroa.contrib.animation.Animate;
-import eu.shoroa.contrib.animation.Easing;
-import com.shindoclient.management.nanovg.NanoVGManager;
+import com.shindoclient.management.nanovg.NanoVGManager
+import eu.shoroa.contrib.animation.Animate
+import eu.shoroa.contrib.animation.Easing
+import java.util.function.Supplier
 
-public abstract class WidgetButtonBase extends Widget {
-    private Runnable onClick;
+abstract class WidgetButtonBase(x: Float, y: Float, width: Float, height: Float, private val onClick: Runnable) : Widget(x, y, width, height) {
+    var wasClicked: Boolean = false
+    protected var isHovered: Boolean = false
 
-    public boolean wasClicked = false;
-    protected boolean isHovered = false;
     /**
      * 0 = left click,
      * 1 = right click,
      * 2 = middle click
      */
-    public int actionButton = 0;
+    var actionButton: Int = 0
 
-    public final Animate hoverAnimation = new Animate(5f, Easing.EXPO_OUT).easeIf(() -> isHovered);
-    public final Animate clickAnimation = new Animate(8f, Easing.QUINT_OUT).easeIf(() -> wasClicked);
+    val hoverAnimation: Animate = Animate(5f, Easing.EXPO_OUT).easeIf(Supplier { isHovered })
+    val clickAnimation: Animate = Animate(8f, Easing.QUINT_OUT).easeIf(Supplier { wasClicked })
 
-    public WidgetButtonBase(float x, float y, float width, float height, Runnable onClick) {
-        super(x, y, width, height);
-        this.onClick = onClick;
+    override fun render(renderer: NanoVGManager?, mouseX: Float, mouseY: Float) {
+        isHovered = isHovered(mouseX, mouseY)
+
+        hoverAnimation.update()
+        clickAnimation.update()
     }
 
-    @Override
-    public void render(NanoVGManager renderer, float mouseX, float mouseY) {
-        isHovered = isHovered(mouseX, mouseY);
-
-        hoverAnimation.update();
-        clickAnimation.update();
-    }
-
-    @Override
-    public boolean mouseClicked(float mouseX, float mouseY, int button) {
+    override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {
         if (isHovered) {
             if (button == actionButton) {
                 if (!wasClicked) {
-                    wasClicked = true;
-                    return true;
+                    wasClicked = true
+                    return true
                 }
             }
         }
-        return false;
+        return false
     }
 
-    @Override
-    public boolean mouseReleased(float mouseX, float mouseY, int button) {
+    override fun mouseReleased(mouseX: Float, mouseY: Float, button: Int): Boolean {
         if (isHovered) {
             if (wasClicked) {
                 if (button == actionButton) {
-                    onClick.run();
-                    wasClicked = false;
-                    return true;
+                    onClick.run()
+                    wasClicked = false
+                    return true
                 }
             }
         } else {
-            wasClicked = false;
+            wasClicked = false
         }
-        return false;
+        return false
     }
 }
