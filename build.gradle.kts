@@ -10,7 +10,7 @@ plugins {
 
 base {
     archivesName = "ShindoClient"
-    version = "5111"
+    version = "6001"
     group = "com.shindoclient"
 }
 
