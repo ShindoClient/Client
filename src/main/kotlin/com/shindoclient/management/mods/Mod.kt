@@ -22,8 +22,7 @@ open class Mod(
     private var toggled = false
     var isHide: Boolean = false
     val animation: SimpleAnimation = SimpleAnimation()
-    var alias: String? = "\u200B" // zerowidth space
-        private set
+    private var alias: String? = "\u200B" // zerowidth space
     var isRestricted: Boolean = false
         private set
     var allowed: Boolean = true
@@ -43,7 +42,7 @@ open class Mod(
     open fun onEnable() {
         if (Shindo.Companion.getInstance().getRestrictedMod().checkAllowed(this)) {
             Shindo.Companion.getInstance().getEventManager().register(this)
-            ShindoLogger.info("[MODULE] " + this.name + " was enabled")
+            ShindoLogger.info("[MODULE] " + this.getName() + " was enabled")
         } else {
             this.setToggled(false)
             Shindo.Companion.getInstance().getNotificationManager()
@@ -53,7 +52,7 @@ open class Mod(
 
     open fun onDisable() {
         Shindo.Companion.getInstance().getEventManager().unregister(this)
-        ShindoLogger.info("[MODULE] " + this.name + " was disabled")
+        ShindoLogger.info("[MODULE] " + this.getName() + " was disabled")
     }
 
     fun toggle() {
@@ -76,16 +75,15 @@ open class Mod(
         }
     }
 
-    val name: String?
-        get() = nameTranslate.getText()
+    fun getName(): String = nameTranslate.getText()
 
-    val description: String?
-        get() = descriptionTranslate.getText()
+    fun getDescription(): String = descriptionTranslate.getText()
 
-    val nameKey: String?
-        get() = nameTranslate.getKey()
+    fun getNameKey(): String = nameTranslate.getKey()
 
     fun isToggled(): Boolean {
         return toggled
     }
+
+    fun getAlias() = alias
 }

@@ -4,8 +4,8 @@ import com.shindoclient.management.mods.impl.skin3d.SkinDirection
 import org.lwjgl.util.vector.Vector3f
 
 class Polygon(vertexs: Array<Vertex?>, f: Float, g: Float, h: Float, i: Float, j: Float, k: Float, bl: Boolean, dir: SkinDirection) {
-    val vertices: Array<Vertex?>?
-    val normal: Vector3f
+    private val vertices: Array<Vertex?>
+    private val normal: Vector3f
 
     init {
         this.vertices = vertexs
@@ -31,4 +31,7 @@ class Polygon(vertexs: Array<Vertex?>, f: Float, g: Float, h: Float, i: Float, j
             this.normal.setX(this.normal.getX() * -1)
         }
     }
+
+    fun getVertices() = vertices
+    fun getNormal() = normal
 }

@@ -25,7 +25,7 @@ class CustomizableCube(
     hide: Array<SkinDirection?>
 ) {
     private val hidden: Array<SkinDirection?>
-    private val polygons: Array<Polygon>
+    private val polygons: Array<Polygon?>
     private var polygonCount = 0
     val minX: Float
     val minY: Float
@@ -80,27 +80,27 @@ class CustomizableCube(
         val r = v + sizeZ + sizeY
 
         if (visibleFace(SkinDirection.DOWN)) {
-            this.polygons[polygonCount++] = Polygon(arrayOf<Vertex>(vertex6, vertex5, vertex, vertex2), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.DOWN)
+            this.polygons[polygonCount++] = Polygon(arrayOf(vertex6, vertex5, vertex, vertex2), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.DOWN)
         }
 
         if (visibleFace(SkinDirection.UP)) {
-            this.polygons[polygonCount++] = Polygon(arrayOf<Vertex>(vertex3, vertex4, vertex8, vertex7), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.UP)
+            this.polygons[polygonCount++] = Polygon(arrayOf(vertex3, vertex4, vertex8, vertex7), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.UP)
         }
 
         if (visibleFace(SkinDirection.WEST)) {
-            this.polygons[polygonCount++] = Polygon(arrayOf<Vertex>(vertex, vertex5, vertex8, vertex4), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.WEST)
+            this.polygons[polygonCount++] = Polygon(arrayOf(vertex, vertex5, vertex8, vertex4), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.WEST)
         }
 
         if (visibleFace(SkinDirection.NORTH)) {
-            this.polygons[polygonCount++] = Polygon(arrayOf<Vertex>(vertex2, vertex, vertex4, vertex3), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.NORTH)
+            this.polygons[polygonCount++] = Polygon(arrayOf(vertex2, vertex, vertex4, vertex3), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.NORTH)
         }
 
         if (visibleFace(SkinDirection.EAST)) {
-            this.polygons[polygonCount++] = Polygon(arrayOf<Vertex>(vertex6, vertex2, vertex3, vertex7), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.EAST)
+            this.polygons[polygonCount++] = Polygon(arrayOf(vertex6, vertex2, vertex3, vertex7), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.EAST)
         }
 
         if (visibleFace(SkinDirection.SOUTH)) {
-            this.polygons[polygonCount++] = Polygon(arrayOf<Vertex>(vertex5, vertex6, vertex7, vertex8), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.SOUTH)
+            this.polygons[polygonCount++] = Polygon(arrayOf(vertex5, vertex6, vertex7, vertex8), l, q, n, r, textureWidth, textureHeight, mirror, SkinDirection.SOUTH)
         }
     }
 
@@ -124,8 +124,8 @@ class CustomizableCube(
             polygon = polygons[id]
 
             for (i in 0..3) {
-                val vertex = polygon.getVertices()[i]
-                worldRenderer.pos(vertex.getPos().x.toDouble(), vertex.getPos().y.toDouble(), vertex.getPos().z.toDouble())
+                val vertex = polygon!!.getVertices()[i]
+                worldRenderer.pos(vertex!!.getPos()!!.x.toDouble(), vertex.getPos()!!.y.toDouble(), vertex.getPos()!!.z.toDouble())
                     .tex(vertex.getU().toDouble(), vertex.getV().toDouble()).color(255, if (redTint) 127 else 255, if (redTint) 127 else 255, 255)
                     .normal(polygon.getNormal().x, polygon.getNormal().y, polygon.getNormal().z).endVertex()
             }

@@ -7,22 +7,22 @@ import net.minecraft.potion.Potion
 
 object AppleSkinHelper {
     fun getFoodValues(stack: ItemStack): FoodValues {
-        val food = stack.getItem() as ItemFood?
-        val hunger = if (food != null) food.getHealAmount(stack) else 0
-        val saturationModifier = if (food != null) food.getSaturationModifier(stack) else 0f
+        val food = stack.item as ItemFood?
+        val hunger = food?.getHealAmount(stack) ?: 0
+        val saturationModifier = food?.getSaturationModifier(stack) ?: 0f
 
         return FoodValues(hunger, saturationModifier)
     }
 
     fun isRottenFood(stack: ItemStack): Boolean {
-        if (stack.getItem() !is ItemFood) {
+        if (stack.item !is ItemFood) {
             return false
         }
 
-        val food = stack.getItem() as ItemFood
+        val food = stack.item as ItemFood
 
         if (food.getPotionEffect(stack) != null) {
-            return Potion.potionTypes[(food as IMixinItemFood).getPotionID()].isBadEffect()
+            return Potion.potionTypes[(food as IMixinItemFood).getPotionID()].isBadEffect
         }
 
         return false

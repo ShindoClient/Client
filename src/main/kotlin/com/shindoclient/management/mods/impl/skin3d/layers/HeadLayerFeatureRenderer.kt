@@ -22,7 +22,7 @@ class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer) : Layer
     }
 
     override fun doRenderLayer(
-        player: AbstractClientPlayer,
+        player: AbstractClientPlayer?,
         paramFloat1: Float,
         paramFloat2: Float,
         paramFloat3: Float,
@@ -31,19 +31,19 @@ class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer) : Layer
         paramFloat6: Float,
         paramFloat7: Float
     ) {
-        if (!player.hasSkin() || player.isInvisible()) {
+        if (!player!!.hasSkin() || player.isInvisible) {
             return
         }
 
-        if (mc.thePlayer.getPositionVector().squareDistanceTo(player.getPositionVector()) > Skin3DMod.Companion.getInstance()
-                .getRenderDistanceLOD() * Skin3DMod.Companion.getInstance().getRenderDistanceLOD()
+        if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > Skin3DMod.getInstance()
+                .getRenderDistanceLOD() * Skin3DMod.getInstance().getRenderDistanceLOD()
         ) {
             return
         }
 
         val itemStack = player.getEquipmentInSlot(1)
 
-        if (itemStack != null && hideHeadLayers.contains(itemStack.getItem())) {
+        if (itemStack != null && hideHeadLayers.contains(itemStack.item)) {
             return
         }
 
@@ -75,11 +75,11 @@ class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer) : Layer
             return
         }
 
-        val voxelSize: Float = Skin3DMod.Companion.getInstance().getHeadVoxelSize()
+        val voxelSize: Float = Skin3DMod.getInstance().getHeadVoxelSize()
 
         GlStateManager.pushMatrix()
 
-        if (abstractClientPlayer.isSneaking()) {
+        if (abstractClientPlayer.isSneaking) {
             GlStateManager.translate(0.0f, 0.2f, 0.0f)
         }
 

@@ -1,30 +1,30 @@
 package com.shindoclient.management.mods
 
 import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
 
-open class SimpleHUDMod(
-    icon: String?,
-    nameTranslate: TranslateText?,
-    descriptionText: TranslateText?,
-    alias: String?,
-    restricted: Boolean
-) : HUDMod(icon, nameTranslate, descriptionText, alias, restricted) {
+
+open class SimpleHUDMod : HUDMod{
+    constructor(icon: String, nameTranslate: TranslateText, descriptionText: TranslateText, alias: String, restricted: Boolean) :  super(icon, nameTranslate, descriptionText, alias, restricted){
+
+    }
+
     fun draw() {
-        val instance: Shindo = Shindo.Companion.getInstance()
-        val nvg = instance.getNanoVGManager()
-        val hasIcon = this.icon != null
-        val addX = if (hasIcon) this.getTextWidth(this.icon, 9.5f, Fonts.LEGACYICON) + 4 else 0f
+        val instance: Shindo = Shindo.getInstance()
+        val nvg: NanoVGManager = instance.getNanoVGManager()
+        val hasIcon = getIcon() != null
+        val addX: Float = if (hasIcon) this.getTextWidth(getIcon()!!, 9.5f, Fonts.LEGACYICON) + 4 else 0f
 
-        if (this.text != null) {
-            val bgWidth = (this.getTextWidth(this.text, 9f, getHudFont(1)) + 10) + addX
+        if (getText() != null) {
+            val bgWidth: Float = (this.getTextWidth(this.getText()!!, 9f, getHudFont(1)) + 10) + addX
 
             this.drawBackground(bgWidth, 18f)
-            this.drawText(this.text, 5.5f + addX, 5.5f, 9f, getHudFont(1))
+            this.drawText(this.getText()!!, 5.5f + addX, 5.5f, 9f, getHudFont(1))
 
             if (hasIcon) {
-                this.drawText(this.icon, 5.5f, 4f, 10.4f, Fonts.LEGACYICON)
+                this.drawText(getIcon()!!, 5.5f, 4f, 10.4f, Fonts.LEGACYICON)
             }
 
             this.setWidth(bgWidth.toInt())
@@ -32,9 +32,11 @@ open class SimpleHUDMod(
         }
     }
 
-    open val text: String?
-        get() = null
+    open fun getText(): String? {
+        return null
+    }
 
-    open val icon: String?
-        get() = null
+    open fun getIcon(): String? {
+        return null
+    }
 }

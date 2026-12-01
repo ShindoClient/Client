@@ -16,7 +16,7 @@ object SolidPixelWrapper {
         topPivot: Boolean,
         rotationOffset: Float
     ): CustomizableModelPart {
-        val cubes: MutableList<CustomizableCube?> = ArrayList<CustomizableCube?>()
+        val cubes: MutableList<CustomizableCube?> = ArrayList()
         val pixelSize = 1f
         val staticXOffset = -width / 2f
         val staticYOffset = if (topPivot) +rotationOffset else -height + rotationOffset
@@ -62,15 +62,15 @@ object SolidPixelWrapper {
     }
 
     private val offsets = arrayOf<IntArray?>(intArrayOf(0, 1), intArrayOf(0, -1), intArrayOf(1, 0), intArrayOf(-1, 0))
-    private val hiddenDirN: Array<SkinDirection?> = arrayOf<SkinDirection>(SkinDirection.WEST, SkinDirection.EAST, SkinDirection.UP,
+    private val hiddenDirN: Array<SkinDirection?> = arrayOf(SkinDirection.WEST, SkinDirection.EAST, SkinDirection.UP,
         SkinDirection.DOWN)
-    private val hiddenDirS: Array<SkinDirection?> = arrayOf<SkinDirection>(SkinDirection.EAST, SkinDirection.WEST, SkinDirection.UP,
+    private val hiddenDirS: Array<SkinDirection?> = arrayOf(SkinDirection.EAST, SkinDirection.WEST, SkinDirection.UP,
         SkinDirection.DOWN)
-    private val hiddenDirW: Array<SkinDirection?> = arrayOf<SkinDirection>(SkinDirection.SOUTH, SkinDirection.NORTH, SkinDirection.UP,
+    private val hiddenDirW: Array<SkinDirection?> = arrayOf(SkinDirection.SOUTH, SkinDirection.NORTH, SkinDirection.UP,
         SkinDirection.DOWN)
-    private val hiddenDirE: Array<SkinDirection?> = arrayOf<SkinDirection>(SkinDirection.NORTH, SkinDirection.SOUTH, SkinDirection.UP,
+    private val hiddenDirE: Array<SkinDirection?> = arrayOf(SkinDirection.NORTH, SkinDirection.SOUTH, SkinDirection.UP,
         SkinDirection.DOWN)
-    private val hiddenDirUD: Array<SkinDirection?> = arrayOf<SkinDirection>(SkinDirection.EAST, SkinDirection.WEST, SkinDirection.NORTH,
+    private val hiddenDirUD: Array<SkinDirection?> = arrayOf(SkinDirection.EAST, SkinDirection.WEST, SkinDirection.NORTH,
         SkinDirection.SOUTH)
 
     private fun addPixel(
@@ -116,7 +116,7 @@ object SolidPixelWrapper {
                 hide.add(dir)
             }
 
-            cubes.addAll(CustomizableCubeListBuilder.Companion.create().texOffs(u - 2, v - 1).addBox(x, y, z, pixelSize, hide.toTypedArray<SkinDirection?>())
+            cubes.addAll(CustomizableCubeListBuilder.create().texOffs(u - 2, v - 1).addBox(x, y, z, pixelSize, hide.toTypedArray<SkinDirection?>())
                 .getCubes())
         }
     }

@@ -4,7 +4,7 @@ import net.minecraft.client.renderer.Tessellator
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.model.ModelBox
 
-class CustomizableModelPart(private val cubes: MutableList<CustomizableCube>) {
+class CustomizableModelPart(private val cubes: MutableList<CustomizableCube?>) {
     @JvmField var x: Float = 0f
     var y: Float = 0f
     var z: Float = 0f
@@ -36,7 +36,7 @@ class CustomizableModelPart(private val cubes: MutableList<CustomizableCube>) {
 
     private fun compile(redTint: Boolean) {
         for (cube in this.cubes) {
-            cube.render(Tessellator.getInstance().getWorldRenderer(), redTint)
+            cube!!.render(Tessellator.getInstance().worldRenderer, redTint)
         }
     }
 }

@@ -18,7 +18,7 @@ import java.util.function.Supplier
 class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<AbstractClientPlayer?> {
     private val thinArms: Boolean
     override fun doRenderLayer(
-        player: AbstractClientPlayer,
+        player: AbstractClientPlayer?,
         paramFloat1: Float,
         paramFloat2: Float,
         paramFloat3: Float,
@@ -27,7 +27,7 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
         paramFloat6: Float,
         paramFloat7: Float
     ) {
-        if (!player.hasSkin() || player.isInvisible()) {
+        if (!player!!.hasSkin() || player.isInvisible) {
             return
         }
 
@@ -35,7 +35,7 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
             return
         }
 
-        if (mc.thePlayer.getPositionVector().squareDistanceTo(player.getPositionVector()) > Skin3DMod.Companion.getInstance().getRenderDistanceLOD()) {
+        if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > Skin3DMod.getInstance().getRenderDistanceLOD()) {
             return
         }
 
@@ -62,14 +62,14 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
 
     init {
         thinArms = (playerRenderer as IMixinRenderPlayer).hasThinArms()
-        bodyLayers.add(BodyLayerFeatureRenderer.Layer(0, false, EnumPlayerModelParts.LEFT_PANTS_LEG, Shape.LEGS, Supplier { playerRenderer.getMainModel().bipedLeftLeg }))
-        bodyLayers.add(BodyLayerFeatureRenderer.Layer(1, false, EnumPlayerModelParts.RIGHT_PANTS_LEG, Shape.LEGS, Supplier { playerRenderer.getMainModel().bipedRightLeg }))
-        bodyLayers.add(BodyLayerFeatureRenderer.Layer(2, false, EnumPlayerModelParts.LEFT_SLEEVE, if (thinArms) Shape.ARMS_SLIM else Shape.ARMS, Supplier { playerRenderer.getMainModel().bipedLeftArm }))
-        bodyLayers.add(BodyLayerFeatureRenderer.Layer(3, true, EnumPlayerModelParts.RIGHT_SLEEVE, if (thinArms) Shape.ARMS_SLIM else Shape.ARMS, Supplier { playerRenderer.getMainModel().bipedRightArm }))
-        bodyLayers.add(BodyLayerFeatureRenderer.Layer(4, false, EnumPlayerModelParts.JACKET, Shape.BODY, Supplier { playerRenderer.getMainModel().bipedBody }))
+        bodyLayers.add(Layer(0, false, EnumPlayerModelParts.LEFT_PANTS_LEG, Shape.LEGS, Supplier { playerRenderer.getMainModel().bipedLeftLeg }))
+        bodyLayers.add(Layer(1, false, EnumPlayerModelParts.RIGHT_PANTS_LEG, Shape.LEGS, Supplier { playerRenderer.getMainModel().bipedRightLeg }))
+        bodyLayers.add(Layer(2, false, EnumPlayerModelParts.LEFT_SLEEVE, if (thinArms) Shape.ARMS_SLIM else Shape.ARMS, Supplier { playerRenderer.getMainModel().bipedLeftArm }))
+        bodyLayers.add(Layer(3, true, EnumPlayerModelParts.RIGHT_SLEEVE, if (thinArms) Shape.ARMS_SLIM else Shape.ARMS, Supplier { playerRenderer.getMainModel().bipedRightArm }))
+        bodyLayers.add(Layer(4, false, EnumPlayerModelParts.JACKET, Shape.BODY, Supplier { playerRenderer.getMainModel().bipedBody }))
     }
 
-    internal inner class Layer(
+    internal class Layer(
         var layersId: Int,
         var mirrored: Boolean,
         var modelPart: EnumPlayerModelParts?,
@@ -77,8 +77,8 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
         var vanillaGetter: Supplier<ModelRenderer?>
     )
 
-    private enum class Shape(private val yOffsetMagicValue: Float) {
-        HEAD(0), BODY(0.6f), LEGS(-0.2f), ARMS(0.4f), ARMS_SLIM(0.4f)
+    enum class Shape(val yOffsetMagicValue: Float) {
+        HEAD(0f), BODY(0.6f), LEGS(-0.2f), ARMS(0.4f), ARMS_SLIM(0.4f)
     }
 
     fun renderLayers(abstractClientPlayer: AbstractClientPlayer, layers: Array<CustomizableModelPart?>?, deltaTick: Float) {
@@ -86,9 +86,9 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
             return
         }
 
-        val pixelScaling: Float = Skin3DMod.Companion.getInstance().getBaseVoxelSize()
+        val pixelScaling: Float = Skin3DMod.getInstance().getBaseVoxelSize()
         val heightScaling = 1.035f
-        var widthScaling: Float = Skin3DMod.Companion.getInstance().getBaseVoxelSize()
+        var widthScaling: Float = Skin3DMod.getInstance().getBaseVoxelSize()
 
         val redTint = abstractClientPlayer.hurtTime > 0 || abstractClientPlayer.deathTime > 0
 
@@ -96,7 +96,7 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
             if (abstractClientPlayer.isWearing(layer.modelPart) && !layer.vanillaGetter.get()!!.isHidden) {
                 GlStateManager.pushMatrix()
 
-                if (abstractClientPlayer.isSneaking()) {
+                if (abstractClientPlayer.isSneaking) {
                     GlStateManager.translate(0.0f, 0.2f, 0.0f)
                 }
 
@@ -109,9 +109,9 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
                 }
 
                 if (layer.shape == Shape.BODY) {
-                    widthScaling = Skin3DMod.Companion.getInstance().getBodyVoxelWidthSize()
+                    widthScaling = Skin3DMod.getInstance().getBodyVoxelWidthSize()
                 } else {
-                    widthScaling = Skin3DMod.Companion.getInstance().getBaseVoxelSize()
+                    widthScaling = Skin3DMod.getInstance().getBaseVoxelSize()
                 }
 
                 if (layer.mirrored) {
@@ -126,6 +126,7 @@ class BodyLayerFeatureRenderer(playerRenderer: RenderPlayer) : LayerRenderer<Abs
             }
         }
     }
+
 
     override fun shouldCombineTextures(): Boolean {
         return false

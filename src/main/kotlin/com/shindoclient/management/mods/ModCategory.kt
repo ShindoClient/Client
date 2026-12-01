@@ -20,6 +20,6 @@ enum class ModCategory(private val nameTranslate: TranslateText) {
         this.textColorAnimation = ColorAnimation()
     }
 
-    val name: String?
-        get() = nameTranslate.getText()
+    fun getName() = nameTranslate.getText()
+
 }

@@ -6,11 +6,11 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.Mod
 
 class Skin3DMod : Mod(Icons.STACK_24, TranslateText.SKIN_3D, TranslateText.SKIN_3D_DESCRIPTION, ModCategory.RENDER, "", false) {
-    @JvmField val baseVoxelSize: Float = 1.15f
-    val bodyVoxelWidthSize: Float = 1.05f
-    val headVoxelSize: Float = 1.18f
+    private val baseVoxelSize: Float = 1.15f
+    private val bodyVoxelWidthSize: Float = 1.05f
+    private val headVoxelSize: Float = 1.18f
 
-    @JvmField val renderDistanceLOD: Int = 14
+    private val renderDistanceLOD: Int = 14
 
     init {
         instance = this
@@ -19,12 +19,19 @@ class Skin3DMod : Mod(Icons.STACK_24, TranslateText.SKIN_3D, TranslateText.SKIN_
     override fun onEnable() {
         super.onEnable()
 
-        if (MoBendsMod.Companion.getInstance().isToggled()) {
-            MoBendsMod.Companion.getInstance().setToggled(false)
+        if (MoBendsMod.getInstance().isToggled()) {
+            MoBendsMod.getInstance().setToggled(false)
         }
     }
 
+    fun getRenderDistanceLOD() = renderDistanceLOD
+    fun getBaseVoxelSize() = baseVoxelSize
+    fun getBodyVoxelWidthSize() = bodyVoxelWidthSize
+    fun getHeadVoxelSize() = headVoxelSize
     companion object {
-        @JvmField val instance: Skin3DMod?
+        private lateinit var instance: Skin3DMod
+
+        @JvmStatic
+        fun getInstance() = instance
     }
 }

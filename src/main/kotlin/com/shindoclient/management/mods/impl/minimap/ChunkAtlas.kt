@@ -11,6 +11,7 @@ import net.minecraft.world.World
 import net.minecraft.block.material.MapColor
 import net.minecraft.util.BlockPos.MutableBlockPos
 import com.shindoclient.injection.interfaces.IMixinWorld
+import net.minecraft.client.multiplayer.WorldClient
 import net.minecraft.world.chunk.Chunk
 import java.nio.IntBuffer
 import java.util.Arrays
@@ -21,7 +22,7 @@ import java.util.stream.IntStream
 import kotlin.math.sqrt
 
 class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
-    private val chunkCoords: Array<ChunkCoordIntPair>
+    private val chunkCoords: Array<ChunkCoordIntPair?>
     private val reusableChunks: BitSet
     val chunkRadius: Int
     private val chunkSpanL2: Int
@@ -88,18 +89,12 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
     }
 
     fun loadChunks(chunkX: Int, chunkZ: Int) {
-        val w: World? = Minecraft.getMinecraft().theWorld
-        if (w == null) {
-            return
-        }
+        val w: WorldClient = Minecraft.getMinecraft().theWorld ?: return
 
         this.reusableChunks.clear()
 
         for (offs in this.chunkCoords.indices) {
-            val coords = this.chunkCoords[offs]
-            if (coords == null) {
-                continue
-            }
+            val coords = this.chunkCoords[offs] ?: continue
 
             var offsX = coords.chunkXPos - chunkX
             var offsZ = coords.chunkZPos - chunkZ
@@ -131,10 +126,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
                 val x = chunkX + relX - this.chunkRadius
                 val z = chunkZ + relZ - this.chunkRadius
 
-                val c = this.getLoadedChunk(x, z)
-                if (c == null) {
-                    continue
-                }
+                val c = this.getLoadedChunk(x, z) ?: continue
 
                 this.reserveOffset(c)
 
@@ -153,7 +145,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
             .filter(IntPredicate { offs: Int -> this.chunkCoords[offs] != null })
             .mapToObj<ChunkTile?>(IntFunction { offs: Int ->
                 val coords = this.chunkCoords[offs]
-                ChunkTile(coords.chunkXPos, coords.chunkZPos, offs)
+                ChunkTile(coords!!.chunkXPos, coords.chunkZPos, offs)
             }).iterator()
     }
 
@@ -162,7 +154,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
 
         check(offs != -1) { "Chunk coordinate array full." }
 
-        this.chunkCoords[offs] = c.getChunkCoordIntPair()
+        this.chunkCoords[offs] = c.chunkCoordIntPair
 
         this.updateColorData(c, offs)
     }
@@ -208,7 +200,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
         val north = this.getLoadedChunk(src.xPosition, src.zPosition - 1)
         if (north != null) {
             for (x in 0..15) {
-                northHeights[x] = this.getTopColoredBlockState(north, x, 15).getY()
+                northHeights[x] = this.getTopColoredBlockState(north, x, 15).y
             }
         }
 
@@ -218,9 +210,9 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
             for (z in 0..15) {
                 var pos = this.getTopColoredBlockState(src, x, z)
                 var state = src.getBlockState(pos)
-                val color = state.getBlock().getMapColor(state)
+                val color = state.block.getMapColor(state)
 
-                val height = pos.getY()
+                val height = pos.y
                 var shade = 1
 
                 if (northHeight > height) {
@@ -230,7 +222,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
                 }
 
                 var depth = 0
-                while (pos.getY() >= 0 && !state.getBlock().getMaterial().isSolid()) {
+                while (pos.y >= 0 && !state.block.material.isSolid) {
                     pos = pos.add(0, -1, 0)
                     state = src.getBlockState(pos)
                     depth++
@@ -269,7 +261,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
         for (y in src.getTopFilledSegment() + 15 downTo 0) {
             val state = src.getBlockState(pos.set(x, y, z))
 
-            if (state.getBlock().getMapColor(state) !== MapColor.airColor) {
+            if (state.block.getMapColor(state) !== MapColor.airColor) {
                 break
             }
         }
@@ -299,7 +291,7 @@ class ChunkAtlas(maxChunkRadius: Int) : Iterable<ChunkTile?> {
         }
 
         val c = world.getChunkFromChunkCoords(x, z)
-        if (c.isEmpty()) {
+        if (c.isEmpty) {
             return null
         }
 

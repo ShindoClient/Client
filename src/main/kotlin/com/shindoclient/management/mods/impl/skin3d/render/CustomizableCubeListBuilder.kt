@@ -4,7 +4,7 @@ import com.google.common.collect.Lists
 import com.shindoclient.management.mods.impl.skin3d.SkinDirection
 
 class CustomizableCubeListBuilder {
-    val cubes: MutableList<CustomizableCube?> = Lists.newArrayList<CustomizableCube?>()
+    private val cubes: MutableList<CustomizableCube?> = Lists.newArrayList()
     private var xTexOffs = 0
     private var yTexOffs = 0
     private var mirror = false
@@ -20,7 +20,7 @@ class CustomizableCubeListBuilder {
         return this
     }
 
-    fun addBox(x: Float, y: Float, z: Float, pixelSize: Float, hide: Array<SkinDirection?>?): CustomizableCubeListBuilder {
+    fun addBox(x: Float, y: Float, z: Float, pixelSize: Float, hide: Array<SkinDirection?>): CustomizableCubeListBuilder {
         val textureSize = 64
         this.cubes.add(CustomizableCube(xTexOffs, yTexOffs, x, y, z, pixelSize, pixelSize, pixelSize, 0f, 0f, 0f, this.mirror, textureSize.toFloat(), textureSize.toFloat(), hide))
 
@@ -32,4 +32,6 @@ class CustomizableCubeListBuilder {
             return CustomizableCubeListBuilder()
         }
     }
+
+    fun getCubes() = cubes
 }

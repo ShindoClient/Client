@@ -14,12 +14,12 @@ class FoodValues(val hunger: Int, val saturationModifier: Float) {
         }
 
         val that = o
-        return hunger == that.hunger && java.lang.Float.compare(that.saturationModifier, saturationModifier) == 0
+        return hunger == that.hunger && that.saturationModifier.compareTo(saturationModifier) == 0
     }
 
     override fun hashCode(): Int {
         var result = hunger
-        result = 31 * result + (if (saturationModifier != +0.0f) java.lang.Float.floatToIntBits(saturationModifier) else 0)
+        result = 31 * result + (if (saturationModifier != 0.0f) java.lang.Float.floatToIntBits(saturationModifier) else 0)
         return result
     }
 }

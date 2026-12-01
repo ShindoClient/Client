@@ -13,7 +13,7 @@ class SoundKey(mode: String?, key: String?) {
     init {
         sound = Sound()
         try {
-            sound.loadClip(ResourceLocation("shindo/mechvibes/" + mode + "/" + key + ".wav"))
+            sound.loadClip(ResourceLocation("shindo/mechvibes/$mode/$key.wav"))
         } catch (e: Exception) {
             ShindoLogger.error("Failed load sound", e)
         }

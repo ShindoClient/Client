@@ -17,8 +17,8 @@ import java.io.File
 
 open class HUDMod(
     icon: String?,
-    nameTranslate: TranslateText?,
-    descriptionText: TranslateText?,
+    nameTranslate: TranslateText,
+    descriptionText: TranslateText,
     alias: String?,
     restricted: Boolean
 ) : Mod(icon, nameTranslate, descriptionText, ModCategory.HUD, alias, restricted) {
@@ -34,77 +34,77 @@ open class HUDMod(
 
 
     fun save() {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.save()
     }
 
     fun restore() {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.restore()
     }
 
     fun scissor(addX: Float, addY: Float, width: Float, height: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.scissor(x + (addX * scale), y + (addY * scale), width * scale, height * scale)
     }
 
     fun drawPlayerHead(location: ResourceLocation?, addX: Float, addY: Float, width: Float, height: Float, radius: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawPlayerHead(location, x + (addX * scale), y + (addY * scale), width * scale, height * scale, radius * scale)
     }
 
     fun drawRoundedImage(texture: Int, addX: Float, addY: Float, width: Float, height: Float, radius: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawRoundedImage(texture, x + (addX * scale), y + (addY * scale), width * scale, height * scale, radius * scale)
     }
 
-    @JvmOverloads fun drawRoundedImage(file: File?, addX: Float, addY: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+    @JvmOverloads fun drawRoundedImage(file: File, addX: Float, addY: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawRoundedImage(file, x + (addX * scale), y + (addY * scale), width * scale, height * scale, radius * scale, alpha)
     }
 
-    fun drawRoundedImage(location: ResourceLocation?, addX: Float, addY: Float, width: Float, height: Float, radius: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+    fun drawRoundedImage(location: ResourceLocation, addX: Float, addY: Float, width: Float, height: Float, radius: Float) {
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawRoundedImage(location, x + (addX * scale), y + (addY * scale), width * scale, height * scale, radius * scale)
     }
 
     @JvmOverloads fun drawArc(addX: Float, addY: Float, radius: Float, startAngle: Float, endAngle: Float, strokeWidth: Float, color: Color = this.fontColor) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawArc(x + (addX * scale), y + (addY * scale), radius * scale, startAngle, endAngle, strokeWidth * scale, color)
     }
 
     fun drawShadow(addX: Float, addY: Float, width: Float, height: Float, radius: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawShadow(x + (addX * scale), y + (addY * scale), width * scale, height * scale, radius * scale)
     }
 
     @JvmOverloads fun drawRect(addX: Float, addY: Float, width: Float, height: Float, color: Color = this.fontColor) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.drawRect(x + (addX * scale), y + (addY * scale), width * scale, height * scale, color)
     }
 
     @JvmOverloads fun drawRoundedRect(addX: Float, addY: Float, width: Float, height: Float, radius: Float, color: Color = this.fontColor) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         if (width < 0) {
@@ -119,11 +119,11 @@ open class HUDMod(
     }
 
     @JvmOverloads fun drawBackground(addX: Float, addY: Float, width: Float, height: Float, radius: Float = 6 * scale) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val currentColor = colorManager.getCurrentColor()
-        val setting: ComboSetting = InternalSettingsMod.Companion.getInstance().getModThemeSetting()
+        val setting: ComboSetting = InternalSettingsMod.getInstance().getModThemeSetting()
         val theme = setting.getOption()
 
         val isNormal = theme.getTranslate() == TranslateText.NORMAL
@@ -138,7 +138,7 @@ open class HUDMod(
         val isRect = theme.getTranslate() == TranslateText.RECT
         val isModern = theme.getTranslate() == TranslateText.MODERN
         val isSimpGrad = theme.getTranslate() == TranslateText.GRADIENT_SIMPLE
-        val isBlur: Boolean = InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()
+        val isBlur: Boolean = InternalSettingsMod.getInstance().getBlurSetting().isToggled()
 
         val lastWidth = width * scale
         val lastHeight = height * scale
@@ -192,17 +192,17 @@ open class HUDMod(
         drawBackground(0f, 0f, width, height, radius)
     }
 
-    @JvmOverloads fun drawText(text: String?, addX: Float, addY: Float, size: Float, font: Font?, color: Color = this.fontColor) {
+    @JvmOverloads fun drawText(text: String, addX: Float, addY: Float, size: Float, font: Font, color: Color = this.fontColor) {
         var addX = addX
         var addY = addY
         if (font === Fonts.MOJANGLES) {
-            addX = addX - 0.5f
-            addY = addY - 1.3f
+            addX -= 0.5f
+            addY -= 1.3f
         }
 
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
         val lastSize = size * scale
-        val theme: Option = InternalSettingsMod.Companion.getInstance().getModThemeSetting().getOption()
+        val theme: Option = InternalSettingsMod.getInstance().getModThemeSetting().getOption()
         val isText = theme.getTranslate() == TranslateText.TEXT
 
         if (isText) {
@@ -212,42 +212,42 @@ open class HUDMod(
             nvg.restore()
         }
 
-        nvg.drawText(text, x + (addX * scale), y + (addY * scale), Color(color.getRed(), color.getGreen(), color.getBlue(), 180), lastSize, font)
+        nvg.drawText(text, x + (addX * scale), y + (addY * scale), Color(color.red, color.green, color.blue, 180), lastSize, font)
     }
 
     fun scale(addX: Float, addY: Float, width: Float, height: Float, nvgScale: Float) {
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 
         nvg.scale(x + (addX * scale), y + (addY * scale), width * scale, height * scale, nvgScale)
     }
 
-    @JvmOverloads fun drawCenteredText(text: String?, addX: Float, addY: Float, size: Float, font: Font?, color: Color = this.fontColor) {
+    @JvmOverloads fun drawCenteredText(text: String, addX: Float, addY: Float, size: Float, font: Font, color: Color = this.fontColor) {
         var addY = addY
         if (font === Fonts.MOJANGLES) {
-            addY = addY - 1f
+            addY -= 1f
         }
 
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
         val lastSize = size * scale
 
         nvg.drawCenteredText(text, x + (addX * scale), y + (addY * scale), color, lastSize, font)
     }
 
-    fun getTextWidth(text: String?, size: Float, font: Font): Float {
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+    fun getTextWidth(text: String, size: Float, font: Font): Float {
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 
         return nvg.getTextWidth(text, size, font)
     }
 
     fun getFontColor(alpha: Int): Color {
-        val setting: ComboSetting = InternalSettingsMod.Companion.getInstance().getModThemeSetting()
+        val setting: ComboSetting = InternalSettingsMod.getInstance().getModThemeSetting()
         val theme = setting.getOption()
 
         val isDark = theme.getTranslate() == TranslateText.DARK
         val isLight = theme.getTranslate() == TranslateText.LIGHT
 
         if (isDark || isLight) {
-            return Shindo.Companion.getInstance().getColorManager().getCurrentColor().getInterpolateColor(alpha)
+            return Shindo.getInstance().getColorManager().getCurrentColor().getInterpolateColor(alpha)
         }
 
         return Color(255, 255, 255, alpha)
@@ -280,7 +280,7 @@ open class HUDMod(
     }
 
     fun setScale(scale: Float) {
-        if (scale > 5.0 || scale < 0.2) {
+        if (scale !in 0.2..5.0) {
             if (scale > 5.0) {
                 this.scale = 5.0f
             }
@@ -296,12 +296,12 @@ open class HUDMod(
     }
 
     fun getHudFont(`in`: Int): Font {
-        if (InternalSettingsMod.Companion.getInstance().getMCHUDFont().isToggled()) return Fonts.MOJANGLES
-        when (`in`) {
-            1 -> return Fonts.REGULAR
-            2 -> return Fonts.MEDIUM
-            3 -> return Fonts.SEMIBOLD
-            else -> return Fonts.REGULAR
+        if (InternalSettingsMod.getInstance().getMCHUDFont().isToggled()) return Fonts.MOJANGLES
+        return when (`in`) {
+            1 -> Fonts.REGULAR
+            2 -> Fonts.MEDIUM
+            3 -> Fonts.SEMIBOLD
+            else -> Fonts.REGULAR
         }
     }
 }
