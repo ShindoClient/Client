@@ -8,13 +8,12 @@ import java.util.Random
 
 class Particle(x: Int, y: Int) {
     private val mc: Minecraft = Minecraft.getMinecraft()
-    val timer: TimerUtils = TimerUtils()
+    private val timer: TimerUtils = TimerUtils()
 
-    var x: Float
-        private set
-    var y: Float
-        private set
-    val size: Float
+    private var x: Float
+    private var y: Float
+
+    private val size: Float
     private val ySpeed = Random().nextInt(5).toFloat()
     private val xSpeed = Random().nextInt(5).toFloat()
     val height: Int = 0
@@ -66,11 +65,11 @@ class Particle(x: Int, y: Int) {
         }
 
         if (x < 1) {
-            x = sr.getScaledWidth().toFloat()
+            x = sr.scaledWidth.toFloat()
         }
 
         if (y < 1) {
-            y = sr.getScaledHeight().toFloat()
+            y = sr.scaledHeight.toFloat()
         }
     }
 
@@ -85,5 +84,10 @@ class Particle(x: Int, y: Int) {
     fun getxSpeed(): Float {
         return xSpeed
     }
+
+    fun getX() = x
+    fun getY() = y
+    fun getTimer() = timer
+    fun getSize() = size
 }
 

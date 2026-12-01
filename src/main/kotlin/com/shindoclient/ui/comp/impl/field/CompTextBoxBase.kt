@@ -10,13 +10,21 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Float) : Comp(x, y) {
+open class CompTextBoxBase : Comp {
     private var text = ""
     var isFocused: Boolean = false
     private var cursorPosition = 0
-    var selectionEnd: Int = 0
+    private var selectionEnd: Int = 0
 
-    var maxStringLength: Int = 256
+    private var maxStringLength: Int = 256
+    private var width: Float
+    private var height: Float
+
+
+    constructor(x: Float, y: Float,  width: Float,  height: Float) : super(x, y) {
+        this.width = width
+        this.height = height
+    }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         val flag = MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.width.toDouble(), this.height.toDouble())
@@ -127,20 +135,20 @@ open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Flo
         val len = this.maxStringLength - this.text.length - (min - max)
         val l: Int
 
-        if (this.text.length > 0) {
-            s = s + this.text.substring(0, min)
+        if (this.text.isNotEmpty()) {
+            s += this.text.substring(0, min)
         }
 
         if (len < s1.length) {
-            s = s + s1.substring(0, len)
+            s += s1.substring(0, len)
             l = len
         } else {
-            s = s + s1
+            s += s1
             l = s1.length
         }
 
-        if (this.text.length > 0 && max < this.text.length) {
-            s = s + this.text.substring(max)
+        if (this.text.isNotEmpty() && max < this.text.length) {
+            s += this.text.substring(max)
         }
 
         this.text = s
@@ -148,7 +156,7 @@ open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Flo
     }
 
     private fun deleteWords(num: Int) {
-        if (this.text.length != 0) {
+        if (this.text.isNotEmpty()) {
             if (this.selectionEnd != this.cursorPosition) {
                 this.writeText("")
             } else {
@@ -166,7 +174,7 @@ open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Flo
         }
 
     private fun deleteFromCursor(num: Int) {
-        if (this.text.length != 0) {
+        if (this.text.isNotEmpty()) {
             if (this.selectionEnd != this.cursorPosition) {
                 this.writeText("")
             } else {
@@ -180,7 +188,7 @@ open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Flo
                 }
 
                 if (j < this.text.length) {
-                    s = s + this.text.substring(j)
+                    s += this.text.substring(j)
                 }
 
                 this.text = s
@@ -209,16 +217,16 @@ open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Flo
                 if (i == -1) {
                     i = l
                 } else {
-                    while (i < l && this.text.get(i).code == 32) {
+                    while (i < l && this.text[i].code == 32) {
                         ++i
                     }
                 }
             } else {
-                while (i > 0 && this.text.get(i - 1).code == 32) {
+                while (i > 0 && this.text[i - 1].code == 32) {
                     --i
                 }
 
-                while (i > 0 && this.text.get(i - 1).code != 32) {
+                while (i > 0 && this.text[i - 1].code != 32) {
                     --i
                 }
             }
@@ -262,16 +270,21 @@ open class CompTextBoxBase(x: Float, y: Float, var width: Float, var height: Flo
         this.height = height
     }
 
-    fun getText(): String? {
+    fun getText(): String {
         return text
     }
 
-    fun setText(text: String) {
-        this.text = text
-        this.setCursorPosition(this.getText()!!.length)
+    fun setText(text: String?) {
+        this.text = text!!
+        this.setCursorPosition(this.getText().length)
     }
 
     fun getCursorPosition(): Int {
         return cursorPosition
     }
+
+    fun getWidth() = width
+    fun getHeight() = height
+
+    fun getSelectionEnd() = selectionEnd
 }

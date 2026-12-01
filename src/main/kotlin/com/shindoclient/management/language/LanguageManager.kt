@@ -17,7 +17,7 @@ class LanguageManager {
 
             for (text in TranslateText.entries) {
                 if (translateMap.containsKey(text.getKey())) {
-                    text.setText(translateMap.get(text.getKey()))
+                    text.setText(translateMap[text.getKey()])
                 }
             }
         }
@@ -26,7 +26,7 @@ class LanguageManager {
         this.currentLanguage = Language.ENGLISHGB
     }
 
-    private fun loadMap(map: HashMap<String?, String?>, language: String?) {
+    private fun loadMap(map: HashMap<String?, String?>, language: String) {
         try {
             BufferedReader(InputStreamReader(LanguageManager::class.java.getClassLoader()
                 .getResourceAsStream("assets/minecraft/shindo/language/" + language + ".properties"), StandardCharsets.UTF_8)).use { reader ->
@@ -35,7 +35,7 @@ class LanguageManager {
                     if (s != "" && !s!!.startsWith("#")) {
                         val args: Array<String?> = s.split("=".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
 
-                        map.put(args[0], args[1])
+                        map[args[0]] = args[1]
                     }
                 }
             }

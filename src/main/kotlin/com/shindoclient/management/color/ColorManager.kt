@@ -5,11 +5,11 @@ import java.awt.Color
 import java.util.ArrayList
 
 class ColorManager {
-    val colors: ArrayList<AccentColor> = ArrayList<AccentColor>()
-    val palette: ColorPalette = ColorPalette()
+    private val colors: ArrayList<AccentColor> = ArrayList<AccentColor>()
+    private val palette: ColorPalette = ColorPalette()
 
-    var currentColor: AccentColor?
-    var theme: Theme?
+    private var currentColor: AccentColor
+    private lateinit var theme: Theme
 
     init {
         theme = Theme.LIGHT
@@ -69,4 +69,12 @@ class ColorManager {
 
         return getColorByName("Default")
     }
+
+    fun getColors() = colors
+
+    fun getTheme() = theme
+
+    fun getPalette() = palette
+
+    fun getCurrentColor() = currentColor
 }

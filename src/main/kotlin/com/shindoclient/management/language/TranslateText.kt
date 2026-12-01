@@ -1,6 +1,8 @@
 package com.shindoclient.management.language
 
-enum class TranslateText(key: String) {
+import com.shindoclient.management.mods.impl.mechibes.SoundKey
+
+enum class TranslateText {
     FPS_DISPLAY("text.fpsdisplay.name"), FPS_DISPLAY_DESCRIPTION("text.fpsdisplay.description"),
     CLOCK("text.clock.name"), CLOCK_DESCRIPTION("text.clock.description"),
     POTION_COUNTER("text.potioncounter.name"), POTION_COUNTER_DESCRIPTION("text.potioncounter.description"),
@@ -146,15 +148,22 @@ enum class TranslateText(key: String) {
     UI_SOUNDS("text.ui.sounds"), UI_SOUNDS_DESCRIPTION("text.ui.sounds.description"), EXIT_WORLD_SINGLEPLAYER("text.gamemenu.exitworldsingleplayer"), OPEN_MOD_MENU("text.gamemenu.openglidemenu"), EDIT_HUD("text.gamemenu.edithud"), GRADIENT_SIMPLE("text.gradientsimple"), GENERAL("text.general"), GENERAL_DESCRIPTION("text.general.description"),
     UI_BLUR("text.ui.blur"), BLUR_STRENGTH("text.blur.strength"), MC_FONT("text.hud.mcfont"), CHANGELOG("text.changelog"), NEWS("text.news"), SEARCH("text.search"), SUPERHEROFX_NAME("text.superherofx.name"), SUPERHEROFX_DESCRIPTION("text.superherofx.description"), PANO("text.panorama"), EMPTY_STRING("empty.string"), SHIMMER("text.shimmer"), NORTHEN_WISPERS("text.northenwispers"), ABOUT("text.about"), ABOUT_DESCRIPTION("text.about.description");
 
-    private val key: String?
-    var text: String? = null
-        get() = if (field == null) "null" else field
+    private var text: String? = null
+    private var key: String
 
-    init {
-        this.key = key
+
+     constructor(key: String) {
+         this.key = key
+     }
+    fun getText(): String {
+        return (text ?: "null")
+    }
+
+    fun setText(text: String?) {
+        this.text = text
     }
 
     fun getKey(): String {
-        return key!!
+        return key
     }
 }

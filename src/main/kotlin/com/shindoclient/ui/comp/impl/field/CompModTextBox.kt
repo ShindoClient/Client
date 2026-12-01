@@ -23,7 +23,7 @@ class CompModTextBox : CompTextBoxBase {
     }
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val palette = colorManager.getPalette()
@@ -32,7 +32,7 @@ class CompModTextBox : CompTextBoxBase {
         val selectionEnd = this.getSelectionEnd()
         val cursorPosition = this.getCursorPosition()
         val text = this.getText()
-        val focused = this.isFocused()
+        val focused = this.isFocused
 
         var addX = 0f
         val halfHeight = height / 2f
@@ -41,7 +41,7 @@ class CompModTextBox : CompTextBoxBase {
         var resultText = ""
 
         for (c in this.getText().toCharArray()) {
-            resultText = resultText + c.toString()
+            resultText += c.toString()
 
             if (nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) + halfHeight + 5 > this.getWidth()) {
                 outTextSize++
@@ -97,11 +97,11 @@ class CompModTextBox : CompTextBoxBase {
         nvg.restore()
     }
 
-    public override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         super.mouseClicked(mouseX, mouseY, mouseButton)
     }
 
-    public override fun keyTyped(typedChar: Char, keyCode: Int) {
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
         super.keyTyped(typedChar, keyCode)
     }
 }

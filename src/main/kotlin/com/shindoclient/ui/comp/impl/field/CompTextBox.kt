@@ -18,7 +18,7 @@ class CompTextBox : CompTextBoxBase {
     constructor() : super(0f, 0f, 0f, 0f)
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val palette = colorManager.getPalette()
@@ -27,7 +27,7 @@ class CompTextBox : CompTextBoxBase {
         val selectionEnd = this.getSelectionEnd()
         val cursorPosition = this.getCursorPosition()
         val text = this.getText()
-        val focused = this.isFocused()
+        val focused = this.isFocused
 
         var addX = 0f
         val halfHeight = height / 2f
@@ -36,7 +36,7 @@ class CompTextBox : CompTextBoxBase {
         var resultText = ""
 
         for (c in this.getText().toCharArray()) {
-            resultText = resultText + c.toString()
+            resultText += c.toString()
 
             if (nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) + halfHeight + 5 > this.getWidth()) {
                 outTextSize++
@@ -72,8 +72,8 @@ class CompTextBox : CompTextBoxBase {
 
         if (this.getText().isEmpty() && defaultText != null) {
             nvg.save()
-            nvg.translate((animation.getValue() * 8) - 8, 0f)
-            nvg.drawText(defaultText, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, palette.getFontColor(ColorType.DARK, (animation.getValue() * 255).toInt()), halfHeight, Fonts.REGULAR)
+            nvg.translate((animation.value * 8) - 8, 0f)
+            nvg.drawText(defaultText!!, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, palette.getFontColor(ColorType.DARK, (animation.value * 255).toInt()), halfHeight, Fonts.REGULAR)
             nvg.restore()
         }
 
@@ -97,11 +97,11 @@ class CompTextBox : CompTextBoxBase {
         nvg.restore()
     }
 
-    public override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         super.mouseClicked(mouseX, mouseY, mouseButton)
     }
 
-    public override fun keyTyped(typedChar: Char, keyCode: Int) {
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
         super.keyTyped(typedChar, keyCode)
     }
 }

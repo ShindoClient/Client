@@ -4,9 +4,9 @@ import com.shindoclient.utils.TimerUtils
 import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.Shindo
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.LegacyIcon
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.color.palette.ColorType
+import com.shindoclient.management.nanovg.font.Lucide
 import java.awt.Color
 import java.lang.StringBuilder
 
@@ -19,7 +19,7 @@ class CompSearchBox : CompTextBoxBase {
     constructor() : super(0f, 0f, 0f, 0f)
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val palette = colorManager.getPalette()
@@ -28,7 +28,7 @@ class CompSearchBox : CompTextBoxBase {
         val selectionEnd = this.getSelectionEnd()
         val cursorPosition = this.getCursorPosition()
         val text = this.getText()
-        val focused = this.isFocused()
+        val focused = this.isFocused
 
         var addX = 0f
         val halfHeight = height / 2f
@@ -37,7 +37,7 @@ class CompSearchBox : CompTextBoxBase {
         var resultText = ""
 
         for (c in this.getText().toCharArray()) {
-            resultText = resultText + c.toString()
+            resultText += c.toString()
 
             if (nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) + halfHeight + 5 > this.getWidth()) {
                 outTextSize++
@@ -71,12 +71,12 @@ class CompSearchBox : CompTextBoxBase {
 
         searchAnimation.setAnimation(if (!focused && this.getText().isEmpty()) 1.0f else 0.0f, 16.0)
 
-        nvg.drawText(LegacyIcon.SEARCH, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), palette.getFontColor(ColorType.NORMAL), halfHeight, Fonts.LEGACYICON)
+        nvg.drawText(Lucide.SEARCH, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), palette.getFontColor(ColorType.NORMAL), halfHeight, Fonts.LUCIDE)
 
         if (this.getText().isEmpty()) {
             nvg.save()
-            nvg.translate((searchAnimation.getValue() * 8) - 8, 0f)
-            nvg.drawText(TranslateText.SEARCH.getText(), this.getX() + 16, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, palette.getFontColor(ColorType.NORMAL, (searchAnimation.getValue() * 200).toInt()), halfHeight, Fonts.REGULAR)
+            nvg.translate((searchAnimation.value * 8) - 8, 0f)
+            nvg.drawText(TranslateText.SEARCH.getText(), this.getX() + 16, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, palette.getFontColor(ColorType.NORMAL, (searchAnimation.value * 200).toInt()), halfHeight, Fonts.REGULAR)
             nvg.restore()
         }
 
@@ -100,11 +100,11 @@ class CompSearchBox : CompTextBoxBase {
         nvg.restore()
     }
 
-    public override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         super.mouseClicked(mouseX, mouseY, mouseButton)
     }
 
-    public override fun keyTyped(typedChar: Char, keyCode: Int) {
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
         super.keyTyped(typedChar, keyCode)
     }
 }

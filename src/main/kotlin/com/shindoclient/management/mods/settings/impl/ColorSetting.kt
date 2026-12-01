@@ -13,17 +13,17 @@ class ColorSetting(text: TranslateText?, parent: Mod?, private var color: Color,
     private var brightness: Float
     private var alpha: Int
     private val defaultColor: Color
-    val isShowAlpha: Boolean
+    private val isShowAlpha: Boolean
 
     init {
         this.defaultColor = color
         this.hue = ColorUtils.getHue(color)
         this.saturation = ColorUtils.getSaturation(color)
         this.brightness = ColorUtils.getBrightness(color)
-        this.alpha = color.getAlpha()
+        this.alpha = color.alpha
         this.isShowAlpha = showAlpha
 
-        Shindo.Companion.getInstance().getModManager().addSettings(this)
+        Shindo.getInstance().getModManager().addSettings(this)
     }
 
     override fun reset() {
@@ -31,10 +31,10 @@ class ColorSetting(text: TranslateText?, parent: Mod?, private var color: Color,
         this.hue = ColorUtils.getHue(color)
         this.saturation = ColorUtils.getSaturation(color)
         this.brightness = ColorUtils.getBrightness(color)
-        this.alpha = color.getAlpha()
+        this.alpha = color.alpha
     }
 
-    fun getColor(): Color? {
+    fun getColor(): Color {
         return color
     }
 
@@ -42,7 +42,7 @@ class ColorSetting(text: TranslateText?, parent: Mod?, private var color: Color,
         this.color = color
     }
 
-    fun getDefaultColor(): Color? {
+    fun getDefaultColor(): Color {
         return defaultColor
     }
 
@@ -81,4 +81,6 @@ class ColorSetting(text: TranslateText?, parent: Mod?, private var color: Color,
         this.alpha = alpha
         this.color = ColorUtils.applyAlpha(color, alpha)
     }
+
+    fun isShowAlpha() = isShowAlpha
 }

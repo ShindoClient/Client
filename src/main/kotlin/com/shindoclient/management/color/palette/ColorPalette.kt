@@ -19,52 +19,44 @@ class ColorPalette {
         }
     }
 
-    fun getBackgroundColor(type: ColorType, alpha: Int): Color? {
+    fun getBackgroundColor(type: ColorType, alpha: Int): Color {
         return backgroundColorAnimations[type.getIndex()]!!.getColor(getRawBackgroundColor(type, alpha))
     }
 
-    fun getBackgroundColor(type: ColorType): Color? {
+    fun getBackgroundColor(type: ColorType): Color {
         return getBackgroundColor(type, 255)
     }
 
     private fun getRawBackgroundColor(type: ColorType, alpha: Int): Color {
-        val theme = this.theme
+        val theme = this.getTheme()
 
-        when (type) {
-            ColorType.DARK -> return theme.getDarkBackgroundColor(alpha)
-            ColorType.NORMAL -> return theme.getNormalBackgroundColor(alpha)
-            else -> return Color(255, 0, 0, alpha)
+        return when (type) {
+            ColorType.DARK -> theme.getDarkBackgroundColor(alpha)
+            ColorType.NORMAL -> theme.getNormalBackgroundColor(alpha)
         }
     }
 
-    fun getFontColor(type: ColorType, alpha: Int): Color? {
+    fun getFontColor(type: ColorType, alpha: Int): Color {
         return fontColorAnimations[type.getIndex()]!!.getColor(getRawFontColor(type, alpha))
     }
 
-    fun getFontColor(type: ColorType): Color? {
+    fun getFontColor(type: ColorType): Color {
         return getFontColor(type, 255)
     }
 
     private fun getRawFontColor(type: ColorType, alpha: Int): Color {
-        val theme = this.theme
+        val theme = this.getTheme()
 
-        when (type) {
-            ColorType.DARK -> return theme.getDarkFontColor(alpha)
-            ColorType.NORMAL -> return theme.getNormalFontColor(alpha)
-            else -> return Color(255, 0, 0, alpha)
+        return when (type) {
+            ColorType.DARK -> theme.getDarkFontColor(alpha)
+            ColorType.NORMAL -> theme.getNormalFontColor(alpha)
         }
     }
 
-    private val theme: Theme
-        get() {
-            val instance: Shindo? = Shindo.Companion.getInstance()
-
-            if (instance == null || instance.getColorManager() == null) {
-                return Theme.LIGHT
-            }
-
-            return instance.getColorManager().getTheme()
-        }
+    private fun getTheme(): Theme {
+        val instance: Shindo = Shindo.getInstance()
+        return instance.getColorManager().getTheme()
+    }
 
     fun getMaterialRed(alpha: Int): Color {
         return Color(232, 38, 52, alpha)

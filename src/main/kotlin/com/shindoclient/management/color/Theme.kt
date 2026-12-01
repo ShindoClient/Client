@@ -4,10 +4,7 @@ import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.utils.ColorUtils
 import java.awt.Color
 
-enum class Theme(
-    val id: Int, val name: String, val darkBackgroundColor: Color, val normalBackgroundColor: Color,
-    val darkFontColor: Color, val normalFontColor: Color
-) {
+enum class Theme{
     DARK(0, "Dark", Color(19, 19, 20), Color(34, 35, 39), Color(255, 255, 255), Color(235, 235, 235)),
     LIGHT(1, "Light", Color(254, 254, 254), Color(238, 238, 238), Color(54, 54, 54), Color(107, 117, 129)),
     DARK_BLUE(2, "Dark Blue", Color(22, 28, 41), Color(27, 36, 52), Color(157, 175, 211), Color(116, 131, 164)),
@@ -25,6 +22,21 @@ enum class Theme(
     NORD(14, "Nord", Color(59, 66, 82), Color(46, 52, 64), Color(236, 239, 244), Color(216, 222, 233)),
     GRUVBOX(15, "Gruvbox Dark Med", Color(0x3C3836), Color(0x282828), Color(0xEBDBB2), Color(0xA89984));
 
+    private val id: Int
+    private val tname: String
+    private val darkBackgroundColor: Color
+    private val normalBackgroundColor: Color
+    private val darkFontColor: Color
+    private val normalFontColor: Color
+
+    constructor(id: Int, name: String, darkBackgroundColor: Color, normalBackgroundColor: Color, darkFontColor: Color, normalFontColor: Color ) {
+        this.id = id
+        this.tname = name
+        this.darkBackgroundColor = darkBackgroundColor
+        this.normalBackgroundColor = normalBackgroundColor
+        this.darkFontColor = darkFontColor
+        this.normalFontColor = normalFontColor
+    }
     val animation: SimpleAnimation = SimpleAnimation()
 
     fun getDarkBackgroundColor(alpha: Int): Color {
@@ -42,6 +54,9 @@ enum class Theme(
     fun getNormalFontColor(alpha: Int): Color {
         return ColorUtils.applyAlpha(normalFontColor, alpha)
     }
+
+    fun getId() = id
+    fun getName() = tname
 
     companion object {
         fun getThemeById(id: Int): Theme {

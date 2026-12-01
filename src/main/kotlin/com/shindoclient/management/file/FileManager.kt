@@ -8,37 +8,31 @@ import java.io.IOException
 import java.lang.Exception
 
 class FileManager {
-    var glideDir: File
-        private set
-    var profileDir: File
-        private set
-    var cacheDir: File
-        private set
-    var screenshotDir: File
-        private set
+    private var shindoDir: File
+    private var profileDir: File
+    private var cacheDir: File
+    private var screenshotDir: File
     private var soarDir: File
-    var customCapeDir: File
-        private set
-    var capeCacheDir: File
-        private set
+    private var customCapeDir: File
+    private var capeCacheDir: File
     private var migrationSuccess = false
 
     init {
-        glideDir = File(Minecraft.getMinecraft().mcDataDir, "glide")
+        shindoDir = File(Minecraft.getMinecraft().mcDataDir, "glide")
         soarDir = File(Minecraft.getMinecraft().mcDataDir, "shindo")
-        profileDir = File(glideDir, "profile")
-        cacheDir = File(glideDir, "cache")
-        screenshotDir = File(glideDir, "screenshots")
+        profileDir = File(shindoDir, "profile")
+        cacheDir = File(shindoDir, "cache")
+        screenshotDir = File(shindoDir, "screenshots")
         customCapeDir = File(cacheDir, "custom-cape")
         capeCacheDir = File(cacheDir, "cape")
 
         try {
-            if (!glideDir.exists()) {
+            if (!shindoDir.exists()) {
                 if (soarDir.exists()) {
-                    migrationSuccess = soarDir.renameTo(glideDir)
-                    if (!migrationSuccess) createDir(glideDir)
+                    migrationSuccess = soarDir.renameTo(shindoDir)
+                    if (!migrationSuccess) createDir(shindoDir)
                 } else {
-                    createDir(glideDir)
+                    createDir(shindoDir)
                 }
             }
 
@@ -72,4 +66,12 @@ class FileManager {
             ShindoLogger.error("Failed to create file " + file.getName(), e)
         }
     }
+
+    fun getShindoDir() = shindoDir
+    fun getProfileDir() = profileDir
+    fun getCacheDir() = cacheDir
+    fun getScreenshotDir() = screenshotDir
+    fun getCustomCapeDir() = customCapeDir
+    fun getCapeCacheDir() = capeCacheDir
+
 }

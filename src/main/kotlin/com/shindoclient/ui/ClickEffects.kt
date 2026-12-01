@@ -39,12 +39,12 @@ class ClickEffects {
         }
 
         fun draw() {
-            val instance: Shindo = Shindo.Companion.getInstance()
+            val instance: Shindo = Shindo.getInstance()
             val nvg = instance.getNanoVGManager()
             val currentColor = instance.getColorManager().getCurrentColor()
 
             nvg.setupAndDraw(Runnable {
-                nvg.drawArc(x.toFloat(), y.toFloat(), animation.getValueFloat() * 8, 0f, 360f, 2f, ColorUtils.applyAlpha(currentColor.getInterpolateColor(0), (255 - (animation.getValueFloat() * 255)).toInt()))
+                nvg.drawArc(x.toFloat(), y.toFloat(), animation.valueFloat * 8, 0f, 360f, 2f, ColorUtils.applyAlpha(currentColor.getInterpolateColor(0), (255 - (animation.valueFloat * 255)).toInt()))
             })
         }
 

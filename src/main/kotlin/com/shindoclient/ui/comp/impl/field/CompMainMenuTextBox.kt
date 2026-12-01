@@ -29,14 +29,14 @@ class CompMainMenuTextBox : CompTextBoxBase {
     }
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         val height = this.getHeight()
         val selectionEnd = this.getSelectionEnd()
         val cursorPosition = this.getCursorPosition()
         val text = this.getText()
-        val focused = this.isFocused()
+        val focused = this.isFocused
 
         var addX = 0f
         val halfHeight = height / 2f
@@ -45,7 +45,7 @@ class CompMainMenuTextBox : CompTextBoxBase {
         var resultText = ""
 
         for (c in this.getText().toCharArray()) {
-            resultText = resultText + c.toString()
+            resultText += c.toString()
 
             if (nvg.getTextWidth(resultText, halfHeight, Fonts.REGULAR) + halfHeight + 5 > this.getWidth()) {
                 outTextSize++
@@ -63,12 +63,12 @@ class CompMainMenuTextBox : CompTextBoxBase {
         animation.setAnimation(if (!focused && this.getText().isEmpty()) 1.0f else 0.0f, 16.0)
 
         if (icon != null && title != null) {
-            nvg.drawText(icon, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), fontColor, halfHeight, Fonts.LEGACYICON)
+            nvg.drawText(icon!!, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), fontColor, halfHeight, Fonts.LUCIDE)
 
             if (this.getText().isEmpty()) {
                 nvg.save()
-                nvg.translate((animation.getValue() * 8) - 8, 0f)
-                nvg.drawText(title, this.getX() + 16, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, ColorUtils.applyAlpha(fontColor, (animation.getValue() * 255).toInt()), halfHeight, Fonts.REGULAR)
+                nvg.translate((animation.value * 8) - 8, 0f)
+                nvg.drawText(title!!, this.getX() + 16, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2) + 1, ColorUtils.applyAlpha(fontColor, (animation.value * 255).toInt()), halfHeight, Fonts.REGULAR)
                 nvg.restore()
             }
         }
@@ -78,7 +78,7 @@ class CompMainMenuTextBox : CompTextBoxBase {
         nvg.save()
         nvg.scissor(this.getX() + 1, this.getY(), this.getWidth() - 2, this.getHeight())
 
-        addX = addX + (if (title != null && icon != null) 16 else 5)
+        addX += (if (title != null && icon != null) 16 else 5)
 
         if (cursorPosition != selectionEnd) {
             val start = if (selectionEnd > cursorPosition) cursorPosition else selectionEnd
@@ -112,11 +112,11 @@ class CompMainMenuTextBox : CompTextBoxBase {
         nvg.restore()
     }
 
-    public override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         super.mouseClicked(mouseX, mouseY, mouseButton)
     }
 
-    public override fun keyTyped(typedChar: Char, keyCode: Int) {
+    override fun keyTyped(typedChar: Char, keyCode: Int) {
         super.keyTyped(typedChar, keyCode)
     }
 
@@ -125,7 +125,7 @@ class CompMainMenuTextBox : CompTextBoxBase {
         this.title = title
     }
 
-    fun getBackgroundColor(): Color? {
+    fun getBackgroundColor(): Color {
         return backgroundColor
     }
 
@@ -133,7 +133,7 @@ class CompMainMenuTextBox : CompTextBoxBase {
         this.backgroundColor = backgroundColor
     }
 
-    fun getFontColor(): Color? {
+    fun getFontColor(): Color {
         return fontColor
     }
 

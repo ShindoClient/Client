@@ -2,7 +2,6 @@ package com.shindoclient.ui.comp.impl
 
 import com.shindoclient.Shindo
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.LegacyIcon
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.ui.comp.Comp
 import com.shindoclient.utils.mouse.MouseUtils
@@ -10,6 +9,7 @@ import com.shindoclient.management.mods.settings.impl.ImageSetting
 import com.shindoclient.utils.Multithreading
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.file.FileManager
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.file.FileUtils
 import java.awt.Color
 import java.io.File
@@ -27,18 +27,18 @@ class CompImageSelect : Comp {
     }
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val accentColor = colorManager.getCurrentColor()
         val palette = colorManager.getPalette()
 
-        val name = if (imageSetting.getImage() == null) TranslateText.NONE.getText() else imageSetting.getImage().getName()
+        val name = if (imageSetting.getImage() == null) TranslateText.NONE.getText() else imageSetting.getImage()!!.getName()
         val nameWidth = nvg.getTextWidth(name, 9f, Fonts.REGULAR)
 
         nvg.drawGradientRoundedRect(this.getX(), this.getY(), 16f, 16f, 4f, accentColor.getColor1(), accentColor.getColor2())
         nvg.drawText(name, this.getX() - nameWidth - 5, this.getY() + 4, palette.getFontColor(ColorType.DARK), 9f, Fonts.REGULAR)
-        nvg.drawCenteredText(LegacyIcon.FOLDER, this.getX() + 8, this.getY() + 2.5f + 5, Color.WHITE, 10f, Fonts.LEGACYICON)
+        nvg.drawCenteredText(Lucide.FOLDER, this.getX() + 8, this.getY() + 2.5f + 5, Color.WHITE, 10f, Fonts.LUCIDE)
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
@@ -46,7 +46,7 @@ class CompImageSelect : Comp {
             Multithreading.runAsync(Runnable {
                 val image = FileUtils.selectImageFile()
                 if (image != null) {
-                    val fileManager: FileManager = Shindo.Companion.getInstance().getFileManager()
+                    val fileManager: FileManager = Shindo.getInstance().getFileManager()
                     val cacheDir = File(fileManager.getCacheDir(), "custom-image")
 
                     fileManager.createDir(cacheDir)

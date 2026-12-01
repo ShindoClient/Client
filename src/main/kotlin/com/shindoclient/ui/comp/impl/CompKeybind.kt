@@ -12,7 +12,6 @@ class CompKeybind : Comp {
     private val setting: KeybindSetting
     private val width: Float
     var isBinding: Boolean = false
-        private set
 
     constructor(x: Float, y: Float, width: Float, setting: KeybindSetting) : super(x, y) {
         this.setting = setting

@@ -13,9 +13,9 @@ class NumberSetting(
     maxValue: Double,
     integer: Boolean
 ) : Setting(text, parent) {
-    val defaultValue: Double
-    val minValue: Double
-    val maxValue: Double
+    private val defaultValue: Double
+    private val minValue: Double
+    private val maxValue: Double
     private val integer: Boolean
 
     init {
@@ -24,7 +24,7 @@ class NumberSetting(
         this.maxValue = maxValue
         this.integer = integer
 
-        Shindo.Companion.getInstance().getModManager().addSettings(this)
+        Shindo.getInstance().getModManager().addSettings(this)
     }
 
     override fun reset() {
@@ -38,18 +38,16 @@ class NumberSetting(
 
         return value
     }
-
-    val valueInt: Int
-        get() {
-            if (integer) {
-                this.value = value.toInt().toDouble()
-            }
-
-            return value.toInt()
+    fun getValueInt(): Int {
+        if (integer) {
+            this.value = value.toInt().toDouble()
         }
 
-    val valueFloat: Float
-        get() {
+        return value.toInt()
+    }
+
+
+    fun getValueFloat(): Float {
             if (integer) {
                 this.value = value.toInt().toDouble()
             }
@@ -57,8 +55,7 @@ class NumberSetting(
             return value.toFloat()
         }
 
-    val valueLong: Long
-        get() {
+    fun getValueLong(): Long {
             if (integer) {
                 this.value = value.toInt().toDouble()
             }
@@ -69,4 +66,8 @@ class NumberSetting(
     fun setValue(value: Double) {
         this.value = value
     }
+
+    fun getMinValue() = minValue
+    fun getMaxValue() = maxValue
+    fun getDefaultValue() = defaultValue
 }

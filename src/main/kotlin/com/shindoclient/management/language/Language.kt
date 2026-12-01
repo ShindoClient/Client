@@ -3,7 +3,7 @@ package com.shindoclient.management.language
 import com.shindoclient.animation.simple.SimpleAnimation
 import net.minecraft.util.ResourceLocation
 
-enum class Language(val id: String, val name: String, val flag: ResourceLocation) {
+enum class Language {
     JAPANESE("ja-jp", "日本語 (日本)", ResourceLocation("shindo/flag/ja.png")),
     CHINESE("zh-cn", "中文 (中國)", ResourceLocation("shindo/flag/cn.png")),
     ENGLISHGB("en-gb", "English (United Kingdom)", ResourceLocation("shindo/flag/gb.png")),
@@ -16,7 +16,20 @@ enum class Language(val id: String, val name: String, val flag: ResourceLocation
     PERSIAN("fa-ir", "Fārsi (Irān)", ResourceLocation("shindo/flag/ir.png")),
     LOLCAT("lc-koc", "LOLCAT (Kinduim ov catos)", ResourceLocation("shindo/flag/koc.png"));
 
+    private val id: String
+    private val tname: String
+    private val flag: ResourceLocation
+
+    constructor(id: String, name: String, flag: ResourceLocation) {
+        this.id = id
+        this.tname = name
+        this.flag = flag
+    }
+
     val animation: SimpleAnimation = SimpleAnimation()
+
+    fun getName() = tname
+    fun getId() = id
 
     companion object {
         fun getLanguageById(id: String?): Language {

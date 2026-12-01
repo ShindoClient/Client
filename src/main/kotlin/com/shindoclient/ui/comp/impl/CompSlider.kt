@@ -42,7 +42,7 @@ class CompSlider : Comp {
     }
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val accentColor = colorManager.getCurrentColor()
@@ -69,18 +69,18 @@ class CompSlider : Comp {
         draggingAnimation.setAnimation(if (MouseUtils.isInside(mouseX, mouseY, (this.getX() - 6).toDouble(), (this.getY() - 3).toDouble(), baseWidth + 12, height * height)) 1.0f else 0.0f, 16.0)
 
         nvg.drawRoundedRect(this.getX(), this.getY(), baseWidth.toFloat(), height.toFloat(), 2f, palette.getBackgroundColor(ColorType.NORMAL))
-        nvg.drawGradientRoundedRect(this.getX(), this.getY(), animation.getValue(), height.toFloat(), 2f, accentColor.getColor1(), accentColor.getColor2())
+        nvg.drawGradientRoundedRect(this.getX(), this.getY(), animation.value, height.toFloat(), 2f, accentColor.getColor1(), accentColor.getColor2())
 
         if (circle) {
-            nvg.drawGradientRoundedRect(this.getX() + animation.getValue() - 6, this.getY() - 2, 8f, 8f, 4f, accentColor.getColor1(), accentColor.getColor2())
+            nvg.drawGradientRoundedRect(this.getX() + animation.value - 6, this.getY() - 2, 8f, 8f, 4f, accentColor.getColor1(), accentColor.getColor2())
         }
 
         if (showValue) {
             nvg.save()
-            nvg.translate(0f, 2 - (draggingAnimation.getValue() * 2))
+            nvg.translate(0f, 2 - (draggingAnimation.value * 2))
 
-            nvg.drawText(value.toString(), this.getX() + animation.getValue() - (nvg.getTextWidth(value.toString(), 7f, Fonts.REGULAR) / 2),
-                this.getY() - 10, palette.getFontColor(ColorType.NORMAL, (draggingAnimation.getValue() * 255).toInt()), 7f, Fonts.REGULAR)
+            nvg.drawText(value.toString(), this.getX() + animation.value - (nvg.getTextWidth(value.toString(), 7f, Fonts.REGULAR) / 2),
+                this.getY() - 10, palette.getFontColor(ColorType.NORMAL, (draggingAnimation.value * 255).toInt()), 7f, Fonts.REGULAR)
 
             nvg.restore()
         }
@@ -96,7 +96,7 @@ class CompSlider : Comp {
         dragging = false
     }
 
-    fun getSetting(): NumberSetting? {
+    fun getSetting(): NumberSetting {
         return setting
     }
 
