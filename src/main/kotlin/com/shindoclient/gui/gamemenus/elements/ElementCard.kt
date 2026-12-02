@@ -21,7 +21,7 @@ class ElementCard : WidgetButtonBase {
     private var selectable = false
     private var selected = false
 
-    constructor(title: TranslateText, x: Float, y: Float, width: Float, height: Float, onClick: Runnable?) : super(x, y, width, height, onClick) {
+    constructor(title: TranslateText, x: Float, y: Float, width: Float, height: Float, onClick: Runnable) : super(x, y, width, height, onClick) {
         this.titleS = ""
         this.title = title
         this.description = TranslateText.EMPTY_STRING
@@ -36,7 +36,7 @@ class ElementCard : WidgetButtonBase {
         width: Float,
         height: Float,
         selectable: Boolean,
-        onClick: Runnable?
+        onClick: Runnable
     ) : super(x, y, width, height, onClick) {
         this.titleS = ""
         this.title = title
@@ -53,7 +53,7 @@ class ElementCard : WidgetButtonBase {
         y: Float,
         width: Float,
         height: Float,
-        onClick: Runnable?
+        onClick: Runnable
     ) : super(x, y, width, height, onClick) {
         this.titleS = ""
         this.title = title
@@ -70,7 +70,7 @@ class ElementCard : WidgetButtonBase {
         width: Float,
         height: Float,
         selectable: Boolean,
-        onClick: Runnable?
+        onClick: Runnable
     ) : super(x, y, width, height, onClick) {
         this.titleS = ""
         this.title = title
@@ -89,7 +89,7 @@ class ElementCard : WidgetButtonBase {
         height: Float,
         selectable: Boolean,
         img: ResourceLocation?,
-        onClick: Runnable?
+        onClick: Runnable
     ) : super(x, y, width, height, onClick) {
         this.titleS = ""
         this.title = title
@@ -108,7 +108,7 @@ class ElementCard : WidgetButtonBase {
         selectable: Boolean,
         selected: Boolean,
         img: ResourceLocation?,
-        onClick: Runnable?
+        onClick: Runnable
     ) : super(x, y, width, height, onClick) {
         this.titleS = titleS
         this.title = TranslateText.EMPTY_STRING
@@ -128,7 +128,7 @@ class ElementCard : WidgetButtonBase {
         selectable: Boolean,
         selected: Boolean,
         img: File?,
-        onClick: Runnable?
+        onClick: Runnable
     ) : super(x, y, width, height, onClick) {
         this.titleS = titleS
         this.title = TranslateText.EMPTY_STRING
@@ -145,7 +145,7 @@ class ElementCard : WidgetButtonBase {
 
         if (isHovered) hoverAnimation.forceFinish()
 
-        COLOR.setAlpha(0.3f + hoverAnimation.getLinearValue() * 0.2f)
+        COLOR.setAlpha(0.3f + hoverAnimation.linearValue * 0.2f)
 
         if (img != null) {
             renderer.drawRoundedImage(img, getX(), getY(), getWidth(), getHeight(), 4.5f)
@@ -162,7 +162,7 @@ class ElementCard : WidgetButtonBase {
             if (title != TranslateText.EMPTY_STRING) {
                 renderer.drawText(title.getText(), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5f, Fonts.SEMIBOLD)
             } else {
-                renderer.drawText(titleS, getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5f, Fonts.SEMIBOLD)
+                renderer.drawText(titleS!!, getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title.getText(), 9.5f, Fonts.SEMIBOLD), -1, 9.5f, Fonts.SEMIBOLD)
             }
         }
         if (this.selected) {

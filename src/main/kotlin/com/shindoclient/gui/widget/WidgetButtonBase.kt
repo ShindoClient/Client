@@ -5,9 +5,12 @@ import eu.shoroa.contrib.animation.Animate
 import eu.shoroa.contrib.animation.Easing
 import java.util.function.Supplier
 
-abstract class WidgetButtonBase(x: Float, y: Float, width: Float, height: Float, private val onClick: Runnable) : Widget(x, y, width, height) {
-    var wasClicked: Boolean = false
+
+abstract class WidgetButtonBase : Widget {
+    private val onClick: Runnable
     protected var isHovered: Boolean = false
+
+    var wasClicked: Boolean = false
 
     /**
      * 0 = left click,
@@ -19,7 +22,12 @@ abstract class WidgetButtonBase(x: Float, y: Float, width: Float, height: Float,
     val hoverAnimation: Animate = Animate(5f, Easing.EXPO_OUT).easeIf(Supplier { isHovered })
     val clickAnimation: Animate = Animate(8f, Easing.QUINT_OUT).easeIf(Supplier { wasClicked })
 
-    override fun render(renderer: NanoVGManager?, mouseX: Float, mouseY: Float) {
+    constructor(x: Float, y: Float, width: Float, height: Float, onClick: Runnable) : super(x, y, width, height) {
+
+        this.onClick = onClick
+    }
+
+    override fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float) {
         isHovered = isHovered(mouseX, mouseY)
 
         hoverAnimation.update()

@@ -4,9 +4,10 @@ import com.shindoclient.management.mods.impl.*
 import com.shindoclient.management.mods.settings.Setting
 import com.shindoclient.utils.Sound
 
+
 class ModManager {
-    val mods: ArrayList<Mod> = ArrayList()
-    val settings: ArrayList<Setting> = ArrayList()
+    private val mods: ArrayList<Mod> = ArrayList()
+    private val settings: ArrayList<Setting> = ArrayList()
 
     fun init() {
         mods.add(AnimationsMod())
@@ -131,6 +132,10 @@ class ModManager {
         mods.add(ZoomMod())
     }
 
+    fun getMods(): ArrayList<Mod> {
+        return mods
+    }
+
     fun getModByTranslateKey(key: String?): Mod? {
         for (m in mods) {
             if (m.getNameKey() == key) {
@@ -141,21 +146,24 @@ class ModManager {
         return null
     }
 
-    val hudMods: ArrayList<HUDMod?>
-        get() {
-            val result = java.util.ArrayList<HUDMod?>()
+    fun getHudMods(): ArrayList<HUDMod?> {
+        val result = ArrayList<HUDMod?>()
 
-            for (m in mods) {
-                if (m is HUDMod && m.isDraggable) {
-                    result.add(m)
-                }
+        for (m in mods) {
+            if (m is HUDMod && m.isDraggable()) {
+                result.add(m)
             }
-
-            return result
         }
 
-    fun getSettingsByMod(m: Mod?): java.util.ArrayList<Setting?>? {
-        val result = java.util.ArrayList<Setting?>()
+        return result
+    }
+
+    fun getSettings(): ArrayList<Setting> {
+        return settings
+    }
+
+    fun getSettingsByMod(m: Mod): ArrayList<Setting>? {
+        val result = ArrayList<Setting>()
 
         for (s in settings) {
             if (s.getParent() == m) {
@@ -202,14 +210,14 @@ class ModManager {
         for (m in mods) {
             m.setToggled(false)
         }
-        InternalSettingsMod.Companion.getInstance().setToggled(true)
+        InternalSettingsMod.getInstance().setToggled(true)
     }
 
     fun playToggleSound(toggled: Boolean) {
         if (toggled) {
-            Sound.Companion.play("shindo/audio/positive.wav", true)
+            Sound.play("shindo/audio/positive.wav", true)
         } else {
-            Sound.Companion.play("shindo/audio/negative.wav", true)
+            Sound.play("shindo/audio/negative.wav", true)
         }
     }
 }

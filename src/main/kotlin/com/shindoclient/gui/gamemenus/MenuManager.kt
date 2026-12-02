@@ -1,39 +1,47 @@
 package com.shindoclient.gui.gamemenus
 
 import com.shindoclient.Shindo
+import com.shindoclient.ShindoMeta
+import com.shindoclient.animation.normal.Animation
+import com.shindoclient.animation.normal.easing.EaseInOutCubic
+import com.shindoclient.events.impl.EventRenderNotification
+import com.shindoclient.gui.gamemenus.backgrounds.BackgroundsHandler
+import com.shindoclient.gui.gamemenus.views.BackgroundSelector
+import com.shindoclient.gui.gamemenus.views.MainMenuClassic
+import com.shindoclient.gui.gamemenus.views.SplashFade
+import com.shindoclient.gui.gamemenus.views.UpdateScreen
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import net.minecraft.client.gui.ScaledResolution
-import com.shindoclient.animation.normal.Animation
-import eu.shoroa.contrib.render.Blur
-import com.shindoclient.ShindoMeta
-import net.minecraft.client.gui.GuiScreen
-import com.shindoclient.utils.buffer.ScreenAnimation
-import com.shindoclient.events.impl.EventRenderNotification
 import com.shindoclient.utils.buffer.ScreenAlpha
-import com.shindoclient.gui.gamemenus.views.BackgroundSelector
-import com.shindoclient.gui.gamemenus.views.SplashFade
-import com.shindoclient.gui.gamemenus.backgrounds.BackgroundsHandler
-import com.shindoclient.gui.gamemenus.views.MainMenuClassic
-import com.shindoclient.animation.normal.easing.EaseInOutCubic
-import com.shindoclient.gui.gamemenus.views.UpdateScreen
+import com.shindoclient.utils.buffer.ScreenAnimation
+import eu.shoroa.contrib.render.Blur
+import net.minecraft.client.gui.GuiScreen
+import net.minecraft.client.gui.ScaledResolution
 import java.awt.Color
 import java.io.IOException
-import java.util.ArrayList
 import kotlin.math.abs
 
-class MenuManager : GuiScreen() {
+
+class MenuManager : GuiScreen {
+
+    private val MAX_ZOOM_BLUR = 8f
+    private val MAX_DISSOLVE_BLUR = 5f
+    private val TRANSITION_DURATION = 500
+    private val LOGO_PIVOT_X = 20f
+    private val LOGO_PIVOT_Y = 20f
+
     private enum class TransitionType {
         NONE,
         ZOOM_FROM_LOGO,
         DISSOLVE
     }
 
-    private var currentView: GlideScreen? = null
-    private var outgoingView: GlideScreen? = null
+    private var currentView: ShindoScreen? = null
+    private var outgoingView: ShindoScreen? = null
     private val backgroundsHandler: BackgroundsHandler
     private val menuBar: MenuBar
-    private val views: MutableList<GlideScreen> = ArrayList<GlideScreen>()
+
+    private val views: MutableList<ShindoScreen> = ArrayList<ShindoScreen>()
 
     private var transitionType = TransitionType.NONE
     private var transitionAnimation: Animation? = null
@@ -42,9 +50,9 @@ class MenuManager : GuiScreen() {
     private val outgoingDissolve = ScreenAlpha()
     private val incomingDissolve = ScreenAlpha()
 
-    init {
+    constructor() {
         menuManager = this
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         backgroundsHandler = BackgroundsHandler()
         menuBar = MenuBar()
         addViews()
@@ -52,17 +60,15 @@ class MenuManager : GuiScreen() {
     }
 
     override fun initGui() {
-        if (currentView != null) {
-            currentView!!.initGui()
-        }
+        currentView?.initGui()
     }
 
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
         backgroundsHandler.update(width.toFloat(), height.toFloat())
 
         val sr = ScaledResolution(mc)
-        val instance: Shindo = Shindo.Companion.getInstance()
-        val nvg = instance.getNanoVGManager()
+        val instance: Shindo = Shindo.getInstance()
+        val nvg: NanoVGManager = instance.getNanoVGManager()
 
         backgroundsHandler.draw(sr, instance, nvg, partialTicks)
         Blur.render(5f)
@@ -76,16 +82,16 @@ class MenuManager : GuiScreen() {
     private fun drawCurrentView(mouseX: Int, mouseY: Int, partialTicks: Float) {
         if (currentView == null) return
 
-        if (transitionAnimation == null || transitionAnimation!!.isDone()) {
+        if (transitionAnimation == null || transitionAnimation!!.isDone) {
             currentView!!.drawScreen(mouseX, mouseY, partialTicks)
             return
         }
 
-        val progress = transitionAnimation!!.getValueFloat()
+        val progress = transitionAnimation!!.valueFloat
 
         when (transitionType) {
             TransitionType.ZOOM_FROM_LOGO -> {
-                val zoomBlur: Float = (1f - progress) * MAX_ZOOM_BLUR
+                val zoomBlur = (1f - progress) * MAX_ZOOM_BLUR
                 zoomTransition.wrap(
                     null,
                     Runnable { currentView!!.drawScreen(mouseX, mouseY, partialTicks) },
@@ -95,7 +101,7 @@ class MenuManager : GuiScreen() {
             }
 
             TransitionType.DISSOLVE -> {
-                val dissolveBlur: Float = (1f - abs(progress - 0.5f) * 2f) * MAX_DISSOLVE_BLUR
+                val dissolveBlur = (1f - abs(progress - 0.5f) * 2f) * MAX_DISSOLVE_BLUR
                 if (outgoingView != null) {
                     outgoingDissolve.wrap(
                         Runnable { outgoingView!!.drawScreen(mouseX, mouseY, partialTicks) },
@@ -111,7 +117,7 @@ class MenuManager : GuiScreen() {
             else -> currentView!!.drawScreen(mouseX, mouseY, partialTicks)
         }
 
-        if (transitionAnimation!!.isDone()) {
+        if (transitionAnimation!!.isDone) {
             transitionType = TransitionType.NONE
             transitionAnimation = null
             outgoingView = null
@@ -119,7 +125,7 @@ class MenuManager : GuiScreen() {
     }
 
     private fun drawNanoVG(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, mouseX: Int, mouseY: Int) {
-        if (ShindoMeta.BUILD_TYPE == ShindoMeta.Type.DEV) {
+        if (ShindoMeta.BUILD_TYPE === ShindoMeta.Type.DEV) {
             nvg.drawTextWithShadow("DEVELOPMENT TEST BUILD, EXPECT BROKEN STUFF", 15f, (height - 35).toFloat(), -0xdcdd, 10f, 12f, Fonts.SEMIBOLD)
             nvg.drawTextWithShadow(ShindoMeta.VERSION_NUMBER + ", " + ShindoMeta.VERSION_IDENTIFIER + ", " + ShindoMeta.BUILD_TYPE.kind + ", " + ShindoMeta.SITE, 15f, (height - 22).toFloat(), -0xdcdd, 10f, 10f, Fonts.SEMIBOLD)
         }
@@ -162,11 +168,11 @@ class MenuManager : GuiScreen() {
         }
     }
 
-    fun getCurrentView(): GlideScreen? {
+    fun getCurrentView(): ShindoScreen? {
         return currentView
     }
 
-    fun setCurrentView(newView: GlideScreen?) {
+    fun setCurrentView(newView: ShindoScreen?) {
         val oldView = this.currentView
 
         if (oldView != null) {
@@ -206,10 +212,10 @@ class MenuManager : GuiScreen() {
     fun setView(instance: Shindo) {
         if (!instance.started) {
             setCurrentView(getViewByClass(SplashFade::class.java))
-        } else if (instance.isFirstLogin()) {
+        } else if (instance.isFirstLogin) {
             setCurrentView(getViewByClass(MainMenuClassic::class.java))
         } else {
-            if (instance.getUpdateNeeded()) {
+            if (instance.isUpdateNeeded()) {
                 setCurrentView(getViewByClass(UpdateScreen::class.java))
             } else {
                 setCurrentView(getViewByClass(MainMenuClassic::class.java))
@@ -217,7 +223,7 @@ class MenuManager : GuiScreen() {
         }
     }
 
-    fun getViewByClass(clazz: Class<out GlideScreen?>?): GlideScreen? {
+    fun getViewByClass(clazz: Class<out ShindoScreen>?): ShindoScreen? {
         var clazz = clazz
         if (clazz == null) {
             clazz = MainMenuClassic::class.java
@@ -230,16 +236,16 @@ class MenuManager : GuiScreen() {
         return null
     }
 
-    val backgroundColor: Color
-        get() = Color(230, 230, 230, 120)
+    fun getBackgroundColor(): Color {
+        return Color(230, 230, 230, 120)
+    }
 
     companion object {
-        private const val MAX_ZOOM_BLUR = 8f
-        private const val MAX_DISSOLVE_BLUR = 5f
-        private const val TRANSITION_DURATION = 500
-        private const val LOGO_PIVOT_X = 20f
-        private const val LOGO_PIVOT_Y = 20f
+        lateinit var menuManager: MenuManager
 
-        var menuManager: MenuManager?
+        fun getMenuManager(): MenuManager {
+            return menuManager
+        }
     }
+
 }

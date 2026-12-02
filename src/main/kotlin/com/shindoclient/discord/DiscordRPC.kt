@@ -1,19 +1,18 @@
 package com.shindoclient.discord
 
-import com.shindoclient.ShindoMeta
 import com.jagrosh.discordipc.IPCClient
 import com.jagrosh.discordipc.IPCListener
 import com.jagrosh.discordipc.entities.RichPresence
 import com.jagrosh.discordipc.exceptions.NoDiscordClientException
+import com.shindoclient.ShindoMeta
 import java.time.OffsetDateTime
 
 class DiscordRPC {
-    var client: IPCClient? = null
-        private set
+    private lateinit var client: IPCClient
 
     fun start() {
         client = IPCClient(1465100974950449323L)
-        client!!.setListener(object : IPCListener {
+        client.setListener(object : IPCListener {
             override fun onReady(client: IPCClient) {
                 val builder = RichPresence.Builder()
 
@@ -26,14 +25,18 @@ class DiscordRPC {
         })
 
         try {
-            client!!.connect()
+            client.connect()
         } catch (e: NoDiscordClientException) {
             e.printStackTrace()
         }
     }
 
     fun stop() {
-        client!!.close()
+        client.close()
+    }
+
+    fun getClient(): IPCClient {
+        return client
     }
 
     val isStarted: Boolean

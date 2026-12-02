@@ -2,22 +2,22 @@ package com.shindoclient.gui.gamemenus.backgrounds.impl
 
 import com.shindoclient.Shindo
 import com.shindoclient.management.nanovg.NanoVGManager
-import net.minecraft.util.MathHelper
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution
+import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.Tessellator
 import net.minecraft.client.renderer.WorldRenderer
 import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraft.client.renderer.GlStateManager
-import org.lwjgl.opengl.GL11
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats
+import net.minecraft.util.MathHelper
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.input.Mouse
+import org.lwjgl.opengl.GL11
 import org.lwjgl.util.glu.Project
 
-class PanoramaBackgroundRenderer : AbstractBackground() {
+open class PanoramaBackgroundRenderer : AbstractBackground() {
     private val tessellator: Tessellator = Tessellator.getInstance()
-    private val worldrenderer: WorldRenderer = tessellator.getWorldRenderer()
+    private val worldrenderer: WorldRenderer = tessellator.worldRenderer
 
     private var panoramaTimer = 0
     var animationSpeed: Float = 10f
@@ -28,7 +28,7 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
     private var width = 0f
     private var height = 0f
     private var lastFrameTime = System.currentTimeMillis()
-    var mc: Minecraft? = null
+    lateinit var mc: Minecraft
 
     var centerX: Float = 0f
     var centerY: Float = 0f
@@ -42,17 +42,17 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
 
     override fun init() {
         mc = Minecraft.getMinecraft()
-        width = mc!!.displayWidth.toFloat()
-        height = mc!!.displayHeight.toFloat()
+        width = mc.displayWidth.toFloat()
+        height = mc.displayHeight.toFloat()
         val viewportTexture = DynamicTexture(256, 256)
-        this.backgroundTexture = this.mc!!.getTextureManager().getDynamicTextureLocation("background", viewportTexture)
-        centerX = mc!!.displayWidth / 2.0f
-        centerY = mc!!.displayHeight / 2.0f
+        this.backgroundTexture = this.mc.textureManager.getDynamicTextureLocation("background", viewportTexture)
+        centerX = mc.displayWidth / 2.0f
+        centerY = mc.displayHeight / 2.0f
         lastFrameTime = System.currentTimeMillis()
     }
 
     override fun draw(sr: ScaledResolution?, instance: Shindo?, nvg: NanoVGManager?, partialTicks: Float) {
-        drawGradientRect(0, 0, mc!!.displayWidth, mc!!.displayHeight, -1, -1) // for some reason the menu goes white without this
+        drawGradientRect(0, 0, mc.displayWidth, mc.displayHeight, -1, -1) // for some reason the menu goes white without this
         GlStateManager.disableAlpha()
         this.renderSkybox(partialTicks)
         GlStateManager.enableAlpha()
@@ -101,7 +101,7 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
                 if (rot[0] != 0.0f) {
                     GlStateManager.rotate(rot[0], rot[1], rot[2], rot[3])
                 }
-                this.mc!!.getTextureManager().bindTexture(titlePanoramaPaths[side])
+                this.mc.textureManager.bindTexture(titlePanoramaPaths[side])
                 worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR)
                 val alpha = 255 / (currentPass + 1)
 
@@ -178,7 +178,7 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
      * Rotate and blurs the skybox view in the main menu
      */
     private fun rotateAndBlurSkybox() {
-        this.mc!!.getTextureManager().bindTexture(this.backgroundTexture)
+        this.mc.textureManager.bindTexture(this.backgroundTexture)
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR)
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR)
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, 256, 256)
@@ -207,14 +207,14 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
      * Renders the skybox in the main menu
      */
     private fun renderSkybox(partialTicks: Float) {
-        this.mc!!.getFramebuffer().unbindFramebuffer()
+        this.mc.framebuffer.unbindFramebuffer()
         GlStateManager.viewport(0, 0, 256, 256)
         this.drawPanorama(partialTicks)
         for (i in 0..6) {
             this.rotateAndBlurSkybox()
         }
-        this.mc!!.getFramebuffer().bindFramebuffer(true)
-        GlStateManager.viewport(0, 0, this.mc!!.displayWidth, this.mc!!.displayHeight)
+        this.mc.framebuffer.bindFramebuffer(true)
+        GlStateManager.viewport(0, 0, this.mc.displayWidth, this.mc.displayHeight)
 
         val scale: Float = if (width > height)
             FOV / width
@@ -252,7 +252,7 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0)
         GlStateManager.shadeModel(7425)
         val tessellator = Tessellator.getInstance()
-        val worldrenderer = tessellator.getWorldRenderer()
+        val worldrenderer = tessellator.worldRenderer
         worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR)
         worldrenderer.pos(right.toDouble(), top.toDouble(), 0.0).color(f1, f2, f3, f).endVertex()
         worldrenderer.pos(left.toDouble(), top.toDouble(), 0.0).color(f1, f2, f3, f).endVertex()
@@ -267,7 +267,7 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
 
     companion object {
         private const val FOV = 120.0f
-        private val titlePanoramaPaths: Array<ResourceLocation?> = arrayOf<ResourceLocation>(ResourceLocation("textures/gui/title/background/panorama_0.png"),
+        private val titlePanoramaPaths: Array<ResourceLocation?> = arrayOf(ResourceLocation("textures/gui/title/background/panorama_0.png"),
             ResourceLocation("textures/gui/title/background/panorama_1.png"),
             ResourceLocation("textures/gui/title/background/panorama_2.png"),
             ResourceLocation("textures/gui/title/background/panorama_3.png"),
@@ -275,7 +275,7 @@ class PanoramaBackgroundRenderer : AbstractBackground() {
             ResourceLocation("textures/gui/title/background/panorama_5.png")
         )
 
-        private val SIDE_ROTATIONS: Array<FloatArray> = arrayOf<FloatArray?>(floatArrayOf(0.0f, 0.0f, 1.0f, 0.0f),  // Front
+        private val SIDE_ROTATIONS: Array<FloatArray> = arrayOf(floatArrayOf(0.0f, 0.0f, 1.0f, 0.0f),  // Front
             floatArrayOf(90.0f, 0.0f, 1.0f, 0.0f),  // Right
             floatArrayOf(180.0f, 0.0f, 1.0f, 0.0f),  // Back
             floatArrayOf(-90.0f, 0.0f, 1.0f, 0.0f),  // Left

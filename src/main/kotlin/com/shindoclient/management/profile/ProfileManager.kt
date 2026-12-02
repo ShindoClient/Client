@@ -3,309 +3,180 @@ package com.shindoclient.management.profile
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.shindoclient.Shindo
-import com.shindoclient.management.mods.settings.impl.TextSetting
-import com.shindoclient.utils.ColorUtils
-import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.mods.settings.impl.KeybindSetting
-import com.shindoclient.management.mods.settings.impl.ComboSetting
-import com.shindoclient.management.mods.settings.impl.ColorSetting
-import com.shindoclient.management.mods.settings.impl.ImageSetting
-import com.shindoclient.management.mods.settings.impl.SoundSetting
-import com.shindoclient.management.color.Theme
-import com.shindoclient.management.profile.mainmenu.BackgroundManager
 import com.shindoclient.logger.ShindoLogger
-import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.management.color.Theme
 import com.shindoclient.management.language.Language
-import com.shindoclient.management.mods.settings.impl.BooleanSetting
+import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.management.mods.settings.impl.*
+import com.shindoclient.management.profile.mainmenu.BackgroundManager
+import com.shindoclient.utils.ColorUtils
 import com.shindoclient.utils.JsonUtils
 import com.shindoclient.utils.file.FileUtils
 import java.awt.Color
 import java.io.File
-import java.io.FileReader
-import java.io.FileWriter
-import java.lang.Exception
 import java.util.concurrent.CopyOnWriteArrayList
 
+
 class ProfileManager {
-    val profiles: CopyOnWriteArrayList<Profile?> = CopyOnWriteArrayList<Profile?>()
-    val backgroundManager: BackgroundManager
+    private val profiles = CopyOnWriteArrayList<Profile?>()
+    private val backgroundManager = BackgroundManager()
 
     init {
-        backgroundManager = BackgroundManager()
-
-        this.loadProfiles(true)
+        loadProfiles(true)
     }
 
     fun loadProfiles(loadDefaultProfile: Boolean) {
-        try {
-            val profileDir: File = Shindo.Companion.getInstance().getFileManager().getProfileDir()
-            var id = 0
+        profiles.clear()
+        var id = 0
 
-            profiles.clear()
+        val files = Shindo.getInstance().getFileManager().getProfileDir().listFiles().orEmpty()
 
-            for (f in profileDir.listFiles()) {
-                if (FileUtils.getExtension(f) == "json") {
-                    if (f.getName() == "Default.json") {
-                        if (loadDefaultProfile) {
-                            load(f)
-                        }
-                    } else {
-                        try {
-                            FileReader(f).use { reader ->
-                                var serverIp: String? = ""
-                                var icon: ProfileIcon? = ProfileIcon.GRASS
-                                var type: ProfileType? = ProfileType.ALL
+        for (f in files) {
+            if (FileUtils.getExtension(f) != "json") continue
 
-                                val gson = Gson()
-                                val jsonObject = gson.fromJson<JsonObject?>(reader, JsonObject::class.java)
-                                val profileData = JsonUtils.getObjectProperty(jsonObject, "Profile Data")
-
-                                serverIp = JsonUtils.getStringProperty(profileData, "Server", "")
-                                icon = ProfileIcon.Companion.getIconById(JsonUtils.getIntProperty(profileData, "Icon", ProfileIcon.GRASS.getId()))
-                                type = ProfileType.Companion.getTypeById(JsonUtils.getIntProperty(profileData, "Type", ProfileType.ALL.getId()))
-
-                                val p = Profile(id, serverIp, f, icon)
-
-                                p.setType(type)
-
-                                profiles.add(p)
-                                id++
-                            }
-                        } catch (e: Exception) {
-                            ShindoLogger.error("Failed to load profile", e)
-                        }
-                    }
-                }
+            if (f.name == "Default.json") {
+                if (loadDefaultProfile) load(f)
+                continue
             }
-        } catch (ignored: Exception) {
+
+            try {
+                val json = f.reader(Charsets.UTF_8).use { Gson().fromJson(it, JsonObject::class.java) }
+                val data = JsonUtils.getObjectProperty(json, "Profile Data")!!
+
+                val serverIp = JsonUtils.getStringProperty(data, "Server", "")
+                val icon = ProfileIcon.getIconById(JsonUtils.getIntProperty(data, "Icon", ProfileIcon.GRASS.getId()))
+                val type = ProfileType.getTypeById(JsonUtils.getIntProperty(data, "Type", ProfileType.ALL.getId()))
+
+                profiles.add(Profile(id++, serverIp, f, icon).also { it.setType(type) })
+            } catch (e: Exception) {
+                ShindoLogger.error("Failed to load profile", e)
+            }
         }
+
         profiles.add(Profile(999, "", null, null))
     }
 
-    @JvmOverloads fun save(
-        file: File = File(Shindo.Companion.getInstance().getFileManager().getProfileDir(), "Default.json"),
+    @JvmOverloads
+    fun save(
+        file: File = File(Shindo.getInstance().getFileManager().getProfileDir(), "Default.json"),
         serverIp: String? = "",
         type: ProfileType = ProfileType.ALL,
         icon: ProfileIcon = ProfileIcon.GRASS
     ) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance = Shindo.getInstance()
         val modManager = instance.getModManager()
         val colorManager = instance.getColorManager()
 
         try {
-            FileWriter(file).use { writer ->
-                val gson = Gson()
-                val jsonObject = JsonObject()
-                val appJsonObject = JsonObject()
-                val modJsonObject = JsonObject()
-                val profileData = JsonObject()
+            val jsonObject = JsonObject()
+            val modJsonObject = JsonObject()
 
-                profileData.addProperty("Icon", icon.getId())
-                profileData.addProperty("Type", type.getId())
-                profileData.addProperty("Server", serverIp)
+            jsonObject.add("Profile Data", JsonObject().apply {
+                addProperty("Icon", icon.getId())
+                addProperty("Type", type.getId())
+                addProperty("Server", serverIp)
+            })
 
-                jsonObject.add("Profile Data", profileData)
+            jsonObject.add("Appearance", JsonObject().apply {
+                addProperty("Accent Color", colorManager.getCurrentColor().getName())
+                addProperty("Theme", colorManager.getTheme().getId())
+                addProperty("Background", backgroundManager.getCurrentBackground().getId())
+                addProperty("Language", instance.getLanguageManager().getCurrentLanguage().getId())
+            })
 
-                appJsonObject.addProperty("Accent Color", colorManager.getCurrentColor().getName())
-                appJsonObject.addProperty("Theme", colorManager.getTheme().getId())
-                appJsonObject.addProperty("Background", backgroundManager.getCurrentBackground().getId())
-                appJsonObject.addProperty("Language", instance.getLanguageManager().getCurrentLanguage().getId())
+            for (m in modManager.getMods()) {
+                val mJsonObject = JsonObject()
 
-                jsonObject.add("Appearance", appJsonObject)
+                mJsonObject.addProperty("Toggle", m.isToggled())
 
-                for (m in modManager.getMods()) {
-                    val mJsonObject = JsonObject()
-
-                    mJsonObject.addProperty("Toggle", m.isToggled())
-
-                    if (m is HUDMod) {
-                        val hMod = m
-
-                        mJsonObject.addProperty("Toggle", hMod.isToggled())
-                        mJsonObject.addProperty("X", hMod.getX())
-                        mJsonObject.addProperty("Y", hMod.getY())
-                        mJsonObject.addProperty("Width", hMod.getWidth())
-                        mJsonObject.addProperty("Height", hMod.getHeight())
-                        mJsonObject.addProperty("Scale", hMod.getScale())
-                    }
-
-                    modJsonObject.add(m.getNameKey(), mJsonObject)
-
-                    if (modManager.getSettingsByMod(m) != null) {
-                        val sJsonObject = JsonObject()
-
-                        for (s in modManager.getSettingsByMod(m)) {
-                            if (s is ColorSetting) {
-                                val cSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), cSetting.getColor().getRGB())
-                            }
-
-                            if (s is BooleanSetting) {
-                                val bSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), bSetting.isToggled())
-                            }
-
-                            if (s is ComboSetting) {
-                                val cSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), cSetting.getOption().getNameKey())
-                            }
-
-                            if (s is NumberSetting) {
-                                val nSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), nSetting.getValue())
-                            }
-
-                            if (s is TextSetting) {
-                                val tSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), tSetting.getText())
-                            }
-
-                            if (s is KeybindSetting) {
-                                val kSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), kSetting.getKeyCode())
-                            }
-
-                            if (s is ImageSetting) {
-                                val iSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), if (iSetting.getImage() == null) "null" else iSetting.getImage().getName())
-                            }
-
-                            if (s is SoundSetting) {
-                                val sSetting = s
-
-                                sJsonObject.addProperty(s.getNameKey(), if (sSetting.getSound() == null) "null" else sSetting.getSound().getName())
-                            }
-                        }
-
-                        mJsonObject.add("Settings", sJsonObject)
-                    }
+                if (m is HUDMod) {
+                    mJsonObject.addProperty("X", m.getX())
+                    mJsonObject.addProperty("Y", m.getY())
+                    mJsonObject.addProperty("Width", m.getWidth())
+                    mJsonObject.addProperty("Height", m.getHeight())
+                    mJsonObject.addProperty("Scale", m.getScale())
                 }
 
-                jsonObject.add("Mods", modJsonObject)
-                gson.toJson(jsonObject, writer)
+                modManager.getSettingsByMod(m)?.let { settings ->
+                    val sJsonObject = JsonObject()
+
+                    for (s in settings) {
+                        val key = s.getNameKey()
+
+                        when (s) {
+                            is ColorSetting -> sJsonObject.addProperty(key, s.getColor().rgb)
+                            is BooleanSetting -> sJsonObject.addProperty(key, s.isToggled())
+                            is ComboSetting -> sJsonObject.addProperty(key, s.getOption().getNameKey())
+                            is NumberSetting -> sJsonObject.addProperty(key, s.getValue())
+                            is TextSetting -> sJsonObject.addProperty(key, s.getText())
+                            is KeybindSetting -> sJsonObject.addProperty(key, s.getKeyCode())
+                            is ImageSetting -> sJsonObject.addProperty(key, s.getImage()?.name ?: "null")
+                            is SoundSetting -> sJsonObject.addProperty(key, s.getSound()?.name ?: "null")
+                        }
+                    }
+
+                    mJsonObject.add("Settings", sJsonObject)
+                }
+
+                modJsonObject.add(m.getNameKey(), mJsonObject)
             }
+
+            jsonObject.add("Mods", modJsonObject)
+
+            // Serialize fully before touching the file, so a failure can't leave it empty
+            file.writeText(Gson().toJson(jsonObject), Charsets.UTF_8)
         } catch (e: Exception) {
             ShindoLogger.error("Failed to save profile", e)
         }
     }
 
     fun load(file: File?) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        if (file == null) return
+
+        val instance = Shindo.getInstance()
         val modManager = instance.getModManager()
         val colorManager = instance.getColorManager()
-        val fileManager = instance.getFileManager()
-
-        if (file == null) {
-            return
-        }
 
         try {
-            FileReader(file).use { reader ->
-                val gson = Gson()
-                val jsonObject = gson.fromJson<JsonObject?>(reader, JsonObject::class.java)
-                val appJsonObject = JsonUtils.getObjectProperty(jsonObject, "Appearance")
-                val modJsonObject = JsonUtils.getObjectProperty(jsonObject, "Mods")
+            val jsonObject = file.reader(Charsets.UTF_8).use { Gson().fromJson(it, JsonObject::class.java) }
+            val appJsonObject = JsonUtils.getObjectProperty(jsonObject, "Appearance")!!
+            val modJsonObject = JsonUtils.getObjectProperty(jsonObject, "Mods")!!
 
-                colorManager.setCurrentColor(colorManager.getColorByName(JsonUtils.getStringProperty(appJsonObject, "Accent Color", "Teal Love")))
-                colorManager.setTheme(Theme.Companion.getThemeById(JsonUtils.getIntProperty(appJsonObject, "Theme", Theme.LIGHT.getId())))
-                backgroundManager.setCurrentBackground(backgroundManager.getBackgroundById(JsonUtils.getIntProperty(appJsonObject, "Background", 0)))
-                instance.getLanguageManager()
-                    .setCurrentLanguage(Language.Companion.getLanguageById(JsonUtils.getStringProperty(appJsonObject, "Language", Language.ENGLISHGB.getId())))
-                for (m in modManager.getMods()) {
-                    val mJsonObject = JsonUtils.getObjectProperty(modJsonObject, m.getNameKey())
+            colorManager.setCurrentColor(colorManager.getColorByName(JsonUtils.getStringProperty(appJsonObject, "Accent Color", "Teal Love")))
+            colorManager.setTheme(Theme.getThemeById(JsonUtils.getIntProperty(appJsonObject, "Theme", Theme.LIGHT.getId())))
+            backgroundManager.setCurrentBackground(backgroundManager.getBackgroundById(JsonUtils.getIntProperty(appJsonObject, "Background", 0)))
+            instance.getLanguageManager().setCurrentLanguage(
+                Language.getLanguageById(JsonUtils.getStringProperty(appJsonObject, "Language", Language.ENGLISHGB.getId()))
+            )
 
-                    if (mJsonObject != null) {
-                        m.setToggled(JsonUtils.getBooleanProperty(mJsonObject, "Toggle", false))
+            for (m in modManager.getMods()) {
+                val mJsonObject = JsonUtils.getObjectProperty(modJsonObject, m.getNameKey()) ?: continue
 
-                        if (m is HUDMod) {
-                            val hMod = m
+                m.setToggled(JsonUtils.getBooleanProperty(mJsonObject, "Toggle", false))
 
-                            hMod.setX(JsonUtils.getIntProperty(mJsonObject, "X", 100))
-                            hMod.setY(JsonUtils.getIntProperty(mJsonObject, "Y", 100))
-                            hMod.setWidth(JsonUtils.getIntProperty(mJsonObject, "Width", 100))
-                            hMod.setHeight(JsonUtils.getIntProperty(mJsonObject, "Height", 100))
-                            hMod.setScale(JsonUtils.getFloatProperty(mJsonObject, "Scale", 1f))
-                        }
+                if (m is HUDMod) {
+                    m.setX(JsonUtils.getIntProperty(mJsonObject, "X", 100))
+                    m.setY(JsonUtils.getIntProperty(mJsonObject, "Y", 100))
+                    m.setWidth(JsonUtils.getIntProperty(mJsonObject, "Width", 100))
+                    m.setHeight(JsonUtils.getIntProperty(mJsonObject, "Height", 100))
+                    m.setScale(JsonUtils.getFloatProperty(mJsonObject, "Scale", 1f))
+                }
 
-                        if (modManager.getSettingsByMod(m) != null) {
-                            val sJsonObject = JsonUtils.getObjectProperty(mJsonObject, "Settings")
+                val settings = modManager.getSettingsByMod(m) ?: continue
+                val sJsonObject = JsonUtils.getObjectProperty(mJsonObject, "Settings") ?: continue
 
-                            if (sJsonObject != null) {
-                                for (s in modManager.getSettingsByMod(m)) {
-                                    if (s is ColorSetting) {
-                                        val cSetting = s
+                for (s in settings) {
+                    val key = s.getNameKey()
 
-                                        cSetting.setColor(ColorUtils.getColorByInt(JsonUtils.getIntProperty(sJsonObject, s.getNameKey(), Color.RED.getRGB())))
-                                    }
-
-                                    if (s is BooleanSetting) {
-                                        val bSetting = s
-
-                                        bSetting.setToggled(JsonUtils.getBooleanProperty(sJsonObject, s.getNameKey(), false))
-                                    }
-
-                                    if (s is ComboSetting) {
-                                        val cSetting = s
-
-                                        cSetting.setOption(cSetting.getOptionByNameKey(JsonUtils.getStringProperty(sJsonObject, s.getNameKey(), cSetting.getDefaultOption()
-                                            .getNameKey())))
-                                    }
-
-                                    if (s is NumberSetting) {
-                                        val nSetting = s
-
-                                        nSetting.setValue(JsonUtils.getDoubleProperty(sJsonObject, s.getNameKey(), nSetting.getDefaultValue()))
-                                    }
-
-                                    if (s is TextSetting) {
-                                        val tSetting = s
-
-                                        tSetting.setText(JsonUtils.getStringProperty(sJsonObject, s.getNameKey(), tSetting.getDefaultText()))
-                                    }
-
-                                    if (s is KeybindSetting) {
-                                        val kSetting = s
-
-                                        kSetting.setKeyCode(JsonUtils.getIntProperty(sJsonObject, s.getNameKey(), kSetting.getDefaultKeyCode()))
-                                    }
-
-                                    if (s is ImageSetting) {
-                                        val iSetting = s
-
-                                        val cacheDir = File(fileManager.getCacheDir(), "custom-image")
-
-                                        if (cacheDir.exists()) {
-                                            val image = File(cacheDir, JsonUtils.getStringProperty(sJsonObject, s.getNameKey(), null))
-
-                                            if (image != null && image.exists()) {
-                                                iSetting.setImage(image)
-                                            }
-                                        }
-                                    }
-
-                                    if (s is SoundSetting) {
-                                        val sSetting = s
-
-                                        val cacheDir = File(fileManager.getCacheDir(), "custom-sound")
-
-                                        if (cacheDir.exists()) {
-                                            val image = File(cacheDir, JsonUtils.getStringProperty(sJsonObject, s.getNameKey(), null))
-
-                                            if (image != null && image.exists()) {
-                                                sSetting.setSound(image)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    when (s) {
+                        is ColorSetting -> s.setColor(ColorUtils.getColorByInt(JsonUtils.getIntProperty(sJsonObject, key, Color.RED.rgb)))
+                        is BooleanSetting -> s.setToggled(JsonUtils.getBooleanProperty(sJsonObject, key, false))
+                        is ComboSetting -> s.setOption(s.getOptionByNameKey(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultOption().getNameKey())))
+                        is NumberSetting -> s.setValue(JsonUtils.getDoubleProperty(sJsonObject, key, s.getDefaultValue()))
+                        is TextSetting -> s.setText(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultText()))
+                        is KeybindSetting -> s.setKeyCode(JsonUtils.getIntProperty(sJsonObject, key, s.getDefaultKeyCode()))
+                        is ImageSetting -> loadCachedFile("custom-image", sJsonObject, key)?.let { s.setImage(it) }
+                        is SoundSetting -> loadCachedFile("custom-sound", sJsonObject, key)?.let { s.setSound(it) }
                     }
                 }
             }
@@ -314,8 +185,24 @@ class ProfileManager {
         }
     }
 
+    private fun loadCachedFile(folder: String, json: JsonObject, key: String): File? {
+        val cacheDir = File(Shindo.getInstance().getFileManager().getCacheDir(), folder)
+        if (!cacheDir.exists()) return null
+
+        val name = JsonUtils.getStringProperty(json, key, null) ?: return null
+        return File(cacheDir, name).takeIf { it.exists() }
+    }
+
     fun delete(profile: Profile) {
         profiles.remove(profile)
-        profile.getJsonFile().delete()
+        profile.getJsonFile()!!.delete()
+    }
+
+    fun getBackgroundManager(): BackgroundManager {
+        return backgroundManager
+    }
+
+    fun getProfiles(): CopyOnWriteArrayList<Profile?> {
+        return profiles
     }
 }

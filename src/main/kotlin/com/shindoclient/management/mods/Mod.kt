@@ -1,36 +1,37 @@
 package com.shindoclient.management.mods
 
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.Shindo
-import com.shindoclient.management.language.TranslateText
-import net.minecraft.client.Minecraft
 import com.shindoclient.logger.ShindoLogger
-import net.minecraft.client.gui.FontRenderer
+import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.notification.NotificationType
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.FontRenderer
 
-open class Mod(
-    icon: String?,
-    private val nameTranslate: TranslateText,
-    private val descriptionTranslate: TranslateText,
-    var category: ModCategory?,
-    alias: String?,
-    restricted: Boolean
-) {
+
+open class Mod {
     var mc: Minecraft = Minecraft.getMinecraft()
-    var fr: FontRenderer? = mc.fontRendererObj
+    var fr: FontRenderer = mc.fontRendererObj
 
-    private var toggled = false
-    var isHide: Boolean = false
-    val animation: SimpleAnimation = SimpleAnimation()
-    private var alias: String? = "\u200B" // zerowidth space
-    var isRestricted: Boolean = false
-        private set
-    var allowed: Boolean = true
+    private var nameTranslate: TranslateText
+    private var descriptionTranslate: TranslateText
+    private var toggled: Boolean
+    private var hide: Boolean? = null
+    private var animation = SimpleAnimation()
+    private var category: ModCategory
+
+    private var alias: String = "\u200B" // zerowidth space
+    private var restricted: Boolean = false
+    private var allowed: Boolean = true
     private var icon: String? = ""
 
-    init {
+    constructor(icon: String, nameTranslate: TranslateText, descriptionTranslate: TranslateText, category: ModCategory, alias: String, restricted: Boolean) {
+        this.nameTranslate = nameTranslate
+        this.descriptionTranslate = descriptionTranslate
+        this.toggled = false
+        this.category = category
         this.alias = alias
-        this.isRestricted = restricted
+        this.restricted = restricted
         this.icon = icon
 
         this.setup()
@@ -40,19 +41,18 @@ open class Mod(
     }
 
     open fun onEnable() {
-        if (Shindo.Companion.getInstance().getRestrictedMod().checkAllowed(this)) {
-            Shindo.Companion.getInstance().getEventManager().register(this)
-            ShindoLogger.info("[MODULE] " + this.getName() + " was enabled")
+        if (getInstance().getRestrictedMod().checkAllowed(this)) {
+            getInstance().getEventManager().register(this)
+            ShindoLogger.info("[MODULE] " + getName() + " was enabled")
         } else {
             this.setToggled(false)
-            Shindo.Companion.getInstance().getNotificationManager()
-                .post(this.nameTranslate.getText(), "Disabled due to serverside blacklist", NotificationType.INFO)
+            getInstance().getNotificationManager().post(this.nameTranslate.getText(), "Disabled due to serverside blacklist", NotificationType.INFO)
         }
     }
 
     open fun onDisable() {
-        Shindo.Companion.getInstance().getEventManager().unregister(this)
-        ShindoLogger.info("[MODULE] " + this.getName() + " was disabled")
+        getInstance().getEventManager().unregister(this)
+        ShindoLogger.info("[MODULE] " + getName() + " was disabled")
     }
 
     fun toggle() {
@@ -68,22 +68,62 @@ open class Mod(
 
         if (toggled) {
             onEnable()
-            if (sound) Shindo.Companion.getInstance().getModManager().playToggleSound(true)
+            if (sound) getInstance().getModManager().playToggleSound(true)
         } else {
             onDisable()
-            if (sound) Shindo.Companion.getInstance().getModManager().playToggleSound(false)
+            if (sound) getInstance().getModManager().playToggleSound(false)
         }
     }
 
-    fun getName(): String = nameTranslate.getText()
+    fun getName(): String {
+        return nameTranslate.getText()
+    }
 
-    fun getDescription(): String = descriptionTranslate.getText()
+    fun getDescription(): String {
+        return descriptionTranslate.getText()
+    }
 
-    fun getNameKey(): String = nameTranslate.getKey()
+    fun getNameKey(): String {
+        return nameTranslate.getKey()
+    }
+
+    fun isHide(): Boolean? {
+        return hide
+    }
+
+    fun setHide(hide: Boolean) {
+        this.hide = hide
+    }
 
     fun isToggled(): Boolean {
         return toggled
     }
 
-    fun getAlias() = alias
+    fun getCategory(): ModCategory {
+        return category
+    }
+
+    fun setCategory(category: ModCategory) {
+        this.category = category
+    }
+
+    fun getAnimation(): SimpleAnimation {
+        return animation
+    }
+
+    fun getAlias(): String {
+        return this.alias
+    }
+
+    fun isRestricted(): Boolean {
+        return this.restricted
+    }
+
+    fun getAllowed(): Boolean {
+        return allowed
+    }
+
+    fun setAllowed(modAllowed: Boolean) {
+        this.allowed = modAllowed
+    }
 }

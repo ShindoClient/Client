@@ -4,18 +4,28 @@ import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.types.Rect
 import com.shindoclient.types.Size
 
-abstract class Widget(private var x: Float, private var y: Float, private var width: Float, private var height: Float) {
-    val bounds: Rect = Rect()
 
-    init {
+abstract class Widget {
+    private var x: Float
+    private var y: Float
+    private var width: Float
+    private var height: Float
+
+    private var bounds: Rect = Rect()
+
+    constructor(x: Float, y: Float, width: Float, height: Float) {
+        this.x = x
+        this.y = y
+        this.width = width
+        this.height = height
         updateBounds()
     }
 
     fun updateBounds() {
-        bounds.set(x, y, width, height)
+        bounds[x, y, width] = height
     }
 
-    abstract fun render(renderer: NanoVGManager?, mouseX: Float, mouseY: Float)
+    abstract fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float)
     abstract fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean
     abstract fun mouseReleased(mouseX: Float, mouseY: Float, button: Int): Boolean
 
@@ -57,6 +67,10 @@ abstract class Widget(private var x: Float, private var y: Float, private var wi
     fun setHeight(height: Float) {
         this.height = height
         updateBounds()
+    }
+
+    fun getBounds(): Rect {
+        return bounds
     }
 
     fun setPosition(x: Float, y: Float) {

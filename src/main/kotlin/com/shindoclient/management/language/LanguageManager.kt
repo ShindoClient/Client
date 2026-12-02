@@ -3,27 +3,14 @@ package com.shindoclient.management.language
 import com.shindoclient.logger.ShindoLogger
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.lang.Exception
 import java.nio.charset.StandardCharsets
-import java.util.HashMap
 
 class LanguageManager {
     private val translateMap = HashMap<String?, String?>()
-
-    var currentLanguage: Language? = null
-        set(currentLanguage) {
-            field = currentLanguage
-            this.loadMap(translateMap, currentLanguage!!.getId())
-
-            for (text in TranslateText.entries) {
-                if (translateMap.containsKey(text.getKey())) {
-                    text.setText(translateMap[text.getKey()])
-                }
-            }
-        }
+    private lateinit var currentLanguage: Language
 
     init {
-        this.currentLanguage = Language.ENGLISHGB
+        setCurrentLanguage(Language.ENGLISHGB)
     }
 
     private fun loadMap(map: HashMap<String?, String?>, language: String) {
@@ -41,6 +28,21 @@ class LanguageManager {
             }
         } catch (e: Exception) {
             ShindoLogger.error("Failed to load translate", e)
+        }
+    }
+
+    fun getCurrentLanguage(): Language {
+        return currentLanguage
+    }
+
+    fun setCurrentLanguage(currentLanguage: Language) {
+        this.currentLanguage = currentLanguage
+        this.loadMap(translateMap, currentLanguage.getId())
+
+        for (text in TranslateText.entries) {
+            if (translateMap.containsKey(text.getKey())) {
+                text.setText(translateMap[text.getKey()])
+            }
         }
     }
 }

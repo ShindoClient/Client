@@ -2,11 +2,17 @@ package com.shindoclient.gui.mainmenu
 
 import com.shindoclient.animation.simple.SimpleAnimation
 import net.minecraft.client.Minecraft
+import java.awt.Color
 
-open class MainMenuScene(private val parent: GuiGlideMainMenu) {
-    var mc: Minecraft? = Minecraft.getMinecraft()
+open class MainMenuScene {
 
-    val animation: SimpleAnimation = SimpleAnimation()
+    var mc: Minecraft = Minecraft.getMinecraft()
+    private var parent: GuiGlideMainMenu
+    private var animation = SimpleAnimation()
+
+    constructor(parent: GuiGlideMainMenu) {
+        this.parent = parent
+    }
 
     open fun initScene() {}
 
@@ -26,7 +32,7 @@ open class MainMenuScene(private val parent: GuiGlideMainMenu) {
 
     fun onSceneClosed() {}
 
-    fun getParent(): GuiGlideMainMenu? {
+    fun getParent(): GuiGlideMainMenu {
         return parent
     }
 
@@ -34,10 +40,16 @@ open class MainMenuScene(private val parent: GuiGlideMainMenu) {
         parent.setCurrentScene(scene)
     }
 
-    val backgroundColor: Color?
-        get() = parent.getBackgroundColor()
+    fun getBackgroundColor(): Color {
+        return parent.getBackgroundColor()
+    }
 
-    fun getSceneByClass(clazz: Class<out MainMenuScene?>?): MainMenuScene? {
+    fun getAnimation(): SimpleAnimation {
+        return animation
+    }
+
+    fun getSceneByClass(clazz: Class<out MainMenuScene>?): MainMenuScene? {
         return parent.getSceneByClass(clazz)
     }
+
 }

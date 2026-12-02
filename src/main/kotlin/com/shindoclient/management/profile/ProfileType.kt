@@ -4,27 +4,46 @@ import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.animation.ColorAnimation
 
-enum class ProfileType(val id: Int, private val nameTranslate: TranslateText) {
+
+enum class ProfileType {
     ALL(0, TranslateText.ALL), FAVORITE(1, TranslateText.FAVORITE);
 
-    val textColorAnimation: ColorAnimation
-    val backgroundAnimation: SimpleAnimation
+    private var id: Int
+    private var nameTranslate: TranslateText
+    private var textColorAnimation: ColorAnimation
+    private var backgroundAnimation: SimpleAnimation
 
-    init {
+    constructor(id: Int, nameTranslate: TranslateText) {
+        this.id = id
+        this.nameTranslate = nameTranslate
         this.backgroundAnimation = SimpleAnimation()
         this.textColorAnimation = ColorAnimation()
     }
 
-    val name: String?
-        get() = nameTranslate.getText()
+    fun getName(): String {
+        return nameTranslate.getText()
+    }
 
-    val key: String?
-        get() = nameTranslate.getKey()
+    fun getKey(): String {
+        return nameTranslate.getKey()
+    }
+
+    fun getBackgroundAnimation(): SimpleAnimation {
+        return backgroundAnimation
+    }
+
+    fun getTextColorAnimation(): ColorAnimation {
+        return textColorAnimation
+    }
+
+    fun getId(): Int {
+        return id
+    }
 
     companion object {
         fun getTypeById(id: Int): ProfileType {
             for (type in entries) {
-                if (type.id == id) {
+                if (type.getId() == id) {
                     return type
                 }
             }
@@ -32,4 +51,5 @@ enum class ProfileType(val id: Int, private val nameTranslate: TranslateText) {
             return ALL
         }
     }
+
 }

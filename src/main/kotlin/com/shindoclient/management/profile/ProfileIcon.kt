@@ -1,24 +1,41 @@
 package com.shindoclient.management.profile
 
 import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.management.profile.ProfileIcon
 import net.minecraft.util.ResourceLocation
 
-enum class ProfileIcon(val id: Int, name: String) {
+enum class ProfileIcon {
     COMMAND(0, "command"), CRAFTING_TABLE(1, "crafting_table"), FURNACE(2, "furnace"), GRASS(3, "grass"),
     HAY(4, "hay"), PUMPKIN(5, "pumpkin"), TNT(6, "tnt");
 
-    val animation: SimpleAnimation = SimpleAnimation()
+    private var animation = SimpleAnimation()
 
-    val icon: ResourceLocation
+    private var id: Int
+    private var icon: ResourceLocation? = null
 
-    init {
-        this.icon = ResourceLocation("shindo/icons/" + name + ".png")
+    constructor(id: Int, name: String) {
+        this.id = id
+        this.icon = ResourceLocation("shindo/icons/$name.png")
     }
 
-    companion object {
+    fun getIcon(): ResourceLocation {
+        return icon!!
+    }
+
+    fun getId(): Int {
+        return id
+    }
+
+    fun getAnimation(): SimpleAnimation {
+        return animation
+    }
+
+    companion object{
+
+        @JvmStatic
         fun getIconById(id: Int): ProfileIcon {
             for (pi in entries) {
-                if (pi.id == id) {
+                if (pi.getId() == id) {
                     return pi
                 }
             }
@@ -26,4 +43,5 @@ enum class ProfileIcon(val id: Int, name: String) {
             return GRASS
         }
     }
+
 }

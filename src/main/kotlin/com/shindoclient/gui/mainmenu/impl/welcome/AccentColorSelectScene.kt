@@ -3,7 +3,6 @@ package com.shindoclient.gui.mainmenu.impl.welcome
 import com.shindoclient.Shindo
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.LegacyIcon
 import com.shindoclient.utils.mouse.MouseUtils
 import com.shindoclient.utils.ColorUtils
 import com.shindoclient.management.color.AccentColor
@@ -17,6 +16,7 @@ import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.utils.render.BlurUtils
 import com.shindoclient.utils.buffer.ScreenAlpha
 import com.shindoclient.animation.normal.Direction
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.util.ResourceLocation
 import java.awt.Color
 import kotlin.math.max
@@ -35,7 +35,7 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
     private val scroll = Scroll()
 
     init {
-        currentColor = Shindo.Companion.getInstance().getColorManager().getColorByName("Default")
+        currentColor = Shindo.getInstance().getColorManager().getColorByName("Default")
     }
 
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
@@ -43,8 +43,8 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
 
         width = 280
         height = 172
-        x = sr.getScaledWidth() / 2 - (width / 2)
-        y = sr.getScaledHeight() / 2 - (height / 2)
+        x = sr.scaledWidth / 2 - (width / 2)
+        y = sr.scaledHeight / 2 - (height / 2)
 
         if (fadeAnimation == null) {
             fadeAnimation = DecelerateAnimation(800, 1.0)
@@ -54,7 +54,7 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
 
         BlurUtils.drawBlurScreen(14f)
 
-        screenAlpha.wrap(Runnable { drawNanoVG() }, fadeAnimation!!.getValueFloat())
+        screenAlpha.wrap(Runnable { drawNanoVG() }, fadeAnimation!!.valueFloat)
 
         if (fadeAnimation!!.isDone(Direction.BACKWARDS)) {
             this.setCurrentScene(this.getSceneByClass(LastMessageScene::class.java))
@@ -62,7 +62,7 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
     }
 
     private fun drawNanoVG() {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
 
@@ -90,7 +90,7 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
 
             color.getAnimation().setAnimation(if (color == currentColor) 1.0f else 0.0f, 16.0)
 
-            nvg.drawCenteredText(LegacyIcon.CHECK, (x + offsetX + 10 + (32 / 2)).toFloat(), (y + offsetY + 40 + 16).toFloat(), Color(255, 255, 255, (color.getAnimation()
+            nvg.drawCenteredText(Lucide.CHECK, (x + offsetX + 10 + (32 / 2)).toFloat(), (y + offsetY + 40 + 16).toFloat(), Color(255, 255, 255, (color.getAnimation()
                 .getValue() * 255).toInt()), 16f, Fonts.LEGACYICON)
 
             offsetX += 40
@@ -112,7 +112,7 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val colorManager = instance.getColorManager()
 
         var offsetX = 0
@@ -137,13 +137,13 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
         }
 
         if (MouseUtils.isInside(mouseX, mouseY, (x + width - 86).toDouble(), (y + height - 26).toDouble(), 80.0, 20.0) && mouseButton == 0) {
-            Shindo.Companion.getInstance().getColorManager().setCurrentColor(currentColor)
+            Shindo.getInstance().getColorManager().setCurrentColor(currentColor)
             fadeAnimation!!.setDirection(Direction.BACKWARDS)
         }
     }
 
     private fun drawExampleHud(x: Float, y: Float, accentColor: AccentColor) {
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 
         val width = 71f
         val height = 34f

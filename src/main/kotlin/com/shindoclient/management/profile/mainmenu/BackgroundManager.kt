@@ -4,30 +4,29 @@ import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.file.FileManager
 import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.profile.mainmenu.impl.Background
+import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
 import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
 import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground
-import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
-import com.shindoclient.management.profile.mainmenu.impl.Background
-import com.shindoclient.management.file.FileManager
 import com.shindoclient.utils.JsonUtils
 import com.shindoclient.utils.file.FileUtils
 import net.minecraft.util.ResourceLocation
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
-import java.lang.Exception
-import java.util.ArrayList
 import java.util.concurrent.CopyOnWriteArrayList
 
+
 class BackgroundManager {
-    val backgrounds: CopyOnWriteArrayList<Background> = CopyOnWriteArrayList<Background>()
+    private val backgrounds: CopyOnWriteArrayList<Background> = CopyOnWriteArrayList<Background>()
     private val removeBackgrounds = CopyOnWriteArrayList<CustomBackground>()
-    var currentBackground: Background?
+    private var currentBackground: Background
 
     init {
-        val fileManager: FileManager = Shindo.Companion.getInstance().getFileManager()
+        val fileManager: FileManager = Shindo.getInstance().getFileManager()
         val bgCacheDir = File(fileManager.getCacheDir(), "background")
         val dataJson = File(bgCacheDir, "Data.json")
 
@@ -52,7 +51,7 @@ class BackgroundManager {
 
         for (f in bgCacheDir.listFiles()) {
             if (FileUtils.getExtension(f) == "png") {
-                if (!removeImages.isEmpty() && removeImages.contains(f.getName())) {
+                if (removeImages.isNotEmpty() && removeImages.contains(f.getName())) {
                     f.delete()
                 } else {
                     addCustomBackground(f)
@@ -64,7 +63,7 @@ class BackgroundManager {
     }
 
     fun load(): ArrayList<String?> {
-        val fileManager: FileManager = Shindo.Companion.getInstance().getFileManager()
+        val fileManager: FileManager = Shindo.getInstance().getFileManager()
         val bgCacheDir = File(fileManager.getCacheDir(), "background")
         val dataJson = File(bgCacheDir, "Data.json")
         val output = ArrayList<String?>()
@@ -81,7 +80,7 @@ class BackgroundManager {
 
                         while (iterator.hasNext()) {
                             val jsonElement = iterator.next()
-                            val rJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
+                            val rJsonObject = gson.fromJson(jsonElement, JsonObject::class.java)
 
                             output.add(JsonUtils.getStringProperty(rJsonObject, "Image", "null"))
                         }
@@ -95,7 +94,7 @@ class BackgroundManager {
     }
 
     fun save() {
-        val fileManager: FileManager = Shindo.Companion.getInstance().getFileManager()
+        val fileManager: FileManager = Shindo.getInstance().getFileManager()
         val bgCacheDir = File(fileManager.getCacheDir(), "background")
         val dataJson = File(bgCacheDir, "Data.json")
 
@@ -120,6 +119,8 @@ class BackgroundManager {
         }
     }
 
+    fun getBackgrounds() = backgrounds
+
     fun getBackgroundById(id: Int): Background {
         for (bg in backgrounds) {
             if (bg.getId() == id) {
@@ -130,33 +131,40 @@ class BackgroundManager {
         return getBackgroundById(0)
     }
 
-    val maxId: Int
-        get() {
-            var maxId = 0
+    fun getMaxId(): Int {
+        var maxId = 0
 
-            for (bg in backgrounds) {
-                if (bg.getId() != 999 && bg.getId() > maxId) {
-                    maxId = bg.getId()
-                }
+        for (bg in backgrounds) {
+            if (bg.getId() != 999 && bg.getId() > maxId) {
+                maxId = bg.getId()
             }
-
-            return maxId
         }
 
+        return maxId
+    }
+
     fun addCustomBackground(image: File) {
-        val maxId = this.maxId
+        val maxId = this.getMaxId()
         val index = backgrounds.indexOf(getBackgroundById(999))
 
         backgrounds.add(index, CustomBackground(maxId + 1, image.getName().replace(".png", ""), image))
     }
 
     fun removeCustomBackground(cusBackground: CustomBackground) {
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 
         nvg.getAssetManager().removeImage(nvg.getContext(), cusBackground.getImage())
         backgrounds.remove(cusBackground)
         removeBackgrounds.add(cusBackground)
 
         save()
+    }
+
+    fun getCurrentBackground(): Background {
+        return currentBackground
+    }
+
+    fun setCurrentBackground(currentBackground: Background) {
+        this.currentBackground = currentBackground
     }
 }

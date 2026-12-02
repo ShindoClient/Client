@@ -7,7 +7,6 @@ import com.shindoclient.injection.mixin.ShindoTweaker
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.cape.CapeManager
 import com.shindoclient.management.color.ColorManager
-import com.shindoclient.management.command.CommandManager
 import com.shindoclient.management.file.FileManager
 import com.shindoclient.management.language.LanguageManager
 import com.shindoclient.management.mods.ModManager
@@ -38,7 +37,7 @@ import java.io.File
 class Shindo {
     private val mc: Minecraft = Minecraft.getMinecraft()
 
-    private var started: Boolean = false
+    @JvmField var started: Boolean = false
     private var updateNeeded: Boolean = false
 
     private lateinit var fileManager: FileManager
@@ -48,7 +47,6 @@ class Shindo {
     private lateinit var capeManager: CapeManager
     private lateinit var colorManager: ColorManager
     private lateinit var profileManager: ProfileManager
-    private lateinit var commandManager: CommandManager
     private lateinit var screenshotManager: ScreenshotManager
     private lateinit var notificationManager: NotificationManager
     private lateinit var securityFeatureManager: SecurityFeatureManager
@@ -82,7 +80,7 @@ class Shindo {
         } catch (ignored: Exception) {
         }
         fileManager = FileManager()
-        firstLoginFile = File(fileManager.cacheDir, "first.tmp")
+        firstLoginFile = File(fileManager.getCacheDir(), "first.tmp")
         languageManager = LanguageManager()
         eventManager = EventManager()
         modManager = ModManager()
@@ -95,7 +93,6 @@ class Shindo {
         mainMenu = GuiGlideMainMenu()
         launchTime = System.currentTimeMillis()
 
-        commandManager = CommandManager()
         screenshotManager = ScreenshotManager()
         notificationManager = NotificationManager()
         securityFeatureManager = SecurityFeatureManager()
@@ -196,8 +193,6 @@ class Shindo {
 
     fun getScreenshotManager(): ScreenshotManager = screenshotManager
 
-    fun getCommandManager(): CommandManager = commandManager
-
     fun getChangelogManager(): ChangelogManager = changelogManager
 
     fun getNewsManager(): NewsManager = newsManager
@@ -210,6 +205,4 @@ class Shindo {
     fun setUpdateNeeded(updateNeeded: Boolean) {
         this.updateNeeded = updateNeeded
     }
-
-    fun hasStarted(): Boolean = started
 }

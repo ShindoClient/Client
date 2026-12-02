@@ -11,10 +11,7 @@ class SoundSetting : Setting {
     private var sound: File? = null
 
     constructor(nameTranslate: TranslateText, parent: Mod) : super(nameTranslate, parent) {
-
-
         this.sound = null
-
         Shindo.getInstance().getModManager().addSettings(this)
     }
 

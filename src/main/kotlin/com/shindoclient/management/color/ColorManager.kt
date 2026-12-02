@@ -9,7 +9,7 @@ class ColorManager {
     private val palette: ColorPalette = ColorPalette()
 
     private var currentColor: AccentColor
-    private lateinit var theme: Theme
+    private var theme: Theme
 
     init {
         theme = Theme.LIGHT
@@ -73,8 +73,14 @@ class ColorManager {
     fun getColors() = colors
 
     fun getTheme() = theme
+    fun setTheme(theme: Theme) {
+        this.theme = theme
+    }
 
     fun getPalette() = palette
 
     fun getCurrentColor() = currentColor
+    fun setCurrentColor(currentColor: AccentColor) {
+        this.currentColor = currentColor
+    }
 }

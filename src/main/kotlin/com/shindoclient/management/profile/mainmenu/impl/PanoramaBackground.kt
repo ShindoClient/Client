@@ -3,11 +3,30 @@ package com.shindoclient.management.profile.mainmenu.impl
 import com.shindoclient.management.language.TranslateText
 import net.minecraft.util.ResourceLocation
 
-class PanoramaBackground(id: Int, val nameTranslate: TranslateText, val image: ResourceLocation?) : Background(id, nameTranslate.getText()) {
-    override fun getName(): String? {
+
+class PanoramaBackground : Background {
+
+    private val nameTranslate: TranslateText
+    private val image: ResourceLocation
+
+    constructor(id: Int, nameTranslate: TranslateText, image: ResourceLocation) : super(id, nameTranslate.getText()) {
+        this.nameTranslate = nameTranslate
+        this.image = image
+    }
+
+    override fun getName(): String {
         return nameTranslate.getText()
     }
 
-    val nameKey: String?
-        get() = nameTranslate.getKey()
+    fun getNameKey(): String {
+        return nameTranslate.getKey()
+    }
+
+    fun getNameTranslate(): TranslateText {
+        return nameTranslate
+    }
+
+    fun getImage(): ResourceLocation {
+        return image
+    }
 }

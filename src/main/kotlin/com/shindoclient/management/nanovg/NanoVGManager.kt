@@ -56,19 +56,19 @@ class NanoVGManager {
 
     private var nvg: Long = 0
 
-    private var fontManager: FontManager? = null
-    private var assetManager: AssetManager? = null
+    private var fontManager: FontManager
+    private var assetManager: AssetManager
 
     init {
         nvg = NanoVGGL2.nvgCreate(NanoVGGL2.NVG_ANTIALIAS or NanoVGGL2.NVG_STENCIL_STROKES)
 
-        if (nvg==0L) {
+        if (nvg == 0L) {
             ShindoLogger.error("Failed to create NanoVG context")
             mc.shutdown()
         }
 
         fontManager = FontManager()
-        fontManager!!.init(nvg)
+        fontManager.init(nvg)
 
         assetManager = AssetManager()
     }
@@ -658,10 +658,10 @@ class NanoVGManager {
     }
 
     fun drawSvg(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float, color: Int) {
-        if (assetManager!!.loadSvg(nvg, location, width, height)) {
+        if (assetManager.loadSvg(nvg, location, width, height)) {
             val imagePaint = getAvailablePaint()
 
-            val image = assetManager!!.getSvg(location, width, height)
+            val image = assetManager.getSvg(location, width, height)
 
             NanoVG.nvgBeginPath(nvg)
             NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, 1f, imagePaint)
@@ -680,10 +680,10 @@ class NanoVGManager {
     }
 
     fun drawImage(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float) {
-        if (assetManager!!.loadImage(nvg, location)) {
+        if (assetManager.loadImage(nvg, location)) {
             val imagePaint = getAvailablePaint()
 
-            val image = assetManager!!.getImage(location)
+            val image = assetManager.getImage(location)
 
             NanoVG.nvgBeginPath(nvg)
             NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, 1f, imagePaint)
@@ -699,10 +699,10 @@ class NanoVGManager {
     }
 
     fun drawImage(file: File, x: Float, y: Float, width: Float, height: Float) {
-        if (assetManager!!.loadImage(nvg, file)) {
+        if (assetManager.loadImage(nvg, file)) {
             val imagePaint = getAvailablePaint()
 
-            val image = assetManager!!.getImage(file)
+            val image = assetManager.getImage(file)
 
             NanoVG.nvgBeginPath(nvg)
             NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, 1f, imagePaint)
@@ -714,8 +714,8 @@ class NanoVGManager {
     }
 
     @JvmOverloads fun drawImage(texture: Int, x: Float, y: Float, width: Float, height: Float, alpha: Float = 1.0f, flags: Int = 0) {
-        if (assetManager!!.loadImage(nvg, texture, width, height, flags)) {
-            val image = assetManager!!.getImage(texture)
+        if (assetManager.loadImage(nvg, texture, width, height, flags)) {
+            val image = assetManager.getImage(texture)
 
             NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
             val p = getAvailablePaint()
@@ -730,8 +730,8 @@ class NanoVGManager {
     }
 
     @JvmOverloads fun drawRoundedImage(texture: Int, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
-        if (assetManager!!.loadImage(nvg, texture, width, height)) {
-            val image = assetManager!!.getImage(texture)
+        if (assetManager.loadImage(nvg, texture, width, height)) {
+            val image = assetManager.getImage(texture)
 
             NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
             val p = getAvailablePaint()
@@ -753,8 +753,8 @@ class NanoVGManager {
 
         val texture = mc.textureManager.getTexture(location).glTextureId
 
-        if (assetManager!!.loadImage(nvg, texture, width, height)) {
-            val image = assetManager!!.getImage(texture)
+        if (assetManager.loadImage(nvg, texture, width, height)) {
+            val image = assetManager.getImage(texture)
 
             NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
             val p = getAvailablePaint()
@@ -778,10 +778,10 @@ class NanoVGManager {
     }
 
     @JvmOverloads fun drawRoundedImage(location: ResourceLocation, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
-        if (assetManager!!.loadImage(nvg, location)) {
+        if (assetManager.loadImage(nvg, location)) {
             val imagePaint = getAvailablePaint()
 
-            val image = assetManager!!.getImage(location)
+            val image = assetManager.getImage(location)
 
             NanoVG.nvgBeginPath(nvg)
             NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, imagePaint)
@@ -793,10 +793,10 @@ class NanoVGManager {
     }
 
     @JvmOverloads fun drawRoundedImage(file: File, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1.0f) {
-        if (assetManager!!.loadImage(nvg, file)) {
+        if (assetManager.loadImage(nvg, file)) {
             val imagePaint = getAvailablePaint()
 
-            val image = assetManager!!.getImage(file)
+            val image = assetManager.getImage(file)
 
             NanoVG.nvgBeginPath(nvg)
             NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, imagePaint)
@@ -808,11 +808,11 @@ class NanoVGManager {
     }
 
     fun loadImage(file: File) {
-        assetManager!!.loadImage(nvg, file)
+        assetManager.loadImage(nvg, file)
     }
 
     fun loadImage(location: ResourceLocation) {
-        assetManager!!.loadImage(nvg, location)
+        assetManager.loadImage(nvg, location)
     }
 
     fun save() {
@@ -862,7 +862,7 @@ class NanoVGManager {
         NanoVG.nvgIntersectScissor(nvg, x, y, width, height)
     }
 
-    fun getAssetManager(): AssetManager? = assetManager
+    fun getAssetManager(): AssetManager = assetManager
 
     fun getContext(): Long = nvg
 }

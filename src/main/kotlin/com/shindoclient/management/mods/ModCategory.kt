@@ -4,7 +4,8 @@ import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.animation.ColorAnimation
 
-enum class ModCategory(private val nameTranslate: TranslateText) {
+
+enum class ModCategory {
     ALL(TranslateText.ALL),
     PLAYER(TranslateText.PLAYER),
     RENDER(TranslateText.RENDER),
@@ -12,14 +13,25 @@ enum class ModCategory(private val nameTranslate: TranslateText) {
     WORLD(TranslateText.WORLD),
     OTHER(TranslateText.OTHER);
 
-    val textColorAnimation: ColorAnimation
-    val backgroundAnimation: SimpleAnimation
+    private val nameTranslate: TranslateText
+    private val textColorAnimation: ColorAnimation
+    private val backgroundAnimation: SimpleAnimation
 
-    init {
+    constructor(nameTranslate: TranslateText) {
+        this.nameTranslate = nameTranslate
         this.backgroundAnimation = SimpleAnimation()
         this.textColorAnimation = ColorAnimation()
     }
 
-    fun getName() = nameTranslate.getText()
+    fun getName(): String {
+        return nameTranslate.getText()
+    }
 
+    fun getBackgroundAnimation(): SimpleAnimation {
+        return backgroundAnimation
+    }
+
+    fun getTextColorAnimation(): ColorAnimation {
+        return textColorAnimation
+    }
 }

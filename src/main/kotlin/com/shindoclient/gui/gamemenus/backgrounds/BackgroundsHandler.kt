@@ -23,12 +23,18 @@ class BackgroundsHandler {
     private fun selectBackground(instance: Shindo) {
         val background = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 
-        if (background is DefaultBackground) {
-            currentBackground = DefaultBackgroundRenderer()
-        } else if (background is CustomBackground) {
-            currentBackground = CustomBackgroundRenderer()
-        } else if (background is PanoramaBackground) {
-            currentBackground = PanoramaBackgroundRenderer()
+        when (background) {
+            is DefaultBackground -> {
+                currentBackground = DefaultBackgroundRenderer()
+            }
+
+            is CustomBackground -> {
+                currentBackground = CustomBackgroundRenderer()
+            }
+
+            is PanoramaBackground -> {
+                currentBackground = PanoramaBackgroundRenderer()
+            }
         }
 
         currentBackground!!.init()
