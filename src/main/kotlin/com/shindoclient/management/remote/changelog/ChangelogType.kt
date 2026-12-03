@@ -1,7 +1,6 @@
 package com.shindoclient.management.remote.changelog
 
-import com.shindoclient.management.nanovg.font.LegacyIcon
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.awt.Color
 
 enum class ChangelogType(val id: Int, val text: String, val color: Color) {

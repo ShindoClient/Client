@@ -19,7 +19,7 @@ import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
 import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
 import com.shindoclient.animation.normal.Direction
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.file.FileUtils
 import org.lwjgl.input.Keyboard
 import java.awt.Color

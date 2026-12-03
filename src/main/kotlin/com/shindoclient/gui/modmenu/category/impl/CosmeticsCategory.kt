@@ -10,7 +10,7 @@ import com.shindoclient.management.cape.impl.NormalCape
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.SearchUtils
 import com.shindoclient.utils.mouse.MouseUtils.isInside

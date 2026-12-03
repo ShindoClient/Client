@@ -13,7 +13,7 @@ import com.shindoclient.gui.modmenu.category.impl.game.impl.ClickyCatScene
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 

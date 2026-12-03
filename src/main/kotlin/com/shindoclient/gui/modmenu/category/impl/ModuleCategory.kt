@@ -16,7 +16,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.Setting
 import com.shindoclient.management.mods.settings.impl.*
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.ui.comp.Comp
 import com.shindoclient.ui.comp.impl.*
 import com.shindoclient.ui.comp.impl.field.CompModTextBox

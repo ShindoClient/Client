@@ -14,7 +14,7 @@ import com.shindoclient.gui.mainmenu.impl.welcome.*
 import com.shindoclient.gui.mainmenu.widget.WidgetMenuIconButton
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
 import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground

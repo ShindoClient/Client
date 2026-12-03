@@ -6,7 +6,7 @@ import com.shindoclient.Shindo
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.color.palette.ColorType
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.awt.Color
 import java.lang.StringBuilder
 

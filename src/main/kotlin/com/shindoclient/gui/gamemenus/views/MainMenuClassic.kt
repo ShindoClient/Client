@@ -9,7 +9,7 @@ import com.shindoclient.gui.gamemenus.elements.ElementButton
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.nanovg.font.Shinconic
 import net.minecraft.client.gui.GuiMultiplayer
 import net.minecraft.client.gui.GuiOptions

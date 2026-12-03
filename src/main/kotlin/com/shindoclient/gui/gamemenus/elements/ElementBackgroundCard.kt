@@ -4,7 +4,7 @@ import com.shindoclient.gui.widget.WidgetButtonBase
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.profile.mainmenu.BackgroundManager
 import com.shindoclient.management.profile.mainmenu.impl.Background
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground

@@ -16,7 +16,7 @@ import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.ui.comp.impl.field.CompSearchBox
 import com.shindoclient.utils.MathUtils.isInRange

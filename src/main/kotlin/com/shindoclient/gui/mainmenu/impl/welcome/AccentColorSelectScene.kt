@@ -16,7 +16,7 @@ import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.utils.render.BlurUtils
 import com.shindoclient.utils.buffer.ScreenAlpha
 import com.shindoclient.animation.normal.Direction
-import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.util.ResourceLocation
 import java.awt.Color
 import kotlin.math.max
