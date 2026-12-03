@@ -57,8 +57,9 @@ class Scroll {
         maxScroll = scroll
     }
 
-    val value: Float
-        get() = scrollAnimation.value
+    fun getValue(): Float {
+        return scrollAnimation.value
+    }
 
     fun setScrollPosition(scroll: Float) {
         rawScroll = scroll

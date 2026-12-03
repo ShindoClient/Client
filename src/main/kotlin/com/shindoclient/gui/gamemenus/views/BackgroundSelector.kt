@@ -131,7 +131,7 @@ class BackgroundSelector : ShindoScreen {
         cardWidth = (sr.scaledWidth - ((padding * (columns - 1)) + (startX * 2))) / columns
         cardHeight = (cardWidth * cardheightdefault) / cardWidthDefault
 
-        var offY = startY + scroll.value
+        var offY = startY + scroll.getValue()
 
 
         nvg.drawTextWithShadow("Wallpaper", startX.toFloat(), offY, -0x1, 5f, 14f, Fonts.MEDIUM)
@@ -168,7 +168,7 @@ class BackgroundSelector : ShindoScreen {
 
         offY += getGridHeight(cardCustom.size, columns, cardHeight, padding).toFloat()
 
-        scroll.setMaxScroll(max(0f, ((offY - scroll.value) + startY) - sr.scaledHeight))
+        scroll.setMaxScroll(max(0f, ((offY - scroll.getValue()) + startY) - sr.scaledHeight))
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {

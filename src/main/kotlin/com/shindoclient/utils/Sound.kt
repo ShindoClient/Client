@@ -50,7 +50,7 @@ class Sound {
 
     companion object {
         @JvmStatic fun play(location: String?, uiSound: Boolean) {
-            if (uiSound && !InternalSettingsMod.getInstance().getSoundsUISetting().isToggled) return
+            if (uiSound && !InternalSettingsMod.getInstance().getSoundsUISetting().isToggled()) return
             val diskPath = Sound::class.java.getClassLoader().getResource("assets/minecraft/$location")
             if (diskPath != null) {
                 try {

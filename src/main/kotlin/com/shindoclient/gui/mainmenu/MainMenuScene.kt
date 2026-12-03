@@ -7,10 +7,10 @@ import java.awt.Color
 open class MainMenuScene {
 
     var mc: Minecraft = Minecraft.getMinecraft()
-    private var parent: GuiGlideMainMenu
+    private var parent: GuiShindoMainMenu
     private var animation = SimpleAnimation()
 
-    constructor(parent: GuiGlideMainMenu) {
+    constructor(parent: GuiShindoMainMenu) {
         this.parent = parent
     }
 
@@ -32,7 +32,7 @@ open class MainMenuScene {
 
     fun onSceneClosed() {}
 
-    fun getParent(): GuiGlideMainMenu {
+    fun getParent(): GuiShindoMainMenu {
         return parent
     }
 

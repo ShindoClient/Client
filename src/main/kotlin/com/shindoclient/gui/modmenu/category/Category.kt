@@ -1,32 +1,39 @@
 package com.shindoclient.gui.modmenu.category
 
-import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.management.language.TranslateText
 import com.shindoclient.animation.ColorAnimation
-import net.minecraft.client.Minecraft
-import com.shindoclient.utils.mouse.Scroll
+import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.gui.modmenu.GuiModMenu
+import com.shindoclient.management.language.TranslateText
 import com.shindoclient.ui.comp.impl.field.CompSearchBox
+import com.shindoclient.utils.mouse.Scroll
+import net.minecraft.client.Minecraft
 
-open class Category(
-    private val parent: GuiModMenu,
-    private val nameTranslate: TranslateText,
-    val icon: String?,
-    val isShowSearchBox: Boolean,
-    val isShowTitle: Boolean
-) {
-    var mc: Minecraft? = Minecraft.getMinecraft()
 
-    val textAnimation: SimpleAnimation = SimpleAnimation()
-    val textColorAnimation: ColorAnimation = ColorAnimation()
-    val categoryAnimation: SimpleAnimation = SimpleAnimation()
+open class Category {
 
-    var isInitialized: Boolean = false
+    @JvmField var mc: Minecraft = Minecraft.getMinecraft()
+    @JvmField var scroll: Scroll
 
-    var scroll: Scroll?
+    private val icon: String
+    private val parent: GuiModMenu
+    private val nameTranslate: TranslateText
 
-    init {
+    private val textAnimation = SimpleAnimation()
+    private val textColorAnimation = ColorAnimation()
+    private val categoryAnimation = SimpleAnimation()
+
+    private var initialized: Boolean
+    private val showSearchBox: Boolean
+    private val showTitle: Boolean
+
+    constructor(parent: GuiModMenu, nameTranslate: TranslateText, icon: String, showSearchBox: Boolean, showTitle: Boolean) {
+        this.nameTranslate = nameTranslate
+        this.parent = parent
+        this.icon = icon
+        this.initialized = false
         this.scroll = parent.getScroll()
+        this.showSearchBox = showSearchBox
+        this.showTitle = showTitle
     }
 
     open fun initGui() {}
@@ -41,36 +48,73 @@ open class Category(
 
     open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-    val name: String?
-        get() = nameTranslate.getText()
+    fun getName(): String {
+        return nameTranslate.getText()
+    }
 
-    val nameKey: String?
-        get() = nameTranslate.getKey()
+    fun getNameKey(): String {
+        return nameTranslate.getKey()
+    }
 
-    val x: Int
-        get() = parent.getX() + 32
+    fun getIcon(): String {
+        return icon
+    }
 
-    val y: Int
-        get() {
-            val yOff = if (this.isShowTitle) 31 else 0
-            return parent.getY() + yOff
-        }
+    fun getX(): Int {
+        return parent.getX() + 32
+    }
 
-    val width: Int
-        get() = parent.getWidth() - 32
+    fun getY(): Int {
+        val yOff = if (showTitle) 31 else 0
+        return parent.getY() + yOff
+    }
 
-    val height: Int
-        get() {
-            val yOff = if (this.isShowTitle) 31 else 0
-            return parent.getHeight() - yOff
-        }
+    fun getWidth(): Int {
+        return parent.getWidth() - 32
+    }
 
-    val searchBox: CompSearchBox?
-        get() = parent.getSearchBox()
+    fun getHeight(): Int {
+        val yOff = if (showTitle) 31 else 0
+        return parent.getHeight() - yOff
+    }
 
-    var isCanClose: Boolean
-        get() = parent.isCanClose()
-        set(canClose) {
-            parent.setCanClose(canClose)
-        }
+    fun getTextColorAnimation(): ColorAnimation {
+        return textColorAnimation
+    }
+
+    fun getTextAnimation(): SimpleAnimation {
+        return textAnimation
+    }
+
+    fun isInitialized(): Boolean {
+        return initialized
+    }
+
+    fun setInitialized(initialized: Boolean) {
+        this.initialized = initialized
+    }
+
+    fun getCategoryAnimation(): SimpleAnimation {
+        return categoryAnimation
+    }
+
+    fun isShowSearchBox(): Boolean {
+        return showSearchBox
+    }
+
+    fun isShowTitle(): Boolean {
+        return showTitle
+    }
+
+    fun getSearchBox(): CompSearchBox {
+        return parent.getSearchBox()
+    }
+
+    fun isCanClose(): Boolean {
+        return parent.isCanClose()
+    }
+
+    fun setCanClose(canClose: Boolean) {
+        parent.setCanClose(canClose)
+    }
 }

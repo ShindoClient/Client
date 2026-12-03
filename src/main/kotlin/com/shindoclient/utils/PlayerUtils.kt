@@ -23,7 +23,7 @@ import java.util.HashMap
 object PlayerUtils {
     private val mc: Minecraft = Minecraft.getMinecraft()
 
-    var MODIFIER_BY_TICK: MutableMap<Int?, Float?> = HashMap<Int?, Float?>()
+    @JvmField var MODIFIER_BY_TICK: MutableMap<Int?, Float?> = HashMap()
 
     init {
         MODIFIER_BY_TICK[0] = 0.0f

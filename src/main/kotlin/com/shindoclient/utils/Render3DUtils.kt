@@ -20,6 +20,7 @@ import kotlin.math.sin
 object Render3DUtils {
     private val mc: Minecraft = Minecraft.getMinecraft()
 
+    @JvmStatic
     fun drawFillBox(box: AxisAlignedBB) {
         GlStateManager.disableCull()
         val tessellator = Tessellator.getInstance()
@@ -76,6 +77,7 @@ object Render3DUtils {
         GlStateManager.enableCull()
     }
 
+    @JvmStatic
     fun drawBoundingBox(aa: AxisAlignedBB) {
         GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
         glVertex3D(getRenderPos(aa.minX, aa.minY, aa.minZ))
@@ -159,6 +161,7 @@ object Render3DUtils {
         return Vec3(x, y, z)
     }
 
+    @JvmStatic
     fun drawTargetIndicator(entity: Entity, rad: Double, color: Color) {
         GL11.glPushMatrix()
         GL11.glDisable(3553)
@@ -250,6 +253,7 @@ object Render3DUtils {
         GlStateManager.enableCull()
     }
 
+    @JvmStatic
     fun renderBreadCrumbs(vec3s: MutableList<Vec3>, color: Color) {
         GlStateManager.disableDepth()
 

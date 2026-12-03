@@ -1,17 +1,17 @@
 package com.shindoclient.utils
 
+import com.shindoclient.utils.ServerUtils.isInTablist
 import net.minecraft.client.Minecraft
 import net.minecraft.client.entity.AbstractClientPlayer
 
 object TargetUtils {
-    var target: AbstractClientPlayer? = null
-        private set
+    private var target: AbstractClientPlayer? = null
     private val mc: Minecraft = Minecraft.getMinecraft()
     private val timer = TimerUtils()
 
     fun onUpdate() {
         if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit != null && mc.objectMouseOver.entityHit !== target) {
-            if (mc.objectMouseOver.entityHit is AbstractClientPlayer && ServerUtils.isInTablist(mc.objectMouseOver.entityHit)) {
+            if (mc.objectMouseOver.entityHit is AbstractClientPlayer && isInTablist(mc.objectMouseOver.entityHit)) {
                 target = mc.objectMouseOver.entityHit as AbstractClientPlayer?
                 timer.reset()
             }
@@ -29,5 +29,9 @@ object TargetUtils {
                 }
             }
         }
+    }
+
+    fun getTarget(): AbstractClientPlayer? {
+        return target
     }
 }

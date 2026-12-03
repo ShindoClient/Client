@@ -1,69 +1,63 @@
 package com.shindoclient.gui.modmenu
 
-import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.LegacyIcon
-import com.shindoclient.management.language.TranslateText
-import com.shindoclient.utils.mouse.MouseUtils
-import net.minecraft.client.gui.ScaledResolution
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.normal.Animation
-import com.shindoclient.animation.normal.easing.EaseBackIn
-import com.shindoclient.gui.modmenu.category.impl.GamesCategory
-import com.shindoclient.management.mods.impl.InternalSettingsMod
-import eu.shoroa.contrib.render.Blur
-import com.shindoclient.gui.modmenu.category.impl.SettingCategory
-import com.shindoclient.management.nanovg.font.Icons
-import com.shindoclient.utils.mouse.Scroll
-import com.shindoclient.ui.comp.impl.field.CompSearchBox
-import net.minecraft.client.gui.GuiScreen
-import com.shindoclient.utils.buffer.ScreenAnimation
-import com.shindoclient.gui.modmenu.category.impl.HomeCategory
-import com.shindoclient.gui.modmenu.category.impl.ModuleCategory
-import com.shindoclient.gui.modmenu.category.impl.CosmeticsCategory
-import com.shindoclient.gui.modmenu.category.impl.ProfileCategory
-import com.shindoclient.gui.modmenu.category.impl.ScreenshotCategory
-import com.shindoclient.events.impl.EventRenderNotification
-import com.shindoclient.gui.GuiEditHUD
 import com.shindoclient.animation.normal.Direction
+import com.shindoclient.animation.normal.easing.EaseBackIn
+import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.events.impl.EventRenderNotification
+import com.shindoclient.ext.drawCenteredText
+import com.shindoclient.ext.drawText
+import com.shindoclient.ext.setAnimation
+import com.shindoclient.gui.GuiEditHUD
 import com.shindoclient.gui.modmenu.category.Category
+import com.shindoclient.gui.modmenu.category.impl.*
 import com.shindoclient.management.color.palette.ColorType
-import com.shindoclient.utils.MathUtils
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.impl.InternalSettingsMod
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.Shinconic
+import com.shindoclient.ui.comp.impl.field.CompSearchBox
+import com.shindoclient.utils.MathUtils.isInRange
+import com.shindoclient.utils.buffer.ScreenAnimation
 import com.shindoclient.utils.file.FileUtils
+import com.shindoclient.utils.mouse.MouseUtils.isInside
+import com.shindoclient.utils.mouse.Scroll
+import eu.shoroa.contrib.render.Blur
+import net.minecraft.client.gui.GuiScreen
+import net.minecraft.client.gui.ScaledResolution
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 import java.io.IOException
-import java.util.ArrayList
+import java.util.Objects
 import kotlin.math.min
 
-class GuiModMenu : GuiScreen() {
-    var sr: ScaledResolution? = null
 
+class GuiModMenu : GuiScreen {
+
+    lateinit var sr: ScaledResolution
     private var introAnimation: Animation? = null
-    var x: Int = 0
-        private set
-    var y: Int = 0
-        private set
-    var width: Int = 0
-        private set
-    var height: Int = 0
-        private set
+    private var x = 0
+    private var y: Int = 0
+    private var width: Int = 0
+    private var height: Int = 0
 
-    val categories: ArrayList<Category> = ArrayList<Category>()
-    private var currentCategory: Category?
+    private val categories = ArrayList<Category>()
+    private var currentCategory: Category? = null
 
     private val moveAnimation = SimpleAnimation()
 
     private val screenAnimation = ScreenAnimation()
 
-    val scroll: Scroll = Scroll()
+    private val scroll = Scroll()
 
-    private var toEditHUD = false
-    var isCanClose: Boolean = false
+    private var toEditHUD: Boolean = false
+    private var canClose: Boolean = false
 
-    val searchBox: CompSearchBox = CompSearchBox()
+    private val searchBox = CompSearchBox()
 
-    init {
+    constructor() {
         categories.add(HomeCategory(this))
         categories.add(ModuleCategory(this))
         categories.add(CosmeticsCategory(this))
@@ -81,8 +75,8 @@ class GuiModMenu : GuiScreen() {
         val addX = 225
         val addY = 140
 
-        x = (sr!!.getScaledWidth() / 2) - addX
-        y = (sr!!.getScaledHeight() / 2) - addY
+        x = (sr.scaledWidth / 2) - addX
+        y = (sr.scaledHeight / 2) - addY
         width = addX * 2
         height = addY * 2
 
@@ -95,18 +89,19 @@ class GuiModMenu : GuiScreen() {
 
         scroll.resetAll()
         toEditHUD = false
-        this.isCanClose = true
+        canClose = true
     }
 
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance = getInstance()
         val nvg = instance.getNanoVGManager()
-        Blur.drawScreen(nvg, sr, introAnimation!!.getValueFloat() * 5)
+        Blur.drawScreen(nvg, sr, introAnimation!!.valueFloat * 5)
         screenAnimation.wrap(Runnable {
             nvg.drawShadow(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 12f)
-        }, 2 - introAnimation!!.getValueFloat(), min(introAnimation!!.getValueFloat(), 1f))
+        }, 2 - introAnimation!!.valueFloat, min(introAnimation!!.valueFloat, 1f))
 
-        screenAnimation.wrap(Runnable { drawNanoVG(mouseX, mouseY, partialTicks) }, this.x.toFloat(), this.y.toFloat(), this.width.toFloat(), this.height.toFloat(), 2 - introAnimation!!.getValueFloat(), min(introAnimation!!.getValueFloat(), 1f), true)
+        screenAnimation.wrap(Runnable { drawNanoVG(mouseX, mouseY, partialTicks) }, this.getX().toFloat(), this.getY().toFloat(), this.getWidth()
+            .toFloat(), this.getHeight().toFloat(), 2 - introAnimation!!.valueFloat, min(introAnimation!!.valueFloat, 1f), true)
 
         EventRenderNotification().call()
 
@@ -114,7 +109,7 @@ class GuiModMenu : GuiScreen() {
     }
 
     private fun drawNanoVG(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance = getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val palette = colorManager.getPalette()
@@ -125,23 +120,25 @@ class GuiModMenu : GuiScreen() {
         }
         nvg.drawRoundedRect(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 12f, palette.getBackgroundColor(ColorType.NORMAL))
 
-        if (InternalSettingsMod.Companion.getInstance().getBlurSetting().isToggled()) {
+        if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
             Blur.drawBlur(Runnable { nvg.drawRoundedRectVarying(x.toFloat(), y.toFloat(), 32f, height.toFloat(), 12f, 0f, 12f, 0f, palette.getBackgroundColor(ColorType.DARK)) })
             val colsidebar = palette.getBackgroundColor(ColorType.DARK)
-            nvg.drawRoundedRectVarying(x.toFloat(), y.toFloat(), 32f, height.toFloat(), 12f, 0f, 12f, 0f, Color(colsidebar.getRed(), colsidebar.getGreen(), colsidebar.getBlue(), 210))
+            nvg.drawRoundedRectVarying(x.toFloat(), y.toFloat(), 32f, height.toFloat(), 12f, 0f, 12f, 0f, Color(colsidebar.red, colsidebar.green, colsidebar.blue, 210))
         } else {
             nvg.drawRoundedRectVarying(x.toFloat(), y.toFloat(), 32f, height.toFloat(), 12f, 0f, 12f, 0f, palette.getBackgroundColor(ColorType.DARK))
         }
 
         nvg.drawGradientRoundedRect((x + 5).toFloat(), (y + 7).toFloat(), 22f, 22f, 11f, currentColor.getColor1(), currentColor.getColor2())
-        nvg.drawText(Icons.GLIDE, (x + 8).toFloat(), (y + 10).toFloat(), Color.WHITE, 16f, Fonts.ICON_FILLED)
-        if (currentCategory!!.isShowTitle()) {
-            nvg.save()
-            nvg.translate(currentCategory!!.getTextAnimation().getValue() * 15, 0f)
-            nvg.drawText(currentCategory!!.getName(), (x + 32).toFloat(), (y + 10).toFloat(), palette.getFontColor(ColorType.DARK, (currentCategory!!.getTextAnimation()
-                .getValue() * 255).toInt()), 15f, Fonts.SEMIBOLD)
-            nvg.restore()
+        nvg.drawText(Shinconic.SHINDO, x + 8f, y + 10f, Color.WHITE, 16f, Fonts.SHINCONIC)
+        currentCategory?.let { category ->
+            if (category.isShowTitle()) {
+                nvg.save()
+                nvg.translate(category.getTextAnimation().value * 15, 0f)
+                nvg.drawText(category.getName(), x + 32, y + 10, palette.getFontColor(ColorType.DARK, (category.getTextAnimation().value * 255).toInt()), 15, Fonts.SEMIBOLD)
+                nvg.restore()
+            }
         }
+
 
         var offsetY = 0
 
@@ -149,15 +146,15 @@ class GuiModMenu : GuiScreen() {
 
         nvg.save()
 
-        nvg.drawGradientRoundedRect(x + 5.5f, y + 38.5f + moveAnimation.getValue(), 21f, 21f, 5f, currentColor.getColor1(), currentColor.getColor2())
+        nvg.drawGradientRoundedRect(x + 5.5f, y + 38.5f + moveAnimation.value, 21f, 21f, 5f, currentColor.getColor1(), currentColor.getColor2())
 
         for (c in categories) {
-            val textColor = c.getTextColorAnimation()
-                .getColor(if (MathUtils.isInRange(moveAnimation.getValue(), (offsetY - 8).toFloat(), (offsetY + 8).toFloat())) Color.WHITE else palette.getFontColor(ColorType.NORMAL), 18)
+            val textColor: Color = c.getTextColorAnimation()
+                .getColor(if (isInRange(moveAnimation.value, (offsetY - 8).toFloat(), (offsetY + 8).toFloat())) Color.WHITE else palette.getFontColor(ColorType.NORMAL), 18)
 
-            c.getTextAnimation().setAnimation(if (c == currentCategory) 1.0f else 0.0f, 14.0)
+            c.getTextAnimation().setAnimation(if (c == currentCategory) 1.0f else 0.0f, 14)
 
-            nvg.drawText(c.getIcon(), x + 9f, (y + 42 + offsetY).toFloat(), textColor, 14f, Fonts.LEGACYICON)
+            nvg.drawText(c.getIcon(), x + 9f, y + 42 + offsetY, textColor, 14, Fonts.LUCIDE)
 
             offsetY += 30
         }
@@ -165,10 +162,10 @@ class GuiModMenu : GuiScreen() {
         nvg.restore()
 
         nvg.drawGradientRoundedRect(x + 5.5f, (y + height - 30).toFloat(), 21f, 21f, 6f, currentColor.getColor1(), currentColor.getColor2())
-        nvg.drawText(LegacyIcon.LAYOUT, (x + 9).toFloat(), y + height - 26.5f, Color.WHITE, 14f, Fonts.LEGACYICON)
+        nvg.drawText(Lucide.LAYOUT, x + 9, y + height - 26.5f, Color.WHITE, 14, Fonts.LUCIDE)
 
         for (c in categories) {
-            c.getCategoryAnimation().setAnimation(if (c == currentCategory) 1.0f else 0.0f, 16.0)
+            c.getCategoryAnimation().setAnimation(if (c == currentCategory) 1.0f else 0.0f, 16)
 
             if (c == currentCategory) {
                 nvg.save()
@@ -185,14 +182,14 @@ class GuiModMenu : GuiScreen() {
                     searchBox.draw(mouseX, mouseY, partialTicks)
                 }
                 val yOff = if (currentCategory!!.isShowTitle()) 31 else 0
-                if (currentCategory!!.getNameKey() == TranslateText.COSMETICS.getKey()) {
+                if (Objects.equals(currentCategory!!.getNameKey(), TranslateText.COSMETICS.getKey())) {
                     val folderButtonX = (x + width - 198).toFloat()
                     val folderButtonY = y + 6.5f
                     nvg.drawRoundedRect(folderButtonX, folderButtonY, 18f, 18f, 6f, palette.getBackgroundColor(ColorType.DARK))
-                    nvg.drawCenteredText(LegacyIcon.FOLDER, folderButtonX + 9f, folderButtonY + 13.5f - (nvg.getTextHeight(LegacyIcon.FOLDER, 9f, Fonts.LEGACYICON) / 2), palette.getFontColor(ColorType.NORMAL), 9f, Fonts.LEGACYICON)
+                    nvg.drawCenteredText(Lucide.FOLDER, folderButtonX + 9f, folderButtonY + 13.5f - (nvg.getTextHeight(Lucide.FOLDER, 9f, Fonts.LUCIDE) / 2), palette.getFontColor(ColorType.NORMAL), 9, Fonts.LUCIDE)
                 }
                 nvg.scissor((x + 32).toFloat(), (y + yOff).toFloat(), (width - 32).toFloat(), (height - yOff).toFloat())
-                nvg.translate(0f, 50 - (c.getCategoryAnimation().getValue() * 50))
+                nvg.translate(0f, 50 - (c.getCategoryAnimation().value * 50))
 
                 c.drawScreen(mouseX, mouseY, partialTicks)
 
@@ -202,7 +199,7 @@ class GuiModMenu : GuiScreen() {
             }
         }
 
-        if (MouseUtils.isInside(mouseX, mouseY, (x + 32).toDouble(), (y + 31).toDouble(), (width - 32).toDouble(), (height - 31).toDouble())) {
+        if (isInside(mouseX, mouseY, (x + 32).toDouble(), (y + 31).toDouble(), (width - 32).toDouble(), (height - 31).toDouble())) {
             scroll.onScroll()
         }
 
@@ -217,19 +214,19 @@ class GuiModMenu : GuiScreen() {
         var offsetY = 0
 
         // exit gui if not clicked in the gui area
-        if (!MouseUtils.isInside(mouseX, mouseY, (x - 5).toDouble(), (y - 5).toDouble(), (width + 10).toDouble(), (height + 10).toDouble()) && mouseButton == 0 && this.isCanClose) {
+        if (!isInside(mouseX, mouseY, (x - 5).toDouble(), (y - 5).toDouble(), (width + 10).toDouble(), (height + 10).toDouble()) && mouseButton == 0 && canClose) {
             introAnimation!!.setDirection(Direction.BACKWARDS)
         }
 
         for (c in categories) {
-            if (MouseUtils.isInside(mouseX, mouseY, (x + 5.5f).toDouble(), (y + 38.5f + offsetY).toDouble(), 21.0, 21.0) && mouseButton == 0) {
+            if (isInside(mouseX, mouseY, (x + 5.5f).toDouble(), (y + 38.5f + offsetY).toDouble(), 21.0, 21.0) && mouseButton == 0) {
                 currentCategory = c
             }
 
             offsetY += 30
         }
 
-        if (MouseUtils.isInside(mouseX, mouseY, (x + 5.5f).toDouble(), (y + height - 30).toDouble(), 21.0, 21.0) && mouseButton == 0) {
+        if (isInside(mouseX, mouseY, (x + 5.5f).toDouble(), (y + height - 30).toDouble(), 21.0, 21.0) && mouseButton == 0) {
             toEditHUD = true
             introAnimation!!.setDirection(Direction.BACKWARDS)
         }
@@ -237,11 +234,11 @@ class GuiModMenu : GuiScreen() {
         currentCategory!!.mouseClicked(mouseX, mouseY, mouseButton)
         searchBox.mouseClicked(mouseX, mouseY, mouseButton)
 
-        if (currentCategory!!.getNameKey() == TranslateText.COSMETICS.getKey()) {
+        if (Objects.equals(currentCategory!!.getNameKey(), TranslateText.COSMETICS.getKey())) {
             val folderButtonX = (x + width - 198).toFloat()
             val folderButtonY = y + 6.5f
-            if (MouseUtils.isInside(mouseX, mouseY, folderButtonX.toDouble(), folderButtonY.toDouble(), 18.0, 18.0)) {
-                FileUtils.openFolderAtPath(Shindo.Companion.getInstance().getFileManager().getCustomCapeDir())
+            if (isInside(mouseX, mouseY, folderButtonX.toDouble(), folderButtonY.toDouble(), 18.0, 18.0)) {
+                FileUtils.openFolderAtPath(getInstance().getFileManager().getCustomCapeDir())
             }
         }
 
@@ -259,9 +256,9 @@ class GuiModMenu : GuiScreen() {
         currentCategory!!.keyTyped(typedChar, keyCode)
         searchBox.keyTyped(typedChar, keyCode)
 
-        if (currentCategory!!.isShowSearchBox() && this.isCanClose) {
+        if (currentCategory!!.isShowSearchBox() && canClose) {
             if (Keyboard.isKeyDown(Keyboard.KEY_ESCAPE)) {
-                if (!searchBox.getText().isEmpty()) {
+                if (searchBox.getText().isNotEmpty()) {
                     searchBox.setText("")
                     searchBox.setFocused(false)
                     return
@@ -274,7 +271,7 @@ class GuiModMenu : GuiScreen() {
             }
         }
 
-        if (keyCode == Keyboard.KEY_ESCAPE && this.isCanClose) {
+        if (keyCode == Keyboard.KEY_ESCAPE && canClose) {
             introAnimation!!.setDirection(Direction.BACKWARDS)
         }
     }
@@ -284,7 +281,27 @@ class GuiModMenu : GuiScreen() {
     }
 
     override fun onGuiClosed() {
-        Shindo.Companion.getInstance().getProfileManager().save()
+        getInstance().getProfileManager().save()
+    }
+
+    fun getX(): Int {
+        return x
+    }
+
+    fun getY(): Int {
+        return y
+    }
+
+    fun getWidth(): Int {
+        return width
+    }
+
+    fun getHeight(): Int {
+        return height
+    }
+
+    fun getCategories(): ArrayList<Category> {
+        return categories
     }
 
     fun getCategoryByClass(clazz: Class<*>?): Category? {
@@ -295,5 +312,21 @@ class GuiModMenu : GuiScreen() {
         }
 
         return null
+    }
+
+    fun getScroll(): Scroll {
+        return scroll
+    }
+
+    fun getSearchBox(): CompSearchBox {
+        return searchBox
+    }
+
+    fun isCanClose(): Boolean {
+        return canClose
+    }
+
+    fun setCanClose(canClose: Boolean) {
+        this.canClose = canClose
     }
 }

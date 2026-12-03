@@ -1,8 +1,9 @@
 package com.shindoclient.management.color
 
 import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.utils.ColorUtils
 import java.awt.Color
+import com.shindoclient.utils.ColorUtils.applyAlpha
+
 
 enum class Theme{
     DARK(0, "Dark", Color(19, 19, 20), Color(34, 35, 39), Color(255, 255, 255), Color(235, 235, 235)),
@@ -28,6 +29,7 @@ enum class Theme{
     private val normalBackgroundColor: Color
     private val darkFontColor: Color
     private val normalFontColor: Color
+    private val animation: SimpleAnimation = SimpleAnimation()
 
     constructor(id: Int, name: String, darkBackgroundColor: Color, normalBackgroundColor: Color, darkFontColor: Color, normalFontColor: Color ) {
         this.id = id
@@ -37,26 +39,51 @@ enum class Theme{
         this.darkFontColor = darkFontColor
         this.normalFontColor = normalFontColor
     }
-    val animation: SimpleAnimation = SimpleAnimation()
+
+
+    fun getName(): String {
+        return name
+    }
+
+    fun getId(): Int {
+        return id
+    }
+
+    fun getDarkBackgroundColor(): Color {
+        return darkBackgroundColor
+    }
+
+    fun getNormalBackgroundColor(): Color {
+        return normalBackgroundColor
+    }
+
+    fun getDarkFontColor(): Color {
+        return darkFontColor
+    }
+
+    fun getNormalFontColor(): Color {
+        return normalFontColor
+    }
 
     fun getDarkBackgroundColor(alpha: Int): Color {
-        return ColorUtils.applyAlpha(darkBackgroundColor, alpha)
+        return applyAlpha(darkBackgroundColor, alpha)
     }
 
     fun getNormalBackgroundColor(alpha: Int): Color {
-        return ColorUtils.applyAlpha(normalBackgroundColor, alpha)
+        return applyAlpha(normalBackgroundColor, alpha)
     }
 
     fun getDarkFontColor(alpha: Int): Color {
-        return ColorUtils.applyAlpha(darkFontColor, alpha)
+        return applyAlpha(darkFontColor, alpha)
     }
 
     fun getNormalFontColor(alpha: Int): Color {
-        return ColorUtils.applyAlpha(normalFontColor, alpha)
+        return applyAlpha(normalFontColor, alpha)
     }
 
-    fun getId() = id
-    fun getName() = tname
+    fun getAnimation(): SimpleAnimation {
+        return animation
+    }
 
     companion object {
         fun getThemeById(id: Int): Theme {

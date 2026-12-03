@@ -13,7 +13,8 @@ import net.minecraft.util.ResourceLocation
 
 @Suppress("UNCHECKED_CAST", "UNUSED")
 object SkinUtils {
-    @JvmStatic fun hasCustomSkin(player: AbstractClientPlayer): Boolean {
+    @JvmStatic
+    fun hasCustomSkin(player: AbstractClientPlayer): Boolean {
         return DefaultPlayerSkin.getDefaultSkin((player).uniqueID) != (player).getLocationSkin()
     }
 
@@ -31,7 +32,8 @@ object SkinUtils {
         return skin
     }
 
-    @JvmStatic fun setup3dLayers(abstractClientPlayerEntity: AbstractClientPlayer, settings: IMixinEntityPlayer, thinArms: Boolean, model: ModelPlayer?): Boolean {
+    @JvmStatic
+    fun setup3dLayers(abstractClientPlayerEntity: AbstractClientPlayer, settings: IMixinEntityPlayer, thinArms: Boolean, model: ModelPlayer?): Boolean {
         if (!hasCustomSkin(abstractClientPlayerEntity)) {
             return false
         }

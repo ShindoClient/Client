@@ -36,7 +36,7 @@ class CompMainMenuTextBox : CompTextBoxBase {
         val selectionEnd = this.getSelectionEnd()
         val cursorPosition = this.getCursorPosition()
         val text = this.getText()
-        val focused = this.isFocused
+        val focused = this.isFocused()
 
         var addX = 0f
         val halfHeight = height / 2f

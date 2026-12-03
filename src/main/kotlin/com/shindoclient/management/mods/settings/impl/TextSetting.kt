@@ -7,8 +7,8 @@ import com.shindoclient.management.mods.settings.Setting
 
 
 class TextSetting : Setting {
-    private var defaultText: String? = null
-    private var text: String? = null
+    private var defaultText: String
+    private var text: String
 
     constructor(tText: TranslateText, parent: Mod, text: String) : super(tText, parent) {
 
@@ -18,19 +18,19 @@ class TextSetting : Setting {
         Shindo.getInstance().getModManager().addSettings(this)
     }
 
-    public override fun reset() {
+    override fun reset() {
         this.text = defaultText
     }
 
-    fun getText(): String? {
+    fun getText(): String {
         return text
     }
 
-    fun setText(text: String?) {
+    fun setText(text: String) {
         this.text = text
     }
 
-    fun getDefaultText(): String? {
+    fun getDefaultText(): String {
         return defaultText
     }
 }

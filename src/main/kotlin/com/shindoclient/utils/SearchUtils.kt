@@ -3,10 +3,13 @@ package com.shindoclient.utils
 import org.apache.commons.lang3.StringUtils
 
 object SearchUtils {
+
+    @JvmStatic
     fun isSimillar(s1: String, s2: String): Boolean {
         return isSimillar(s1, s2, 1)
     }
 
+    @JvmStatic
     fun isSimillar(s1: String, s2: String, searchDistance: Int): Boolean {
         var s1 = s1
         var s2 = s2

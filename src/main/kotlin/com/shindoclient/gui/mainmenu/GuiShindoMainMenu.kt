@@ -29,7 +29,7 @@ import org.lwjgl.input.Mouse
 import org.lwjgl.nanovg.NanoVG
 import java.io.IOException
 
-class GuiGlideMainMenu : GuiScreen() {
+class GuiShindoMainMenu : GuiScreen() {
     private var currentScene: MainMenuScene?
 
     private val closeFocusAnimation = SimpleAnimation()

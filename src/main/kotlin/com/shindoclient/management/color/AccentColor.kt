@@ -1,10 +1,14 @@
 package com.shindoclient.management.color
 
 import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.utils.ColorUtils
+import com.shindoclient.utils.ColorUtils.interpolateColors
 import java.awt.Color
 
+
 class AccentColor {
+
+    private val animation = SimpleAnimation()
+
     private val name: String
     private val color1: Color
     private val color2: Color
@@ -14,17 +18,28 @@ class AccentColor {
         this.color2 = color2
     }
 
-    val animation: SimpleAnimation = SimpleAnimation()
-
-    val interpolateColor: Color
-        get() = ColorUtils.interpolateColors(15, 0, color1, color2)
-
-    fun getInterpolateColor(index: Int): Color {
-        return ColorUtils.interpolateColors(15, index, color1, color2)
+    fun getName(): String {
+        return name
     }
 
-    fun getName() = name
-    fun getColor1() = color1
-    fun getColor2() = color2
+    fun getColor1(): Color {
+        return color1
+    }
+
+    fun getColor2(): Color {
+        return color2
+    }
+
+    fun getInterpolateColor(): Color {
+        return interpolateColors(15, 0, color1, color2)
+    }
+
+    fun getInterpolateColor(index: Int): Color {
+        return interpolateColors(15, index, color1, color2)
+    }
+
+    fun getAnimation(): SimpleAnimation {
+        return animation
+    }
 
 }

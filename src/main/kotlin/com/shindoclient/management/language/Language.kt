@@ -16,6 +16,8 @@ enum class Language {
     PERSIAN("fa-ir", "Fārsi (Irān)", ResourceLocation("shindo/flag/ir.png")),
     LOLCAT("lc-koc", "LOLCAT (Kinduim ov catos)", ResourceLocation("shindo/flag/koc.png"));
 
+    private var animation: SimpleAnimation = SimpleAnimation()
+
     private val id: String
     private val tname: String
     private val flag: ResourceLocation
@@ -26,8 +28,8 @@ enum class Language {
         this.flag = flag
     }
 
-    val animation: SimpleAnimation = SimpleAnimation()
-
+    fun getFlag(): ResourceLocation = flag
+    fun getAnimation(): SimpleAnimation = animation
     fun getName() = tname
     fun getId() = id
 

@@ -7,7 +7,7 @@ import com.shindoclient.utils.mouse.MouseUtils
 import net.minecraft.client.gui.ScaledResolution
 import eu.shoroa.contrib.render.Blur
 import com.shindoclient.ShindoMeta
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.mainmenu.MainMenuScene
 import org.lwjgl.input.Keyboard
 import java.awt.Color
@@ -15,23 +15,23 @@ import java.awt.Desktop
 import java.lang.Exception
 import java.net.URI
 
-class UpdateScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
+class UpdateScene(parent: GuiShindoMainMenu) : MainMenuScene(parent) {
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
         val sr = ScaledResolution(mc)
 
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
 
         nvg.setupAndDraw(Runnable { drawNanoVG(mouseX, mouseY, sr, instance, nvg) })
     }
 
     private fun drawNanoVG(mouseX: Int, mouseY: Int, sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager) {
-        nvg.drawRect(0f, 0f, sr.getScaledWidth().toFloat(), sr.getScaledHeight().toFloat(), Color(0, 0, 0, 100))
+        nvg.drawRect(0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), Color(0, 0, 0, 100))
         val acWidth = 220
         val acHeight = 190
-        val acX = sr.getScaledWidth() / 2 - (acWidth / 2)
-        val acY = sr.getScaledHeight() / 2 - (acHeight / 2)
-        val u = instance.getUpdateInstance()
+        val acX = sr.scaledWidth / 2 - (acWidth / 2)
+        val acY = sr.scaledHeight / 2 - (acHeight / 2)
+        val u = instance.getUpdate()
         Blur.drawBlurMod(acX.toFloat(), acY.toFloat(), acWidth.toFloat(), acHeight.toFloat(), 8f)
         nvg.drawRoundedRect(acX.toFloat(), acY.toFloat(), acWidth.toFloat(), acHeight.toFloat(), 8f, this.getBackgroundColor())
         nvg.drawCenteredText("Update Available", (acX + (acWidth / 2)).toFloat(), (acY + 12).toFloat(), Color.WHITE, 14f, Fonts.MEDIUM)
@@ -45,7 +45,7 @@ class UpdateScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
     }
 
     fun exitGui() {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         instance.setUpdateNeeded(false)
         this.setCurrentScene(this.getSceneByClass(MainScene::class.java))
     }
@@ -55,12 +55,12 @@ class UpdateScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
             val sr = ScaledResolution(mc)
             val acWidth = 220
             val acHeight = 190
-            val acX = sr.getScaledWidth() / 2 - (acWidth / 2)
-            val acY = sr.getScaledHeight() / 2 - (acHeight / 2)
-            val instance: Shindo = Shindo.Companion.getInstance()
+            val acX = sr.scaledWidth / 2 - (acWidth / 2)
+            val acY = sr.scaledHeight / 2 - (acHeight / 2)
+            val instance: Shindo = Shindo.getInstance()
             if (MouseUtils.isInside(mouseX, mouseY, (acX + acWidth / 2 - 90).toDouble(), (acY + acHeight - 64).toDouble(), 180.0, 20.0)) {
                 try {
-                    Desktop.getDesktop().browse(URI(instance.getUpdateInstance().getUpdateLink()))
+                    Desktop.getDesktop().browse(URI(instance.getUpdate().getUpdateLink()!!))
                 } catch (ignored: Exception) {
                 }
             }

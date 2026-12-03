@@ -1,36 +1,39 @@
 package com.shindoclient.gui.modmenu.category.impl
 
-import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.LegacyIcon
-import com.shindoclient.management.language.TranslateText
-import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.ShindoMeta
-import com.shindoclient.utils.mouse.Scroll
+import com.shindoclient.ext.drawCenteredText
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
+import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.color.palette.ColorType
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.nanovg.font.Shinconic
+import com.shindoclient.utils.mouse.MouseUtils.isInside
+import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color
 import java.awt.Desktop
-import java.lang.Exception
 import java.net.URL
 import kotlin.math.max
 
-class HomeCategory(parent: GuiModMenu) : Category(parent, TranslateText.HOME, LegacyIcon.HOME, false, false) {
+
+class HomeCategory(parent: GuiModMenu) : Category(parent, TranslateText.HOME, Lucide.HOME, false, false) {
     private val changelogScroll = Scroll()
     private val newsScroll = Scroll()
 
     override fun initGui() {
         changelogScroll.resetAll()
         newsScroll.resetAll()
-        Shindo.Companion.getInstance().getDiscordStats().check()
+        getInstance().getDiscordStats().check()
     }
 
     var onlineColour: Color = Color(85, 155, 89, 255)
     var noColour: Color = Color(0, 0, 0, 0)
 
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance = getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val palette = colorManager.getPalette()
@@ -50,20 +53,20 @@ class HomeCategory(parent: GuiModMenu) : Category(parent, TranslateText.HOME, Le
         nvg.scissor((this.getX() + outerPadding).toFloat(), (this.getY() + outerPadding + 20).toFloat(), 200f, 230f)
         nvg.translate(0f, newsScroll.getValue())
 
-        for (n in newsManager.getNews()) {
-            val titleSize = nvg.getTextBoxHeight(n.getTitle(), 10f, Fonts.SEMIBOLD, 180f)
-            nvg.drawTextBox(n.getTitle(), (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 10f, Fonts.SEMIBOLD)
+        for (n in newsManager.news) {
+            val titleSize = nvg.getTextBoxHeight(n!!.title!!, 10f, Fonts.SEMIBOLD, 180f)
+            nvg.drawTextBox(n.title, (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 10f, Fonts.SEMIBOLD)
             offsetNewsY += (titleSize).toInt()
-            val subTitleSize = nvg.getTextBoxHeight(n.getSubTitle(), 8.5f, Fonts.MEDIUM, 180f)
-            nvg.drawTextBox(n.getSubTitle(), (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8.5f, Fonts.MEDIUM)
+            val subTitleSize = nvg.getTextBoxHeight(n.subTitle!!, 8.5f, Fonts.MEDIUM, 180f)
+            nvg.drawTextBox(n.subTitle, (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8.5f, Fonts.MEDIUM)
             offsetNewsY += (subTitleSize + 1).toInt()
-            val bodySize = nvg.getTextBoxHeight(n.getBody(), 8f, Fonts.REGULAR, 180f)
-            nvg.drawTextBox(n.getBody(), (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR)
+            val bodySize = nvg.getTextBoxHeight(n.body!!, 8f, Fonts.REGULAR, 180f)
+            nvg.drawTextBox(n.body, (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR)
             offsetNewsY += (bodySize + 9).toInt()
         }
         nvg.restore()
 
-        if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + outerPadding).toDouble(), (this.getY() + outerPadding).toDouble(), 200.0, 250.0)) {
+        if (isInside(mouseX, mouseY, (this.getX() + outerPadding).toDouble(), (this.getY() + outerPadding).toDouble(), 200.0, 250.0)) {
             newsScroll.onScroll()
         }
         newsScroll.onAnimation()
@@ -84,17 +87,15 @@ class HomeCategory(parent: GuiModMenu) : Category(parent, TranslateText.HOME, Le
         nvg.scissor((this.getX() + 230).toFloat(), (this.getY() + outerPadding + 20).toFloat(), 174f, 131f)
         nvg.translate(0f, changelogScroll.getValue())
 
-        for (c in changelogManager.getChangelogs()) {
-            val tbSize = nvg.getTextBoxHeight(c.getText(), 8f, Fonts.MEDIUM, (174 - 33).toFloat())
-            nvg.drawRoundedRect((this.getX() + 230 + 8).toFloat(), this.getY() + 40 + offsetChangelogY + ((tbSize / 2) - 4), 13f, 13f, 7f, c.getType()
-                .getColor())
-            nvg.drawCenteredText(c.getType()
-                .getText(), this.getX() + 230 + 8 + (13 / 2f), this.getY() + 42f + offsetChangelogY + ((tbSize / 2) - 3) + 3.5f, Color.WHITE, 7f, Fonts.LEGACYICON)
-            nvg.drawTextBox(c.getText(), (this.getX() + 230 + 25).toFloat(), this.getY() + 43f + offsetChangelogY, (174 - 33).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
+        for (c in changelogManager.changelogs) {
+            val tbSize = nvg.getTextBoxHeight(c!!.text!!, 8f, Fonts.MEDIUM, (174 - 33).toFloat())
+            nvg.drawRoundedRect((this.getX() + 230 + 8).toFloat(), this.getY() + 40 + offsetChangelogY + ((tbSize / 2) - 4), 13f, 13f, 7f, c.type!!.color)
+            nvg.drawCenteredText(c.type.text, this.getX() + 230 + 8 + (13 / 2f), this.getY() + 42f + offsetChangelogY + ((tbSize / 2) - 3) + 3.5f, Color.WHITE, 7, Fonts.LUCIDE)
+            nvg.drawTextBox(c.text, (this.getX() + 230 + 25).toFloat(), this.getY() + 43f + offsetChangelogY, (174 - 33).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
             offsetChangelogY += (tbSize + 9).toInt()
         }
         nvg.restore()
-        if (offsetChangelogY > 130 && MouseUtils.isInside(mouseX, mouseY, (this.getX() + 230).toDouble(), (this.getY() + outerPadding).toDouble(), 174.0, 151.0)) {
+        if (offsetChangelogY > 130 && isInside(mouseX, mouseY, (this.getX() + 230).toDouble(), (this.getY() + outerPadding).toDouble(), 174.0, 151.0)) {
             changelogScroll.onScroll()
         }
         changelogScroll.onAnimation()
@@ -112,18 +113,16 @@ class HomeCategory(parent: GuiModMenu) : Category(parent, TranslateText.HOME, Le
         nvg.drawRoundedRect(discordStartX.toFloat(), discordStartY.toFloat(), discordWidth.toFloat(), 86f, 8f, palette.getBackgroundColor(ColorType.DARK))
         // Discord branding
         nvg.drawRoundedRectVarying((discordStartX + discordWidth - 22).toFloat(), discordStartY.toFloat(), 22f, 22f, 0f, 8f, 8f, 0f, Color(114, 137, 214))
-        nvg.drawCenteredText(LegacyIcon.DISCORD, (discordStartX + discordWidth - 11).toFloat(), (discordStartY + 4 + 7).toFloat(), Color.WHITE, 14f, Fonts.LEGACYICON)
+        nvg.drawCenteredText(Shinconic.MOD_DISCORD_RPC, discordStartX + discordWidth - 11, discordStartY + 4 + 7, Color.WHITE, 14f, Fonts.SHINCONIC)
         // txt
         nvg.drawText(TranslateText.JOIN_OUR_DISCORD_SERVER.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + standardPadding).toFloat(), palette.getFontColor(ColorType.DARK), 11f, Fonts.SEMIBOLD)
         nvg.drawTextBox(TranslateText.DISCORD_DESCRIPTION.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + 26).toFloat(), (discordWidth - 16).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR)
         // stats
-        if (discStat.getMemberCount() != -1) {
+        if (discStat.memberCount != -1) {
             nvg.drawRoundedRect((discordStartX + 10).toFloat(), (discordStartY + 66).toFloat(), 6f, 6f, 3f, onlineColour)
             nvg.drawRoundedGlow((discordStartX + 10).toFloat(), (discordStartY + 66).toFloat(), 6f, 6f, 3f, onlineColour, 7)
-            nvg.drawTextGlowing(discStat.getMemberCount()
-                .toString() + " Members", (discordStartX + 20).toFloat(), (discordStartY + 62).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
-            nvg.drawTextGlowing(discStat.getMemberOnline()
-                .toString() + " Online", (discordStartX + 20).toFloat(), (discordStartY + 70).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
+            nvg.drawTextGlowing(discStat.memberCount.toString() + " Members", (discordStartX + 20).toFloat(), (discordStartY + 62).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
+            nvg.drawTextGlowing(discStat.memberOnline.toString() + " Online", (discordStartX + 20).toFloat(), (discordStartY + 70).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
         }
         // join button
         nvg.drawRoundedRect((discordStartX + discordWidth - 60).toFloat(), (discordStartY + 60).toFloat(), 52f, 18f, 9f, Color(114, 137, 214))
@@ -133,10 +132,11 @@ class HomeCategory(parent: GuiModMenu) : Category(parent, TranslateText.HOME, Le
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         val discordStartX = this.getX() + 230
         val discordStartY = this.getY() + 179
-        if (MouseUtils.isInside(mouseX, mouseY, (discordStartX + 174 - 60).toDouble(), (discordStartY + 60).toDouble(), 52.0, 18.0)) {
+        if (isInside(mouseX, mouseY, (discordStartX + 174 - 60).toDouble(), (discordStartY + 60).toDouble(), 52.0, 18.0)) {
             try {
                 Desktop.getDesktop().browse(URL(ShindoMeta.SITE + "/discord").toURI())
             } catch (e: Exception) {
+                ShindoLogger.warn("Failed to open discord link.", e)
             }
         }
     }

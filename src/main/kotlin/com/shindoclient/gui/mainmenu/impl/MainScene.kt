@@ -5,17 +5,17 @@ import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.language.TranslateText
 import net.minecraft.client.gui.ScaledResolution
-import com.shindoclient.management.nanovg.font.Icons
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.mainmenu.MainMenuScene
 import com.shindoclient.gui.mainmenu.widget.WidgetPlayButton
+import com.shindoclient.management.nanovg.font.Shinconic
 import net.minecraft.client.gui.GuiOptions
 import net.minecraft.client.gui.GuiMultiplayer
 import net.minecraft.client.gui.GuiSelectWorld
 import org.lwjgl.nanovg.NanoVG
 import java.awt.Color
 
-class MainScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
+class MainScene(parent: GuiShindoMainMenu) : MainMenuScene(parent) {
     private val buttonSingleplayer: WidgetPlayButton
     private val buttonMultiplayer: WidgetPlayButton
     private val buttonSettings: WidgetPlayButton
@@ -27,8 +27,8 @@ class MainScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
     }
 
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
-        if (instance.getUpdateNeeded()) {
+        val instance: Shindo = Shindo.getInstance()
+        if (instance.isUpdateNeeded()) {
             instance.setUpdateNeeded(false)
             this.setCurrentScene(this.getSceneByClass(UpdateScene::class.java))
         }
@@ -40,15 +40,15 @@ class MainScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
     private fun drawNanoVG(nvg: NanoVGManager, mouseX: Int, mouseY: Int) {
         val sr = ScaledResolution(mc)
 
-        val yPos = sr.getScaledHeight() / 2f - 22
-        val iconY = sr.getScaledHeight() / 2f - (nvg.getTextHeight(Icons.GLIDE, 54f, Fonts.GLICONIC) / 2) - 40
+        val yPos = sr.scaledHeight / 2f - 22
+        val iconY = sr.scaledHeight / 2f - (nvg.getTextHeight(Shinconic.SHINDO, 54f, Fonts.SHINCONIC) / 2) - 40
 
-        nvg.drawBlurredText(Icons.GLIDE, sr.getScaledWidth() / 2f, iconY, Color(0, 0, 0, 180), 8f, 54f, NanoVG.NVG_ALIGN_CENTER or NanoVG.NVG_ALIGN_MIDDLE, Fonts.GLICONIC)
-        nvg.drawCenteredText(Icons.GLIDE, sr.getScaledWidth() / 2f, iconY, Color.WHITE, 54f, Fonts.GLICONIC)
+        nvg.drawBlurredText(Shinconic.SHINDO, sr.scaledWidth / 2f, iconY, Color(0, 0, 0, 180), 8f, 54f, NanoVG.NVG_ALIGN_CENTER or NanoVG.NVG_ALIGN_MIDDLE, Fonts.SHINCONIC)
+        nvg.drawCenteredText(Shinconic.SHINDO, sr.scaledWidth / 2f, iconY, Color.WHITE, 54f, Fonts.SHINCONIC)
 
-        buttonSingleplayer.setPosition(sr.getScaledWidth() / 2f - (180 / 2f), yPos)
-        buttonMultiplayer.setPosition(sr.getScaledWidth() / 2f - (180 / 2f), yPos + 26)
-        buttonSettings.setPosition(sr.getScaledWidth() / 2f - (180 / 2f), yPos + (26 * 2))
+        buttonSingleplayer.setPosition(sr.scaledWidth / 2f - (180 / 2f), yPos)
+        buttonMultiplayer.setPosition(sr.scaledWidth / 2f - (180 / 2f), yPos + 26)
+        buttonSettings.setPosition(sr.scaledWidth / 2f - (180 / 2f), yPos + (26 * 2))
 
         buttonSingleplayer.render(nvg, mouseX.toFloat(), mouseY.toFloat())
         buttonMultiplayer.render(nvg, mouseX.toFloat(), mouseY.toFloat())

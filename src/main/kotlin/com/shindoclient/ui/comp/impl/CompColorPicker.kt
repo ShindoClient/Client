@@ -1,16 +1,16 @@
 package com.shindoclient.ui.comp.impl
 
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.ui.comp.Comp
-import com.shindoclient.utils.mouse.MouseUtils
 import com.shindoclient.management.mods.settings.impl.ColorSetting
-import com.shindoclient.utils.MathUtils
+import com.shindoclient.ui.comp.Comp
+import com.shindoclient.utils.MathUtils.roundToPlace
+import com.shindoclient.utils.mouse.MouseUtils.isInside
 import net.minecraft.util.ResourceLocation
 import java.awt.Color
 import kotlin.math.max
 import kotlin.math.min
+
 
 class CompColorPicker : Comp {
     private val openAnimation = SimpleAnimation()
@@ -20,32 +20,32 @@ class CompColorPicker : Comp {
     private val alphaAnimation = SimpleAnimation()
 
     private val colorSetting: ColorSetting
-    var isOpen: Boolean
-    var scale: Float
-    private var saturationValueSize = 0f
-    private var brightnessValueSize = 0f
-    private var alphaValueSize = 0f
-    private var hueValueHeight = 0f
+    private var open: Boolean
+    private var scale: Float
+    private var saturationValueSize: Float = 0f
+    private var brightnessValueSize: Float = 0f
+    private var alphaValueSize: Float = 0f
+    private var hueValueHeight: Float = 0f
     private var hueDragging = false
-    private var sbDragging = false
-    private var alphaDragging = false
+    private var sbDragging: Boolean = false
+    private var alphaDragging: Boolean = false
 
     constructor(x: Float, y: Float, setting: ColorSetting) : super(x, y) {
         this.colorSetting = setting
         this.scale = 1.0f
-        this.isOpen = false
+        this.open = false
     }
 
     constructor(setting: ColorSetting) : super(0f, 0f) {
         this.colorSetting = setting
         this.scale = 1.0f
-        this.isOpen = false
+        this.open = false
     }
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg = getInstance().getNanoVGManager()
 
-        openAnimation.setAnimation(if (this.isOpen) 1.1f else 0.0f, 16.0)
+        openAnimation.setAnimation(if (open) 1.1f else 0.0f, 16.0)
 
         nvg.save()
         nvg.translate(0f, 26 * scale)
@@ -55,7 +55,7 @@ class CompColorPicker : Comp {
         val hueValue = colorSetting.getHue()
         val size = 100 * scale
 
-        nvg.scale(this.getX(), this.getY(), size, 0f, max(0f, openAnimation.getValue() - 0.1f))
+        nvg.scale(this.getX(), this.getY(), size, 0f, max(0f, openAnimation.value - 0.1f))
 
         hueValueHeight = (size - (12 * scale)) * (hueValue - hueMinValue) / (hueMaxValue - hueMinValue)
 
@@ -67,7 +67,7 @@ class CompColorPicker : Comp {
             if (hueDiff == 0.0) {
                 colorSetting.setHue(hueMinValue)
             } else {
-                colorSetting.setHue(MathUtils.roundToPlace(((hueDiff / size) * (hueMaxValue - hueMinValue) + hueMinValue), 2).toFloat())
+                colorSetting.setHue(roundToPlace(((hueDiff / size) * (hueMaxValue - hueMinValue) + hueMinValue), 2).toFloat())
             }
         }
 
@@ -89,13 +89,13 @@ class CompColorPicker : Comp {
             if (brightnessDiff == 0.0) {
                 colorSetting.setBrightness(sbMinValue)
             } else {
-                colorSetting.setBrightness(MathUtils.roundToPlace(((brightnessDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2).toFloat())
+                colorSetting.setBrightness(roundToPlace(((brightnessDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2).toFloat())
             }
 
             if (saturationDiff == 0.0) {
                 colorSetting.setSaturation(sbMinValue)
             } else {
-                colorSetting.setSaturation(MathUtils.roundToPlace(((saturationDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2).toFloat())
+                colorSetting.setSaturation(roundToPlace(((saturationDiff / size) * (sbMaxValue - sbMinValue) + sbMinValue), 2).toFloat())
             }
         }
 
@@ -115,7 +115,7 @@ class CompColorPicker : Comp {
                 if (alphaDiff == 0.0) {
                     colorSetting.setAlpha(0)
                 } else {
-                    colorSetting.setAlpha(MathUtils.roundToPlace(((alphaDiff / alphaWidth) * (alphaMaxValue - alphaMinValue) + alphaMinValue), 2).toInt())
+                    colorSetting.setAlpha(roundToPlace(((alphaDiff / alphaWidth) * (alphaMaxValue - alphaMinValue) + alphaMinValue), 2).toInt())
                 }
             } else {
                 colorSetting.setAlpha(255)
@@ -124,13 +124,13 @@ class CompColorPicker : Comp {
 
         nvg.drawHSBBox(this.getX(), this.getY(), size, size, 6f * scale, Color.getHSBColor(colorSetting.getHue(), 1f, 1f))
         nvg.drawRoundedImage(ResourceLocation("shindo/hue.png"), this.getX() + (106 * scale), this.getY(), 12 * scale, size, 3 * scale)
-        nvg.drawArc(this.getX() + (112 * scale), this.getY() + hueAnimation.getValue() + (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
-        nvg.drawArc(this.getX() + saturationAnimation.getValue() + (6 * scale), this.getY() + size - brightnessAnimation.getValue() - (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
+        nvg.drawArc(this.getX() + (112 * scale), this.getY() + hueAnimation.value + (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
+        nvg.drawArc(this.getX() + saturationAnimation.value + (6 * scale), this.getY() + size - brightnessAnimation.value - (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
 
         if (colorSetting.isShowAlpha()) {
             nvg.drawRoundedImage(ResourceLocation("shindo/alpha.png"), this.getX(), this.getY() + (106 * scale), size + (18 * scale), 12 * scale, 3 * scale)
             nvg.drawAlphaBar(this.getX(), this.getY() + (106 * scale), alphaWidth, 12 * scale, 3 * scale, Color.getHSBColor(colorSetting.getHue(), 1f, 1f))
-            nvg.drawArc(this.getX() + alphaAnimation.getValue() + (6 * scale), this.getY() + (112 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
+            nvg.drawArc(this.getX() + alphaAnimation.value + (6 * scale), this.getY() + (112 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
         }
 
         nvg.restore()
@@ -139,21 +139,21 @@ class CompColorPicker : Comp {
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
-        if (this.isOpen) {
+        if (open) {
             val size = 100 * scale
             val alphaWidth = size + (18 * scale)
             val addY = 26 * scale
 
             if (mouseButton == 0) {
-                if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + (106 * scale)).toDouble(), (this.getY() + addY).toDouble(), (12 * scale).toDouble(), size.toDouble())) {
+                if (isInside(mouseX, mouseY, (this.getX() + (106 * scale)).toDouble(), (this.getY() + addY).toDouble(), (12 * scale).toDouble(), size.toDouble())) {
                     hueDragging = true
                 }
 
-                if (MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), (this.getY() + addY).toDouble(), size.toDouble(), size.toDouble())) {
+                if (isInside(mouseX, mouseY, this.getX().toDouble(), (this.getY() + addY).toDouble(), size.toDouble(), size.toDouble())) {
                     sbDragging = true
                 }
 
-                if (MouseUtils.isInside(mouseX, mouseY, this.getX()
+                if (isInside(mouseX, mouseY, this.getX()
                         .toDouble(), (this.getY() + (106 * scale) + addY).toDouble(), alphaWidth.toDouble(), (12 * scale).toDouble()) && colorSetting.isShowAlpha()
                 ) {
                     alphaDragging = true
@@ -163,7 +163,7 @@ class CompColorPicker : Comp {
 
         if (mouseButton == 0) {
             if (isInsideOpen(mouseX, mouseY)) {
-                this.isOpen = !this.isOpen
+                open = !open
             }
         }
     }
@@ -174,11 +174,27 @@ class CompColorPicker : Comp {
         alphaDragging = false
     }
 
-    val isShowAlpha: Boolean
-        get() = colorSetting.isShowAlpha()
+    fun getScale(): Float {
+        return scale
+    }
+
+    fun setScale(scale: Float) {
+        this.scale = scale
+    }
+
+    fun isOpen(): Boolean {
+        return open
+    }
+
+    fun setOpen(open: Boolean) {
+        this.open = open
+    }
+
+    fun isShowAlpha(): Boolean {
+        return colorSetting.isShowAlpha()
+    }
 
     fun isInsideOpen(mouseX: Int, mouseY: Int): Boolean {
-        return MouseUtils.isInside(mouseX, mouseY, (this.getX() + (106 * scale)).toDouble(), this.getY()
-            .toDouble(), (16 * scale).toDouble(), (16 * scale).toDouble())
+        return isInside(mouseX, mouseY, (this.getX() + (106 * scale)).toDouble(), this.getY().toDouble(), (16 * scale).toDouble(), (16 * scale).toDouble())
     }
 }

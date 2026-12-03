@@ -1,7 +1,11 @@
 package com.shindoclient.utils
 
 class TimerUtils {
-    @JvmField var lastMs: Long = 0L
+    private var lastMs: Long = 0
+
+    init {
+        this.lastMs = 0L
+    }
 
     fun reset() {
         this.lastMs = System.currentTimeMillis()
@@ -25,6 +29,15 @@ class TimerUtils {
         return System.currentTimeMillis() - lastMs >= valueState
     }
 
-    val elapsedTime: Long
-        get() = System.currentTimeMillis() - this.lastMs
+    fun getElapsedTime(): Long {
+        return System.currentTimeMillis() - this.lastMs
+    }
+
+    fun getLastMs(): Long {
+        return lastMs
+    }
+
+    fun setLastMs(lastMs: Long) {
+        this.lastMs = lastMs
+    }
 }

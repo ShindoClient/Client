@@ -10,7 +10,7 @@ import net.minecraft.client.gui.ScaledResolution
 import com.shindoclient.animation.normal.Animation
 import eu.shoroa.contrib.render.Blur
 import com.shindoclient.utils.mouse.Scroll
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.mainmenu.MainMenuScene
 import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.utils.render.BlurUtils
@@ -21,7 +21,7 @@ import net.minecraft.util.ResourceLocation
 import java.awt.Color
 import kotlin.math.max
 
-class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
+class AccentColorSelectScene(parent: GuiShindoMainMenu) : MainMenuScene(parent) {
     private var x = 0
     private var y = 0
     private var width = 0
@@ -91,7 +91,7 @@ class AccentColorSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) 
             color.getAnimation().setAnimation(if (color == currentColor) 1.0f else 0.0f, 16.0)
 
             nvg.drawCenteredText(Lucide.CHECK, (x + offsetX + 10 + (32 / 2)).toFloat(), (y + offsetY + 40 + 16).toFloat(), Color(255, 255, 255, (color.getAnimation()
-                .getValue() * 255).toInt()), 16f, Fonts.LEGACYICON)
+                .value * 255).toInt()), 16f, Fonts.LUCIDE)
 
             offsetX += 40
 

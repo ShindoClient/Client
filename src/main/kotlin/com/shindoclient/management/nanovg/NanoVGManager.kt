@@ -111,10 +111,11 @@ class NanoVGManager {
 
     fun imageSize(imageId: Int, src: Size) {
         NanoVG.nvgImageSize(nvg, imageId, i1buff1, i1buff2)
-        src.set(i1buff1.get(0).toFloat(), i1buff2.get(0).toFloat())
+        src[i1buff1.get(0).toFloat()] = i1buff2.get(0).toFloat()
     }
 
-    @JvmOverloads fun setupAndDraw(task: Runnable, scale: Boolean = true) {
+    @JvmOverloads
+    fun setupAndDraw(task: Runnable, scale: Boolean = true) {
         val sr = ScaledResolution(mc)
 
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS)

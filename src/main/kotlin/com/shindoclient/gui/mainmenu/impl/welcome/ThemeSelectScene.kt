@@ -9,7 +9,7 @@ import com.shindoclient.animation.normal.Animation
 import eu.shoroa.contrib.render.Blur
 import com.shindoclient.utils.mouse.Scroll
 import com.shindoclient.management.color.Theme
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.mainmenu.MainMenuScene
 import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.utils.render.BlurUtils
@@ -17,7 +17,7 @@ import com.shindoclient.utils.buffer.ScreenAlpha
 import com.shindoclient.animation.normal.Direction
 import java.awt.Color
 
-class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
+class ThemeSelectScene(parent: GuiShindoMainMenu) : MainMenuScene(parent) {
     private var x = 0
     private var y = 0
     private var width = 0
@@ -33,8 +33,8 @@ class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
 
         width = 280
         height = 146
-        x = sr.getScaledWidth() / 2 - (width / 2)
-        y = sr.getScaledHeight() / 2 - (height / 2)
+        x = sr.scaledWidth / 2 - (width / 2)
+        y = sr.scaledHeight / 2 - (height / 2)
 
         if (fadeAnimation == null) {
             fadeAnimation = DecelerateAnimation(800, 1.0)
@@ -44,7 +44,7 @@ class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
 
         BlurUtils.drawBlurScreen(14f)
 
-        screenAlpha.wrap(Runnable { drawNanoVG() }, fadeAnimation!!.getValueFloat())
+        screenAlpha.wrap(Runnable { drawNanoVG() }, fadeAnimation!!.valueFloat)
 
         if (fadeAnimation!!.isDone(Direction.BACKWARDS)) {
             this.setCurrentScene(this.getSceneByClass(AccentColorSelectScene::class.java))
@@ -52,7 +52,7 @@ class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
     }
 
     private fun drawNanoVG() {
-        val instance: Shindo = Shindo.Companion.getInstance()
+        val instance: Shindo = Shindo.getInstance()
         val nvg = instance.getNanoVGManager()
         val currentColor = instance.getColorManager().getCurrentColor()
 
@@ -76,7 +76,7 @@ class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
 
             drawModMenuExample((x + offsetX + 14).toFloat(), (y + 42).toFloat(), t)
             nvg.save()
-            nvg.setAlpha(t.getAnimation().getValue())
+            nvg.setAlpha(t.getAnimation().value)
             nvg.drawGradientOutlineRoundedRect((x + offsetX + 14).toFloat(), (y + 42).toFloat(), 90f, 56f, 6f, 1f, currentColor.getColor1(), currentColor.getColor2())
             nvg.restore()
             nvg.drawCenteredText(t.getName(), (x + offsetX + 14 + (90 / 2)).toFloat(), (y + 109).toFloat(), Color.WHITE, 9.5f, Fonts.REGULAR)
@@ -94,7 +94,7 @@ class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
     }
 
     private fun drawModMenuExample(x: Float, y: Float, theme: Theme) {
-        val nvg: NanoVGManager = Shindo.Companion.getInstance().getNanoVGManager()
+        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 
         val width = 90f
         val height = 56f
@@ -123,7 +123,7 @@ class ThemeSelectScene(parent: GuiGlideMainMenu?) : MainMenuScene(parent) {
         }
 
         if (MouseUtils.isInside(mouseX, mouseY, (x + width - 86).toDouble(), (y + height - 26).toDouble(), 80.0, 20.0) && mouseButton == 0) {
-            Shindo.Companion.getInstance().getColorManager().setTheme(currentTheme)
+            Shindo.getInstance().getColorManager().setTheme(currentTheme)
             fadeAnimation!!.setDirection(Direction.BACKWARDS)
         }
     }

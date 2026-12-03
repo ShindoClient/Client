@@ -16,7 +16,7 @@ open class Mod {
     private var nameTranslate: TranslateText
     private var descriptionTranslate: TranslateText
     private var toggled: Boolean
-    private var hide: Boolean? = null
+    private var hide: Boolean = false
     private var animation = SimpleAnimation()
     private var category: ModCategory
 
@@ -87,7 +87,7 @@ open class Mod {
         return nameTranslate.getKey()
     }
 
-    fun isHide(): Boolean? {
+    fun isHide(): Boolean {
         return hide
     }
 

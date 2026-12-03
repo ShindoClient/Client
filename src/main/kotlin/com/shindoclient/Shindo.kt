@@ -1,7 +1,7 @@
 package com.shindoclient
 
 import com.shindoclient.events.EventManager
-import com.shindoclient.gui.mainmenu.GuiGlideMainMenu
+import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.injection.mixin.ShindoTweaker
 import com.shindoclient.logger.ShindoLogger
@@ -60,7 +60,7 @@ class Shindo {
     private lateinit var restrictedMod: RestrictedMod
 
     private lateinit var modMenu: GuiModMenu
-    private lateinit var mainMenu: GuiGlideMainMenu
+    private lateinit var mainMenu: GuiShindoMainMenu
     private lateinit var firstLoginFile: File
     private lateinit var updateInstance: Update
 
@@ -90,7 +90,7 @@ class Shindo {
         profileManager = ProfileManager()
 
         modMenu = GuiModMenu()
-        mainMenu = GuiGlideMainMenu()
+        mainMenu = GuiShindoMainMenu()
         launchTime = System.currentTimeMillis()
 
         screenshotManager = ScreenshotManager()

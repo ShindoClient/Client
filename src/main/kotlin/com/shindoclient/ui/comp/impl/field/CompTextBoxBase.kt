@@ -1,48 +1,53 @@
 package com.shindoclient.ui.comp.impl.field
 
 import com.shindoclient.ui.comp.Comp
-import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.utils.IOUtils
+import com.shindoclient.utils.mouse.MouseUtils.isInside
 import net.minecraft.util.ChatAllowedCharacters
 import net.minecraft.util.MathHelper
-import com.shindoclient.utils.IOUtils
 import org.lwjgl.input.Keyboard
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-open class CompTextBoxBase : Comp {
-    private var text = ""
-    var isFocused: Boolean = false
-    private var cursorPosition = 0
-    private var selectionEnd: Int = 0
 
-    private var maxStringLength: Int = 256
+open class CompTextBoxBase : Comp {
     private var width: Float
     private var height: Float
 
+    private var text: String
+    private var focused: Boolean
+    private var maxStringLength: Int
 
-    constructor(x: Float, y: Float,  width: Float,  height: Float) : super(x, y) {
+    private var cursorPosition = 0
+    private var selectionEnd = 0
+
+    constructor(x: Float, y: Float, width: Float, height: Float) : super(x, y) {
+
         this.width = width
         this.height = height
+        this.focused = false
+        this.text = ""
+        this.maxStringLength = 256
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
-        val flag = MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.width.toDouble(), this.height.toDouble())
+        val flag = isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble())
 
-        this.isFocused = flag
+        this.setFocused(flag)
     }
 
     override fun keyTyped(typedChar: Char, keyCode: Int) {
-        if (!this.isFocused) {
+        if (!focused) {
             return
         } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_C) {
-            IOUtils.copyStringToClipboard(this.selectedText)
+            IOUtils.copyStringToClipboard(this.getSelectedText())
             return
         } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_V) {
-            writeText(IOUtils.getStringFromClipboard())
+            writeText(IOUtils.getStringFromClipboard()!!)
             return
         } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_X) {
-            IOUtils.copyStringToClipboard(this.selectedText)
+            IOUtils.copyStringToClipboard(this.getSelectedText())
             this.writeText("")
             return
         } else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_A) {
@@ -127,7 +132,7 @@ open class CompTextBoxBase : Comp {
         }
     }
 
-    private fun writeText(text: String?) {
+    private fun writeText(text: String) {
         var s = ""
         val s1 = ChatAllowedCharacters.filterAllowedCharacters(text)
         val min = min(this.cursorPosition, this.selectionEnd)
@@ -165,13 +170,12 @@ open class CompTextBoxBase : Comp {
         }
     }
 
-    private val selectedText: String
-        get() {
-            val min = min(this.cursorPosition, this.selectionEnd)
-            val max = max(this.cursorPosition, this.selectionEnd)
+    private fun getSelectedText(): String {
+        val min = min(this.cursorPosition, this.selectionEnd)
+        val max = max(this.cursorPosition, this.selectionEnd)
 
-            return this.text.substring(min, max)
-        }
+        return this.text.substring(min, max)
+    }
 
     private fun deleteFromCursor(num: Int) {
         if (this.text.isNotEmpty()) {
@@ -270,21 +274,56 @@ open class CompTextBoxBase : Comp {
         this.height = height
     }
 
+    fun getWidth(): Float {
+        return width
+    }
+
+    fun setWidth(width: Float) {
+        this.width = width
+    }
+
+    fun getHeight(): Float {
+        return height
+    }
+
+    fun setHeight(height: Float) {
+        this.height = height
+    }
+
     fun getText(): String {
         return text
     }
 
-    fun setText(text: String?) {
-        this.text = text!!
+    fun setText(text: String) {
+        this.text = text
         this.setCursorPosition(this.getText().length)
+    }
+
+    fun isFocused(): Boolean {
+        return focused
+    }
+
+    fun setFocused(focused: Boolean) {
+        this.focused = focused
+    }
+
+    fun getSelectionEnd(): Int {
+        return selectionEnd
+    }
+
+    fun setSelectionEnd(selectionEnd: Int) {
+        this.selectionEnd = selectionEnd
+    }
+
+    fun getMaxStringLength(): Int {
+        return maxStringLength
+    }
+
+    fun setMaxStringLength(maxStringLength: Int) {
+        this.maxStringLength = maxStringLength
     }
 
     fun getCursorPosition(): Int {
         return cursorPosition
     }
-
-    fun getWidth() = width
-    fun getHeight() = height
-
-    fun getSelectionEnd() = selectionEnd
 }

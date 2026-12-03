@@ -13,7 +13,7 @@ object ServerUtils {
             for (item in mc.netHandler.playerInfoMap) {
                 val playerInfo = item
 
-                if (playerInfo != null && playerInfo.gameProfile != null && playerInfo.gameProfile.name.contains(entity.name)) {
+                if (playerInfo?.gameProfile != null && playerInfo.gameProfile.name.contains(entity.name)) {
                     return true
                 }
             }

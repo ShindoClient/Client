@@ -1,24 +1,25 @@
 package com.shindoclient.ui.comp.impl
 
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
-import com.shindoclient.Shindo
+import com.shindoclient.management.color.palette.ColorType
+import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.ui.comp.Comp
-import com.shindoclient.utils.mouse.MouseUtils
-import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.color.palette.ColorType
-import com.shindoclient.utils.MathUtils
+import com.shindoclient.utils.MathUtils.roundToPlace
+import com.shindoclient.utils.mouse.MouseUtils.isInside
 import kotlin.math.max
 import kotlin.math.min
 
+
 class CompSlider : Comp {
     private val setting: NumberSetting
-    var width: Double
-    var height: Double
+    private var width: Double
+    private var height: Double
 
-    private var baseWidth = 0.0
-    private var valueWidth = 0.0
-    private var dragging = false
+    private var baseWidth: Double = 0.0
+    private var valueWidth: Double = 0.0
+    private var dragging: Boolean = false
     private var circle: Boolean
     private var showValue: Boolean
 
@@ -42,7 +43,7 @@ class CompSlider : Comp {
     }
 
     override fun draw(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.getInstance()
+        val instance = getInstance()
         val nvg = instance.getNanoVGManager()
         val colorManager = instance.getColorManager()
         val accentColor = colorManager.getCurrentColor()
@@ -61,12 +62,12 @@ class CompSlider : Comp {
             if (diff == 0.0) {
                 setting.setValue(minValue)
             } else {
-                setting.setValue(MathUtils.roundToPlace(((diff / width) * (maxValue - minValue) + minValue), 2))
+                setting.setValue(roundToPlace(((diff / width) * (maxValue - minValue) + minValue), 2))
             }
         }
 
         animation.setAnimation(valueWidth.toFloat(), 16.0)
-        draggingAnimation.setAnimation(if (MouseUtils.isInside(mouseX, mouseY, (this.getX() - 6).toDouble(), (this.getY() - 3).toDouble(), baseWidth + 12, height * height)) 1.0f else 0.0f, 16.0)
+        draggingAnimation.setAnimation(if (isInside(mouseX, mouseY, (this.getX() - 6).toDouble(), (this.getY() - 3).toDouble(), baseWidth + 12, height * height)) 1.0f else 0.0f, 16.0)
 
         nvg.drawRoundedRect(this.getX(), this.getY(), baseWidth.toFloat(), height.toFloat(), 2f, palette.getBackgroundColor(ColorType.NORMAL))
         nvg.drawGradientRoundedRect(this.getX(), this.getY(), animation.value, height.toFloat(), 2f, accentColor.getColor1(), accentColor.getColor2())
@@ -87,13 +88,29 @@ class CompSlider : Comp {
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
-        if (MouseUtils.isInside(mouseX, mouseY, (this.getX() - 6).toDouble(), (this.getY() - 3).toDouble(), baseWidth + 12, height * height) && mouseButton == 0) {
+        if (isInside(mouseX, mouseY, (this.getX() - 6).toDouble(), (this.getY() - 3).toDouble(), baseWidth + 12, height * height) && mouseButton == 0) {
             dragging = true
         }
     }
 
     override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
         dragging = false
+    }
+
+    fun getWidth(): Double {
+        return width
+    }
+
+    fun setWidth(width: Double) {
+        this.width = width
+    }
+
+    fun getHeight(): Double {
+        return height
+    }
+
+    fun setHeight(height: Double) {
+        this.height = height
     }
 
     fun getSetting(): NumberSetting {
