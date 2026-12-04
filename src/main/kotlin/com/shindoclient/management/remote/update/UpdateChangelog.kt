@@ -13,32 +13,31 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 
 class UpdateChangelog {
-    private val changelogs = CopyOnWriteArrayList<Changelog?>()
+	private val changelogs = CopyOnWriteArrayList<Changelog?>()
 
-    constructor(instance: Shindo) {
-        runAsync(Runnable { loadChangelog(instance) })
-    }
+	constructor(instance: Shindo) {
+		runAsync(Runnable { loadChangelog(instance) })
+	}
 
-    private fun loadChangelog(instance: Shindo) {
-        val jsonObject = readJson(ShindoMeta.API + "/changelogs/versions/" + instance.getUpdate().getBuildID() + ".json", null)
+	private fun loadChangelog(instance: Shindo) {
+		val jsonObject = readJson(ShindoMeta.API + "/changelogs/versions/" + instance.getUpdate().getBuildID() + ".json", null)
 
 
-        if (jsonObject != null) {
-            val jsonArray = JsonUtils.getArrayProperty(jsonObject, "changelogs")
+		if (jsonObject != null) {
+			val jsonArray = JsonUtils.getArrayProperty(jsonObject, "changelogs")
 
-            if (jsonArray != null) {
-                for (jsonElement in jsonArray) {
-                    val gson = Gson()
-                    val changelogJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
+			if (jsonArray != null) {
+				for (jsonElement in jsonArray) {
+					val gson = Gson()
+					val changelogJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
 
-                    changelogs.add(Changelog(JsonUtils.getStringProperty(changelogJsonObject!!, "text", "null"),
-                        ChangelogType.getTypeById(JsonUtils.getIntProperty(changelogJsonObject, "type", 999))))
-                }
-            }
-        }
-    }
+					changelogs.add(Changelog(JsonUtils.getStringProperty(changelogJsonObject!!, "text", "null"), ChangelogType.getTypeById(JsonUtils.getIntProperty(changelogJsonObject, "type", 999))))
+				}
+			}
+		}
+	}
 
-    fun getChangelogs(): CopyOnWriteArrayList<Changelog?> {
-        return changelogs
-    }
+	fun getChangelogs(): CopyOnWriteArrayList<Changelog?> {
+		return changelogs
+	}
 }

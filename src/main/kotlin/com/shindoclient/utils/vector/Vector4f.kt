@@ -6,147 +6,147 @@ import java.lang.Float.floatToIntBits
 
 @Suppress("UNUSED")
 class Vector4f {
-    private var x = 0f
-    private var y = 0f
-    private var z = 0f
-    private var w = 0f
+	private var x = 0f
+	private var y = 0f
+	private var z = 0f
+	private var w = 0f
 
-    constructor()
+	constructor()
 
-    constructor(f: Float, g: Float, h: Float, i: Float) {
-        this.x = f
-        this.y = g
-        this.z = h
-        this.w = i
-    }
+	constructor(f: Float, g: Float, h: Float, i: Float) {
+		this.x = f
+		this.y = g
+		this.z = h
+		this.w = i
+	}
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+	override fun equals(other: Any?): Boolean {
+		if (this === other) {
+			return true
+		}
 
-        if (other == null || javaClass != other.javaClass) {
-            return false
-        }
+		if (other == null || javaClass != other.javaClass) {
+			return false
+		}
 
-        val vector4f = other as Vector4f
+		val vector4f = other as Vector4f
 
-        if (vector4f.x.compareTo(this.x) != 0) {
-            return false
-        }
+		if (vector4f.x.compareTo(this.x) != 0) {
+			return false
+		}
 
-        if (vector4f.y.compareTo(this.y) != 0) {
-            return false
-        }
+		if (vector4f.y.compareTo(this.y) != 0) {
+			return false
+		}
 
-        if (vector4f.z.compareTo(this.z) != 0) {
-            return false
-        }
+		if (vector4f.z.compareTo(this.z) != 0) {
+			return false
+		}
 
-        return (vector4f.w.compareTo(this.w) == 0)
-    }
+		return (vector4f.w.compareTo(this.w) == 0)
+	}
 
-    override fun hashCode(): Int {
-        var i = floatToIntBits(this.x)
-        i = 31 * i + floatToIntBits(this.y)
-        i = 31 * i + floatToIntBits(this.z)
-        i = 31 * i + floatToIntBits(this.w)
-        return i
-    }
+	override fun hashCode(): Int {
+		var i = floatToIntBits(this.x)
+		i = 31 * i + floatToIntBits(this.y)
+		i = 31 * i + floatToIntBits(this.z)
+		i = 31 * i + floatToIntBits(this.w)
+		return i
+	}
 
-    fun x(): Float {
-        return this.x
-    }
+	fun x(): Float {
+		return this.x
+	}
 
-    fun y(): Float {
-        return this.y
-    }
+	fun y(): Float {
+		return this.y
+	}
 
-    fun z(): Float {
-        return this.z
-    }
+	fun z(): Float {
+		return this.z
+	}
 
-    fun w(): Float {
-        return this.w
-    }
+	fun w(): Float {
+		return this.w
+	}
 
-    fun mul(f: Float) {
-        this.x *= f
-        this.y *= f
-        this.z *= f
-        this.w *= f
-    }
+	fun mul(f: Float) {
+		this.x *= f
+		this.y *= f
+		this.z *= f
+		this.w *= f
+	}
 
-    fun set(f: Float, g: Float, h: Float, i: Float) {
-        this.x = f
-        this.y = g
-        this.z = h
-        this.w = i
-    }
+	fun set(f: Float, g: Float, h: Float, i: Float) {
+		this.x = f
+		this.y = g
+		this.z = h
+		this.w = i
+	}
 
-    fun add(f: Float, g: Float, h: Float, i: Float) {
-        this.x += f
-        this.y += g
-        this.z += h
-        this.w += i
-    }
+	fun add(f: Float, g: Float, h: Float, i: Float) {
+		this.x += f
+		this.y += g
+		this.z += h
+		this.w += i
+	}
 
-    fun dot(vector4f: Vector4f): Float {
-        return this.x * vector4f.x + this.y * vector4f.y + this.z * vector4f.z + this.w * vector4f.w
-    }
+	fun dot(vector4f: Vector4f): Float {
+		return this.x * vector4f.x + this.y * vector4f.y + this.z * vector4f.z + this.w * vector4f.w
+	}
 
-    fun normalize(): Boolean {
-        val f = this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w
+	fun normalize(): Boolean {
+		val f = this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w
 
-        if (f < 1.0E-5) {
-            return false
-        }
+		if (f < 1.0E-5) {
+			return false
+		}
 
-        val g = MathUtils.fastInvSqrt(f)
-        this.x *= g
-        this.y *= g
-        this.z *= g
-        this.w *= g
+		val g = MathUtils.fastInvSqrt(f)
+		this.x *= g
+		this.y *= g
+		this.z *= g
+		this.w *= g
 
-        return true
-    }
+		return true
+	}
 
-    fun transform(matrix4f: Matrix4f) {
-        val f = this.x
-        val g = this.y
-        val h = this.z
-        val i = this.w
-        this.x = matrix4f.m00 * f + matrix4f.m01 * g + matrix4f.m02 * h + matrix4f.m03 * i
-        this.y = matrix4f.m10 * f + matrix4f.m11 * g + matrix4f.m12 * h + matrix4f.m13 * i
-        this.z = matrix4f.m20 * f + matrix4f.m21 * g + matrix4f.m22 * h + matrix4f.m23 * i
-        this.w = matrix4f.m30 * f + matrix4f.m31 * g + matrix4f.m32 * h + matrix4f.m33 * i
-    }
+	fun transform(matrix4f: Matrix4f) {
+		val f = this.x
+		val g = this.y
+		val h = this.z
+		val i = this.w
+		this.x = matrix4f.m00 * f + matrix4f.m01 * g + matrix4f.m02 * h + matrix4f.m03 * i
+		this.y = matrix4f.m10 * f + matrix4f.m11 * g + matrix4f.m12 * h + matrix4f.m13 * i
+		this.z = matrix4f.m20 * f + matrix4f.m21 * g + matrix4f.m22 * h + matrix4f.m23 * i
+		this.w = matrix4f.m30 * f + matrix4f.m31 * g + matrix4f.m32 * h + matrix4f.m33 * i
+	}
 
-    fun transform(quaternion: Quaternion) {
-        val quaternion2 = Quaternion(quaternion)
-        quaternion2.mul(Quaternion(x(), y(), z(), 0.0f))
-        val quaternion3 = Quaternion(quaternion)
-        quaternion3.conj()
-        quaternion2.mul(quaternion3)
-        set(quaternion2.i(), quaternion2.j(), quaternion2.k(), w())
-    }
+	fun transform(quaternion: Quaternion) {
+		val quaternion2 = Quaternion(quaternion)
+		quaternion2.mul(Quaternion(x(), y(), z(), 0.0f))
+		val quaternion3 = Quaternion(quaternion)
+		quaternion3.conj()
+		quaternion2.mul(quaternion3)
+		set(quaternion2.i(), quaternion2.j(), quaternion2.k(), w())
+	}
 
-    fun perspectiveDivide() {
-        this.x /= this.w
-        this.y /= this.w
-        this.z /= this.w
-        this.w = 1.0f
-    }
+	fun perspectiveDivide() {
+		this.x /= this.w
+		this.y /= this.w
+		this.z /= this.w
+		this.w = 1.0f
+	}
 
-    fun lerp(vector4f: Vector4f, f: Float) {
-        val g = 1.0f - f
-        this.x = this.x * g + vector4f.x * f
-        this.y = this.y * g + vector4f.y * f
-        this.z = this.z * g + vector4f.z * f
-        this.w = this.w * g + vector4f.w * f
-    }
+	fun lerp(vector4f: Vector4f, f: Float) {
+		val g = 1.0f - f
+		this.x = this.x * g + vector4f.x * f
+		this.y = this.y * g + vector4f.y * f
+		this.z = this.z * g + vector4f.z * f
+		this.w = this.w * g + vector4f.w * f
+	}
 
-    override fun toString(): String {
-        return "[" + this.x + ", " + this.y + ", " + this.z + ", " + this.w + "]"
-    }
+	override fun toString(): String {
+		return "[" + this.x + ", " + this.y + ", " + this.z + ", " + this.w + "]"
+	}
 }

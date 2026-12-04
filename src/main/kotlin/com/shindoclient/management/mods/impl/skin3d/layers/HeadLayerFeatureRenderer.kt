@@ -1,102 +1,100 @@
 package com.shindoclient.management.mods.impl.skin3d.layers
 
 import com.google.common.collect.Sets
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.GlStateManager
-import net.minecraft.client.entity.AbstractClientPlayer
-import com.shindoclient.utils.SkinUtils
 import com.shindoclient.injection.interfaces.IMixinEntityPlayer
+import com.shindoclient.injection.interfaces.IMixinRenderPlayer
+import com.shindoclient.management.mods.impl.Skin3DMod
+import com.shindoclient.utils.SkinUtils
+import net.minecraft.client.Minecraft
+import net.minecraft.client.entity.AbstractClientPlayer
+import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.entity.RenderPlayer
 import net.minecraft.client.renderer.entity.layers.LayerRenderer
-import com.shindoclient.management.mods.impl.Skin3DMod
-import com.shindoclient.injection.interfaces.IMixinRenderPlayer
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 
-class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer) : LayerRenderer<AbstractClientPlayer?> {
-    private val hideHeadLayers: MutableSet<Item?> = Sets.newHashSet<Item?>(Items.skull)
-    private val thinArms: Boolean
+class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer): LayerRenderer<AbstractClientPlayer?> {
+	private val hideHeadLayers: MutableSet<Item?> = Sets.newHashSet<Item?>(Items.skull)
+	private val thinArms: Boolean
 
-    init {
-        thinArms = (playerRenderer as IMixinRenderPlayer).hasThinArms()
-    }
+	init {
+		thinArms = (playerRenderer as IMixinRenderPlayer).hasThinArms()
+	}
 
-    override fun doRenderLayer(
-        player: AbstractClientPlayer?,
-        paramFloat1: Float,
-        paramFloat2: Float,
-        paramFloat3: Float,
-        deltaTick: Float,
-        paramFloat5: Float,
-        paramFloat6: Float,
-        paramFloat7: Float
-    ) {
-        if (!player!!.hasSkin() || player.isInvisible) {
-            return
-        }
+	override fun doRenderLayer(
+		player: AbstractClientPlayer?,
+		paramFloat1: Float,
+		paramFloat2: Float,
+		paramFloat3: Float,
+		deltaTick: Float,
+		paramFloat5: Float,
+		paramFloat6: Float,
+		paramFloat7: Float,
+	) {
+		if (!player!!.hasSkin() || player.isInvisible) {
+			return
+		}
 
-        if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > Skin3DMod.getInstance()
-                .getRenderDistanceLOD() * Skin3DMod.getInstance().getRenderDistanceLOD()
-        ) {
-            return
-        }
+		if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > Skin3DMod.getInstance().getRenderDistanceLOD() * Skin3DMod.getInstance().getRenderDistanceLOD()) {
+			return
+		}
 
-        val itemStack = player.getEquipmentInSlot(1)
+		val itemStack = player.getEquipmentInSlot(1)
 
-        if (itemStack != null && hideHeadLayers.contains(itemStack.item)) {
-            return
-        }
+		if (itemStack != null && hideHeadLayers.contains(itemStack.item)) {
+			return
+		}
 
-        val settings = player as IMixinEntityPlayer
+		val settings = player as IMixinEntityPlayer
 
-        if (settings.getHeadLayers() == null && !setupModel(player, settings)) {
-            return
-        }
+		if (settings.getHeadLayers() == null && !setupModel(player, settings)) {
+			return
+		}
 
-        renderCustomHelmet(settings, player, deltaTick)
-    }
+		renderCustomHelmet(settings, player, deltaTick)
+	}
 
-    private fun setupModel(abstractClientPlayerEntity: AbstractClientPlayer, settings: IMixinEntityPlayer): Boolean {
-        if (!SkinUtils.hasCustomSkin(abstractClientPlayerEntity)) {
-            return false
-        }
+	private fun setupModel(abstractClientPlayerEntity: AbstractClientPlayer, settings: IMixinEntityPlayer): Boolean {
+		if (!SkinUtils.hasCustomSkin(abstractClientPlayerEntity)) {
+			return false
+		}
 
-        SkinUtils.setup3dLayers(abstractClientPlayerEntity, settings, thinArms, null)
+		SkinUtils.setup3dLayers(abstractClientPlayerEntity, settings, thinArms, null)
 
-        return true
-    }
+		return true
+	}
 
-    fun renderCustomHelmet(settings: IMixinEntityPlayer, abstractClientPlayer: AbstractClientPlayer, deltaTick: Float) {
-        if (settings.getHeadLayers() == null) {
-            return
-        }
+	fun renderCustomHelmet(settings: IMixinEntityPlayer, abstractClientPlayer: AbstractClientPlayer, deltaTick: Float) {
+		if (settings.getHeadLayers() == null) {
+			return
+		}
 
-        if (playerRenderer.getMainModel().bipedHead.isHidden) {
-            return
-        }
+		if (playerRenderer.getMainModel().bipedHead.isHidden) {
+			return
+		}
 
-        val voxelSize: Float = Skin3DMod.getInstance().getHeadVoxelSize()
+		val voxelSize: Float = Skin3DMod.getInstance().getHeadVoxelSize()
 
-        GlStateManager.pushMatrix()
+		GlStateManager.pushMatrix()
 
-        if (abstractClientPlayer.isSneaking) {
-            GlStateManager.translate(0.0f, 0.2f, 0.0f)
-        }
+		if (abstractClientPlayer.isSneaking) {
+			GlStateManager.translate(0.0f, 0.2f, 0.0f)
+		}
 
-        playerRenderer.getMainModel().bipedHead.postRender(0.0625f)
-        GlStateManager.scale(0.0625, 0.0625, 0.0625)
-        GlStateManager.scale(voxelSize, voxelSize, voxelSize)
+		playerRenderer.getMainModel().bipedHead.postRender(0.0625f)
+		GlStateManager.scale(0.0625, 0.0625, 0.0625)
+		GlStateManager.scale(voxelSize, voxelSize, voxelSize)
 
-        val tintRed = abstractClientPlayer.hurtTime > 0 || abstractClientPlayer.deathTime > 0
-        settings.getHeadLayers().render(tintRed)
-        GlStateManager.popMatrix()
-    }
+		val tintRed = abstractClientPlayer.hurtTime > 0 || abstractClientPlayer.deathTime > 0
+		settings.getHeadLayers().render(tintRed)
+		GlStateManager.popMatrix()
+	}
 
-    override fun shouldCombineTextures(): Boolean {
-        return false
-    }
+	override fun shouldCombineTextures(): Boolean {
+		return false
+	}
 
-    companion object {
-        private val mc: Minecraft = Minecraft.getMinecraft()
-    }
+	companion object {
+		private val mc: Minecraft = Minecraft.getMinecraft()
+	}
 }

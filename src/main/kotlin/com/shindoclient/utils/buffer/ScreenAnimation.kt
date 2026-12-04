@@ -2,194 +2,195 @@ package com.shindoclient.utils.buffer
 
 import com.shindoclient.Shindo
 import com.shindoclient.management.nanovg.NanoVGManager
+import eu.shoroa.contrib.render.Blur
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution
-import eu.shoroa.contrib.render.Blur
-import org.lwjgl.nanovg.NanoVG
 import net.minecraft.client.renderer.GlStateManager
-import org.lwjgl.opengl.GL11
 import org.lwjgl.nanovg.NVGLUFramebuffer
-import org.lwjgl.nanovg.NanoVGGL2
 import org.lwjgl.nanovg.NVGPaint
+import org.lwjgl.nanovg.NanoVG
+import org.lwjgl.nanovg.NanoVGGL2
+import org.lwjgl.opengl.GL11
 import org.lwjgl3.BufferUtils
 import kotlin.math.min
 
 class ScreenAnimation {
-    private val mc: Minecraft = Minecraft.getMinecraft()
+	private val mc: Minecraft = Minecraft.getMinecraft()
 
-    private var fbWidth = 0
-    private var fbHeight = 0
-    private var fb: NVGLUFramebuffer? = null
+	private var fbWidth = 0
+	private var fbHeight = 0
+	private var fb: NVGLUFramebuffer? = null
 
-    fun wrap(
-        glRender: Runnable?,
-        task: Runnable,
-        x: Float,
-        y: Float,
-        width: Float,
-        height: Float,
-        animationProgress: Float,
-        alphaProgress: Float,
-        stencil: Boolean,
-        blurStrength: Float
-    ) {
-        val sr = ScaledResolution(mc)
-        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
-        val factor = sr.scaleFactor
+	fun wrap(
+		glRender: Runnable?,
+		task: Runnable,
+		x: Float,
+		y: Float,
+		width: Float,
+		height: Float,
+		animationProgress: Float,
+		alphaProgress: Float,
+		stencil: Boolean,
+		blurStrength: Float,
+	) {
+		val sr = ScaledResolution(mc)
+		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		val factor = sr.scaleFactor
 
-        if (fbWidth != mc.displayWidth || fbHeight != mc.displayHeight) {
-            close()
-        }
+		if (fbWidth != mc.displayWidth || fbHeight != mc.displayHeight) {
+			close()
+		}
 
-        if (fb == null) {
-            fbWidth = mc.displayWidth
-            fbHeight = mc.displayHeight
-            fb = NanoVGGL2.nvgluCreateFramebuffer(nvg.getContext(), mc.displayWidth, mc.displayHeight, 0)
-        }
+		if (fb == null) {
+			fbWidth = mc.displayWidth
+			fbHeight = mc.displayHeight
+			fb = NanoVGGL2.nvgluCreateFramebuffer(nvg.getContext(), mc.displayWidth, mc.displayHeight, 0)
+		}
 
-        NanoVGGL2.nvgluBindFramebuffer(nvg.getContext(), fb)
+		NanoVGGL2.nvgluBindFramebuffer(nvg.getContext(), fb)
 
-        GL11.glViewport(0, 0, mc.displayWidth, mc.displayHeight)
+		GL11.glViewport(0, 0, mc.displayWidth, mc.displayHeight)
 
-        val floaty = BufferUtils.createFloatBuffer(16)
+		val floaty = BufferUtils.createFloatBuffer(16)
 
-        GlStateManager.enableTexture2D()
-
-
-
-        GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, floaty)
-
-        GL11.glClearColor(0f, 0f, 0f, 0f)
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT)
-
-        GL11.glClearColor(floaty.get(0), floaty.get(1), floaty.get(2), floaty.get(3))
-
-        nvg.setupAndDraw(task)
-
-        if (blurStrength > 0.01f) {
-            Blur.blurInPlace(fb, blurStrength)
-        }
-
-        glRender?.run()
-
-        mc.framebuffer.bindFramebuffer(true)
-
-        nvg.setupAndDraw(Runnable {
-            nvg.setAlpha(min(alphaProgress, 1.0f))
-            nvg.scale(x * factor, y * factor, width * factor, height * factor, animationProgress)
-
-            val paint = NVGPaint.create()
-
-            NanoVG.nvgBeginPath(nvg.getContext())
-
-            if (stencil) {
-                NanoVG.nvgRect(nvg.getContext(), x * factor, y * factor, width * factor, height * factor)
-            } else {
-                NanoVG.nvgRect(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat())
-            }
-
-            NanoVG.nvgFillPaint(nvg.getContext(), NanoVG.nvgImagePattern(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat(), 0f, fb!!.image(), 1f, paint))
-            NanoVG.nvgFill(nvg.getContext())
-        }, false)
-    }
-
-    @JvmOverloads fun wrap(
-        glRender: Runnable?,
-        task: Runnable,
-        x: Float,
-        y: Float,
-        width: Float,
-        height: Float,
-        animationProgress: Float,
-        alphaProgress: Float,
-        stencil: Boolean = false
-    ) {
-        val sr = ScaledResolution(mc)
-        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
-        val factor = sr.scaleFactor
-
-        if (fbWidth != mc.displayWidth || fbHeight != mc.displayHeight) {
-            close()
-        }
-
-        if (fb == null) {
-            fbWidth = mc.displayWidth
-            fbHeight = mc.displayHeight
-            fb = NanoVGGL2.nvgluCreateFramebuffer(nvg.getContext(), mc.displayWidth, mc.displayHeight, 0)
-        }
-
-        NanoVGGL2.nvgluBindFramebuffer(nvg.getContext(), fb)
-
-        GL11.glViewport(0, 0, mc.displayWidth, mc.displayHeight)
-
-        val floaty = BufferUtils.createFloatBuffer(16)
-
-        GlStateManager.enableTexture2D()
+		GlStateManager.enableTexture2D()
 
 
 
-        GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, floaty)
+		GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, floaty)
 
-        GL11.glClearColor(0f, 0f, 0f, 0f)
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT)
+		GL11.glClearColor(0f, 0f, 0f, 0f)
+		GL11.glClear(GL11.GL_COLOR_BUFFER_BIT)
 
-        GL11.glClearColor(floaty.get(0), floaty.get(1), floaty.get(2), floaty.get(3))
+		GL11.glClearColor(floaty.get(0), floaty.get(1), floaty.get(2), floaty.get(3))
 
-        nvg.setupAndDraw(task)
+		nvg.setupAndDraw(task)
 
-        glRender?.run()
+		if (blurStrength > 0.01f) {
+			Blur.blurInPlace(fb, blurStrength)
+		}
 
-        mc.framebuffer.bindFramebuffer(true)
+		glRender?.run()
 
-        nvg.setupAndDraw(Runnable {
-            nvg.setAlpha(min(alphaProgress, 1.0f))
-            nvg.scale(x * factor, y * factor, width * factor, height * factor, animationProgress)
+		mc.framebuffer.bindFramebuffer(true)
 
-            val paint = NVGPaint.create()
+		nvg.setupAndDraw(Runnable {
+			nvg.setAlpha(min(alphaProgress, 1.0f))
+			nvg.scale(x * factor, y * factor, width * factor, height * factor, animationProgress)
 
-            NanoVG.nvgBeginPath(nvg.getContext())
+			val paint = NVGPaint.create()
 
-            if (stencil) {
-                NanoVG.nvgRect(nvg.getContext(), x * factor, y * factor, width * factor, height * factor)
-            } else {
-                NanoVG.nvgRect(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat())
-            }
+			NanoVG.nvgBeginPath(nvg.getContext())
 
-            NanoVG.nvgFillPaint(nvg.getContext(), NanoVG.nvgImagePattern(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat(), 0f, fb!!.image(), 1f, paint))
-            NanoVG.nvgFill(nvg.getContext())
-        }, false)
-    }
+			if (stencil) {
+				NanoVG.nvgRect(nvg.getContext(), x * factor, y * factor, width * factor, height * factor)
+			} else {
+				NanoVG.nvgRect(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat())
+			}
 
-    fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, animationProgress: Float, alphaProgress: Float) {
-        wrap(null, task, x, y, width, height, animationProgress, alphaProgress, false)
-    }
+			NanoVG.nvgFillPaint(nvg.getContext(), NanoVG.nvgImagePattern(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat(), 0f, fb!!.image(), 1f, paint))
+			NanoVG.nvgFill(nvg.getContext())
+		}, false)
+	}
 
-    fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, animationProgress: Float, alphaProgress: Float, stencil: Boolean) {
-        wrap(null, task, x, y, width, height, animationProgress, alphaProgress, stencil)
-    }
+	@JvmOverloads
+	fun wrap(
+		glRender: Runnable?,
+		task: Runnable,
+		x: Float,
+		y: Float,
+		width: Float,
+		height: Float,
+		animationProgress: Float,
+		alphaProgress: Float,
+		stencil: Boolean = false,
+	) {
+		val sr = ScaledResolution(mc)
+		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		val factor = sr.scaleFactor
 
-    fun wrap(task: Runnable, animationProgress: Float, alphaProgress: Float) {
-        val sr = ScaledResolution(mc)
+		if (fbWidth != mc.displayWidth || fbHeight != mc.displayHeight) {
+			close()
+		}
 
-        wrap(null, task, 0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), animationProgress, alphaProgress, false)
-    }
+		if (fb == null) {
+			fbWidth = mc.displayWidth
+			fbHeight = mc.displayHeight
+			fb = NanoVGGL2.nvgluCreateFramebuffer(nvg.getContext(), mc.displayWidth, mc.displayHeight, 0)
+		}
 
-    fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, progress: Float) {
-        wrap(null, task, x, y, width, height, progress, progress, false)
-    }
+		NanoVGGL2.nvgluBindFramebuffer(nvg.getContext(), fb)
 
-    fun wrap(task: Runnable, progress: Float) {
-        val sr = ScaledResolution(mc)
+		GL11.glViewport(0, 0, mc.displayWidth, mc.displayHeight)
 
-        wrap(null, task, 0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), progress, progress, false)
-    }
+		val floaty = BufferUtils.createFloatBuffer(16)
 
-    fun close() {
-        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		GlStateManager.enableTexture2D()
 
-        if (fb != null) {
-            NanoVGGL2.nvgluDeleteFramebuffer(nvg.getContext(), fb)
-            fb = null
-        }
-    }
+
+
+		GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, floaty)
+
+		GL11.glClearColor(0f, 0f, 0f, 0f)
+		GL11.glClear(GL11.GL_COLOR_BUFFER_BIT)
+
+		GL11.glClearColor(floaty.get(0), floaty.get(1), floaty.get(2), floaty.get(3))
+
+		nvg.setupAndDraw(task)
+
+		glRender?.run()
+
+		mc.framebuffer.bindFramebuffer(true)
+
+		nvg.setupAndDraw(Runnable {
+			nvg.setAlpha(min(alphaProgress, 1.0f))
+			nvg.scale(x * factor, y * factor, width * factor, height * factor, animationProgress)
+
+			val paint = NVGPaint.create()
+
+			NanoVG.nvgBeginPath(nvg.getContext())
+
+			if (stencil) {
+				NanoVG.nvgRect(nvg.getContext(), x * factor, y * factor, width * factor, height * factor)
+			} else {
+				NanoVG.nvgRect(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat())
+			}
+
+			NanoVG.nvgFillPaint(nvg.getContext(), NanoVG.nvgImagePattern(nvg.getContext(), 0f, 0f, mc.displayWidth.toFloat(), mc.displayHeight.toFloat(), 0f, fb!!.image(), 1f, paint))
+			NanoVG.nvgFill(nvg.getContext())
+		}, false)
+	}
+
+	fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, animationProgress: Float, alphaProgress: Float) {
+		wrap(null, task, x, y, width, height, animationProgress, alphaProgress, false)
+	}
+
+	fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, animationProgress: Float, alphaProgress: Float, stencil: Boolean) {
+		wrap(null, task, x, y, width, height, animationProgress, alphaProgress, stencil)
+	}
+
+	fun wrap(task: Runnable, animationProgress: Float, alphaProgress: Float) {
+		val sr = ScaledResolution(mc)
+
+		wrap(null, task, 0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), animationProgress, alphaProgress, false)
+	}
+
+	fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, progress: Float) {
+		wrap(null, task, x, y, width, height, progress, progress, false)
+	}
+
+	fun wrap(task: Runnable, progress: Float) {
+		val sr = ScaledResolution(mc)
+
+		wrap(null, task, 0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), progress, progress, false)
+	}
+
+	fun close() {
+		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+
+		if (fb != null) {
+			NanoVGGL2.nvgluDeleteFramebuffer(nvg.getContext(), fb)
+			fb = null
+		}
+	}
 }

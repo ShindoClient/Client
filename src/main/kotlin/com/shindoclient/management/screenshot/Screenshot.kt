@@ -4,13 +4,13 @@ import com.shindoclient.animation.simple.SimpleAnimation
 import java.io.File
 
 class Screenshot(image: File) {
-    val selectAnimation: SimpleAnimation = SimpleAnimation()
+	val selectAnimation: SimpleAnimation = SimpleAnimation()
 
-    val name: String
-    val image: File?
+	val name: String
+	val image: File?
 
-    init {
-        this.image = image
-        this.name = image.getName().replace(".png", "")
-    }
+	init {
+		this.image = image
+		this.name = image.getName().replace(".png", "")
+	}
 }

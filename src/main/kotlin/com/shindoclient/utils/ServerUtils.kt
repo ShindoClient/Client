@@ -5,55 +5,55 @@ import net.minecraft.entity.Entity
 
 
 object ServerUtils {
-    private val mc: Minecraft = Minecraft.getMinecraft()
+	private val mc: Minecraft = Minecraft.getMinecraft()
 
-    @JvmStatic
-    fun isInTablist(entity: Entity): Boolean {
-        if (isJoinServer()) {
-            for (item in mc.netHandler.playerInfoMap) {
-                val playerInfo = item
+	@JvmStatic
+	fun isInTablist(entity: Entity): Boolean {
+		if (isJoinServer()) {
+			for (item in mc.netHandler.playerInfoMap) {
+				val playerInfo = item
 
-                if (playerInfo?.gameProfile != null && playerInfo.gameProfile.name.contains(entity.name)) {
-                    return true
-                }
-            }
-        }
-        return false
-    }
+				if (playerInfo?.gameProfile != null && playerInfo.gameProfile.name.contains(entity.name)) {
+					return true
+				}
+			}
+		}
+		return false
+	}
 
-    @JvmStatic
-    fun isJoinServer(): Boolean {
-        return !mc.isSingleplayer && mc.currentServerData != null
-    }
+	@JvmStatic
+	fun isJoinServer(): Boolean {
+		return !mc.isSingleplayer && mc.currentServerData != null
+	}
 
-    @JvmStatic
-    fun getServerIP(): String {
+	@JvmStatic
+	fun getServerIP(): String {
 
-        val ip: String = if (isJoinServer()) {
-            mc.currentServerData.serverIP
-        } else {
-            "Single Player"
-        }
+		val ip: String = if (isJoinServer()) {
+			mc.currentServerData.serverIP
+		} else {
+			"Single Player"
+		}
 
-        return ip
-    }
+		return ip
+	}
 
-    @JvmStatic
-    fun getPing(): Int {
-        return if (mc.isSingleplayer || !isJoinServer()) {
-            0
-        } else {
-            mc.currentServerData.pingToServer.toInt()
-        }
-    }
+	@JvmStatic
+	fun getPing(): Int {
+		return if (mc.isSingleplayer || !isJoinServer()) {
+			0
+		} else {
+			mc.currentServerData.pingToServer.toInt()
+		}
+	}
 
-    @JvmStatic
-    fun isHypixel(): Boolean {
-        return getServerIP().contains("hypixel")
-    }
+	@JvmStatic
+	fun isHypixel(): Boolean {
+		return getServerIP().contains("hypixel")
+	}
 
-    @JvmStatic
-    fun isMinemen(): Boolean {
-        return getServerIP().contains("minemen")
-    }
+	@JvmStatic
+	fun isMinemen(): Boolean {
+		return getServerIP().contains("minemen")
+	}
 }

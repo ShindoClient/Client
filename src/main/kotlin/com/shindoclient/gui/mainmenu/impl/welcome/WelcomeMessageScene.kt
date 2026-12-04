@@ -1,71 +1,69 @@
 package com.shindoclient.gui.mainmenu.impl.welcome
 
-import com.shindoclient.utils.TimerUtils
 import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.Fonts
-import net.minecraft.client.gui.ScaledResolution
 import com.shindoclient.animation.normal.Animation
+import com.shindoclient.animation.normal.Direction
+import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.mainmenu.MainMenuScene
-import com.shindoclient.animation.normal.other.DecelerateAnimation
+import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.utils.TimerUtils
 import com.shindoclient.utils.render.BlurUtils
-import com.shindoclient.animation.normal.Direction
+import net.minecraft.client.gui.ScaledResolution
 import java.awt.Color
 
-class WelcomeMessageScene(parent: GuiShindoMainMenu) : MainMenuScene(parent) {
-    // Todo: translate text
-    private var fadeAnimation: Animation? = null
-    private var step = 0
-    private var message: String? = null
+class WelcomeMessageScene(parent: GuiShindoMainMenu): MainMenuScene(parent) {
+	// Todo: translate text
+	private var fadeAnimation: Animation? = null
+	private var step = 0
+	private var message: String? = null
 
-    private val timer = TimerUtils()
+	private val timer = TimerUtils()
 
-    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val sr = ScaledResolution(mc)
-        val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
-        val hello = "Hello!"
-        val welcomeMessage = "Welcome to Shindo Client"
-        val setupMessage = "A Fork of Glide Client"
-        val setupMessage2 = "Time to setup Shindo."
+	override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+		val sr = ScaledResolution(mc)
+		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		val hello = "Hello!"
+		val welcomeMessage = "Welcome to Shindo Client"
+		val setupMessage = "A Fork of Glide Client"
+		val setupMessage2 = "Time to setup Shindo."
 
-        BlurUtils.drawBlurScreen(14f)
+		BlurUtils.drawBlurScreen(14f)
 
-        if (fadeAnimation == null && this.getParent().isDoneBackgroundAnimation()) {
-            fadeAnimation = DecelerateAnimation(800, 1.0)
-            fadeAnimation!!.setDirection(Direction.FORWARDS)
-            fadeAnimation!!.reset()
-            timer.reset()
-        }
+		if (fadeAnimation == null && this.getParent().isDoneBackgroundAnimation()) {
+			fadeAnimation = DecelerateAnimation(800, 1.0)
+			fadeAnimation!!.setDirection(Direction.FORWARDS)
+			fadeAnimation!!.reset()
+			timer.reset()
+		}
 
-        if (fadeAnimation != null) {
-            when (step) {
-                0 -> message = hello
-                1 -> message = welcomeMessage
-                2 -> message = setupMessage
-                3 -> message = setupMessage2
-            }
+		if (fadeAnimation != null) {
+			when (step) {
+				0 -> message = hello
+				1 -> message = welcomeMessage
+				2 -> message = setupMessage
+				3 -> message = setupMessage2
+			}
 
-            nvg.setupAndDraw(Runnable {
-                nvg.drawCenteredText(message!!, (sr.scaledWidth / 2).toFloat(),
-                    (sr.scaledHeight / 2) - (nvg.getTextHeight(message!!, 26f, Fonts.REGULAR) / 2),
-                    Color(255, 255, 255, (fadeAnimation!!.valueFloat * 255).toInt()), 26f, Fonts.REGULAR)
-            })
+			nvg.setupAndDraw(Runnable {
+				nvg.drawCenteredText(message!!, (sr.scaledWidth / 2).toFloat(), (sr.scaledHeight / 2) - (nvg.getTextHeight(message!!, 26f, Fonts.REGULAR) / 2), Color(255, 255, 255, (fadeAnimation!!.valueFloat * 255).toInt()), 26f, Fonts.REGULAR)
+			})
 
-            if (timer.delay(2500) && fadeAnimation!!.getDirection() == Direction.FORWARDS) {
-                fadeAnimation!!.setDirection(Direction.BACKWARDS)
-                timer.reset()
-            }
+			if (timer.delay(2500) && fadeAnimation!!.getDirection() == Direction.FORWARDS) {
+				fadeAnimation!!.setDirection(Direction.BACKWARDS)
+				timer.reset()
+			}
 
-            if (fadeAnimation!!.isDone(Direction.BACKWARDS)) {
-                if (step == 3) {
-                    this.setCurrentScene(this.getSceneByClass(LanguageSelectScene::class.java))
-                    return
-                }
+			if (fadeAnimation!!.isDone(Direction.BACKWARDS)) {
+				if (step == 3) {
+					this.setCurrentScene(this.getSceneByClass(LanguageSelectScene::class.java))
+					return
+				}
 
-                step++
-                fadeAnimation!!.setDirection(Direction.FORWARDS)
-            }
-        }
-    }
+				step++
+				fadeAnimation!!.setDirection(Direction.FORWARDS)
+			}
+		}
+	}
 }

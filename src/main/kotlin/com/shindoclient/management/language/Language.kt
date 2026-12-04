@@ -4,44 +4,49 @@ import com.shindoclient.animation.simple.SimpleAnimation
 import net.minecraft.util.ResourceLocation
 
 enum class Language {
-    JAPANESE("ja-jp", "日本語 (日本)", ResourceLocation("shindo/flag/ja.png")),
-    CHINESE("zh-cn", "中文 (中國)", ResourceLocation("shindo/flag/cn.png")),
-    ENGLISHGB("en-gb", "English (United Kingdom)", ResourceLocation("shindo/flag/gb.png")),
-    ENGLISH("en-us", "English (United States)", ResourceLocation("shindo/flag/us.png")),
-    FRENCH("fr-fr", "Français (France)", ResourceLocation("shindo/flag/fr.png")),
-    SPANISH("es-es", "Español (España)", ResourceLocation("shindo/flag/es.png")),
-    VIETNAMESE("vi-vn", "Tiếng Việt (Việt Nam)", ResourceLocation("shindo/flag/vn.png")),
-    RUSSIAN("ru-ru", "русский (россия)", ResourceLocation("shindo/flag/ru.png")),
-    PORTUGESE("pt-pt", "Português (Portugal)", ResourceLocation("shindo/flag/pt.png")),
-    PERSIAN("fa-ir", "Fārsi (Irān)", ResourceLocation("shindo/flag/ir.png")),
-    LOLCAT("lc-koc", "LOLCAT (Kinduim ov catos)", ResourceLocation("shindo/flag/koc.png"));
+	JAPANESE("ja-jp", "日本語 (日本)", ResourceLocation("shindo/flag/ja.png")), CHINESE("zh-cn", "中文 (中國)", ResourceLocation("shindo/flag/cn.png")), ENGLISHGB("en-gb", "English (United Kingdom)", ResourceLocation("shindo/flag/gb.png")),
+	ENGLISH("en-us", "English (United States)", ResourceLocation("shindo/flag/us.png")), FRENCH("fr-fr", "Français (France)", ResourceLocation("shindo/flag/fr.png")),
+	SPANISH("es-es", "Español (España)", ResourceLocation("shindo/flag/es.png")), VIETNAMESE("vi-vn", "Tiếng Việt (Việt Nam)", ResourceLocation("shindo/flag/vn.png")),
+	RUSSIAN("ru-ru", "русский (россия)", ResourceLocation("shindo/flag/ru.png")), PORTUGESE("pt-pt", "Português (Portugal)", ResourceLocation("shindo/flag/pt.png")), PERSIAN("fa-ir", "Fārsi (Irān)", ResourceLocation("shindo/flag/ir.png")),
+	LOLCAT("lc-koc", "LOLCAT (Kinduim ov catos)", ResourceLocation("shindo/flag/koc.png"));
 
-    private var animation: SimpleAnimation = SimpleAnimation()
+	private var animation: SimpleAnimation = SimpleAnimation()
 
-    private val id: String
-    private val tname: String
-    private val flag: ResourceLocation
+	private val id: String
+	private val tname: String
+	private val flag: ResourceLocation
 
-    constructor(id: String, name: String, flag: ResourceLocation) {
-        this.id = id
-        this.tname = name
-        this.flag = flag
-    }
+	constructor(id: String, name: String, flag: ResourceLocation) {
+		this.id = id
+		this.tname = name
+		this.flag = flag
+	}
 
-    fun getFlag(): ResourceLocation = flag
-    fun getAnimation(): SimpleAnimation = animation
-    fun getName() = tname
-    fun getId() = id
+	fun getId(): String {
+		return id
+	}
 
-    companion object {
-        fun getLanguageById(id: String?): Language {
-            for (lang in entries) {
-                if (lang.id == id) {
-                    return lang
-                }
-            }
+	fun getName(): String {
+		return tname
+	}
 
-            return ENGLISHGB
-        }
-    }
+	fun getFlag(): ResourceLocation {
+		return flag
+	}
+
+	fun getAnimation(): SimpleAnimation {
+		return animation
+	}
+
+	companion object {
+		fun getLanguageById(id: String?): Language {
+			for (lang in entries) {
+				if (lang.id == id) {
+					return lang
+				}
+			}
+
+			return ENGLISHGB
+		}
+	}
 }

@@ -6,31 +6,31 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.settings.Setting
 
 
-class TextSetting : Setting {
-    private var defaultText: String
-    private var text: String
+class TextSetting: Setting {
+	private var defaultText: String
+	private var text: String
 
-    constructor(tText: TranslateText, parent: Mod, text: String) : super(tText, parent) {
+	constructor(tText: TranslateText, parent: Mod, text: String): super(tText, parent) {
 
-        this.text = text
-        this.defaultText = text
+		this.text = text
+		this.defaultText = text
 
-        Shindo.getInstance().getModManager().addSettings(this)
-    }
+		Shindo.getInstance().getModManager().addSettings(this)
+	}
 
-    override fun reset() {
-        this.text = defaultText
-    }
+	override fun reset() {
+		this.text = defaultText
+	}
 
-    fun getText(): String {
-        return text
-    }
+	fun getText(): String {
+		return text
+	}
 
-    fun setText(text: String) {
-        this.text = text
-    }
+	fun setText(text: String) {
+		this.text = text
+	}
 
-    fun getDefaultText(): String {
-        return defaultText
-    }
+	fun getDefaultText(): String {
+		return defaultText
+	}
 }

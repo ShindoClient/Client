@@ -1,50 +1,64 @@
 package com.shindoclient.gui.modmenu.category.impl.setting
 
-import com.shindoclient.management.language.TranslateText
 import com.shindoclient.gui.modmenu.category.impl.SettingCategory
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 
-open class SettingScene(
-    private val parent: SettingCategory,
-    private val nameTranslate: TranslateText,
-    private val descriptionTranslate: TranslateText,
-    val icon: String?,
-    show: Boolean
-) {
-    private var show = true
 
-    init {
-        this.show = show
-    }
+open class SettingScene {
+	private val parent: SettingCategory
+	private val icon: LucideGlyph
+	private val nameTranslate: TranslateText
+	private val descriptionTranslate: TranslateText
+	private var show = true
 
-    open fun initGui() {}
+	constructor(parent: SettingCategory, nameTranslate: TranslateText, descriptionTranslate: TranslateText, icon: LucideGlyph, show: Boolean) {
+		this.parent = parent
+		this.nameTranslate = nameTranslate
+		this.descriptionTranslate = descriptionTranslate
+		this.icon = icon
+		this.show = show
+	}
 
-    open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
+	open fun initGui() {}
 
-    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+	open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
 
-    open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+	open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-    open fun keyTyped(typedChar: Char, keyCode: Int) {}
+	open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-    val name: String?
-        get() = nameTranslate.getText()
+	open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-    val description: String?
-        get() = descriptionTranslate.getText()
+	fun getIcon(): LucideGlyph {
+		return icon
+	}
 
-    fun shouldShow(): Boolean {
-        return show
-    }
+	fun getName(): String {
+		return nameTranslate.getText()
+	}
 
-    val x: Int
-        get() = parent.getSceneX()
+	fun getDescription(): String {
+		return descriptionTranslate.getText()
+	}
 
-    val y: Int
-        get() = parent.getSceneY()
+	fun shouldShow(): Boolean {
+		return show
+	}
 
-    val width: Int
-        get() = parent.getSceneWidth()
+	fun getX(): Int {
+		return parent.getSceneX()
+	}
 
-    val height: Int
-        get() = parent.getSceneHeight()
+	fun getY(): Int {
+		return parent.getSceneY()
+	}
+
+	fun getWidth(): Int {
+		return parent.getSceneWidth()
+	}
+
+	fun getHeight(): Int {
+		return parent.getSceneHeight()
+	}
 }

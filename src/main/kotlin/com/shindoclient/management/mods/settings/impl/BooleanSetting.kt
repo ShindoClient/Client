@@ -6,32 +6,32 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.settings.Setting
 
 
-class BooleanSetting : Setting {
-    private var defaultValue = false
-    private var toggled: Boolean = false
+class BooleanSetting: Setting {
+	private var defaultValue = false
+	private var toggled: Boolean = false
 
-    constructor(text: TranslateText, parent: Mod?, toggled: Boolean) : super(text, parent) {
+	constructor(text: TranslateText, parent: Mod?, toggled: Boolean): super(text, parent) {
 
 
-        this.toggled = toggled
-        this.defaultValue = toggled
+		this.toggled = toggled
+		this.defaultValue = toggled
 
-        Shindo.getInstance().getModManager().addSettings(this)
-    }
+		Shindo.getInstance().getModManager().addSettings(this)
+	}
 
-    public override fun reset() {
-        this.toggled = defaultValue
-    }
+	override fun reset() {
+		this.toggled = defaultValue
+	}
 
-    fun isToggled(): Boolean {
-        return toggled
-    }
+	fun isToggled(): Boolean {
+		return toggled
+	}
 
-    fun setToggled(toggle: Boolean) {
-        this.toggled = toggle
-    }
+	fun setToggled(toggle: Boolean) {
+		this.toggled = toggle
+	}
 
-    fun isDefaultValue(): Boolean {
-        return defaultValue
-    }
+	fun isDefaultValue(): Boolean {
+		return defaultValue
+	}
 }

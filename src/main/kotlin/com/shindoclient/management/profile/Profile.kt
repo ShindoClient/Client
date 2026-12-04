@@ -5,57 +5,57 @@ import java.io.File
 
 class Profile {
 
-    private var starAnimation = SimpleAnimation()
+	private var starAnimation = SimpleAnimation()
 
-    private var jsonFile: File?
-    private var id: Int
-    private var name: String
-    private var serverIp: String?
-    private var type: ProfileType
-    private var icon: ProfileIcon?
+	private var jsonFile: File?
+	private var id: Int
+	private var name: String
+	private var serverIp: String?
+	private var type: ProfileType
+	private var icon: ProfileIcon?
 
-    constructor(id: Int, serverIp: String?, jsonFile: File?, icon: ProfileIcon?) {
-        this.id = id
-        this.jsonFile = jsonFile
-        this.name = if (jsonFile != null) jsonFile.getName().replace(".json", "") else ""
-        this.serverIp = serverIp
-        this.icon = icon
-        this.type = ProfileType.ALL
-    }
+	constructor(id: Int, serverIp: String?, jsonFile: File?, icon: ProfileIcon?) {
+		this.id = id
+		this.jsonFile = jsonFile
+		this.name = if (jsonFile != null) jsonFile.getName().replace(".json", "") else ""
+		this.serverIp = serverIp
+		this.icon = icon
+		this.type = ProfileType.ALL
+	}
 
-    fun getId(): Int {
-        return id
-    }
+	fun getId(): Int {
+		return id
+	}
 
-    fun getJsonFile(): File? {
-        return jsonFile
-    }
+	fun getJsonFile(): File? {
+		return jsonFile
+	}
 
-    fun getIcon(): ProfileIcon? {
-        return icon
-    }
+	fun getIcon(): ProfileIcon? {
+		return icon
+	}
 
-    fun getName(): String {
-        return name
-    }
+	fun getName(): String {
+		return name
+	}
 
-    fun getType(): ProfileType {
-        return type
-    }
+	fun getType(): ProfileType {
+		return type
+	}
 
-    fun setType(type: ProfileType) {
-        this.type = type
-    }
+	fun setType(type: ProfileType) {
+		this.type = type
+	}
 
-    fun getStarAnimation(): SimpleAnimation {
-        return starAnimation
-    }
+	fun getStarAnimation(): SimpleAnimation {
+		return starAnimation
+	}
 
-    fun getServerIp(): String? {
-        return serverIp
-    }
+	fun getServerIp(): String? {
+		return serverIp
+	}
 
-    fun setServerIp(serverIp: String) {
-        this.serverIp = serverIp
-    }
+	fun setServerIp(serverIp: String) {
+		this.serverIp = serverIp
+	}
 }

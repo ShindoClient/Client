@@ -35,174 +35,174 @@ import org.apache.commons.lang3.ArrayUtils
 import java.io.File
 
 class Shindo {
-    private val mc: Minecraft = Minecraft.getMinecraft()
+	private val mc: Minecraft = Minecraft.getMinecraft()
 
-    @JvmField var started: Boolean = false
-    private var updateNeeded: Boolean = false
+	@JvmField var started: Boolean = false
+	private var updateNeeded: Boolean = false
 
-    private lateinit var fileManager: FileManager
-    private lateinit var languageManager: LanguageManager
-    private lateinit var eventManager: EventManager
-    private lateinit var modManager: ModManager
-    private lateinit var capeManager: CapeManager
-    private lateinit var colorManager: ColorManager
-    private lateinit var profileManager: ProfileManager
-    private lateinit var screenshotManager: ScreenshotManager
-    private lateinit var notificationManager: NotificationManager
-    private lateinit var securityFeatureManager: SecurityFeatureManager
-    private lateinit var quickPlayManager: QuickPlayManager
-    private lateinit var changelogManager: ChangelogManager
-    private lateinit var newsManager: NewsManager
-    private lateinit var discordStats: DiscordStats
-    private lateinit var waypointManager: WaypointManager
-    private lateinit var clickEffects: ClickEffects
-    private lateinit var blacklistManager: BlacklistManager
-    private lateinit var restrictedMod: RestrictedMod
+	private lateinit var fileManager: FileManager
+	private lateinit var languageManager: LanguageManager
+	private lateinit var eventManager: EventManager
+	private lateinit var modManager: ModManager
+	private lateinit var capeManager: CapeManager
+	private lateinit var colorManager: ColorManager
+	private lateinit var profileManager: ProfileManager
+	private lateinit var screenshotManager: ScreenshotManager
+	private lateinit var notificationManager: NotificationManager
+	private lateinit var securityFeatureManager: SecurityFeatureManager
+	private lateinit var quickPlayManager: QuickPlayManager
+	private lateinit var changelogManager: ChangelogManager
+	private lateinit var newsManager: NewsManager
+	private lateinit var discordStats: DiscordStats
+	private lateinit var waypointManager: WaypointManager
+	private lateinit var clickEffects: ClickEffects
+	private lateinit var blacklistManager: BlacklistManager
+	private lateinit var restrictedMod: RestrictedMod
 
-    private lateinit var modMenu: GuiModMenu
-    private lateinit var mainMenu: GuiShindoMainMenu
-    private lateinit var firstLoginFile: File
-    private lateinit var updateInstance: Update
+	private lateinit var modMenu: GuiModMenu
+	private lateinit var mainMenu: GuiShindoMainMenu
+	private lateinit var firstLoginFile: File
+	private lateinit var updateInstance: Update
 
-    private lateinit var nanoVGManager: NanoVGManager
+	private lateinit var nanoVGManager: NanoVGManager
 
-    private var launchTime: Long = 0
+	private var launchTime: Long = 0
 
-    fun start() {
-        try {
-            OptifineUtils.disableFastRender()
-            this.removeOptifineZoom()
-        } catch (ignored: Exception) { }
-        blacklistManager = BlacklistManager()
-        restrictedMod = RestrictedMod()
-        try {
-            restrictedMod.shouldCheck = !System.getProperty("com.shindoclient.blacklistchecks", "true").equals("false", ignoreCase = true)
-        } catch (ignored: Exception) {
-        }
-        fileManager = FileManager()
-        firstLoginFile = File(fileManager.getCacheDir(), "first.tmp")
-        languageManager = LanguageManager()
-        eventManager = EventManager()
-        modManager = ModManager()
-        modManager.init()
-        capeManager = CapeManager()
-        colorManager = ColorManager()
-        profileManager = ProfileManager()
+	fun start() {
+		try {
+			OptifineUtils.disableFastRender()
+			this.removeOptifineZoom()
+		} catch (ignored: Exception) {
+		}
+		blacklistManager = BlacklistManager()
+		restrictedMod = RestrictedMod()
+		try {
+			restrictedMod.shouldCheck = !System.getProperty("com.shindoclient.blacklistchecks", "true").equals("false", ignoreCase = true)
+		} catch (ignored: Exception) {
+		}
+		fileManager = FileManager()
+		firstLoginFile = File(fileManager.getCacheDir(), "first.tmp")
+		languageManager = LanguageManager()
+		eventManager = EventManager()
+		modManager = ModManager()
+		modManager.init()
+		capeManager = CapeManager()
+		colorManager = ColorManager()
+		profileManager = ProfileManager()
 
-        modMenu = GuiModMenu()
-        mainMenu = GuiShindoMainMenu()
-        launchTime = System.currentTimeMillis()
+		modMenu = GuiModMenu()
+		mainMenu = GuiShindoMainMenu()
+		launchTime = System.currentTimeMillis()
 
-        screenshotManager = ScreenshotManager()
-        notificationManager = NotificationManager()
-        securityFeatureManager = SecurityFeatureManager()
-        quickPlayManager = QuickPlayManager()
-        changelogManager = ChangelogManager()
-        newsManager = NewsManager()
-        discordStats = DiscordStats()
-        discordStats.check()
-        this.updateInstance = Update()
-        updateInstance.check()
-        waypointManager = WaypointManager()
+		screenshotManager = ScreenshotManager()
+		notificationManager = NotificationManager()
+		securityFeatureManager = SecurityFeatureManager()
+		quickPlayManager = QuickPlayManager()
+		changelogManager = ChangelogManager()
+		newsManager = NewsManager()
+		discordStats = DiscordStats()
+		discordStats.check()
+		this.updateInstance = Update()
+		updateInstance.check()
+		waypointManager = WaypointManager()
 
-        eventManager.register(EntityProjection.getInstance())
-        eventManager.register(ShindoHandler())
+		eventManager.register(EntityProjection.getInstance())
+		eventManager.register(ShindoHandler())
 
-        InternalSettingsMod.getInstance().setToggled(true)
-        clickEffects = ClickEffects()
-        mc.updateDisplay()
-    }
+		InternalSettingsMod.getInstance().setToggled(true)
+		clickEffects = ClickEffects()
+		mc.updateDisplay()
+	}
 
-    fun stop() {
-        nanoVGManager.destroy()
-        profileManager.save()
-        Sound.play("shindo/audio/close.wav", true)
-    }
+	fun stop() {
+		nanoVGManager.destroy()
+		profileManager.save()
+		Sound.play("shindo/audio/close.wav", true)
+	}
 
-    private fun removeOptifineZoom() {
-        if (ShindoTweaker.hasOptifine) {
-            try {
-                this.unregisterKeybind((GameSettings::class.java.getField("ofKeyBindZoom").get(mc.gameSettings) as net.minecraft.client.settings.KeyBinding?)!!)
-            } catch (e: Exception) {
-                ShindoLogger.error("Failed to unregister zoom key", e)
-            }
-        }
-    }
+	private fun removeOptifineZoom() {
+		if (ShindoTweaker.hasOptifine) {
+			try {
+				this.unregisterKeybind((GameSettings::class.java.getField("ofKeyBindZoom").get(mc.gameSettings) as KeyBinding?)!!)
+			} catch (e: Exception) {
+				ShindoLogger.error("Failed to unregister zoom key", e)
+			}
+		}
+	}
 
-    private fun unregisterKeybind(key: KeyBinding) {
-        if (listOf<KeyBinding?>(*mc.gameSettings.keyBindings).contains(key)) {
-            mc.gameSettings.keyBindings = ArrayUtils.remove<KeyBinding?>(mc.gameSettings.keyBindings, listOf<KeyBinding?>(*mc.gameSettings.keyBindings)
-                .indexOf(key))
-            key.keyCode = 0
-        }
-    }
+	private fun unregisterKeybind(key: KeyBinding) {
+		if (listOf<KeyBinding?>(*mc.gameSettings.keyBindings).contains(key)) {
+			mc.gameSettings.keyBindings = ArrayUtils.remove<KeyBinding?>(mc.gameSettings.keyBindings, listOf<KeyBinding?>(*mc.gameSettings.keyBindings).indexOf(key))
+			key.keyCode = 0
+		}
+	}
 
-    fun createFirstLoginFile() {
-        fileManager.createFile(firstLoginFile)
-    }
+	fun createFirstLoginFile() {
+		fileManager.createFile(firstLoginFile)
+	}
 
-    val isFirstLogin: Boolean
-        get() = !firstLoginFile.exists()
+	val isFirstLogin: Boolean
+		get() = !firstLoginFile.exists()
 
-    companion object {
-        private val instance: Shindo = Shindo()
+	companion object {
+		private val instance: Shindo = Shindo()
 
-        @JvmStatic
-        fun getInstance(): Shindo = instance
-    }
+		@JvmStatic
+		fun getInstance(): Shindo = instance
+	}
 
-    fun getNanoVGManager(): NanoVGManager = nanoVGManager
+	fun getNanoVGManager(): NanoVGManager = nanoVGManager
 
-    fun setNanoVGManager(nvg: NanoVGManager) {
-        nanoVGManager = nvg
-    }
+	fun setNanoVGManager(nvg: NanoVGManager) {
+		nanoVGManager = nvg
+	}
 
-    fun getModMenu() = modMenu
+	fun getModMenu() = modMenu
 
-    fun getMainMenu() = mainMenu
+	fun getMainMenu() = mainMenu
 
-    fun getFileManager(): FileManager = fileManager
+	fun getFileManager(): FileManager = fileManager
 
-    fun getLanguageManager(): LanguageManager = languageManager
+	fun getLanguageManager(): LanguageManager = languageManager
 
-    fun getEventManager(): EventManager = eventManager
+	fun getEventManager(): EventManager = eventManager
 
-    fun getDiscordStats(): DiscordStats = discordStats
+	fun getDiscordStats(): DiscordStats = discordStats
 
-    fun getProfileManager(): ProfileManager = profileManager
+	fun getProfileManager(): ProfileManager = profileManager
 
-    fun getCapeManager(): CapeManager = capeManager
+	fun getCapeManager(): CapeManager = capeManager
 
-    fun getColorManager(): ColorManager = colorManager
+	fun getColorManager(): ColorManager = colorManager
 
-    fun getModManager(): ModManager = modManager
+	fun getModManager(): ModManager = modManager
 
-    fun getRestrictedMod(): RestrictedMod = restrictedMod
+	fun getRestrictedMod(): RestrictedMod = restrictedMod
 
-    fun getBlacklistManager(): BlacklistManager = blacklistManager
+	fun getBlacklistManager(): BlacklistManager = blacklistManager
 
-    fun getNotificationManager(): NotificationManager = notificationManager
+	fun getNotificationManager(): NotificationManager = notificationManager
 
-    fun getWaypointManager(): WaypointManager = waypointManager
+	fun getWaypointManager(): WaypointManager = waypointManager
 
-    fun getQuickPlayManager(): QuickPlayManager = quickPlayManager
+	fun getQuickPlayManager(): QuickPlayManager = quickPlayManager
 
-    fun getClickEffects(): ClickEffects = clickEffects
+	fun getClickEffects(): ClickEffects = clickEffects
 
-    fun getSecurityFeatureManager(): SecurityFeatureManager = securityFeatureManager
+	fun getSecurityFeatureManager(): SecurityFeatureManager = securityFeatureManager
 
-    fun getScreenshotManager(): ScreenshotManager = screenshotManager
+	fun getScreenshotManager(): ScreenshotManager = screenshotManager
 
-    fun getChangelogManager(): ChangelogManager = changelogManager
+	fun getChangelogManager(): ChangelogManager = changelogManager
 
-    fun getNewsManager(): NewsManager = newsManager
+	fun getNewsManager(): NewsManager = newsManager
 
-    fun getUpdate(): Update = updateInstance
+	fun getUpdate(): Update = updateInstance
 
 
-    fun isUpdateNeeded(): Boolean = updateNeeded
+	fun isUpdateNeeded(): Boolean = updateNeeded
 
-    fun setUpdateNeeded(updateNeeded: Boolean) {
-        this.updateNeeded = updateNeeded
-    }
+	fun setUpdateNeeded(updateNeeded: Boolean) {
+		this.updateNeeded = updateNeeded
+	}
 }

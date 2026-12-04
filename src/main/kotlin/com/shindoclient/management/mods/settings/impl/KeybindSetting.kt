@@ -9,36 +9,36 @@ import net.minecraft.client.gui.Gui
 import org.lwjgl.input.Keyboard
 
 
-class KeybindSetting : Setting {
+class KeybindSetting: Setting {
 
-    private var defaultKeyCode
-    private var keyCode: Int
+	private var defaultKeyCode
+	private var keyCode: Int
 
-    constructor(text: TranslateText, parent: Mod?, keyCode: Int) : super(text, parent) {
+	constructor(text: TranslateText, parent: Mod?, keyCode: Int): super(text, parent) {
 
-        this.defaultKeyCode = keyCode
-        this.keyCode = keyCode
+		this.defaultKeyCode = keyCode
+		this.keyCode = keyCode
 
-        Shindo.getInstance().getModManager().addSettings(this)
-    }
+		Shindo.getInstance().getModManager().addSettings(this)
+	}
 
-    override fun reset() {
-        this.keyCode = defaultKeyCode
-    }
+	override fun reset() {
+		this.keyCode = defaultKeyCode
+	}
 
-    fun getKeyCode(): Int {
-        return keyCode
-    }
+	fun getKeyCode(): Int {
+		return keyCode
+	}
 
-    fun setKeyCode(keyCode: Int) {
-        this.keyCode = keyCode
-    }
+	fun setKeyCode(keyCode: Int) {
+		this.keyCode = keyCode
+	}
 
-    fun getDefaultKeyCode(): Int {
-        return defaultKeyCode
-    }
+	fun getDefaultKeyCode(): Int {
+		return defaultKeyCode
+	}
 
-    fun isKeyDown(): Boolean {
-        return Keyboard.isKeyDown(keyCode) && Minecraft.getMinecraft().currentScreen !is Gui
-    }
+	fun isKeyDown(): Boolean {
+		return Keyboard.isKeyDown(keyCode) && Minecraft.getMinecraft().currentScreen !is Gui
+	}
 }

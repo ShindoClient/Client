@@ -1,257 +1,258 @@
 package com.shindoclient.management.mods.impl
 
-import com.shindoclient.management.language.TranslateText
-import net.minecraft.client.gui.ScaledResolution
-import com.shindoclient.management.nanovg.font.Icons
-import com.shindoclient.management.mods.ModCategory
-import net.minecraft.client.renderer.GlStateManager
-import org.lwjgl.opengl.GL11
-import net.minecraft.item.ItemFood
-import com.shindoclient.events.impl.EventTick
-import com.shindoclient.events.impl.EventRenderPlayerStats
-import com.shindoclient.injection.interfaces.IMixinGuiIngame
-import com.shindoclient.management.mods.impl.appleskin.AppleSkinHelper
 import com.shindoclient.events.EventTarget
+import com.shindoclient.events.impl.EventRenderPlayerStats
+import com.shindoclient.events.impl.EventTick
+import com.shindoclient.injection.interfaces.IMixinGuiIngame
+import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.impl.appleskin.AppleSkinHelper
+import com.shindoclient.management.nanovg.font.lucide.Lucide
+import net.minecraft.client.gui.ScaledResolution
+import net.minecraft.client.renderer.GlStateManager
+import net.minecraft.item.ItemFood
 import net.minecraft.potion.Potion
-import java.util.Random
-import java.util.Vector
+import org.lwjgl.opengl.GL11
+import java.util.*
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
-class AppleSkinMod : Mod(Icons.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.APPLE_SKIN_DESCRIPTION, ModCategory.PLAYER, "Food", false) {
-    var foodBarOffsets: Vector<IntPoint?> = Vector<IntPoint?>()
+class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.APPLE_SKIN_DESCRIPTION, ModCategory.PLAYER, "Food", false) {
+	var foodBarOffsets: Vector<IntPoint?> = Vector<IntPoint?>()
 
-    private val random = Random()
+	private val random = Random()
 
-    private var unclampedFlashAlpha = 0f
-    private var flashAlpha = 0f
-    private var alphaDir: Byte = 1
+	private var unclampedFlashAlpha = 0f
+	private var flashAlpha = 0f
+	private var alphaDir: Byte = 1
 
-    @EventTarget fun onRenderPlayerStats(event: EventRenderPlayerStats?) {
-        val scaledResolution = ScaledResolution(mc)
-        val stats = mc.thePlayer.getFoodStats()
+	@EventTarget
+	fun onRenderPlayerStats(event: EventRenderPlayerStats?) {
+		val scaledResolution = ScaledResolution(mc)
+		val stats = mc.thePlayer.getFoodStats()
 
-        val right = scaledResolution.getScaledWidth() / 2 + 91
-        val top = scaledResolution.getScaledHeight() - 39
+		val right = scaledResolution.scaledWidth / 2 + 91
+		val top = scaledResolution.scaledHeight - 39
 
-        this.generateHungerBarOffsets(right, 0, (mc.ingameGUI as IMixinGuiIngame).getUpdateCounter())
+		this.generateHungerBarOffsets(right, 0, (mc.ingameGUI as IMixinGuiIngame).getUpdateCounter())
 
-        this.drawSaturationOverlay(0f, stats.getSaturationLevel(), 0, stats.getFoodLevel(), right, top, 1.0f)
+		this.drawSaturationOverlay(0f, stats.saturationLevel, 0, stats.foodLevel, right, top, 1.0f)
 
-        val heldItem = mc.thePlayer.getHeldItem()
+		val heldItem = mc.thePlayer.heldItem
 
-        val holdingFood = heldItem != null && heldItem.getItem() is ItemFood
+		val holdingFood = heldItem != null && heldItem.item is ItemFood
 
-        if (!holdingFood) {
-            this.resetFlash()
-            return
-        }
+		if (!holdingFood) {
+			this.resetFlash()
+			return
+		}
 
-        val foodValues = AppleSkinHelper.getFoodValues(heldItem)
+		val foodValues = AppleSkinHelper.getFoodValues(heldItem)
 
-        val foodHunger = foodValues.hunger
-        val foodSaturationIncrement = foodValues.getSaturationIncrement()
+		val foodHunger = foodValues.hunger
+		val foodSaturationIncrement = foodValues.getSaturationIncrement()
 
-        val newFoodValue = stats.getFoodLevel() + foodHunger
-        val newSaturationValue = stats.getSaturationLevel() + foodSaturationIncrement
-        val saturationGained = if (newSaturationValue > newFoodValue) newFoodValue - stats.getSaturationLevel() else foodSaturationIncrement
+		val newFoodValue = stats.foodLevel + foodHunger
+		val newSaturationValue = stats.saturationLevel + foodSaturationIncrement
+		val saturationGained = if (newSaturationValue > newFoodValue) newFoodValue - stats.saturationLevel else foodSaturationIncrement
 
-        this.drawHungerOverlay(foodHunger, stats.getFoodLevel(), right, top, flashAlpha, AppleSkinHelper.isRottenFood(heldItem))
+		this.drawHungerOverlay(foodHunger, stats.foodLevel, right, top, flashAlpha, AppleSkinHelper.isRottenFood(heldItem))
 
-        this.drawSaturationOverlay(saturationGained, stats.getSaturationLevel(), foodHunger, stats.getFoodLevel(), right, top, flashAlpha)
-    }
+		this.drawSaturationOverlay(saturationGained, stats.saturationLevel, foodHunger, stats.foodLevel, right, top, flashAlpha)
+	}
 
-    @EventTarget fun onTick(event: EventTick?) {
-        unclampedFlashAlpha += alphaDir * 0.125f
+	@EventTarget
+	fun onTick(event: EventTick?) {
+		unclampedFlashAlpha += alphaDir * 0.125f
 
-        if (unclampedFlashAlpha >= 1.5f) {
-            alphaDir = -1
-        } else if (unclampedFlashAlpha <= -0.5f) {
-            alphaDir = 1
-        }
+		if (unclampedFlashAlpha >= 1.5f) {
+			alphaDir = -1
+		} else if (unclampedFlashAlpha <= -0.5f) {
+			alphaDir = 1
+		}
 
-        flashAlpha = max(0.0f, min(1.0f, unclampedFlashAlpha)) * min(1.0f, 1.0f)
-    }
+		flashAlpha = max(0.0f, min(1.0f, unclampedFlashAlpha)) * min(1.0f, 1.0f)
+	}
 
-    private fun generateHungerBarOffsets(right: Int, top: Int, ticks: Int) {
-        random.setSeed(ticks * 312871L)
+	private fun generateHungerBarOffsets(right: Int, top: Int, ticks: Int) {
+		random.setSeed(ticks * 312871L)
 
-        val preferFoodBars = 10
+		val preferFoodBars = 10
 
-        val stats = mc.thePlayer.getFoodStats()
+		val stats = mc.thePlayer.getFoodStats()
 
-        val saturationLevel = stats.getSaturationLevel()
-        val foodLevel = stats.getFoodLevel()
+		val saturationLevel = stats.saturationLevel
+		val foodLevel = stats.foodLevel
 
-        val shouldAnimatedFood = saturationLevel <= 0.0f && (mc.ingameGUI as IMixinGuiIngame).getUpdateCounter() % (foodLevel * 3 + 1) == 0
+		val shouldAnimatedFood = saturationLevel <= 0.0f && (mc.ingameGUI as IMixinGuiIngame).getUpdateCounter() % (foodLevel * 3 + 1) == 0
 
-        if (foodBarOffsets.size != preferFoodBars) {
-            foodBarOffsets.setSize(preferFoodBars)
-        }
+		if (foodBarOffsets.size != preferFoodBars) {
+			foodBarOffsets.setSize(preferFoodBars)
+		}
 
-        for (i in 0..<preferFoodBars) {
-            val x = right - i * 8 - 9
-            var y = top
+		for (i in 0..<preferFoodBars) {
+			val x = right - i * 8 - 9
+			var y = top
 
-            if (shouldAnimatedFood) {
-                y += random.nextInt(3) - 1
-            }
+			if (shouldAnimatedFood) {
+				y += random.nextInt(3) - 1
+			}
 
-            var point = foodBarOffsets.get(i)
+			var point = foodBarOffsets.get(i)
 
-            if (point == null) {
-                point = IntPoint()
-                foodBarOffsets.set(i, point)
-            }
+			if (point == null) {
+				point = IntPoint()
+				foodBarOffsets.set(i, point)
+			}
 
-            point.x = x - right
-            point.y = y
-        }
-    }
+			point.x = x - right
+			point.y = y
+		}
+	}
 
-    private fun drawSaturationOverlay(
-        saturationGained: Float,
-        saturationLevel: Float,
-        hungerRestored: Int,
-        foodLevel: Int,
-        right: Int,
-        top: Int,
-        alpha: Float
-    ) {
-        if (saturationLevel + saturationGained < 0) {
-            return
-        }
+	private fun drawSaturationOverlay(
+		saturationGained: Float,
+		saturationLevel: Float,
+		hungerRestored: Int,
+		foodLevel: Int,
+		right: Int,
+		top: Int,
+		alpha: Float,
+	) {
+		if (saturationLevel + saturationGained < 0) {
+			return
+		}
 
-        GlStateManager.enableBlend()
-        GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
-        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA)
+		GlStateManager.enableBlend()
+		GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
+		GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA)
 
-        val modifiedSaturation = max(0f, min(20f, saturationLevel + saturationGained))
+		val modifiedSaturation = max(0f, min(20f, saturationLevel + saturationGained))
 
-        val modifiedFood = max(0, min(20, foodLevel + hungerRestored))
+		val modifiedFood = max(0, min(20, foodLevel + hungerRestored))
 
-        var startSaturationBar = 0
-        val endSaturationBar = ceil((modifiedSaturation / 2.0f).toDouble()).toInt()
+		var startSaturationBar = 0
+		val endSaturationBar = ceil((modifiedSaturation / 2.0f).toDouble()).toInt()
 
-        if (saturationGained != 0f) {
-            startSaturationBar = max(saturationLevel / 2.0f, 0f).toInt()
-        }
+		if (saturationGained != 0f) {
+			startSaturationBar = max(saturationLevel / 2.0f, 0f).toInt()
+		}
 
-        val iconStartOffset = 16
-        val iconSize = 9
+		val iconStartOffset = 16
+		val iconSize = 9
 
-        for (i in startSaturationBar..<endSaturationBar) {
-            val offset = foodBarOffsets.get(i)
+		for (i in startSaturationBar..<endSaturationBar) {
+			val offset = foodBarOffsets.get(i)
 
-            if (offset == null) {
-                continue
-            }
+			if (offset == null) {
+				continue
+			}
 
-            val x = right + offset.x
-            val y = top + offset.y
+			val x = right + offset.x
+			val y = top + offset.y
 
-            val v = 3 * iconSize
-            var u = iconStartOffset + 4 * iconSize
-            var ub = iconStartOffset + iconSize
+			val v = 3 * iconSize
+			var u = iconStartOffset + 4 * iconSize
+			var ub = iconStartOffset + iconSize
 
-            for (e in mc.thePlayer.getActivePotionEffects()) {
-                if (e.getPotionID() == Potion.hunger.getId()) {
-                    u += 4 * iconSize
-                    break
-                }
-            }
+			for (e in mc.thePlayer.activePotionEffects) {
+				if (e.potionID == Potion.hunger.getId()) {
+					u += 4 * iconSize
+					break
+				}
+			}
 
-            var ubX = x
-            var ubIconSize = iconSize
+			var ubX = x
+			var ubIconSize = iconSize
 
-            if (i * 2 + 1 == modifiedSaturation.toInt()) {
-                val halfIconSize = iconSize / 2
+			if (i * 2 + 1 == modifiedSaturation.toInt()) {
+				val halfIconSize = iconSize / 2
 
-                ubX += halfIconSize
-                ub += halfIconSize
-                ubIconSize -= halfIconSize
-            }
+				ubX += halfIconSize
+				ub += halfIconSize
+				ubIconSize -= halfIconSize
+			}
 
-            if (i * 2 + 1 == modifiedFood) {
-                u += iconSize
-            }
+			if (i * 2 + 1 == modifiedFood) {
+				u += iconSize
+			}
 
-            GlStateManager.color(0.75f, 0.65f, 0.0f, alpha)
-            mc.ingameGUI.drawTexturedModalRect(ubX, y, ub, v, ubIconSize, iconSize)
+			GlStateManager.color(0.75f, 0.65f, 0.0f, alpha)
+			mc.ingameGUI.drawTexturedModalRect(ubX, y, ub, v, ubIconSize, iconSize)
 
-            if (modifiedSaturation > modifiedFood) {
-                continue
-            }
+			if (modifiedSaturation > modifiedFood) {
+				continue
+			}
 
-            GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
-            mc.ingameGUI.drawTexturedModalRect(x, y, u, v, iconSize, iconSize)
-        }
+			GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
+			mc.ingameGUI.drawTexturedModalRect(x, y, u, v, iconSize, iconSize)
+		}
 
-        GlStateManager.disableBlend()
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f)
-    }
+		GlStateManager.disableBlend()
+		GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f)
+	}
 
-    private fun drawHungerOverlay(hungerRestored: Int, foodLevel: Int, right: Int, top: Int, alpha: Float, useRottenTextures: Boolean) {
-        if (hungerRestored <= 0) {
-            return
-        }
+	private fun drawHungerOverlay(hungerRestored: Int, foodLevel: Int, right: Int, top: Int, alpha: Float, useRottenTextures: Boolean) {
+		if (hungerRestored <= 0) {
+			return
+		}
 
-        GlStateManager.enableBlend()
-        GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
-        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA)
+		GlStateManager.enableBlend()
+		GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
+		GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA)
 
-        val modifiedFood = max(0, min(20, foodLevel + hungerRestored))
+		val modifiedFood = max(0, min(20, foodLevel + hungerRestored))
 
-        val startFoodBars = max(0, foodLevel / 2)
-        val endFoodBars = ceil((modifiedFood / 2.0f).toDouble()).toInt()
+		val startFoodBars = max(0, foodLevel / 2)
+		val endFoodBars = ceil((modifiedFood / 2.0f).toDouble()).toInt()
 
-        val iconStartOffset = 16
-        val iconSize = 9
+		val iconStartOffset = 16
+		val iconSize = 9
 
-        for (i in startFoodBars..<endFoodBars) {
-            val offset = foodBarOffsets.get(i)
+		for (i in startFoodBars..<endFoodBars) {
+			val offset = foodBarOffsets.get(i)
 
-            if (offset == null) {
-                continue
-            }
+			if (offset == null) {
+				continue
+			}
 
-            val x = right + offset.x
-            val y = top + offset.y
+			val x = right + offset.x
+			val y = top + offset.y
 
-            val v = 3 * iconSize
-            var u = iconStartOffset + 4 * iconSize
-            var ub = iconStartOffset + iconSize
+			val v = 3 * iconSize
+			var u = iconStartOffset + 4 * iconSize
+			var ub = iconStartOffset + iconSize
 
-            if (useRottenTextures) {
-                u += 4 * iconSize
-                ub += 12 * iconSize
-            }
+			if (useRottenTextures) {
+				u += 4 * iconSize
+				ub += 12 * iconSize
+			}
 
-            if (i * 2 + 1 == modifiedFood) {
-                u += iconSize
-            }
+			if (i * 2 + 1 == modifiedFood) {
+				u += iconSize
+			}
 
-            GlStateManager.color(1.0f, 1.0f, 1.0f, alpha * 0.25f)
-            mc.ingameGUI.drawTexturedModalRect(x, y, ub, v, iconSize, iconSize)
-            GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
+			GlStateManager.color(1.0f, 1.0f, 1.0f, alpha * 0.25f)
+			mc.ingameGUI.drawTexturedModalRect(x, y, ub, v, iconSize, iconSize)
+			GlStateManager.color(1.0f, 1.0f, 1.0f, alpha)
 
-            mc.ingameGUI.drawTexturedModalRect(x, y, u, v, iconSize, iconSize)
-        }
+			mc.ingameGUI.drawTexturedModalRect(x, y, u, v, iconSize, iconSize)
+		}
 
-        GlStateManager.disableBlend()
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f)
-    }
+		GlStateManager.disableBlend()
+		GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f)
+	}
 
-    private fun resetFlash() {
-        unclampedFlashAlpha = 0.0f
-        flashAlpha = 0.0f
-        alphaDir = 1
-    }
+	private fun resetFlash() {
+		unclampedFlashAlpha = 0.0f
+		flashAlpha = 0.0f
+		alphaDir = 1
+	}
 
-    private inner class IntPoint {
-        var x: Int = 0
-        var y: Int = 0
-    }
+	private class IntPoint {
+		var x: Int = 0
+		var y: Int = 0
+	}
 }

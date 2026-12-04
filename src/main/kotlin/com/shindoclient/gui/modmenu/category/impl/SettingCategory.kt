@@ -1,145 +1,148 @@
 package com.shindoclient.gui.modmenu.category.impl
 
-import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.LegacyIcon
-import com.shindoclient.management.language.TranslateText
-import com.shindoclient.utils.mouse.MouseUtils
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.normal.Animation
-import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
-import com.shindoclient.gui.modmenu.GuiModMenu
-import com.shindoclient.animation.normal.other.SmoothStepAnimation
-import com.shindoclient.gui.modmenu.category.impl.setting.impl.DesignScene
-import com.shindoclient.gui.modmenu.category.impl.setting.impl.LanguageScene
-import com.shindoclient.gui.modmenu.category.impl.setting.impl.GeneralScene
-import com.shindoclient.gui.modmenu.category.impl.setting.impl.AboutScene
 import com.shindoclient.animation.normal.Direction
+import com.shindoclient.animation.normal.other.SmoothStepAnimation
+import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
+import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
+import com.shindoclient.gui.modmenu.category.impl.setting.impl.AboutScene
+import com.shindoclient.gui.modmenu.category.impl.setting.impl.DesignScene
+import com.shindoclient.gui.modmenu.category.impl.setting.impl.GeneralScene
+import com.shindoclient.gui.modmenu.category.impl.setting.impl.LanguageScene
 import com.shindoclient.management.color.palette.ColorType
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.utils.ext.drawIcon
+import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
-import java.util.ArrayList
 
-class SettingCategory(parent: GuiModMenu) : Category(parent, TranslateText.SETTINGS, LegacyIcon.SETTINGS, false, false) {
-    private var sceneAnimation: Animation? = null
 
-    private val scenes = ArrayList<SettingScene>()
-    private var currentScene: SettingScene? = null
+class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTINGS, Lucide.Settings, false, false) {
 
-    init {
-        scenes.add(DesignScene(this))
-        scenes.add(LanguageScene(this))
-        scenes.add(GeneralScene(this))
-        scenes.add(AboutScene(this))
-    }
 
-    override fun initGui() {
-        sceneAnimation = SmoothStepAnimation(260, 1.0)
-        sceneAnimation!!.setValue(1.0)
+	private val scenes = ArrayList<SettingScene>()
 
-        for (scene in scenes) {
-            scene.initGui()
-        }
-    }
+	private var sceneAnimation: Animation? = null
+	private var currentScene: SettingScene? = null
 
-    override fun initCategory() {
-        scroll.resetAll()
-        sceneAnimation = SmoothStepAnimation(260, 1.0)
-        sceneAnimation!!.setValue(1.0)
-    }
+	init {
+		scenes.add(DesignScene(this))
+		scenes.add(LanguageScene(this))
+		scenes.add(GeneralScene(this))
+		scenes.add(AboutScene(this))
+	}
 
-    override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
-        val instance: Shindo = Shindo.Companion.getInstance()
-        val nvg = instance.getNanoVGManager()
-        val palette = instance.getColorManager().getPalette()
+	override fun initGui() {
+		sceneAnimation = SmoothStepAnimation(260, 1.0)
+		sceneAnimation!!.value = 1.0
 
-        var offsetY = 15f
+		for (scene in scenes) {
+			scene.initGui()
+		}
+	}
 
-        if (sceneAnimation!!.isDone(Direction.FORWARDS)) {
-            this.setCanClose(true)
-            currentScene = null
-        }
+	override fun initCategory() {
+		scroll.resetAll()
+		sceneAnimation = SmoothStepAnimation(260, 1.0)
+		sceneAnimation!!.value = 1.0
+	}
 
-        nvg.save()
-        nvg.translate(-(600 - (sceneAnimation!!.getValue() * 600)).toFloat(), 0f)
+	override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
+		val instance = getInstance()
+		val nvg = instance.getNanoVGManager()
+		val palette = instance.getColorManager().getPalette()
 
-        for (scene in scenes) {
-            if (!scene.shouldShow()) continue
+		var offsetY = 15f
 
-            nvg.drawRoundedRect((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), 40f, 8f, palette.getBackgroundColor(ColorType.DARK))
-            nvg.drawText(scene.getIcon(), (this.getX() + 26).toFloat(), this.getY() + offsetY + 13f, palette.getFontColor(ColorType.DARK), 14f, Fonts.ICON_OUTLINE)
-            nvg.drawText(scene.getName(), (this.getX() + 47).toFloat(), this.getY() + offsetY + 9f, palette.getFontColor(ColorType.DARK), 12.5f, Fonts.MEDIUM)
-            nvg.drawText(scene.getDescription(), (this.getX() + 47).toFloat(), this.getY() + offsetY + 23, palette.getFontColor(ColorType.NORMAL), 7.5f, Fonts.REGULAR)
-            nvg.drawText(LegacyIcon.CHEVRON_RIGHT, (this.getX() + this.getWidth() - 32).toFloat(), this.getY() + offsetY + 15, palette.getFontColor(ColorType.NORMAL), 10f, Fonts.LEGACYICON)
+		if (sceneAnimation!!.isDone(Direction.FORWARDS)) {
+			this.setCanClose(true)
+			currentScene = null
+		}
 
-            offsetY += 50f
-        }
+		nvg.save()
+		nvg.translate(-(600 - (sceneAnimation!!.getValue() * 600)).toFloat(), 0f)
 
-        nvg.restore()
+		for (scene in scenes) {
+			if (!scene.shouldShow()) continue
 
-        nvg.save()
-        nvg.translate((sceneAnimation!!.getValue() * 600).toFloat(), 0f)
+			nvg.drawRoundedRect((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), 40f, 8f, palette.getBackgroundColor(ColorType.DARK))
+			nvg.drawIcon(scene.getIcon(), this.getX() + 26, this.getY() + offsetY + 13f, palette.getFontColor(ColorType.DARK), 14)
+			nvg.drawText(scene.getName(), (this.getX() + 47).toFloat(), this.getY() + offsetY + 9f, palette.getFontColor(ColorType.DARK), 12.5f, Fonts.MEDIUM)
+			nvg.drawText(scene.getDescription(), (this.getX() + 47).toFloat(), this.getY() + offsetY + 23, palette.getFontColor(ColorType.NORMAL), 7.5f, Fonts.REGULAR)
+			nvg.drawIcon(Lucide.ChevronRight, this.getX() + this.getWidth() - 32, this.getY() + offsetY + 15, palette.getFontColor(ColorType.NORMAL), 10)
 
-        if (currentScene != null) {
-            currentScene!!.drawScreen(mouseX, mouseY, partialTicks)
-        }
+			offsetY += 50f
+		}
 
-        nvg.restore()
-    }
+		nvg.restore()
 
-    override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
-        var offsetY = 15f
+		nvg.save()
+		nvg.translate((sceneAnimation!!.getValue() * 600).toFloat(), 0f)
 
-        for (scene in scenes) {
-            if (!scene.shouldShow()) continue
+		currentScene?.drawScreen(mouseX, mouseY, partialTicks)
 
-            if (MouseUtils.isInside(mouseX, mouseY, (this.getX() + 15).toDouble(), (this.getY() + offsetY).toDouble(), (this.getWidth() - 30).toDouble(), 40.0) && mouseButton == 0 && currentScene == null) {
-                currentScene = scene
-                this.setCanClose(false)
-                sceneAnimation!!.setDirection(Direction.BACKWARDS)
-            }
+		nvg.restore()
+	}
 
-            offsetY += 50f
-        }
+	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+		var offsetY = 15f
 
-        if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
-            currentScene!!.mouseClicked(mouseX, mouseY, mouseButton)
-        }
+		for (scene in scenes) {
+			if (!scene.shouldShow()) continue
 
-        if (!MouseUtils.isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight()
-                .toDouble()) && mouseButton == 0
-        ) {
-            sceneAnimation!!.setDirection(Direction.FORWARDS)
-        }
+			if (isInside(mouseX, mouseY, (this.getX() + 15).toDouble(), (this.getY() + offsetY).toDouble(), (this.getWidth() - 30).toDouble(), 40.0) && mouseButton == 0 && currentScene == null) {
+				currentScene = scene
+				this.setCanClose(false)
+				sceneAnimation!!.setDirection(Direction.BACKWARDS)
+			}
 
-        if (currentScene != null && mouseButton == 3 || mouseButton == 1) {
-            sceneAnimation!!.setDirection(Direction.FORWARDS)
-        }
-    }
+			offsetY += 50f
+		}
 
-    override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
-        if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
-            currentScene!!.mouseReleased(mouseX, mouseY, mouseButton)
-        }
-    }
+		if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
+			currentScene!!.mouseClicked(mouseX, mouseY, mouseButton)
+		}
 
-    override fun keyTyped(typedChar: Char, keyCode: Int) {
-        if (currentScene != null && keyCode == Keyboard.KEY_ESCAPE) {
-            sceneAnimation!!.setDirection(Direction.FORWARDS)
-        }
-        if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
-            currentScene!!.keyTyped(typedChar, keyCode)
-        }
-    }
+		if (!isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble()) && mouseButton == 0) {
+			sceneAnimation!!.setDirection(Direction.FORWARDS)
+		}
 
-    val sceneX: Int
-        get() = getX() + 15
+		if (currentScene != null && mouseButton == 3 || mouseButton == 1) {
+			sceneAnimation!!.setDirection(Direction.FORWARDS)
+		}
+	}
 
-    val sceneY: Int
-        get() = getY() + 15
+	override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
+		if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
+			currentScene!!.mouseReleased(mouseX, mouseY, mouseButton)
+		}
+	}
 
-    val sceneWidth: Int
-        get() = getWidth() - 30
+	override fun keyTyped(typedChar: Char, keyCode: Int) {
+		if (currentScene != null && keyCode == Keyboard.KEY_ESCAPE) {
+			sceneAnimation!!.setDirection(Direction.FORWARDS)
+		}
+		if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
+			currentScene!!.keyTyped(typedChar, keyCode)
+		}
+	}
 
-    val sceneHeight: Int
-        get() = getHeight() - 30
+	fun getSceneX(): Int {
+		return getX() + 15
+	}
+
+	fun getSceneY(): Int {
+		return getY() + 15
+	}
+
+	fun getSceneWidth(): Int {
+		return getWidth() - 30
+	}
+
+	fun getSceneHeight(): Int {
+		return getHeight() - 30
+	}
 }

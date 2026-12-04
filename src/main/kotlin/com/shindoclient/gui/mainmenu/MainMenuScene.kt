@@ -6,50 +6,50 @@ import java.awt.Color
 
 open class MainMenuScene {
 
-    var mc: Minecraft = Minecraft.getMinecraft()
-    private var parent: GuiShindoMainMenu
-    private var animation = SimpleAnimation()
+	var mc: Minecraft = Minecraft.getMinecraft()
+	private var parent: GuiShindoMainMenu
+	private var animation = SimpleAnimation()
 
-    constructor(parent: GuiShindoMainMenu) {
-        this.parent = parent
-    }
+	constructor(parent: GuiShindoMainMenu) {
+		this.parent = parent
+	}
 
-    open fun initScene() {}
+	open fun initScene() {}
 
-    fun initGui() {}
+	fun initGui() {}
 
-    open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
+	open fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {}
 
-    open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+	open fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-    open fun keyTyped(typedChar: Char, keyCode: Int) {}
+	open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-    open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
+	open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
-    fun handleInput() {}
+	fun handleInput() {}
 
-    fun onGuiClosed() {}
+	fun onGuiClosed() {}
 
-    fun onSceneClosed() {}
+	fun onSceneClosed() {}
 
-    fun getParent(): GuiShindoMainMenu {
-        return parent
-    }
+	fun getParent(): GuiShindoMainMenu {
+		return parent
+	}
 
-    fun setCurrentScene(scene: MainMenuScene?) {
-        parent.setCurrentScene(scene)
-    }
+	fun setCurrentScene(scene: MainMenuScene?) {
+		parent.setCurrentScene(scene)
+	}
 
-    fun getBackgroundColor(): Color {
-        return parent.getBackgroundColor()
-    }
+	fun getBackgroundColor(): Color {
+		return parent.getBackgroundColor()
+	}
 
-    fun getAnimation(): SimpleAnimation {
-        return animation
-    }
+	fun getAnimation(): SimpleAnimation {
+		return animation
+	}
 
-    fun getSceneByClass(clazz: Class<out MainMenuScene>?): MainMenuScene? {
-        return parent.getSceneByClass(clazz)
-    }
+	fun getSceneByClass(clazz: Class<out MainMenuScene>?): MainMenuScene? {
+		return parent.getSceneByClass(clazz)
+	}
 
 }

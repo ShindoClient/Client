@@ -5,5 +5,5 @@ import com.shindoclient.management.cape.CapeCategory
 import net.minecraft.util.ResourceLocation
 
 open class Cape(val name: String?, val cape: ResourceLocation?, val category: CapeCategory?) {
-    val animation: SimpleAnimation = SimpleAnimation()
+	val animation: SimpleAnimation = SimpleAnimation()
 }

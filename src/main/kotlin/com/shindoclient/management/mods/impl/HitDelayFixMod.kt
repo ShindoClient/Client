@@ -1,16 +1,16 @@
 package com.shindoclient.management.mods.impl
 
 import com.shindoclient.management.language.TranslateText
-import com.shindoclient.management.nanovg.font.Icons
-import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class HitDelayFixMod : Mod(Icons.WINDOW_DEV_TOOLS_24, TranslateText.HIT_DELAY_FIX, TranslateText.HIT_DELAY_FIX_DESCRIPTION, ModCategory.PLAYER, "nodelay", true) {
-    init {
-        instance = this
-    }
+class HitDelayFixMod: Mod(Lucide.WINDOW_DEV_TOOLS_24, TranslateText.HIT_DELAY_FIX, TranslateText.HIT_DELAY_FIX_DESCRIPTION, ModCategory.PLAYER, "nodelay", true) {
+	init {
+		instance = this
+	}
 
-    companion object {
-        @JvmField val instance: HitDelayFixMod?
-    }
+	companion object {
+		@JvmField val instance: HitDelayFixMod?
+	}
 }
