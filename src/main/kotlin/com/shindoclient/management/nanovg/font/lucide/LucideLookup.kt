@@ -2,7 +2,7 @@ package com.shindoclient.management.nanovg.font.lucide
 
 import com.google.gson.JsonParser
 
-private const val CODEPOINTS_RESOURCE = "/assets/minecraft/shindo/fonts/lucide-codepoints.json"
+private const val CODEPOINTS_RESOURCE = "/assets/minecraft/shindo/fonts/lucide/codepoints.json"
 
 private val codePoints: Map<String, Int> by lazy {
     val stream = Lucide::class.java.getResourceAsStream(CODEPOINTS_RESOURCE)
