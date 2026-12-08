@@ -1,6 +1,7 @@
 package com.shindoclient.management.waypoint
 
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.shindoclient.Shindo
@@ -21,7 +22,7 @@ class WaypointManager {
 
 	init {
 		val fileManager: FileManager = Shindo.getInstance().getFileManager()
-		val waypointFile = File(fileManager.getGlideDir(), "Waypoint.json")
+		val waypointFile = File(fileManager.getShindoDir(), "Waypoint.json")
 
 		fileManager.createFile(waypointFile)
 
@@ -54,11 +55,13 @@ class WaypointManager {
 
 	fun save() {
 		val fileManager: FileManager = Shindo.getInstance().getFileManager()
-		val waypointFile = File(fileManager.getGlideDir(), "Waypoint.json")
+		val waypointFile = File(fileManager.getShindoDir(), "Waypoint.json")
 
 		try {
 			FileWriter(waypointFile).use { writer ->
-				val gson = Gson()
+				val gson = GsonBuilder()
+					.setPrettyPrinting()
+					.create()
 				val jsonObject = JsonObject()
 				val jsonArray = JsonArray()
 

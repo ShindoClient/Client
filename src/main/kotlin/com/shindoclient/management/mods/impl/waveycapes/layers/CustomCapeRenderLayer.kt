@@ -4,7 +4,7 @@ import com.shindoclient.injection.interfaces.IMixinEntityPlayer
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.impl.WaveyCapesMod
 import com.shindoclient.management.mods.settings.impl.ComboSetting
-import com.shindoclient.utils.MathUtils
+import com.shindoclient.utils.MathUtils.lerp
 import net.minecraft.client.entity.AbstractClientPlayer
 import net.minecraft.client.model.ModelBase
 import net.minecraft.client.model.ModelRenderer
@@ -18,16 +18,20 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: ModelBase): LayerRenderer<AbstractClientPlayer?> {
-	private var customCape: Array<ModelRenderer> = arrayOfNulls<ModelRenderer>(partCount)
+
+class CustomCapeRenderLayer: LayerRenderer<AbstractClientPlayer> {
+
+	private var customCape: Array<ModelRenderer?> = arrayOfNulls(partCount)
+	private val playerRenderer: RenderPlayer
 	private val smoothCapeRenderer = SmoothCapeRenderer()
 
-	init {
+	constructor(playerRenderer: RenderPlayer, model: ModelBase) {
+		this.playerRenderer = playerRenderer
 		buildMesh(model)
 	}
 
 	private fun buildMesh(model: ModelBase) {
-		customCape = arrayOfNulls<ModelRenderer>(partCount)
+		customCape = arrayOfNulls(partCount)
 		for (i in 0..<partCount) {
 			val base = ModelRenderer(model, 0, i)
 			base.setTextureSize(64, 32)
@@ -35,17 +39,8 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 		}
 	}
 
-	override fun doRenderLayer(
-		abstractClientPlayer: AbstractClientPlayer,
-		paramFloat1: Float,
-		paramFloat2: Float,
-		deltaTick: Float,
-		animationTick: Float,
-		paramFloat5: Float,
-		paramFloat6: Float,
-		paramFloat7: Float,
-	) {
-		val mod: WaveyCapesMod = WaveyCapesMod.Companion.getInstance()
+	override fun doRenderLayer(abstractClientPlayer: AbstractClientPlayer, paramFloat1: Float, paramFloat2: Float, deltaTick: Float, animationTick: Float, paramFloat5: Float, paramFloat6: Float, paramFloat7: Float) {
+		val mod: WaveyCapesMod = WaveyCapesMod.getInstance()
 		val movementSetting = mod.getMovementSetting()
 		val styleSetting = mod.getStyleSetting()
 
@@ -69,7 +64,7 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 		} else {
 			val parts = customCape
 			for (part in 0..<partCount) {
-				val model: ModelRenderer = parts[part]
+				val model: ModelRenderer? = parts[part]
 				GlStateManager.pushMatrix()
 				modifyPoseStack(abstractClientPlayer, deltaTick, part)
 				model!!.render(0.0625f)
@@ -79,7 +74,7 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 	}
 
 	private fun modifyPoseStack(abstractClientPlayer: AbstractClientPlayer, h: Float, part: Int) {
-		val mod: WaveyCapesMod = WaveyCapesMod.Companion.getInstance()
+		val mod: WaveyCapesMod = WaveyCapesMod.getInstance()
 		val movementSetting = mod.getMovementSetting()
 
 		if (movementSetting.getOption().getTranslate() == TranslateText.BASIC) {
@@ -94,13 +89,13 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 		val simulation = (abstractClientPlayer as IMixinEntityPlayer).getSimulation()
 		GlStateManager.translate(0.0, 0.0, 0.125)
 
-		var z = simulation.points.get(part).getLerpX(delta) - simulation.points.get(0).getLerpX(delta)
+		var z = simulation.points[part].getLerpX(delta) - simulation.points[0].getLerpX(delta)
 
 		if (z > 0) {
 			z = 0f
 		}
 
-		val y = simulation.points.get(0).getLerpY(delta) - part - simulation.points.get(part).getLerpY(delta)
+		val y = simulation.points[0].getLerpY(delta) - part - simulation.points[part].getLerpY(delta)
 
 		val sidewaysRotationOffset = 0f
 		var partRotation = -atan2(y.toDouble(), z.toDouble()).toFloat()
@@ -128,27 +123,27 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 		GlStateManager.rotate(180.0f, 0.0f, 1.0f, 0.0f)
 		GlStateManager.translate(0f, y / partCount, z / partCount)
 		GlStateManager.translate(0.0,  /*-offset*/+(0.48 / 16), -(0.48 / 16))
-		GlStateManager.translate(0f, part * 1f / partCount, (part * (0) / partCount).toFloat())
-		GlStateManager.translate(0f, -part * 1f / partCount, (-part * (0) / partCount).toFloat())
+		GlStateManager.translate(0f, part * 1f / partCount, (part * (0f) / partCount))
+		GlStateManager.translate(0f, -part * 1f / partCount, (-part * (0f) / partCount))
 		GlStateManager.translate(0.0, -(0.48 / 16), (0.48 / 16))
 	}
 
 	fun modifyPoseStackVanilla(abstractClientPlayer: AbstractClientPlayer, h: Float, part: Int) {
 		GlStateManager.translate(0.0, 0.0, 0.125)
-		val d = (MathUtils.lerp(h.toDouble(), abstractClientPlayer.prevChasingPosX, abstractClientPlayer.chasingPosX) - MathUtils.lerp(h.toDouble(), abstractClientPlayer.prevPosX, abstractClientPlayer.posX))
-		val e = (MathUtils.lerp(h.toDouble(), abstractClientPlayer.prevChasingPosY, abstractClientPlayer.chasingPosY) - MathUtils.lerp(h.toDouble(), abstractClientPlayer.prevPosY, abstractClientPlayer.posY))
-		val m = (MathUtils.lerp(h.toDouble(), abstractClientPlayer.prevChasingPosZ, abstractClientPlayer.chasingPosZ) - MathUtils.lerp(h.toDouble(), abstractClientPlayer.prevPosZ, abstractClientPlayer.posZ))
+		val d = (lerp(h.toDouble(), abstractClientPlayer.prevChasingPosX, abstractClientPlayer.chasingPosX) - lerp(h.toDouble(), abstractClientPlayer.prevPosX, abstractClientPlayer.posX))
+		val e = (lerp(h.toDouble(), abstractClientPlayer.prevChasingPosY, abstractClientPlayer.chasingPosY) - lerp(h.toDouble(), abstractClientPlayer.prevPosY, abstractClientPlayer.posY))
+		val m = (lerp(h.toDouble(), abstractClientPlayer.prevChasingPosZ, abstractClientPlayer.chasingPosZ) - lerp(h.toDouble(), abstractClientPlayer.prevPosZ, abstractClientPlayer.posZ))
 		val n = abstractClientPlayer.prevRenderYawOffset + abstractClientPlayer.renderYawOffset - abstractClientPlayer.prevRenderYawOffset
 		val o = sin((n * 0.017453292f).toDouble())
 		val p = -cos((n * 0.017453292f).toDouble())
 		var height = e.toFloat() * 10.0f
 		height = MathHelper.clamp_float(height, -6.0f, 32.0f)
-		var swing: Float = (d * o + m * p).toFloat() * easeOutSine(1.0f / partCount * part) * 100
+		var swing = (d * o + m * p).toFloat() * easeOutSine(1.0f / partCount * part) * 100
 		swing = MathHelper.clamp_float(swing, 0.0f, 150.0f * easeOutSine(1f / partCount * part))
 		var sidewaysRotationOffset = (d * p - m * o).toFloat() * 100.0f
 		sidewaysRotationOffset = MathHelper.clamp_float(sidewaysRotationOffset, -20.0f, 20.0f)
-		val t = MathUtils.lerp(h, abstractClientPlayer.prevCameraYaw, abstractClientPlayer.cameraYaw)
-		height += (sin((MathUtils.lerp(h, abstractClientPlayer.prevDistanceWalkedModified, abstractClientPlayer.distanceWalkedModified) * 6.0f).toDouble()) * 32.0f * t).toFloat()
+		val t = lerp(h, abstractClientPlayer.prevCameraYaw, abstractClientPlayer.cameraYaw)
+		height += (sin((lerp(h, abstractClientPlayer.prevDistanceWalkedModified, abstractClientPlayer.distanceWalkedModified) * 6.0f).toDouble()) * 32.0f * t).toFloat()
 
 		if (abstractClientPlayer.isSneaking) {
 			height += 25.0f
@@ -164,16 +159,20 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 	}
 
 	fun getNatrualWindSwing(part: Int): Float {
-		val modeSetting: ComboSetting = WaveyCapesMod.Companion.getInstance().getModeSetting()
+		val modeSetting: ComboSetting = WaveyCapesMod.getInstance().getModeSetting()
 
 		if (modeSetting.getOption().getTranslate() == TranslateText.WAVES) {
 			val highlightedPart = (System.currentTimeMillis() / 3) % 360
-			val relativePart: Float = (part + 1).toFloat() / partCount
+			val relativePart = (part + 1).toFloat() / partCount
 
 			return (sin(Math.toRadians(((relativePart) * 360 - (highlightedPart)).toDouble())) * 3).toFloat()
 		}
 
 		return 0f
+	}
+
+	private fun easeOutSine(x: Float): Float {
+		return sin((x * Math.PI) / 2f).toFloat()
 	}
 
 	override fun shouldCombineTextures(): Boolean {
@@ -182,8 +181,5 @@ class CustomCapeRenderLayer(private val playerRenderer: RenderPlayer, model: Mod
 
 	companion object {
 		const val partCount: Int = 16
-		private fun easeOutSine(x: Float): Float {
-			return sin((x * Math.PI) / 2f).toFloat()
-		}
 	}
 }

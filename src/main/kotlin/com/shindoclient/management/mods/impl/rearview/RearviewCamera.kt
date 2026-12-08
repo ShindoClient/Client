@@ -10,26 +10,29 @@ import org.lwjgl.opengl.ARBFramebufferObject
 import org.lwjgl.opengl.GL11
 import java.nio.ByteBuffer
 
+
+@Suppress("JoinDeclarationAndAssignment")
 class RearviewCamera {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
 	private val mirrorFBO: Int
-	val texture: Int
+	private val mirrorTex: Int
 	private val mirrorDepth: Int
-	private var renderEndNanoTime: Long = 0
 	private val mirrorRenderGlobal: RenderGlobalHelper
+
 	private var fov: Float
-	private var firstUpdate = false
-	var isRecording: Boolean = false
-		private set
 	private var lockCamera: Boolean
+
+	private var renderEndNanoTime: Long = 0
+	private var firstUpdate: Boolean = false
+	private var recording: Boolean = false
 
 	init {
 		mirrorFBO = ARBFramebufferObject.glGenFramebuffers()
-		this.texture = GL11.glGenTextures()
+		mirrorTex = GL11.glGenTextures()
 		mirrorDepth = GL11.glGenTextures()
 
-		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.texture)
+		GL11.glBindTexture(GL11.GL_TEXTURE_2D, mirrorTex)
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST)
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST)
 		GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGB8, 800, 600, 0, GL11.GL_RGB, GL11.GL_UNSIGNED_BYTE, null as ByteBuffer?)
@@ -111,7 +114,7 @@ class RearviewCamera {
 				(mc as IMixinMinecraft).getRenderViewEntity().prevRotationPitch = -pp + 18
 			}
 
-			this.isRecording = true
+			recording = true
 			mirrorRenderGlobal.switchTo()
 
 			mc.entityRenderer.renderWorld((mc as IMixinMinecraft).getTimer().renderPartialTicks, System.nanoTime())
@@ -123,7 +126,7 @@ class RearviewCamera {
 			}
 
 			mirrorRenderGlobal.switchFrom()
-			this.isRecording = false
+			recording = false
 
 			mc.currentScreen = currentScreen
 			(mc as IMixinMinecraft).getRenderViewEntity().rotationYaw = y
@@ -143,7 +146,7 @@ class RearviewCamera {
 			if (lightingWasEnabled) GlStateManager.enableLighting() else GlStateManager.disableLighting()
 			GL11.glViewport(viewportBuffer.get(0), viewportBuffer.get(1), viewportBuffer.get(2), viewportBuffer.get(3))
 
-			this.isRecording = false
+			recording = false
 			switchFromFB(prevFBO)
 		}
 	}
@@ -155,7 +158,7 @@ class RearviewCamera {
 		GlStateManager.disableLighting()
 
 		OpenGlHelper.glBindFramebuffer(ARBFramebufferObject.GL_DRAW_FRAMEBUFFER, mirrorFBO)
-		OpenGlHelper.glFramebufferTexture2D(OpenGlHelper.GL_FRAMEBUFFER, OpenGlHelper.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, this.texture, 0)
+		OpenGlHelper.glFramebufferTexture2D(OpenGlHelper.GL_FRAMEBUFFER, OpenGlHelper.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, mirrorTex, 0)
 		OpenGlHelper.glFramebufferTexture2D(OpenGlHelper.GL_FRAMEBUFFER, OpenGlHelper.GL_DEPTH_ATTACHMENT, GL11.GL_TEXTURE_2D, mirrorDepth, 0)
 
 		val status = OpenGlHelper.glCheckFramebufferStatus(OpenGlHelper.GL_FRAMEBUFFER)
@@ -166,6 +169,14 @@ class RearviewCamera {
 
 	private fun switchFromFB(prevFBO: Int) {
 		OpenGlHelper.glBindFramebuffer(ARBFramebufferObject.GL_DRAW_FRAMEBUFFER, prevFBO)
+	}
+
+	fun getTexture(): Int {
+		return mirrorTex
+	}
+
+	fun isRecording(): Boolean {
+		return recording
 	}
 
 	fun setFov(fov: Float) {

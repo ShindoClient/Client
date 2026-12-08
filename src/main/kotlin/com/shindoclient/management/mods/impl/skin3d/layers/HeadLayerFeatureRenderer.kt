@@ -3,8 +3,9 @@ package com.shindoclient.management.mods.impl.skin3d.layers
 import com.google.common.collect.Sets
 import com.shindoclient.injection.interfaces.IMixinEntityPlayer
 import com.shindoclient.injection.interfaces.IMixinRenderPlayer
-import com.shindoclient.management.mods.impl.Skin3DMod
-import com.shindoclient.utils.SkinUtils
+import com.shindoclient.management.mods.impl.Skin3DMod.Companion.getInstance
+import com.shindoclient.utils.SkinUtils.hasCustomSkin
+import com.shindoclient.utils.SkinUtils.setup3dLayers
 import net.minecraft.client.Minecraft
 import net.minecraft.client.entity.AbstractClientPlayer
 import net.minecraft.client.renderer.GlStateManager
@@ -13,29 +14,24 @@ import net.minecraft.client.renderer.entity.layers.LayerRenderer
 import net.minecraft.init.Items
 import net.minecraft.item.Item
 
-class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer): LayerRenderer<AbstractClientPlayer?> {
-	private val hideHeadLayers: MutableSet<Item?> = Sets.newHashSet<Item?>(Items.skull)
-	private val thinArms: Boolean
 
-	init {
+class HeadLayerFeatureRenderer: LayerRenderer<AbstractClientPlayer> {
+	private val hideHeadLayers: MutableSet<Item?> = Sets.newHashSet(Items.skull)
+	private val thinArms: Boolean
+	private val mc: Minecraft = Minecraft.getMinecraft()
+	private val playerRenderer: RenderPlayer
+
+	constructor(playerRenderer: RenderPlayer) {
 		thinArms = (playerRenderer as IMixinRenderPlayer).hasThinArms()
+		this.playerRenderer = playerRenderer
 	}
 
-	override fun doRenderLayer(
-		player: AbstractClientPlayer?,
-		paramFloat1: Float,
-		paramFloat2: Float,
-		paramFloat3: Float,
-		deltaTick: Float,
-		paramFloat5: Float,
-		paramFloat6: Float,
-		paramFloat7: Float,
-	) {
-		if (!player!!.hasSkin() || player.isInvisible) {
+	override fun doRenderLayer(player: AbstractClientPlayer, paramFloat1: Float, paramFloat2: Float, paramFloat3: Float, deltaTick: Float, paramFloat5: Float, paramFloat6: Float, paramFloat7: Float) {
+		if (!player.hasSkin() || player.isInvisible) {
 			return
 		}
 
-		if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > Skin3DMod.getInstance().getRenderDistanceLOD() * Skin3DMod.getInstance().getRenderDistanceLOD()) {
+		if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > getInstance().getRenderDistanceLOD() * getInstance().getRenderDistanceLOD()) {
 			return
 		}
 
@@ -55,11 +51,11 @@ class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer): LayerR
 	}
 
 	private fun setupModel(abstractClientPlayerEntity: AbstractClientPlayer, settings: IMixinEntityPlayer): Boolean {
-		if (!SkinUtils.hasCustomSkin(abstractClientPlayerEntity)) {
+		if (!hasCustomSkin(abstractClientPlayerEntity)) {
 			return false
 		}
 
-		SkinUtils.setup3dLayers(abstractClientPlayerEntity, settings, thinArms, null)
+		setup3dLayers(abstractClientPlayerEntity, settings, thinArms, null)
 
 		return true
 	}
@@ -73,7 +69,7 @@ class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer): LayerR
 			return
 		}
 
-		val voxelSize: Float = Skin3DMod.getInstance().getHeadVoxelSize()
+		val voxelSize = getInstance().getHeadVoxelSize()
 
 		GlStateManager.pushMatrix()
 
@@ -94,7 +90,4 @@ class HeadLayerFeatureRenderer(private val playerRenderer: RenderPlayer): LayerR
 		return false
 	}
 
-	companion object {
-		private val mc: Minecraft = Minecraft.getMinecraft()
-	}
 }

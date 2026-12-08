@@ -2,19 +2,14 @@ package com.shindoclient.management.mods.impl.skin3d.render
 
 import com.shindoclient.management.mods.impl.skin3d.SkinDirection
 import com.shindoclient.management.mods.impl.skin3d.opengl.NativeImage
+import com.shindoclient.management.mods.impl.skin3d.render.CustomizableCubeListBuilder.Companion.create
+
 
 object SolidPixelWrapper {
-	fun wrapBox(
-		natImage: NativeImage,
-		width: Int,
-		height: Int,
-		depth: Int,
-		textureU: Int,
-		textureV: Int,
-		topPivot: Boolean,
-		rotationOffset: Float,
-	): CustomizableModelPart {
-		val cubes: MutableList<CustomizableCube?> = ArrayList()
+
+	@JvmStatic
+	fun wrapBox(natImage: NativeImage, width: Int, height: Int, depth: Int, textureU: Int, textureV: Int, topPivot: Boolean, rotationOffset: Float): CustomizableModelPart {
+		val cubes = ArrayList<CustomizableCube?>()
 		val pixelSize = 1f
 		val staticXOffset = -width / 2f
 		val staticYOffset = if (topPivot) +rotationOffset else -height + rotationOffset
@@ -54,25 +49,14 @@ object SolidPixelWrapper {
 	private val hiddenDirE: Array<SkinDirection?> = arrayOf(SkinDirection.NORTH, SkinDirection.SOUTH, SkinDirection.UP, SkinDirection.DOWN)
 	private val hiddenDirUD: Array<SkinDirection?> = arrayOf(SkinDirection.EAST, SkinDirection.WEST, SkinDirection.NORTH, SkinDirection.SOUTH)
 
-	private fun addPixel(
-		natImage: NativeImage,
-		cubes: MutableList<CustomizableCube?>,
-		pixelSize: Float,
-		onBorder: Boolean,
-		u: Int,
-		v: Int,
-		x: Float,
-		y: Float,
-		z: Float,
-		dir: SkinDirection,
-	) {
+	private fun addPixel(natImage: NativeImage, cubes: MutableList<CustomizableCube?>, pixelSize: Float, onBorder: Boolean, u: Int, v: Int, x: Float, y: Float, z: Float, dir: SkinDirection) {
 		if (natImage.getLuminanceOrAlpha(u, v).toInt() != 0) {
-			val hide: MutableSet<SkinDirection?> = HashSet<SkinDirection?>()
+			val hide: MutableSet<SkinDirection?> = HashSet()
 			if (!onBorder) {
 				for (i in offsets.indices) {
 					val tU = u + offsets[i]!![1]
 					val tV = v + offsets[i]!![0]
-					if (tU >= 0 && tU < 64 && tV >= 0 && tV < 64 && natImage.getLuminanceOrAlpha(tU, tV).toInt() != 0) {
+					if (tU in 0..<64 && tV >= 0 && tV < 64 && natImage.getLuminanceOrAlpha(tU, tV).toInt() != 0) {
 						if (dir == SkinDirection.NORTH) {
 							hide.add(hiddenDirN[i])
 						}
@@ -97,7 +81,7 @@ object SolidPixelWrapper {
 				hide.add(dir)
 			}
 
-			cubes.addAll(CustomizableCubeListBuilder.create().texOffs(u - 2, v - 1).addBox(x, y, z, pixelSize, hide.toTypedArray<SkinDirection?>()).getCubes())
+			cubes.addAll(create().texOffs(u - 2, v - 1).addBox(x, y, z, pixelSize, hide.toTypedArray<SkinDirection?>()).getCubes())
 		}
 	}
 }

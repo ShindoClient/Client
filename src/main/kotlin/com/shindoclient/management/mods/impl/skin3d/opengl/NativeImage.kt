@@ -1,23 +1,22 @@
 package com.shindoclient.management.mods.impl.skin3d.opengl
 
 import com.shindoclient.utils.GlUtils
+import com.shindoclient.utils.GlUtils.pixelStore
 import java.lang.AutoCloseable
 import java.nio.ByteBuffer
 
-class NativeImage(format: Format, i: Int, j: Int, bl: Boolean): AutoCloseable {
+
+@Suppress("UNUSED_PARAMETER")
+class NativeImage: AutoCloseable {
 	private val format: Format
-
-	val width: Int
-
-	val height: Int
-
+	private val width: Int
+	private val height: Int
 	private val buffer: ByteBuffer
-
 	private val size: Int
 
 	constructor(i: Int, j: Int, bl: Boolean): this(Format.RGBA, i, j, bl)
 
-	init {
+	constructor(format: Format, i: Int, j: Int, bl: Boolean) {
 		require(!(i <= 0 || j <= 0)) { "Invalid texture size: " + i + "x" + j }
 
 		this.format = format
@@ -28,6 +27,14 @@ class NativeImage(format: Format, i: Int, j: Int, bl: Boolean): AutoCloseable {
 	}
 
 	override fun close() {}
+
+	fun getWidth(): Int {
+		return this.width
+	}
+
+	fun getHeight(): Int {
+		return this.height
+	}
 
 	fun format(): Format {
 		return this.format
@@ -54,11 +61,33 @@ class NativeImage(format: Format, i: Int, j: Int, bl: Boolean): AutoCloseable {
 		GlUtils.getTexImage(3553, i, this.format.glFormat(), 5121, this.buffer)
 
 		if (bl && this.format.hasAlpha()) {
-			for (j in 0..<this.height) {
-				for (k in 0..<this.width) {
+			for (j in 0..<getHeight()) {
+				for (k in 0..<getWidth()) {
 					setPixelRGBA(k, j, getPixelRGBA(k, j) or (255 shl this.format.alphaOffset()))
 				}
 			}
+		}
+	}
+
+	companion object {
+		fun getA(i: Int): Int {
+			return i shr 24 and 0xFF
+		}
+
+		fun getR(i: Int): Int {
+			return i shr 0 and 0xFF
+		}
+
+		fun getG(i: Int): Int {
+			return i shr 8 and 0xFF
+		}
+
+		fun getB(i: Int): Int {
+			return i shr 16 and 0xFF
+		}
+
+		fun combine(i: Int, j: Int, k: Int, l: Int): Int {
+			return (i and 0xFF) shl 24 or ((j and 0xFF) shl 16) or ((k and 0xFF) shl 8) or ((l and 0xFF) shl 0)
 		}
 	}
 
@@ -93,11 +122,11 @@ class NativeImage(format: Format, i: Int, j: Int, bl: Boolean): AutoCloseable {
 		}
 
 		fun setPackPixelStoreState() {
-			GlUtils.pixelStore(3333, components())
+			pixelStore(3333, components())
 		}
 
 		fun setUnpackPixelStoreState() {
-			GlUtils.pixelStore(3317, components())
+			pixelStore(3317, components())
 		}
 
 		fun glFormat(): Int {
@@ -189,28 +218,6 @@ class NativeImage(format: Format, i: Int, j: Int, bl: Boolean): AutoCloseable {
 				}
 				return RGBA
 			}
-		}
-	}
-
-	companion object {
-		fun getA(i: Int): Int {
-			return i shr 24 and 0xFF
-		}
-
-		fun getR(i: Int): Int {
-			return i shr 0 and 0xFF
-		}
-
-		fun getG(i: Int): Int {
-			return i shr 8 and 0xFF
-		}
-
-		fun getB(i: Int): Int {
-			return i shr 16 and 0xFF
-		}
-
-		fun combine(i: Int, j: Int, k: Int, l: Int): Int {
-			return (i and 0xFF) shl 24 or ((j and 0xFF) shl 16) or ((k and 0xFF) shl 8) or ((l and 0xFF) shl 0)
 		}
 	}
 }

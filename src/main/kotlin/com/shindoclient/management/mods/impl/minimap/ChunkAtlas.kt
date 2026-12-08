@@ -20,17 +20,19 @@ import java.util.function.IntPredicate
 import java.util.stream.IntStream
 import kotlin.math.sqrt
 
-class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
+
+class ChunkAtlas: Iterable<ChunkTile?> {
+
 	private val chunkCoords: Array<ChunkCoordIntPair?>
 	private val reusableChunks: BitSet
-	val chunkRadius: Int
+	private val radius: Int
 	private val chunkSpanL2: Int
-	val spriteWidth: Double
-	val spriteHeight: Double
+	private val chunkWidth: Double
+	private val chunkHeight: Double
 	private val pixels: IntBuffer
-	val textureHandle: Int
+	private val texture: Int
 
-	init {
+	constructor(maxChunkRadius: Int) {
 		var maxChunks = maxChunkRadius * maxChunkRadius shl 2
 
 		var texWidth = Integer.highestOneBit(maxChunks - 1) shl 5
@@ -52,29 +54,45 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 			maxChunks = chunkCapacity
 		}
 
-		this.chunkRadius = sqrt((maxChunks shr 2).toDouble()).toInt()
+		this.radius = sqrt((maxChunks shr 2).toDouble()).toInt()
 		this.chunkSpanL2 = Integer.numberOfTrailingZeros(texWidth shr 4)
 
-		this.spriteWidth = 16.0 / texWidth
-		this.spriteHeight = 16.0 / texHeight
+		this.chunkWidth = 16.0 / texWidth
+		this.chunkHeight = 16.0 / texHeight
 
-		this.chunkCoords = arrayOfNulls<ChunkCoordIntPair>(maxChunks)
+		this.chunkCoords = arrayOfNulls(maxChunks)
 		this.reusableChunks = BitSet(maxChunks)
 
-		this.textureHandle = GL11.glGenTextures()
-		GlStateManager.bindTexture(this.textureHandle)
+		this.texture = GL11.glGenTextures()
+		GlStateManager.bindTexture(this.texture)
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 0)
 		GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, texWidth, texHeight, 0, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, null as IntBuffer?)
 
 		this.pixels = GLAllocation.createDirectIntBuffer(256)
 	}
 
+	fun getChunkRadius(): Int {
+		return this.radius
+	}
+
+	fun getTextureHandle(): Int {
+		return this.texture
+	}
+
 	fun getSpriteX(offset: Int): Double {
-		return (offset and ((1 shl this.chunkSpanL2) - 1)) * this.spriteWidth
+		return (offset and ((1 shl this.chunkSpanL2) - 1)) * this.chunkWidth
 	}
 
 	fun getSpriteY(offset: Int): Double {
-		return (offset shr this.chunkSpanL2) * this.spriteHeight
+		return (offset shr this.chunkSpanL2) * this.chunkHeight
+	}
+
+	fun getSpriteWidth(): Double {
+		return this.chunkWidth
+	}
+
+	fun getSpriteHeight(): Double {
+		return this.chunkHeight
 	}
 
 	fun clear() {
@@ -87,37 +105,37 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 		this.reusableChunks.clear()
 
 		for (offs in this.chunkCoords.indices) {
-			val coords = this.chunkCoords[offs] ?: continue
+			val coords: ChunkCoordIntPair = this.chunkCoords[offs] ?: continue
 
 			var offsX = coords.chunkXPos - chunkX
 			var offsZ = coords.chunkZPos - chunkZ
 
-			if (offsX < -this.chunkRadius || this.chunkRadius <= offsX) {
+			if (offsX < -this.radius || this.radius <= offsX) {
 				this.chunkCoords[offs] = null
 				continue
 			}
 
-			if (offsZ < -this.chunkRadius || this.chunkRadius <= offsZ) {
+			if (offsZ < -this.radius || this.radius <= offsZ) {
 				this.chunkCoords[offs] = null
 				continue
 			}
 
-			offsX += this.chunkRadius
-			offsZ += this.chunkRadius
+			offsX += this.radius
+			offsZ += this.radius
 
-			this.reusableChunks.set(offsX + offsZ * this.chunkRadius * 2)
+			this.reusableChunks.set(offsX + offsZ * this.radius * 2)
 		}
 
-		for (relZ in this.chunkRadius * 2 - 1 downTo 0) {
-			for (relX in this.chunkRadius * 2 - 1 downTo 0) {
-				val checkIdx = relX + relZ * this.chunkRadius * 2
+		for (relZ in this.radius * 2 - 1 downTo 0) {
+			for (relX in this.radius * 2 - 1 downTo 0) {
+				val checkIdx = relX + relZ * this.radius * 2
 
 				if (this.reusableChunks.get(checkIdx)) {
 					continue
 				}
 
-				val x = chunkX + relX - this.chunkRadius
-				val z = chunkZ + relZ - this.chunkRadius
+				val x = chunkX + relX - this.radius
+				val z = chunkZ + relZ - this.radius
 
 				val c = this.getLoadedChunk(x, z) ?: continue
 
@@ -135,9 +153,9 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 
 	override fun iterator(): MutableIterator<ChunkTile?> {
 		return IntStream.range(0, this.chunkCoords.size).filter(IntPredicate { offs: Int -> this.chunkCoords[offs] != null }).mapToObj<ChunkTile?>(IntFunction { offs: Int ->
-				val coords = this.chunkCoords[offs]
-				ChunkTile(coords!!.chunkXPos, coords.chunkZPos, offs)
-			}).iterator()
+			val coords: ChunkCoordIntPair? = this.chunkCoords[offs]
+			ChunkTile(coords!!.chunkXPos, coords.chunkZPos, offs)
+		}).iterator()
 	}
 
 	private fun reserveOffset(c: Chunk) {
@@ -151,11 +169,7 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 	}
 
 	private fun recolorChunk(x: Int, z: Int) {
-		val c = this.getLoadedChunk(x, z)
-
-		if (c == null) {
-			return
-		}
+		val c = this.getLoadedChunk(x, z) ?: return
 
 		val offs = this.searchChunkAtlas(ChunkCoordIntPair(x, z))
 		if (offs == -1) {
@@ -174,7 +188,7 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 		x = x shl 4
 		y = y shl 4
 
-		GlStateManager.bindTexture(this.textureHandle)
+		GlStateManager.bindTexture(this.texture)
 		GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, x, y, 16, 16, GL12.GL_BGRA, GL12.GL_UNSIGNED_INT_8_8_8_8_REV, this.pixels)
 	}
 
@@ -203,7 +217,7 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 
 				if (northHeight > height) {
 					shade = 0
-				} else if (northHeight >= 0 && northHeight < height) {
+				} else if (northHeight in 0..<height) {
 					shade = 2
 				}
 
@@ -257,7 +271,7 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 
 	private fun searchChunkAtlas(c: ChunkCoordIntPair?): Int {
 		for (offs in this.chunkCoords.indices) {
-			if (c == this.chunkCoords[offs]) {
+			if (Objects.equals(c, this.chunkCoords[offs])) {
 				return offs
 			}
 		}
@@ -266,11 +280,7 @@ class ChunkAtlas(maxChunkRadius: Int): Iterable<ChunkTile?> {
 	}
 
 	private fun getLoadedChunk(x: Int, z: Int): Chunk? {
-		val world: World? = Minecraft.getMinecraft().theWorld
-
-		if (world == null) {
-			return null
-		}
+		val world: WorldClient = Minecraft.getMinecraft().theWorld ?: return null
 
 		if (!(world as IMixinWorld).isLoaded(x, z, true)) {
 			return null

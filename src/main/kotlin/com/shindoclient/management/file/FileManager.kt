@@ -17,8 +17,8 @@ class FileManager {
 	private var migrationSuccess = false
 
 	init {
-		shindoDir = File(Minecraft.getMinecraft().mcDataDir, "glide")
-		soarDir = File(Minecraft.getMinecraft().mcDataDir, "shindo")
+		shindoDir = File(Minecraft.getMinecraft().mcDataDir, "shindo")
+		soarDir = File(Minecraft.getMinecraft().mcDataDir, "soar")
 		profileDir = File(shindoDir, "profile")
 		cacheDir = File(shindoDir, "cache")
 		screenshotDir = File(shindoDir, "screenshots")
@@ -43,7 +43,7 @@ class FileManager {
 
 			createVersionFile()
 		} catch (e: Exception) {
-			ShindoLogger.error("Something has gone very wrong while trying to create the glide folder which may result in crashes later", e)
+			ShindoLogger.error("Something has gone very wrong while trying to create the shindo folder which may result in crashes later", e)
 		}
 	}
 

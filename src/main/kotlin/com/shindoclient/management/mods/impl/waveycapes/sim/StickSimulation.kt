@@ -1,22 +1,23 @@
 package com.shindoclient.management.mods.impl.waveycapes.sim
 
-import com.shindoclient.management.mods.impl.WaveyCapesMod
-import com.shindoclient.utils.MathUtils
+import com.shindoclient.management.mods.impl.WaveyCapesMod.Companion.getInstance
+import com.shindoclient.utils.MathUtils.lerp
 import com.shindoclient.utils.vector.Vector2
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-class StickSimulation {
-	@JvmField var points: MutableList<Point> = ArrayList<Point>()
-	@JvmField var sticks: MutableList<Stick> = ArrayList<Stick>()
-	var gravity: Float = 20f
-	var numIterations: Int = 30
-	private val maxBend = 5f
+
+object StickSimulation {
+	@JvmField var points: MutableList<Point> = ArrayList()
+	@JvmField var sticks: MutableList<Stick> = ArrayList()
+	@JvmField var gravity: Float = 20f
+	@JvmField var numIterations: Int = 30
+	private const val maxBend = 5f
 
 	fun simulate() {
-		gravity = WaveyCapesMod.Companion.getInstance().getGravitySetting().getValueFloat()
+		gravity = getInstance().getGravitySetting().getValueFloat()
 
 		val deltaTime = 50f / 1000f
 
@@ -30,7 +31,7 @@ class StickSimulation {
 			}
 		}
 
-		val basePoint = points.get(0)
+		val basePoint = points[0]
 		for (p in points) {
 			if (p !== basePoint && p.position.x - basePoint.position.x > 0) {
 				p.position.x = basePoint.position.x - 0.1f
@@ -38,7 +39,7 @@ class StickSimulation {
 		}
 
 		for (i in points.size - 2 downTo 1) {
-			var angle = getAngle(points.get(i).position, points.get(i - 1).position, points.get(i + 1).position)
+			var angle = getAngle(points[i].position, points[i - 1].position, points[i + 1].position)
 			angle *= 57.2958
 			if (angle > 360) {
 				angle -= 360.0
@@ -48,18 +49,18 @@ class StickSimulation {
 			}
 			val abs = abs(angle)
 			if (abs < 180 - maxBend) {
-				val replacement = getReplacement(points.get(i).position, points.get(i - 1).position, angle, (180 - maxBend + 1).toDouble())
-				points.get(i + 1).position = replacement
+				val replacement = getReplacement(points[i].position, points[i - 1].position, angle, (180 - maxBend + 1).toDouble())
+				points[i + 1].position = replacement
 			}
 			if (abs > 180 + maxBend) {
-				val replacement = getReplacement(points.get(i).position, points.get(i - 1).position, angle, (180 + maxBend - 1).toDouble())
-				points.get(i + 1).position = replacement
+				val replacement = getReplacement(points[i].position, points[i - 1].position, angle, (180 + maxBend - 1).toDouble())
+				points[i + 1].position = replacement
 			}
 		}
 
 		for (i in 0..<numIterations) {
 			for (x in sticks.indices.reversed()) {
-				val stick = sticks.get(x)
+				val stick = sticks[x]
 				val stickCentre = stick.pointA.position.clone().add(stick.pointB.position).div(2f)
 				val stickDir = stick.pointA.position.clone().subtract(stick.pointB.position).normalize()
 				if (!stick.pointA.locked) {
@@ -72,7 +73,7 @@ class StickSimulation {
 		}
 
 		for (x in sticks.indices) {
-			val stick = sticks.get(x)
+			val stick = sticks[x]
 			val stickDir = stick.pointA.position.clone().subtract(stick.pointB.position).normalize()
 			if (!stick.pointB.locked) {
 				stick.pointB.position = stick.pointA.position.clone().subtract(stickDir.mul(stick.length))
@@ -96,19 +97,30 @@ class StickSimulation {
 		return atan2((next.y - middle.y).toDouble(), (next.x - middle.x).toDouble()) - atan2((prev.y - middle.y).toDouble(), (prev.x - middle.x).toDouble())
 	}
 
+
 	class Point {
 		@JvmField var position: Vector2 = Vector2(0f, 0f)
 		@JvmField var prevPosition: Vector2 = Vector2(0f, 0f)
 		@JvmField var locked: Boolean = false
 
 		fun getLerpX(delta: Float): Float {
-			return MathUtils.lerp(delta, prevPosition.x, position.x)
+			return lerp(delta, prevPosition.x, position.x)
 		}
 
 		fun getLerpY(delta: Float): Float {
-			return MathUtils.lerp(delta, prevPosition.y, position.y)
+			return lerp(delta, prevPosition.y, position.y)
 		}
 	}
 
-	class Stick(var pointA: Point, var pointB: Point, var length: Float)
+	class Stick {
+		@JvmField var pointA: Point
+		@JvmField var pointB: Point
+		@JvmField var length: Float
+
+		constructor(pointA: Point, pointB: Point, length: Float) {
+			this.pointA = pointA
+			this.pointB = pointB
+			this.length = length
+		}
+	}
 }

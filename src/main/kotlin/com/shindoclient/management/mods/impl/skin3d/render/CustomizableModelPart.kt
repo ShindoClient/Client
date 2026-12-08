@@ -4,11 +4,16 @@ import net.minecraft.client.model.ModelBox
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.Tessellator
 
-class CustomizableModelPart(private val cubes: MutableList<CustomizableCube?>) {
+class CustomizableModelPart {
 	@JvmField var x: Float = 0f
-	var y: Float = 0f
-	var z: Float = 0f
-	var visible: Boolean = true
+	@JvmField var y: Float = 0f
+	@JvmField var z: Float = 0f
+	@JvmField var visible: Boolean = true
+	private val cubes: MutableList<CustomizableCube?>
+
+	constructor(list: MutableList<CustomizableCube?>) {
+		this.cubes = list
+	}
 
 	fun copyFrom(modelPart: ModelBox) {
 		this.x = modelPart.posX1
@@ -36,7 +41,8 @@ class CustomizableModelPart(private val cubes: MutableList<CustomizableCube?>) {
 
 	private fun compile(redTint: Boolean) {
 		for (cube in this.cubes) {
-			cube!!.render(Tessellator.getInstance().worldRenderer, redTint)
+			cube?.render(Tessellator.getInstance().worldRenderer, redTint)
 		}
 	}
+
 }

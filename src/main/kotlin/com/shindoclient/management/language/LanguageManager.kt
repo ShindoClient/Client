@@ -15,7 +15,7 @@ class LanguageManager {
 
 	private fun loadMap(map: HashMap<String?, String?>, language: String) {
 		try {
-			BufferedReader(InputStreamReader(LanguageManager::class.java.getClassLoader().getResourceAsStream("assets/minecraft/shindo/language/" + language + ".properties"), StandardCharsets.UTF_8)).use { reader ->
+			BufferedReader(InputStreamReader(LanguageManager::class.java.getClassLoader().getResourceAsStream("assets/minecraft/shindo/language/$language.properties")!!, StandardCharsets.UTF_8)).use { reader ->
 				var s: String?
 				while ((reader.readLine().also { s = it }) != null) {
 					if (s != "" && !s!!.startsWith("#")) {

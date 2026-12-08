@@ -17,7 +17,6 @@ import kotlin.math.min
 
 class BirdScene(parent: GamesCategory): GameScene(parent, "Flappy Glide", "A terrible clone of the game Flappy Bird", Lucide.Play) {
 
-
 	private var deltaTime = 0f
 
 	// game stuff

@@ -7,18 +7,20 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class AnimationsMod: Mod(Lucide.FAST_ACCELERATION_24, TranslateText.OLD_ANIMATION, TranslateText.OLD_ANIMATION_DESCRIPTION, ModCategory.RENDER, "oldoam1.7smoothsneak", false) {
-	@JvmField val blockHitSetting: BooleanSetting = BooleanSetting(TranslateText.BLOCK_HIT, this, true)
-	@JvmField val pushingSetting: BooleanSetting = BooleanSetting(TranslateText.PUSHING, this, true)
-	@JvmField val pushingParticleSetting: BooleanSetting = BooleanSetting(TranslateText.PUSHING_PARTICLES, this, true)
-	@JvmField val sneakSetting: BooleanSetting = BooleanSetting(TranslateText.SNEAK, this, true)
-	@JvmField val smoothSneakSetting: BooleanSetting = BooleanSetting(TranslateText.SNEAKSMOOTH, this, false)
-	private val smoothSneakSpeedSetting = NumberSetting(TranslateText.SMOOTH_SPEED, this, 6.0, 0.5, 20.0, false)
-	@JvmField val healthSetting: BooleanSetting = BooleanSetting(TranslateText.HEALTH, this, true)
 
-	@JvmField val armorDamageSetting: BooleanSetting = BooleanSetting(TranslateText.ARMOR_DAMAGE, this, false)
-	@JvmField val itemSwitchSetting: BooleanSetting = BooleanSetting(TranslateText.ITEM_SWITCH, this, false)
-	@JvmField val rodSetting: BooleanSetting = BooleanSetting(TranslateText.ROD, this, false)
+class AnimationsMod: Mod(Lucide.Opacity, TranslateText.OLD_ANIMATION, TranslateText.OLD_ANIMATION_DESCRIPTION, ModCategory.RENDER, "oldoam1.7smoothsneak", false) {
+
+	private val blockHitSetting = BooleanSetting(TranslateText.BLOCK_HIT, this, true)
+	private val pushingSetting = BooleanSetting(TranslateText.PUSHING, this, true)
+	private val pushingParticleSetting = BooleanSetting(TranslateText.PUSHING_PARTICLES, this, true)
+	private val sneakSetting = BooleanSetting(TranslateText.SNEAK, this, true)
+	private val smoothSneakSetting = BooleanSetting(TranslateText.SNEAKSMOOTH, this, false)
+	private val smoothSneakSpeedSetting = NumberSetting(TranslateText.SMOOTH_SPEED, this, 6.0, 0.5, 20.0, false)
+	private val healthSetting = BooleanSetting(TranslateText.HEALTH, this, true)
+
+	private val armorDamageSetting = BooleanSetting(TranslateText.ARMOR_DAMAGE, this, false)
+	private val itemSwitchSetting = BooleanSetting(TranslateText.ITEM_SWITCH, this, false)
+	private val rodSetting = BooleanSetting(TranslateText.ROD, this, false)
 
 	init {
 		instance = this
@@ -29,6 +31,10 @@ class AnimationsMod: Mod(Lucide.FAST_ACCELERATION_24, TranslateText.OLD_ANIMATIO
 	}
 
 	companion object {
-		@JvmField val instance: AnimationsMod?
+		private var instance: AnimationsMod? = null
+
+		fun getInstance(): AnimationsMod? {
+			return instance
+		}
 	}
 }

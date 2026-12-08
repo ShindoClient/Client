@@ -33,7 +33,7 @@ public class MixinNetHandlerPlayClient {
 	@Redirect(method = "handleJoinGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/NetworkManager;sendPacket(Lnet/minecraft/network/Packet;)V"))
 	public void sendBrand(NetworkManager instance, Packet packetIn) {
 		
-		PacketBuffer data = new PacketBuffer(Unpooled.buffer()).writeString("GlideClient");
+		PacketBuffer data = new PacketBuffer(Unpooled.buffer()).writeString("ShindoClient");
 		
 //		if(ClientSpooferMod.getInstance().isToggled()) {
 //

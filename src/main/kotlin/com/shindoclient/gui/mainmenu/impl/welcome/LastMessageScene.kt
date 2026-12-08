@@ -34,7 +34,7 @@ class LastMessageScene(parent: GuiShindoMainMenu): MainMenuScene(parent) {
 		val sr = ScaledResolution(mc)
 		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 		val compMessage = "Setup is complete!"
-		val welcomeMessage = "Thank you for choosing Glide Client!"
+		val welcomeMessage = "Thank you for choosing Shindo Client!"
 
 		BlurUtils.drawBlurScreen(1 + blurAnimation.valueFloat)
 

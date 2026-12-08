@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.notification.NotificationType
 
-class Items2DMod: Mod(Lucide.SQUARE_MULTIPLE_24, TranslateText.ITEMS_2D, TranslateText.ITEMS_2D_DESCRIPTION, ModCategory.RENDER, "", false) {
+class Items2DMod: Mod(Lucide.SquarePlus, TranslateText.ITEMS_2D, TranslateText.ITEMS_2D_DESCRIPTION, ModCategory.RENDER, "", false) {
 	init {
 		instance = this
 	}
@@ -15,13 +15,18 @@ class Items2DMod: Mod(Lucide.SQUARE_MULTIPLE_24, TranslateText.ITEMS_2D, Transla
 	override fun onEnable() {
 		super.onEnable()
 
-		if (ItemPhysicsMod.Companion.getInstance().isToggled()) {
-			ItemPhysicsMod.Companion.getInstance().setToggled(false)
+		if (ItemPhysicsMod.getInstance().isToggled()) {
+			ItemPhysicsMod.getInstance().setToggled(false)
 			Shindo.getInstance().getNotificationManager().post(TranslateText.ITEM_PHYSICS.getText(), "Disabled due to incompatibility", NotificationType.WARNING)
 		}
 	}
 
 	companion object {
-		@JvmField val instance: Items2DMod?
+		private lateinit var instance: Items2DMod
+
+		@JvmStatic
+		fun getInstance(): Items2DMod {
+			return instance
+		}
 	}
 }

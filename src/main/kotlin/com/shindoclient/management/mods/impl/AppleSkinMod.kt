@@ -19,8 +19,10 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
-class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.APPLE_SKIN_DESCRIPTION, ModCategory.PLAYER, "Food", false) {
-	var foodBarOffsets: Vector<IntPoint?> = Vector<IntPoint?>()
+class AppleSkinMod: Mod(Lucide.Utensils, TranslateText.APPLE_SKIN, TranslateText.APPLE_SKIN_DESCRIPTION, ModCategory.PLAYER, "Food", false) {
+
+
+	private var foodBarOffsets: Vector<IntPoint> = Vector()
 
 	private val random = Random()
 
@@ -29,7 +31,7 @@ class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.
 	private var alphaDir: Byte = 1
 
 	@EventTarget
-	fun onRenderPlayerStats(event: EventRenderPlayerStats?) {
+	fun onRenderPlayerStats(event: EventRenderPlayerStats) {
 		val scaledResolution = ScaledResolution(mc)
 		val stats = mc.thePlayer.getFoodStats()
 
@@ -64,7 +66,7 @@ class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.
 	}
 
 	@EventTarget
-	fun onTick(event: EventTick?) {
+	fun onTick(event: EventTick) {
 		unclampedFlashAlpha += alphaDir * 0.125f
 
 		if (unclampedFlashAlpha >= 1.5f) {
@@ -100,11 +102,11 @@ class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.
 				y += random.nextInt(3) - 1
 			}
 
-			var point = foodBarOffsets.get(i)
+			var point = foodBarOffsets[i]
 
 			if (point == null) {
 				point = IntPoint()
-				foodBarOffsets.set(i, point)
+				foodBarOffsets[i] = point
 			}
 
 			point.x = x - right
@@ -144,11 +146,7 @@ class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.
 		val iconSize = 9
 
 		for (i in startSaturationBar..<endSaturationBar) {
-			val offset = foodBarOffsets.get(i)
-
-			if (offset == null) {
-				continue
-			}
+			val offset = foodBarOffsets[i] ?: continue
 
 			val x = right + offset.x
 			val y = top + offset.y
@@ -212,11 +210,7 @@ class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.
 		val iconSize = 9
 
 		for (i in startFoodBars..<endFoodBars) {
-			val offset = foodBarOffsets.get(i)
-
-			if (offset == null) {
-				continue
-			}
+			val offset = foodBarOffsets[i] ?: continue
 
 			val x = right + offset.x
 			val y = top + offset.y
@@ -252,7 +246,7 @@ class AppleSkinMod: Mod(Lucide.FOOD_24, TranslateText.APPLE_SKIN, TranslateText.
 	}
 
 	private class IntPoint {
-		var x: Int = 0
-		var y: Int = 0
+		@JvmField var x: Int = 0
+		@JvmField var y: Int = 0
 	}
 }

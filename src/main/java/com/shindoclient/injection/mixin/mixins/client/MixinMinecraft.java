@@ -320,7 +320,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     }
 
 	/**
-	 * @reason use custom glide menus
+	 * @reason use custom shindo menus
 	 */
 	@Inject(method = "displayGuiScreen", at = @At("RETURN"))
     public void displayGuiScreenInject(GuiScreen guiScreenIn, CallbackInfo ci) {

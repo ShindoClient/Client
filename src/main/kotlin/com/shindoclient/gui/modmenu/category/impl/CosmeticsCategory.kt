@@ -117,7 +117,7 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 			if (capeCount == 0) {
 				nvg.drawCenteredText("You have no custom capes.", (getX() + (getWidth() / 2)).toFloat(), (getY() + (getHeight() / 2) - 14 + 6).toFloat(), palette.getFontColor(ColorType.DARK), 12f, Fonts.SEMIBOLD)
 				nvg.drawCenteredText("You can click the folder button at the top to open the folder!", (getX() + (getWidth() / 2)).toFloat(), getY() + (getHeight() / 2) + 4.5f, palette.getFontColor(ColorType.DARK), 9f, Fonts.MEDIUM)
-				nvg.drawCenteredText("(Glide only supports capes that are PNG using Minecraft layout. You may need to restart Glide!)", (getX() + (getWidth() / 2)).toFloat(), getY() + (getHeight() / 2) + 12 + 3.5f, palette.getFontColor(ColorType.NORMAL), 7f, Fonts.REGULAR)
+				nvg.drawCenteredText("(Shindo only supports capes that are PNG using Minecraft layout. You may need to restart Glide!)", (getX() + (getWidth() / 2)).toFloat(), getY() + (getHeight() / 2) + 12 + 3.5f, palette.getFontColor(ColorType.NORMAL), 7f, Fonts.REGULAR)
 			} // you may need to reload the game
 		}
 

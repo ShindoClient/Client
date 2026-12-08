@@ -1,12 +1,14 @@
 package com.shindoclient.management.cape
 
-import com.shindoclient.Shindo
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.cape.impl.Cape
 import com.shindoclient.management.cape.impl.CustomCape
 import com.shindoclient.management.cape.impl.NormalCape
+import com.shindoclient.management.file.FileManager
 import com.shindoclient.management.mods.impl.InternalSettingsMod
-import com.shindoclient.utils.ImageUtils
+import com.shindoclient.utils.ImageUtils.resize
+import com.shindoclient.utils.ImageUtils.scissor
 import com.shindoclient.utils.file.FileUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.DynamicTexture
@@ -15,17 +17,18 @@ import java.io.File
 import java.io.IOException
 import javax.imageio.ImageIO
 
+
 class CapeManager {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
-	val capes: ArrayList<Cape> = ArrayList<Cape>()
-	private var currentCape: Cape?
+	private val capes = ArrayList<Cape>()
+	private var currentCape: Cape? = null
 
-	init {
-		val instance: Shindo = Shindo.getInstance()
-		val fileManager = instance.getFileManager()
-		val customCapeDir = fileManager.getCustomCapeDir()
-		val cacheDir = fileManager.getCapeCacheDir()
+	constructor() {
+		val instance = getInstance()
+		val fileManager: FileManager = instance.getFileManager()
+		val customCapeDir: File = fileManager.getCustomCapeDir()
+		val cacheDir: File = fileManager.getCapeCacheDir()
 
 		capes.add(NormalCape("None", null, null, CapeCategory.ALL))
 
@@ -87,7 +90,7 @@ class CapeManager {
 
 		currentCape = getCapeByName(InternalSettingsMod.getInstance().getCapeConfigName())
 
-		for (f in customCapeDir.listFiles()) {
+		for (f in customCapeDir.listFiles()!!) {
 			if (FileUtils.isImageFile(f)) {
 				val file = File(cacheDir, f.getName() + ".png")
 
@@ -97,9 +100,9 @@ class CapeManager {
 						val width = image.width
 						val height = image.height
 
-						val outputImage = ImageUtils.scissor(image, (width * 0.03125).toInt(), (height * 0.0625).toInt(), (width * 0.125).toInt(), (height * 0.46875).toInt())
+						val outputImage = scissor(image, (width * 0.03125).toInt(), (height * 0.0625).toInt(), (width * 0.125).toInt(), (height * 0.46875).toInt())
 
-						ImageIO.write(ImageUtils.resize(outputImage, 1000, 1700), "png", file)
+						ImageIO.write(resize(outputImage, 1000, 1700), "png", file)
 					} catch (e: IOException) {
 						ShindoLogger.error("Failed to load image", e)
 						continue
@@ -118,24 +121,22 @@ class CapeManager {
 			}
 		}
 
-		for (c in capes) {
-			if (c is NormalCape) {
-				val cape = c
-
-				if (cape.getSample() != null) {
-					instance.getNanoVGManager().loadImage(cape.getSample())
+		capes.forEach { c ->
+			when(c) {
+				is NormalCape -> {
+					if (c.getSample() != null) {
+						instance.getNanoVGManager().loadImage(c.getSample()!!)
+					}
+				}
+				is CustomCape -> {
+					if (c.getSample() != null) {
+						instance.getNanoVGManager().loadImage(c.getSample()!!)
+					}
 				}
 			}
 
-			if (c is CustomCape) {
-				val cape = c
-
-				if (cape.getSample() != null) {
-					instance.getNanoVGManager().loadImage(cape.getSample())
-				}
-			}
 			if (c.getCape() != null) {
-				mc.textureManager.bindTexture(c.getCape())
+				mc.textureManager.bindTexture(c.getCape()!!)
 			}
 		}
 	}
@@ -146,8 +147,12 @@ class CapeManager {
 		capes.add(NormalCape(name, ResourceLocation(cosmeticPath + samplePath), ResourceLocation(cosmeticPath + capePath), category))
 	}
 
-	private fun addCustomCape(name: String, sample: File, cape: ResourceLocation?, category: CapeCategory) {
+	private fun addCustomCape(name: String, sample: File, cape: ResourceLocation, category: CapeCategory) {
 		capes.add(CustomCape(name, sample, cape, category))
+	}
+
+	fun getCapes(): ArrayList<Cape> {
+		return capes
 	}
 
 	fun getCurrentCape(): Cape? {
@@ -168,4 +173,5 @@ class CapeManager {
 
 		return getCapeByName("None")
 	}
+
 }

@@ -11,6 +11,11 @@ class FemaleGenderMod: Mod(Lucide.BALLOON_24, TranslateText.FEMALE_GENDER, Trans
 	}
 
 	companion object {
-		@JvmField val instance: FemaleGenderMod?
+		private lateinit var instance: FemaleGenderMod
+
+		@JvmStatic
+		fun getInstance(): FemaleGenderMod {
+			return instance
+		}
 	}
 }

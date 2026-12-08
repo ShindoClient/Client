@@ -7,34 +7,35 @@ import net.minecraft.client.renderer.Tessellator
 import net.minecraft.client.renderer.WorldRenderer
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats
 
-class CustomizableCube(
-	u: Int,
-	v: Int,
-	x: Float,
-	y: Float,
-	z: Float,
-	sizeX: Float,
-	sizeY: Float,
-	sizeZ: Float,
-	extraX: Float,
-	extraY: Float,
-	extraZ: Float,
-	mirror: Boolean,
-	textureWidth: Float,
-	textureHeight: Float,
-	hide: Array<SkinDirection?>,
-) {
+
+class CustomizableCube {
 	private val hidden: Array<SkinDirection?>
 	private val polygons: Array<Polygon?>
 	private var polygonCount = 0
-	val minX: Float
-	val minY: Float
-	val minZ: Float
-	val maxX: Float
-	val maxY: Float
-	val maxZ: Float
+	@JvmField val minX: Float
+	@JvmField val minY: Float
+	@JvmField val minZ: Float
+	@JvmField val maxX: Float
+	@JvmField val maxY: Float
+	@JvmField val maxZ: Float
 
-	init {
+	constructor(
+		u: Int,
+		v: Int,
+		x: Float,
+		y: Float,
+		z: Float,
+		sizeX: Float,
+		sizeY: Float,
+		sizeZ: Float,
+		extraX: Float,
+		extraY: Float,
+		extraZ: Float,
+		mirror: Boolean,
+		textureWidth: Float,
+		textureHeight: Float,
+		hide: Array<SkinDirection?>,
+	) {
 		var x = x
 		var y = y
 		var z = z
@@ -45,7 +46,7 @@ class CustomizableCube(
 		this.maxX = x + sizeX
 		this.maxY = y + sizeY
 		this.maxZ = z + sizeZ
-		this.polygons = arrayOfNulls<Polygon>(6)
+		this.polygons = arrayOfNulls(6)
 
 		var pX = x + sizeX
 		var pY = y + sizeY
@@ -124,8 +125,8 @@ class CustomizableCube(
 			polygon = polygons[id]
 
 			for (i in 0..3) {
-				val vertex = polygon!!.getVertices()[i]
-				worldRenderer.pos(vertex!!.getPos()!!.x.toDouble(), vertex.getPos()!!.y.toDouble(), vertex.getPos()!!.z.toDouble())
+				val vertex: Vertex = polygon!!.getVertices()[i]!!
+				worldRenderer.pos(vertex.getPos()!!.x.toDouble(), vertex.getPos()!!.y.toDouble(), vertex.getPos()!!.z.toDouble())
 					.tex(vertex.getU().toDouble(), vertex.getV().toDouble())
 					.color(255, if (redTint) 127 else 255, if (redTint) 127 else 255, 255)
 					.normal(polygon.getNormal().x, polygon.getNormal().y, polygon.getNormal().z)

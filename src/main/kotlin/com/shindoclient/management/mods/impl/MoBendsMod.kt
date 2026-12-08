@@ -110,12 +110,12 @@ class MoBendsMod: Mod(Lucide.GESTURE_24, TranslateText.MO_BENDS, TranslateText.M
 			Skin3DMod.getInstance().setToggled(false)
 		}
 
-		if (WaveyCapesMod.Companion.getInstance().isToggled()) {
-			WaveyCapesMod.Companion.getInstance().setToggled(false)
+		if (WaveyCapesMod.getInstance().isToggled()) {
+			WaveyCapesMod.getInstance().setToggled(false)
 		}
 
-		if (FemaleGenderMod.Companion.getInstance().isToggled()) {
-			FemaleGenderMod.Companion.getInstance().setToggled(false)
+		if (FemaleGenderMod.getInstance().isToggled()) {
+			FemaleGenderMod.getInstance().setToggled(false)
 		}
 
 		if (!loaded) {
@@ -124,6 +124,11 @@ class MoBendsMod: Mod(Lucide.GESTURE_24, TranslateText.MO_BENDS, TranslateText.M
 	}
 
 	companion object {
-		@JvmField val instance: MoBendsMod?
+		private lateinit var instance: MoBendsMod
+
+		@JvmStatic
+		fun getInstance(): MoBendsMod {
+			return instance
+		}
 	}
 }

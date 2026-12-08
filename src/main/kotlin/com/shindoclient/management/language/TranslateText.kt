@@ -95,7 +95,7 @@ enum class TranslateText {
 	DISCORD_RPC_DESCRIPTION("text.discordrpc.description"), HIDE_ARMOR_STAND("text.hidearmorstand"), REMOVE_BOT("text.removebot"), PARTICLE("text.particle"), LIGHT("text.light"), CLIENT("text.client"), DARK("text.dark"),
 	FEMALE_GENDER("text.femalegender.name"), FEMALE_GENDER_DESCRIPTION("text.femalegender.description"), EARS("text.ears.name"), EARS_DESCRIPTION("text.ears.description"), PICKUP_ANIM("text.pickup"), PICKUP_VANILLA("text.pickup.vanilla"),
 	PICKUP_BREAD("text.pickup.bread"), PICKUP_POP("text.pickup.pop"), SEARCH_COMPLETE("text.search_complete"), SEARCH_FAILED("text.search_failed"), AUTO_GL("text.autogl"), AUTO_GL_DELAY("text.autogldelay"), UI_SOUNDS("text.ui.sounds"),
-	UI_SOUNDS_DESCRIPTION("text.ui.sounds.description"), EXIT_WORLD_SINGLEPLAYER("text.gamemenu.exitworldsingleplayer"), OPEN_MOD_MENU("text.gamemenu.openglidemenu"), EDIT_HUD("text.gamemenu.edithud"),
+	UI_SOUNDS_DESCRIPTION("text.ui.sounds.description"), EXIT_WORLD_SINGLEPLAYER("text.gamemenu.exitworldsingleplayer"), OPEN_MOD_MENU("text.gamemenu.openshindomenu"), EDIT_HUD("text.gamemenu.edithud"),
 	GRADIENT_SIMPLE("text.gradientsimple"), GENERAL("text.general"), GENERAL_DESCRIPTION("text.general.description"), UI_BLUR("text.ui.blur"), BLUR_STRENGTH("text.blur.strength"), MC_FONT("text.hud.mcfont"), CHANGELOG("text.changelog"),
 	NEWS("text.news"), SEARCH("text.search"), SUPERHEROFX_NAME("text.superherofx.name"), SUPERHEROFX_DESCRIPTION("text.superherofx.description"), PANO("text.panorama"), EMPTY_STRING("empty.string"), SHIMMER("text.shimmer"),
 	NORTHEN_WISPERS("text.northenwispers"), ABOUT("text.about"), ABOUT_DESCRIPTION("text.about.description");

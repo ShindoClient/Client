@@ -150,8 +150,8 @@ class GuiShindoMainMenu: GuiScreen() {
 		val copyright = "Copyright Mojang AB. Do not distribute!"
 		nvg.drawBlurredText(copyright, sr.scaledWidth - (nvg.getTextWidth(copyright, 9f, Fonts.REGULAR)) - 4, (sr.scaledHeight - 12).toFloat(), java.awt.Color.BLACK, 4f, 9f, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_TOP, Fonts.REGULAR)
 		nvg.drawText(copyright, sr.scaledWidth - (nvg.getTextWidth(copyright, 9f, Fonts.REGULAR)) - 4, (sr.scaledHeight - 12).toFloat(), java.awt.Color.WHITE, 9f, Fonts.REGULAR)
-		nvg.drawBlurredText("GlideClient v" + ShindoMeta.VERSION_NUMBER, 4f, (sr.scaledHeight - 12).toFloat(), java.awt.Color.BLACK, 4f, 9f, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_TOP, Fonts.REGULAR)
-		nvg.drawText("GlideClient v" + ShindoMeta.VERSION_NUMBER, 4f, (sr.scaledHeight - 12).toFloat(), java.awt.Color.WHITE, 9f, Fonts.REGULAR)
+		nvg.drawBlurredText("ShindoClient v" + ShindoMeta.VERSION_NUMBER, 4f, (sr.scaledHeight - 12).toFloat(), java.awt.Color.BLACK, 4f, 9f, NanoVG.NVG_ALIGN_LEFT or NanoVG.NVG_ALIGN_TOP, Fonts.REGULAR)
+		nvg.drawText("ShindoClient v" + ShindoMeta.VERSION_NUMBER, 4f, (sr.scaledHeight - 12).toFloat(), java.awt.Color.WHITE, 9f, Fonts.REGULAR)
 	}
 
 	private fun drawButtons(mouseX: Int, mouseY: Int, sr: ScaledResolution, nvg: NanoVGManager) {

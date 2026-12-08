@@ -17,7 +17,9 @@ import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
 import net.minecraft.util.MathHelper
 
+@Suppress("FunctionName")
 object RenderEntityItemHook {
+
 	@JvmStatic
 	fun func_177077_a(
 		itemIn: EntityItem,
@@ -32,7 +34,7 @@ object RenderEntityItemHook {
 		val item = itemstack.item
 		val block = Block.getBlockFromItem(item)
 
-		val mod: ItemPhysicsMod = ItemPhysicsMod.Companion.getInstance()
+		val mod: ItemPhysicsMod = ItemPhysicsMod.getInstance()
 		val speed = mod.getSpeedSetting().getValueFloat()
 
 		if (item == null) {
@@ -57,13 +59,12 @@ object RenderEntityItemHook {
 
 			if (!mod.isToggled()) {
 				if (flag || Minecraft.getMinecraft().renderManager.options != null) {
-					if (p_177077_9_.isGui3d || !Items2DMod.Companion.getInstance().isToggled()) {
+					if (p_177077_9_.isGui3d || !Items2DMod.getInstance().isToggled()) {
 						val f3 = ((itemIn.age.toFloat() + p_177077_8_) / 20.0f + itemIn.hoverStart) * (180f / Math.PI.toFloat())
 						GlStateManager.rotate(f3, 0.0f, 1.0f, 0.0f)
 					} else {
 						GlStateManager.rotate(180.0f - (Minecraft.getMinecraft().renderManager).playerViewY, 0.0f, 1.0f, 0.0f)
-						GlStateManager.rotate(if ((Minecraft.getMinecraft()).gameSettings.thirdPersonView == 2) (Minecraft.getMinecraft().renderManager).playerViewX else -(Minecraft.getMinecraft()
-							.renderManager).playerViewX, 1.0f, 0.0f, 0.0f)
+						GlStateManager.rotate(if ((Minecraft.getMinecraft()).gameSettings.thirdPersonView == 2) (Minecraft.getMinecraft().renderManager).playerViewX else -(Minecraft.getMinecraft().renderManager).playerViewX, 1.0f, 0.0f, 0.0f)
 					}
 				}
 			}
@@ -80,7 +81,7 @@ object RenderEntityItemHook {
 				GlStateManager.rotate(angle, 1f, 1f, 1f)
 			}
 
-			val uhcMod: UHCOverlayMod = UHCOverlayMod.Companion.getInstance()
+			val uhcMod: UHCOverlayMod = UHCOverlayMod.getInstance()
 			val ingotScale = uhcMod.getGoldIngotScaleSetting().getValueFloat()
 			val nuggetScale = uhcMod.getGoldNuggetScaleSetting().getValueFloat()
 			val appleScale = uhcMod.getGoldAppleScaleSetting().getValueFloat()

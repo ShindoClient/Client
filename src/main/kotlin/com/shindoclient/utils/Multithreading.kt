@@ -9,7 +9,7 @@ object Multithreading {
 	private val WORKER_COUNTER = AtomicInteger(1)
 
 	private val RUNNABLE_POOL: ScheduledExecutorService = Executors.newScheduledThreadPool(8) { r ->
-		val t = Thread(r, "Glide-Scheduler-" + SCHEDULED_COUNTER.getAndIncrement())
+		val t = Thread(r, "Shindo-Scheduler-" + SCHEDULED_COUNTER.getAndIncrement())
 		t.setDaemon(true)
 		t
 	}

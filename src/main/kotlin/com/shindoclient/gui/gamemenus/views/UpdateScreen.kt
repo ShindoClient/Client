@@ -26,7 +26,7 @@ class UpdateScreen: ShindoScreen {
 		nvg.setupAndDraw(Runnable { drawNanoVG(nvg, instance, mouseX, mouseY) })
 	}
 
-	private fun drawNanoVG(nvg: NanoVGManager, glideInstance: Shindo, mouseX: Int, mouseY: Int) {
+	private fun drawNanoVG(nvg: NanoVGManager, shindoInstance: Shindo, mouseX: Int, mouseY: Int) {
 		val sr = ScaledResolution(mc)
 		var posY = startY.toFloat()
 		nvg.drawTextWithShadow("Ready to update?", startX.toFloat(), posY, -0x44000001, 5f, 16f, Fonts.MEDIUM)

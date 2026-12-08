@@ -4,35 +4,35 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
 object ShindoLogger {
-	val logger: Logger = LogManager.getLogger("Glide Client")
+	val logger: Logger = LogManager.getLogger("Shindo Client")
 
 	@JvmStatic
 	fun info(message: String?) {
-		logger.info("[GC/INFO] " + message)
+		logger.info("[SC/INFO] $message")
 	}
 
 	@JvmStatic
 	fun warn(message: String?) {
-		logger.warn("[GC/WARN] " + message)
+		logger.warn("[SC/WARN] $message")
 	}
 
 	@JvmStatic
 	fun warn(message: String?, t: Throwable?) {
-		logger.warn("[GC/WARN] " + message, t)
+		logger.warn("[SC/WARN] $message", t)
 	}
 
 	fun error(message: String?) {
-		logger.error("[GC/ERROR] " + message)
+		logger.error("[SC/ERROR] $message")
 	}
 
 	@JvmStatic
 	fun error(message: String?, e: Exception?) {
-		logger.error("[GC/ERROR] " + message, e)
+		logger.error("[SC/ERROR] $message", e)
 	}
 
 	@JvmStatic
 	fun error(message: String?, t: Throwable?) {
-		logger.error("[GC/ERROR] " + message, t)
+		logger.error("[SC/ERROR] $message", t)
 	}
 
 	fun getLogger(): Logger {

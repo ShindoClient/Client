@@ -6,8 +6,9 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class ItemPhysicsMod: Mod(Lucide.ARROW_SQUARE_DOWN_24, TranslateText.ITEM_PHYSICS, TranslateText.ITEM_PHYSICS_DESCRIPTION, ModCategory.RENDER, "gravity", false) {
-	val speedSetting: NumberSetting = NumberSetting(TranslateText.SPEED, this, 1.0, 0.5, 4.0, false)
+
+class ItemPhysicsMod: Mod(Lucide.ArrowDownSquare, TranslateText.ITEM_PHYSICS, TranslateText.ITEM_PHYSICS_DESCRIPTION, ModCategory.RENDER, "gravity", false) {
+	private val speedSetting: NumberSetting = NumberSetting(TranslateText.SPEED, this, 1.0, 0.5, 4.0, false)
 
 	init {
 		instance = this
@@ -16,12 +17,21 @@ class ItemPhysicsMod: Mod(Lucide.ARROW_SQUARE_DOWN_24, TranslateText.ITEM_PHYSIC
 	override fun onEnable() {
 		super.onEnable()
 
-		if (Items2DMod.Companion.getInstance().isToggled()) {
-			Items2DMod.Companion.getInstance().setToggled(false)
+		if (Items2DMod.getInstance().isToggled()) {
+			Items2DMod.getInstance().setToggled(false)
 		}
 	}
 
+	fun getSpeedSetting(): NumberSetting {
+		return speedSetting
+	}
+
 	companion object {
-		val instance: ItemPhysicsMod?
+		private lateinit var instance: ItemPhysicsMod
+
+		@JvmStatic
+		fun getInstance(): ItemPhysicsMod {
+			return instance
+		}
 	}
 }

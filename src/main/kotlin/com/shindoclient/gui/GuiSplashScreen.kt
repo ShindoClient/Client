@@ -6,6 +6,7 @@ import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
+import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.GlUtils
 import net.minecraft.client.Minecraft
@@ -59,7 +60,7 @@ class GuiSplashScreen {
 
 			nvg.setupAndDraw(Runnable {
 				nvg.drawRect(0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), Color.BLACK)
-				nvg.drawCenteredTextWithShadow(Lucide.GLIDE, sr.scaledWidth / 2f, (sr.scaledHeight / 2f), Color(255, 255, 255, (fadeAnimation!!.getValue() * 255).toInt()).rgb, 0f, 130f, Fonts.ICON_OUTLINE)
+				nvg.drawCenteredTextWithShadow(Shinconic.SHINDO, sr.scaledWidth / 2f, (sr.scaledHeight / 2f), Color(255, 255, 255, (fadeAnimation!!.getValue() * 255).toInt()).rgb, 0f, 130f, Fonts.SHINCONIC)
 			})
 
 			framebuffer!!.unbindFramebuffer()
