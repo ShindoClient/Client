@@ -19,7 +19,7 @@ class ChunkAnimatorMod: Mod(Lucide.Grid2X2, TranslateText.CHUNK_ANIMATOR, Transl
 	private val duration = NumberSetting(TranslateText.DURATION, this, 1.0, 0.0, 5.0, true)
 
 	@EventTarget
-	fun EventPreRenderChunk.preRenderChunk( ) {
+	fun EventPreRenderChunk.preRenderChunk() {
 		if (chunks.containsKey(this.renderChunk)) {
 			var time: Long = chunks[this.renderChunk]!!
 			val now = System.currentTimeMillis()

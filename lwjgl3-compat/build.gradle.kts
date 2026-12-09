@@ -1,3 +1,4 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 plugins {
 	alias(libs.plugins.kotlin.jvm)
@@ -44,7 +45,7 @@ dependencies {
 	}
 }
 
-tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
+tasks.named<ShadowJar>("shadowJar") {
 	configurations = listOf(lwjgl3Bundle)
 
 	archiveBaseName.set("lwjgl3-compat")

@@ -5,10 +5,10 @@ import net.minecraft.util.ResourceLocation
 import java.io.File
 
 
-class CustomCape : Cape{
+class CustomCape: Cape {
 	private var sample: File?
 
-	constructor(name: String, sample: File, cape: ResourceLocation, category: CapeCategory) : super(name, cape, category) {
+	constructor(name: String, sample: File, cape: ResourceLocation, category: CapeCategory): super(name, cape, category) {
 
 		this.sample = sample
 	}

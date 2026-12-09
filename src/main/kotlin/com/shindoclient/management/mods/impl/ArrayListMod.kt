@@ -12,7 +12,6 @@ import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.awt.Color
-import java.util.*
 
 class ArrayListMod: HUDMod(Lucide.ListOrdered, TranslateText.ARRAY_LIST, TranslateText.ARRAY_LIST_DESCRIPTION, "modlistdisplay", false) {
 	private val backgroundSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
@@ -62,8 +61,8 @@ class ArrayListMod: HUDMod(Lucide.ListOrdered, TranslateText.ARRAY_LIST, Transla
 		}
 
 		enabledMods.sortWith(Comparator { m1: Mod?, m2: Mod? ->
-					getTextWidth(m2!!.getName(), 8.5f, getHudFont(1)).toInt() - getTextWidth(m1!!.getName(), 8.5f, getHudFont(1)).toInt()
-				})
+			getTextWidth(m2!!.getName(), 8.5f, getHudFont(1)).toInt() - getTextWidth(m1!!.getName(), 8.5f, getHudFont(1)).toInt()
+		})
 
 		var y = 0
 		var colorIndex = 0

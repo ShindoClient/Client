@@ -51,7 +51,7 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 		nvg.translate(0f, scroll.getValue())
 
 		for (c in CapeCategory.entries) {
-			val textWidth = nvg.getTextWidth(c.name!!, 9f, Fonts.MEDIUM)
+			val textWidth = nvg.getTextWidth(c.name, 9f, Fonts.MEDIUM)
 			val isCurrentCategory = c == currentCategory
 
 			c.backgroundAnimation.setAnimation(if (isCurrentCategory) 1.0f else 0.0f, 16.0)
@@ -96,7 +96,7 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 			}
 
 			val cColour = palette.getFontColor(ColorType.DARK)
-			nvg.drawCenteredText(cape.name!!, (this.getX() + 15 + offsetX + (88 / 2)).toFloat(), this.getY() + offsetY + 120.5f + 5, cColour, 10f, Fonts.MEDIUM)
+			nvg.drawCenteredText(cape.name, (this.getX() + 15 + offsetX + (88 / 2)).toFloat(), this.getY() + offsetY + 120.5f + 5, cColour, 10f, Fonts.MEDIUM)
 
 			offsetX += 100
 
@@ -137,7 +137,7 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 		var index = 1
 
 		for (c in CapeCategory.entries) {
-			val textWidth = nvg.getTextWidth(c.name!!, 9f, Fonts.MEDIUM)
+			val textWidth = nvg.getTextWidth(c.name, 9f, Fonts.MEDIUM)
 
 			if (isInside(mouseX, mouseY, (this.getX() + 15 + offsetX).toDouble(), (this.getY() + offsetY - 3).toDouble(), (textWidth + 20).toDouble(), 16.0) && mouseButton == 0) {
 				currentCategory = c
@@ -179,7 +179,7 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 			return true
 		}
 
-		if (this.getSearchBox().getText().isNotEmpty() && !SearchUtils.isSimillar(cape.name!!, this.getSearchBox().getText())) {
+		if (this.getSearchBox().getText().isNotEmpty() && !SearchUtils.isSimillar(cape.name, this.getSearchBox().getText())) {
 			return true
 		}
 

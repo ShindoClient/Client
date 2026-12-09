@@ -189,8 +189,7 @@ class EntityCullingMod: Mod(Lucide.INPRIVATE_ACCOUNT_24, TranslateText.ENTITY_CU
 			query.refresh = false
 			val mode = if (SUPPORT_NEW_GL) GL33.GL_ANY_SAMPLES_PASSED else GL15.GL_SAMPLES_PASSED
 			GL15.glBeginQuery(mode, query.nextQuery)
-			drawSelectionBoundingBox(entity.entityBoundingBox
-				.expand(.2, .2, .2)
+			drawSelectionBoundingBox(entity.entityBoundingBox.expand(.2, .2, .2)
 				.offset(-(renderManager as IMixinRenderManager).getRenderPosX(), -(renderManager as IMixinRenderManager).getRenderPosY(), -(renderManager as IMixinRenderManager).getRenderPosZ()))
 			GL15.glEndQuery(mode)
 		}

@@ -4,11 +4,11 @@ import com.shindoclient.management.cape.CapeCategory
 import net.minecraft.util.ResourceLocation
 
 
-class NormalCape : Cape {
+class NormalCape: Cape {
 
 	private var sample: ResourceLocation?
 
-	constructor(name: String, sample: ResourceLocation?, cape: ResourceLocation?, category: CapeCategory) : super(name, cape!!, category){
+	constructor(name: String, sample: ResourceLocation?, cape: ResourceLocation?, category: CapeCategory): super(name, cape!!, category) {
 
 		this.sample = sample
 	}

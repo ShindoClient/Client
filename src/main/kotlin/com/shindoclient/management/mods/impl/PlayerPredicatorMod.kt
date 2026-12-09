@@ -82,8 +82,7 @@ class PlayerPredicatorMod: Mod(Lucide.PREDICTIONS_24, TranslateText.PLAYER_PREDI
 
 			ColorUtils.setColor(ColorUtils.applyAlpha(Shindo.getInstance().getColorManager().getCurrentColor().getInterpolateColor(0), 80).rgb)
 
-			Render3DUtils.drawBoundingBox(mc.thePlayer.entityBoundingBox
-				.offset(-mc.thePlayer.posX, -mc.thePlayer.posY, -mc.thePlayer.posZ)
+			Render3DUtils.drawBoundingBox(mc.thePlayer.entityBoundingBox.offset(-mc.thePlayer.posX, -mc.thePlayer.posY, -mc.thePlayer.posZ)
 				.offset(realTargetPosition.x, realTargetPosition.y, realTargetPosition.z)
 				.expand(expand, expand, expand))
 

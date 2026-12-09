@@ -37,8 +37,8 @@ class ParticleEngine {
 
 			if (mouseOver) {
 				particles.stream().filter { part: Particle? ->
-						(part!!.getX() > particle.getX() && part.getX() - particle.getX() < range && particle.getX() - part.getX() < range) && (part.getY() > particle.getY() && part.getY() - particle.getY() < range || particle.getY() > part.getY() && particle.getY() - part.getY() < range)
-					}.forEach { connectable: Particle? -> particle.connect(connectable!!.getX(), connectable.getY()) }
+					(part!!.getX() > particle.getX() && part.getX() - particle.getX() < range && particle.getX() - part.getX() < range) && (part.getY() > particle.getY() && part.getY() - particle.getY() < range || particle.getY() > part.getY() && particle.getY() - part.getY() < range)
+				}.forEach { connectable: Particle? -> particle.connect(connectable!!.getX(), connectable.getY()) }
 			}
 
 			RenderUtils.drawRect(particle.getX(), particle.getY(), particle.getSize(), particle.getSize(), Color.WHITE)

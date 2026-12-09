@@ -7,7 +7,6 @@ import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.GlUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution

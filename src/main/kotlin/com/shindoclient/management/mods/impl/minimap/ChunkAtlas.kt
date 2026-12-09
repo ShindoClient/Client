@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.util.BlockPos
 import net.minecraft.util.BlockPos.MutableBlockPos
 import net.minecraft.world.ChunkCoordIntPair
-import net.minecraft.world.World
 import net.minecraft.world.chunk.Chunk
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL12

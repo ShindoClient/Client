@@ -1,10 +1,6 @@
 package com.shindoclient.management.mods.impl.appleskin
 
 
-import kotlin.Any
-import kotlin.Boolean
-import kotlin.Int
-
 import java.lang.Float.floatToIntBits
 
 class FoodValues {

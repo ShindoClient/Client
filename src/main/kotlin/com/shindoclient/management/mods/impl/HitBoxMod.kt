@@ -56,8 +56,7 @@ class HitBoxMod: Mod(Lucide.MAXIMIZE_24, TranslateText.HITBOX, TranslateText.HIT
 		}
 
 		if (eyeHeightSetting.isToggled() && event.entity is EntityLivingBase) {
-			RenderGlobal.drawOutlinedBoundingBox(AxisAlignedBB(event.x - half, event.y + event.entity.eyeHeight - 0.009999999776482582, event.z - half, event.x + half, event.y + event.entity
-				.eyeHeight + 0.009999999776482582, event.z + half), eyeHeightColor.red, eyeHeightColor.green, eyeHeightColor.blue, (alphaSetting.getValue() * 255).toInt())
+			RenderGlobal.drawOutlinedBoundingBox(AxisAlignedBB(event.x - half, event.y + event.entity.eyeHeight - 0.009999999776482582, event.z - half, event.x + half, event.y + event.entity.eyeHeight + 0.009999999776482582, event.z + half), eyeHeightColor.red, eyeHeightColor.green, eyeHeightColor.blue, (alphaSetting.getValue() * 255).toInt())
 		}
 
 		if (lookVectorSetting.isToggled()) {

@@ -4,7 +4,6 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.Icons
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
 
@@ -20,7 +19,6 @@ class UHCOverlayMod: Mod(Lucide.FOOD_APPLE_24, TranslateText.UHC_OVERLAY, Transl
 	init {
 		instance = this
 	}
-
 
 
 	fun getGoldIngotScaleSetting(): NumberSetting {

@@ -122,12 +122,13 @@ class CapeManager {
 		}
 
 		capes.forEach { c ->
-			when(c) {
+			when (c) {
 				is NormalCape -> {
 					if (c.getSample() != null) {
 						instance.getNanoVGManager().loadImage(c.getSample()!!)
 					}
 				}
+
 				is CustomCape -> {
 					if (c.getSample() != null) {
 						instance.getNanoVGManager().loadImage(c.getSample()!!)

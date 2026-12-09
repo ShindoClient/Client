@@ -59,9 +59,7 @@ class WaypointManager {
 
 		try {
 			FileWriter(waypointFile).use { writer ->
-				val gson = GsonBuilder()
-					.setPrettyPrinting()
-					.create()
+				val gson = GsonBuilder().setPrettyPrinting().create()
 				val jsonObject = JsonObject()
 				val jsonArray = JsonArray()
 

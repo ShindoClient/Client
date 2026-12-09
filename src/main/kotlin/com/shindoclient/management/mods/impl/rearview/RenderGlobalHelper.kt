@@ -9,7 +9,7 @@ class RenderGlobalHelper {
 	@JvmField var mc: Minecraft
 	@JvmField var rg: RenderGlobal
 	@JvmField var orig: RenderGlobal? = null
-	@JvmField var fancy_graphics: Boolean? =null
+	@JvmField var fancy_graphics: Boolean? = null
 	@JvmField var ambient_occlusion: Int? = null
 
 	init {

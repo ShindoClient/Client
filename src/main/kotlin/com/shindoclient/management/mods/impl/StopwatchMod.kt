@@ -31,10 +31,10 @@ class StopwatchMod: SimpleHUDMod(Lucide.TIMER_10_24, TranslateText.STOPWATCH, Tr
 	@EventTarget
 	fun onTick(event: EventTick?) {
 		when (pressCount) {
-			0 -> timer!!.reset()
-			1 -> currentTime = (timer!!.getElapsedTime() / 1000f)
+			0 -> timer.reset()
+			1 -> currentTime = (timer.getElapsedTime() / 1000f)
 			3 -> {
-				timer!!.reset()
+				timer.reset()
 				currentTime = 0f
 				pressCount = 0
 			}

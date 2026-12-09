@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.RenderHelper
 import net.minecraft.init.Items
 import net.minecraft.item.ItemStack
-import java.util.*
 import kotlin.math.abs
 
 class ArmorStatusMod: HUDMod(Lucide.Shield, TranslateText.ARMOR_STATUS, TranslateText.ARMOR_STATUS_DESCRIPTION, "", false) {
