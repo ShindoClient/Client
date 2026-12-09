@@ -13,7 +13,7 @@
 //   groovy scripts/generate-lucide.groovy --package com.acme.client.lucide     # override the Kotlin package
 //
 // Files written:
-//   src/main/resources/assets/minecraft/shindo/fonts/lucide/lucide.ttf
+//   src/main/resources/assets/minecraft/shindo/fonts/lucide/Lucide.ttf
 //   src/main/resources/assets/minecraft/shindo/fonts/lucide/codepoints.json   (only the names that exist in the font)
 //   src/main/resources/assets/minecraft/shindo/licenses/lucide.txt            (ISC + MIT notices, must ship with the font)
 //   src/main/kotlin/<package>/Lucide.kt                                       (one typed constant per icon)
@@ -51,7 +51,7 @@ if (options['--zip'] && !options['--version']) fail('--zip also needs --version.
 
 def kotlinPackage = options['--package'] ?: 'com.shindoclient.management.nanovg.font.lucide'
 def assets = new File(projectDir, 'src/main/resources/assets/minecraft/shindo')
-def ttfFile = new File(assets, 'fonts/lucide/lucide.ttf')
+def ttfFile = new File(assets, 'fonts/lucide/Lucide.ttf')
 def codePointsFile = new File(assets, 'fonts/lucide/codepoints.json')
 def licenseFile = new File(assets, 'licenses/lucide.txt')
 def kotlinFile = new File(projectDir, "src/main/kotlin/${kotlinPackage.replace('.', '/')}/Lucide.kt")
