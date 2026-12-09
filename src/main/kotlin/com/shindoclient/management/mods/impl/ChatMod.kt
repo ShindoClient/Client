@@ -7,21 +7,27 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class ChatMod: Mod(Lucide.CHAT_SETTINGS_24, TranslateText.CHAT, TranslateText.CHAT_DESCRIPTION, ModCategory.OTHER, "betterchatting", false) {
-	@JvmField val smoothSetting: BooleanSetting = BooleanSetting(TranslateText.SMOOTH, this, true)
-	@JvmField val smoothSpeedSetting: NumberSetting = NumberSetting(TranslateText.SMOOTH_SPEED, this, 4.0, 1.0, 10.0, true)
-	@JvmField val headSetting: BooleanSetting = BooleanSetting(TranslateText.HEAD, this, false)
 
-	@JvmField val infinitySetting: BooleanSetting = BooleanSetting(TranslateText.INFINITY, this, false)
-	@JvmField val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
+class ChatMod: Mod(Lucide.MessageSquareMore, TranslateText.CHAT, TranslateText.CHAT_DESCRIPTION, ModCategory.OTHER, "betterchatting", false) {
 
-	@JvmField val compactSetting: BooleanSetting = BooleanSetting(TranslateText.COMPACT, this, false)
+	private val smoothSetting = BooleanSetting(TranslateText.SMOOTH, this, true)
+	private val smoothSpeedSetting = NumberSetting(TranslateText.SMOOTH_SPEED, this, 4.0, 1.0, 10.0, true)
+	private val headSetting = BooleanSetting(TranslateText.HEAD, this, false)
+
+	private val infinitySetting = BooleanSetting(TranslateText.INFINITY, this, false)
+	private val backgroundSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
+
+	private val compactSetting = BooleanSetting(TranslateText.COMPACT, this, false)
 
 	init {
 		instance = this
 	}
 
 	companion object {
-		@JvmField val instance: ChatMod?
+		private var instance: ChatMod? = null
+
+		fun getInstance(): ChatMod? {
+			return instance
+		}
 	}
 }

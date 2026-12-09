@@ -17,8 +17,10 @@ import com.shindoclient.utils.Render3DUtils
 import net.minecraft.util.Vec3
 import java.awt.Color
 
-class BreadcrumbsMod: Mod(Lucide.DATA_LINE_24, TranslateText.BREADCRUMBS, TranslateText.BREADCRUMBS_DESCRIPTION, ModCategory.RENDER, "playertrails", false) {
-	private val path: MutableList<Vec3?> = ArrayList<Vec3?>()
+
+class BreadcrumbsMod: Mod(Lucide.GraphPath, TranslateText.BREADCRUMBS, TranslateText.BREADCRUMBS_DESCRIPTION, ModCategory.RENDER, "playertrails", false) {
+
+	private val path: MutableList<Vec3> = ArrayList()
 
 	private val customColorSetting = BooleanSetting(TranslateText.CUSTOM_COLOR, this, false)
 	private val colorSetting = ColorSetting(TranslateText.COLOR, this, Color.RED, false)
@@ -27,14 +29,14 @@ class BreadcrumbsMod: Mod(Lucide.DATA_LINE_24, TranslateText.BREADCRUMBS, Transl
 	private val timeSetting = NumberSetting(TranslateText.TIME, this, 15.0, 1.0, 150.0, true)
 
 	@EventTarget
-	fun onRender3D(event: EventRender3D?) {
+	fun EventRender3D.onRender3D() {
 		val currentColor: AccentColor = Shindo.getInstance().getColorManager().getCurrentColor()
 
 		Render3DUtils.renderBreadCrumbs(path, if (customColorSetting.isToggled()) ColorUtils.applyAlpha(colorSetting.getColor(), 255) else currentColor.getInterpolateColor())
 	}
 
 	@EventTarget
-	fun onMotionUpdate(event: EventMotionUpdate?) {
+	fun EventMotionUpdate.onMotionUpdate() {
 		if (mc.thePlayer.lastTickPosX != mc.thePlayer.posX || mc.thePlayer.lastTickPosY != mc.thePlayer.posY || mc.thePlayer.lastTickPosZ != mc.thePlayer.posZ) {
 			path.add(Vec3(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ))
 		}

@@ -27,12 +27,12 @@ import net.minecraft.world.WorldSettings
 import org.lwjgl.opengl.GL11
 import java.awt.Color
 
-class BlockOverlayMod: Mod(Lucide.CUBE_24, TranslateText.BLOCK_OVERLAY, TranslateText.BLOCK_OVERLAY_DESCRIPTION, ModCategory.RENDER, "blockoutline", false) {
-	protected var currentBB: AxisAlignedBB? = null
-	protected var slideBB: AxisAlignedBB? = null
-	protected var timer: TimerUtils = TimerUtils()
+class BlockOverlayMod: Mod(Lucide.BoxDashed, TranslateText.BLOCK_OVERLAY, TranslateText.BLOCK_OVERLAY_DESCRIPTION, ModCategory.RENDER, "blockoutline", false) {
+	private var currentBB: AxisAlignedBB? = null
+	private var slideBB: AxisAlignedBB? = null
+	private var timer: TimerUtils = TimerUtils()
 
-	private val simpleAnimation = arrayOf<SimpleAnimation?>(SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f))
+	private val simpleAnimation = arrayOf(SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f), SimpleAnimation(0.0f))
 
 	private val animationSetting = BooleanSetting(TranslateText.ANIMATION, this, false)
 	private val fillSetting = BooleanSetting(TranslateText.FILL, this, true)
@@ -49,12 +49,12 @@ class BlockOverlayMod: Mod(Lucide.CUBE_24, TranslateText.BLOCK_OVERLAY, Translat
 	private val outlineColorSetting = ColorSetting(TranslateText.OUTLINE_COLOR, this, Color.RED, false)
 
 	@EventTarget
-	fun onBlockHighlightRender(event: EventBlockHighlightRender) {
+	fun EventBlockHighlightRender.onBlockHighlightRender() {
 		val currentColor: AccentColor = Shindo.getInstance().getColorManager().getCurrentColor()
 
-		event.isCancelled = true
+		this.isCancelled = true
 
-		if (!canRender(event.objectMouseOver)) {
+		if (!canRender(this.objectMouseOver)) {
 			return
 		}
 
@@ -68,15 +68,15 @@ class BlockOverlayMod: Mod(Lucide.CUBE_24, TranslateText.BLOCK_OVERLAY, Translat
 		GlStateManager.disableTexture2D()
 
 		GlStateManager.depthMask(false)
-		val blockpos = event.objectMouseOver.blockPos
+		val blockpos = this.objectMouseOver.blockPos
 		val block = mc.theWorld.getBlockState(blockpos).block
 
 		if (block.material !== Material.air && mc.theWorld.worldBorder.contains(blockpos)) {
 			block.setBlockBoundsBasedOnState(mc.theWorld, blockpos)
 
-			val x = (mc.renderViewEntity.lastTickPosX + (mc.renderViewEntity.posX - mc.renderViewEntity.lastTickPosX) * event.partialTicks.toDouble())
-			val y = (mc.renderViewEntity.lastTickPosY + (mc.renderViewEntity.posY - mc.renderViewEntity.lastTickPosY) * event.partialTicks.toDouble())
-			val z = (mc.renderViewEntity.lastTickPosZ + (mc.renderViewEntity.posZ - mc.renderViewEntity.lastTickPosZ) * event.partialTicks.toDouble())
+			val x = (mc.renderViewEntity.lastTickPosX + (mc.renderViewEntity.posX - mc.renderViewEntity.lastTickPosX) * this.partialTicks.toDouble())
+			val y = (mc.renderViewEntity.lastTickPosY + (mc.renderViewEntity.posY - mc.renderViewEntity.lastTickPosY) * this.partialTicks.toDouble())
+			val z = (mc.renderViewEntity.lastTickPosZ + (mc.renderViewEntity.posZ - mc.renderViewEntity.lastTickPosZ) * this.partialTicks.toDouble())
 
 			var selectedBox = block.getSelectedBoundingBox(mc.theWorld, blockpos)
 
@@ -89,14 +89,14 @@ class BlockOverlayMod: Mod(Lucide.CUBE_24, TranslateText.BLOCK_OVERLAY, Translat
 				val slide: AxisAlignedBB?
 
 				if ((slideBB.also { slide = it }) != null) {
-					simpleAnimation[0]!!.setAnimation((slide!!.minX + (selectedBox.minX - slide.minX)).toFloat(), 24.0)
-					simpleAnimation[1]!!.setAnimation((slide.minY + (selectedBox.minY - slide.minY)).toFloat(), 24.0)
-					simpleAnimation[2]!!.setAnimation((slide.minZ + (selectedBox.minZ - slide.minZ)).toFloat(), 24.0)
-					simpleAnimation[3]!!.setAnimation((slide.maxX + (selectedBox.maxX - slide.maxX)).toFloat(), 24.0)
-					simpleAnimation[4]!!.setAnimation((slide.maxY + (selectedBox.maxY - slide.maxY)).toFloat(), 24.0)
-					simpleAnimation[5]!!.setAnimation((slide.maxZ + (selectedBox.maxZ - slide.maxZ)).toFloat(), 24.0)
+					simpleAnimation[0].setAnimation((slide!!.minX + (selectedBox.minX - slide.minX)).toFloat(), 24.0)
+					simpleAnimation[1].setAnimation((slide.minY + (selectedBox.minY - slide.minY)).toFloat(), 24.0)
+					simpleAnimation[2].setAnimation((slide.minZ + (selectedBox.minZ - slide.minZ)).toFloat(), 24.0)
+					simpleAnimation[3].setAnimation((slide.maxX + (selectedBox.maxX - slide.maxX)).toFloat(), 24.0)
+					simpleAnimation[4].setAnimation((slide.maxY + (selectedBox.maxY - slide.maxY)).toFloat(), 24.0)
+					simpleAnimation[5].setAnimation((slide.maxZ + (selectedBox.maxZ - slide.maxZ)).toFloat(), 24.0)
 
-					val renderBB = AxisAlignedBB(simpleAnimation[0]!!.value - 0.01, simpleAnimation[1]!!.value - 0.01, simpleAnimation[2]!!.value - 0.01, simpleAnimation[3]!!.value + 0.01, simpleAnimation[4]!!.value + 0.01, simpleAnimation[5]!!.value + 0.01)
+					val renderBB = AxisAlignedBB(simpleAnimation[0].value - 0.01, simpleAnimation[1].value - 0.01, simpleAnimation[2].value - 0.01, simpleAnimation[3].value + 0.01, simpleAnimation[4].value + 0.01, simpleAnimation[5].value + 0.01)
 
 					if (fillSetting.isToggled()) {
 						ColorUtils.setColor(if (customColorSetting.isToggled()) fillColorSetting.getColor().rgb else currentColor.getInterpolateColor().rgb, fillAlphaSetting.getValueFloat())

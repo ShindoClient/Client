@@ -20,7 +20,9 @@ import net.minecraft.util.BlockPos
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import org.lwjgl.opengl.GL11
 
-class BlockInfoMod: HUDMod(Lucide.RECEIPT_CUBE_24, TranslateText.BLOCK_INFO, TranslateText.BLOCK_INFO_DESCRIPTION, "waila", false) {
+class BlockInfoMod: HUDMod(Lucide.ScanBox, TranslateText.BLOCK_INFO, TranslateText.BLOCK_INFO_DESCRIPTION, "waila", false) {
+
+
 	private var lastSelection: Long = 0
 
 	private var introAnimation: Animation? = null
@@ -36,12 +38,10 @@ class BlockInfoMod: HUDMod(Lucide.RECEIPT_CUBE_24, TranslateText.BLOCK_INFO, Tra
 	}
 
 	@EventTarget
-	fun onRender2D(event: EventRender2D?) {
-		screenAnimation.wrap(Runnable { this.drawBlock() }, Runnable { this.drawNanoVG() }, this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight()
-			.toFloat(), 2 - introAnimation!!.valueFloat, introAnimation!!.valueFloat)
-
-		this.setWidth(80)
-		this.setHeight(80)
+	fun EventRender2D.onRender2D() {
+		screenAnimation.wrap(::drawBlock , ::drawNanoVG, getX().toFloat(), getY().toFloat(), getWidth().toFloat(), getHeight().toFloat(), 2 - introAnimation!!.valueFloat, introAnimation!!.valueFloat)
+		setWidth(80)
+		setHeight(80)
 	}
 
 	private fun drawBlock() {

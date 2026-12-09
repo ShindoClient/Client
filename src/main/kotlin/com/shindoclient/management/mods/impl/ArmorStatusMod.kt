@@ -16,12 +16,12 @@ import net.minecraft.item.ItemStack
 import java.util.*
 import kotlin.math.abs
 
-class ArmorStatusMod: HUDMod(Lucide.SHIELD_24, TranslateText.ARMOR_STATUS, TranslateText.ARMOR_STATUS_DESCRIPTION, "", false) {
-	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.HORIZONTAL, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.VERTICAL), Option(TranslateText.HORIZONTAL))))
+class ArmorStatusMod: HUDMod(Lucide.Shield, TranslateText.ARMOR_STATUS, TranslateText.ARMOR_STATUS_DESCRIPTION, "", false) {
+	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.HORIZONTAL, ArrayList(listOf(Option(TranslateText.VERTICAL), Option(TranslateText.HORIZONTAL))))
 	private val valueSetting = BooleanSetting(TranslateText.VALUE, this, false)
 
 	@EventTarget
-	fun onRender2D(event: EventRender2D?) {
+	fun EventRender2D.onRender2D() {
 		val vertical = modeSetting.getOption().getTranslate() == TranslateText.VERTICAL
 
 		val fakeStack = arrayOfNulls<ItemStack>(4)
@@ -31,12 +31,12 @@ class ArmorStatusMod: HUDMod(Lucide.SHIELD_24, TranslateText.ARMOR_STATUS, Trans
 		fakeStack[1] = ItemStack(Items.diamond_leggings)
 		fakeStack[0] = ItemStack(Items.diamond_boots)
 
-		GlUtils.startScale(this.getX().toFloat(), this.getY().toFloat(), this.getScale())
-		this.renderItems(if (this.isEditing()) fakeStack else mc.thePlayer.inventory.armorInventory, vertical)
+		GlUtils.startScale(getX().toFloat(), getY().toFloat(), getScale())
+		renderItems(if (isEditing()) fakeStack else mc.thePlayer.inventory.armorInventory, vertical)
 		GlUtils.stopScale()
 
-		this.setWidth(if (vertical) 16 else 16 * 4)
-		this.setHeight(if (vertical) 16 * 4 else 16)
+		setWidth(if (vertical) 16 else 16 * 4)
+		setHeight(if (vertical) 16 * 4 else 16)
 	}
 
 	private fun renderItems(items: Array<ItemStack?>, vertical: Boolean) {

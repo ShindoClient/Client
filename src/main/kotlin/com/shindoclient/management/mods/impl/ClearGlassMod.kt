@@ -8,9 +8,12 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class ClearGlassMod: Mod(Lucide.SLIDE_ERASER_24, TranslateText.CLEAR_GLASS, TranslateText.CLEAR_GLASS_DESCRIPTION, ModCategory.RENDER, "", false) {
-	@JvmField val normalSetting: BooleanSetting = BooleanSetting(TranslateText.NORMAL, this, true)
-	@JvmField val stainedSetting: BooleanSetting = BooleanSetting(TranslateText.STAINED, this, true)
+
+class ClearGlassMod: Mod(Lucide.Eraser, TranslateText.CLEAR_GLASS, TranslateText.CLEAR_GLASS_DESCRIPTION, ModCategory.RENDER, "", false) {
+
+
+	private val normalSetting = BooleanSetting(TranslateText.NORMAL, this, true)
+	private val stainedSetting = BooleanSetting(TranslateText.STAINED, this, true)
 
 	private var prevNormal = false
 	private var prevStained = false
@@ -20,7 +23,7 @@ class ClearGlassMod: Mod(Lucide.SLIDE_ERASER_24, TranslateText.CLEAR_GLASS, Tran
 	}
 
 	@EventTarget
-	fun onUpdate(event: EventUpdate?) {
+	fun EventUpdate.onUpdate() {
 		if (prevNormal != normalSetting.isToggled()) {
 			prevNormal = normalSetting.isToggled()
 			mc.renderGlobal.loadRenderers()
@@ -44,7 +47,19 @@ class ClearGlassMod: Mod(Lucide.SLIDE_ERASER_24, TranslateText.CLEAR_GLASS, Tran
 		mc.renderGlobal.loadRenderers()
 	}
 
+	fun getNormalSetting(): BooleanSetting {
+		return normalSetting
+	}
+
+	fun getStainedSetting(): BooleanSetting {
+		return stainedSetting
+	}
+
 	companion object {
-		@JvmField val instance: ClearGlassMod?
+		private var instance: ClearGlassMod? = null
+
+		fun getInstance(): ClearGlassMod? {
+			return instance
+		}
 	}
 }

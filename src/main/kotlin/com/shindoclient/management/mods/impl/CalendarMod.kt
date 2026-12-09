@@ -9,11 +9,11 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.util.*
 
-class CalendarMod: HUDMod(Lucide.CALENDAR_LTR_24, TranslateText.CALENDAR, TranslateText.CALENDAR_DESCRIPTION, "", false) {
+class CalendarMod: HUDMod(Lucide.CalendarDays, TranslateText.CALENDAR, TranslateText.CALENDAR_DESCRIPTION, "", false) {
 	private var height = 0
 
 	@EventTarget
-	fun onRender2D(event: EventNVG?) {
+	fun EventNVG.onRender2D() {
 		val calendar = Calendar.getInstance()
 
 		val currentColor: AccentColor = Shindo.getInstance().getColorManager().getCurrentColor()
@@ -33,11 +33,11 @@ class CalendarMod: HUDMod(Lucide.CALENDAR_LTR_24, TranslateText.CALENDAR, Transl
 
 		firstDayCalendar.set(year, month, 1)
 
-		this.drawBackground(100f, height.toFloat())
-		this.drawText(getMonthByNumber(month) + " " + year, 6f, 6f, 11f, getHudFont(2))
+		drawBackground(100f, height.toFloat())
+		drawText(getMonthByNumber(month) + " " + year, 6f, 6f, 11f, getHudFont(2))
 
 		for (s in dayOfWeek) {
-			this.drawText(s, 6 + offsetX, 22f, 6.5f, getHudFont(2))
+			drawText(s, 6 + offsetX, 22f, 6.5f, getHudFont(2))
 
 			offsetX += 13.4.toFloat()
 		}
@@ -48,10 +48,10 @@ class CalendarMod: HUDMod(Lucide.CALENDAR_LTR_24, TranslateText.CALENDAR, Transl
 
 		for (i in 1..maxDay) {
 			if (i == day) {
-				this.drawRoundedRect(5f + offsetX, 30.5f + offsetY, 10f, 10f, 10f / 2)
+				drawRoundedRect(5f + offsetX, 30.5f + offsetY, 10f, 10f, 10f / 2)
 			}
 
-			this.drawCenteredText(i.toString(), 10 + offsetX, 33 + offsetY + 3, 6f, getHudFont(1), if (i == day) currentColor.getInterpolateColor() else this.getFontColor())
+			drawCenteredText(i.toString(), 10 + offsetX, 33 + offsetY + 3, 6f, getHudFont(1), if (i == day) currentColor.getInterpolateColor() else getFontColor())
 
 			offsetX += 13.4.toFloat()
 
@@ -66,8 +66,8 @@ class CalendarMod: HUDMod(Lucide.CALENDAR_LTR_24, TranslateText.CALENDAR, Transl
 
 		height = if (weekIndex < 5) 97 else 110
 
-		this.setWidth(100)
-		this.setHeight(if (weekIndex < 5) 97 else 110)
+		setWidth(100)
+		setHeight(if (weekIndex < 5) 97 else 110)
 	}
 
 	private fun getMonthByNumber(month: Int): String {

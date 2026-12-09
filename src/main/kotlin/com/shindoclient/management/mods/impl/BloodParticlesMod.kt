@@ -16,15 +16,16 @@ import net.minecraft.init.Blocks
 import net.minecraft.util.EnumParticleTypes
 import net.minecraft.util.ResourceLocation
 
-class BloodParticlesMod: Mod(Lucide.BRIEFCASE_MEDICAL_24, TranslateText.BLOOD_PARTICLES, TranslateText.BLOOD_PARTICLES_DESCRIPTION, ModCategory.RENDER, "redstonehypixel", false) {
+class BloodParticlesMod: Mod(Lucide.BriefcaseMedical, TranslateText.BLOOD_PARTICLES, TranslateText.BLOOD_PARTICLES_DESCRIPTION, ModCategory.RENDER, "redstonehypixel", false) {
+
 	private var target: EntityLivingBase? = null
 
 	private val amountSetting = NumberSetting(TranslateText.AMOUNT, this, 2.0, 1.0, 10.0, true)
 	private val soundSetting = BooleanSetting(TranslateText.SOUND, this, true)
 
 	@EventTarget
-	fun onAttackEntity(event: EventAttackEntity) {
-		if (event.entity !is EntityLivingBase) {
+	fun EventAttackEntity.onAttackEntity() {
+		if (this.entity !is EntityLivingBase) {
 			return
 		}
 
@@ -40,7 +41,7 @@ class BloodParticlesMod: Mod(Lucide.BRIEFCASE_MEDICAL_24, TranslateText.BLOOD_PA
 	}
 
 	@EventTarget
-	fun onUpdate(event: EventUpdate?) {
+	fun EventUpdate.onUpdate() {
 		if ((mc.objectMouseOver != null) and (mc.objectMouseOver.entityHit != null)) {
 			if (mc.objectMouseOver.entityHit is EntityLivingBase) {
 				target = mc.objectMouseOver.entityHit as EntityLivingBase

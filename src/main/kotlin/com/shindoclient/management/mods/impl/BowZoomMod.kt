@@ -12,13 +12,13 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
 import kotlin.math.min
 
-class BowZoomMod: Mod(Lucide.ARROW_UP_RIGHT_24, TranslateText.BOW_ZOOM, TranslateText.BOW_ZOOM_DESCRIPTION, ModCategory.PLAYER, "", false) {
+class BowZoomMod: Mod(Lucide.ArrowUpRight, TranslateText.BOW_ZOOM, TranslateText.BOW_ZOOM_DESCRIPTION, ModCategory.PLAYER, "", false) {
 	private val factorSetting = NumberSetting(TranslateText.FACTOR, this, 5.0, 1.0, 15.0, true)
 
 	@EventTarget
-	fun onFovUpdate(event: EventFovUpdate) {
+	fun EventFovUpdate.onFovUpdate() {
 		var base = 1.0f
-		val entity: EntityPlayer = event.entity
+		val entity: EntityPlayer = this.entity
 		val item = entity.itemInUse
 		val useDuration = entity.itemInUseDuration
 
@@ -26,9 +26,9 @@ class BowZoomMod: Mod(Lucide.ARROW_UP_RIGHT_24, TranslateText.BOW_ZOOM, Translat
 
 		if (item != null && item.item === Items.bow) {
 			val duration = min(useDuration.toFloat(), 20.0f).toInt()
-			val modifier: Float = PlayerUtils.MODIFIER_BY_TICK.get(duration)!!
+			val modifier: Float = PlayerUtils.MODIFIER_BY_TICK[duration]!!
 			base -= modifier * bowFov
-			event.fov = base
+			this.fov = base
 		}
 		mc.renderGlobal.setDisplayListEntitiesDirty()
 	}

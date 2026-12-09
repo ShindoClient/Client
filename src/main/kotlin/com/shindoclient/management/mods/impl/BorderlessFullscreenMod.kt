@@ -13,7 +13,7 @@ import org.lwjgl.LWJGLException
 import org.lwjgl.opengl.Display
 import org.lwjgl.opengl.DisplayMode
 
-class BorderlessFullscreenMod: Mod(Lucide.WINDOW_24, TranslateText.BORDERLESS_FULSCREEN, TranslateText.BORDERLESS_FULLSCREEN_DESCRIPTION, ModCategory.OTHER, "decorate", false) {
+class BorderlessFullscreenMod: Mod(Lucide.AppWindow, TranslateText.BORDERLESS_FULSCREEN, TranslateText.BORDERLESS_FULLSCREEN_DESCRIPTION, ModCategory.OTHER, "decorate", false) {
 	private var prevX = 0
 	private var prevY = 0
 	private var prevWidth = 0
@@ -22,7 +22,7 @@ class BorderlessFullscreenMod: Mod(Lucide.WINDOW_24, TranslateText.BORDERLESS_FU
 	private var fullscreenTime: Long = -1
 
 	@EventTarget
-	fun onRenderTick(event: EventPreRenderTick?) {
+	fun EventPreRenderTick.onRenderTick() {
 		if (fullscreenTime != -1L && System.currentTimeMillis() - fullscreenTime >= 100) {
 			fullscreenTime = -1
 
@@ -33,9 +33,9 @@ class BorderlessFullscreenMod: Mod(Lucide.WINDOW_24, TranslateText.BORDERLESS_FU
 	}
 
 	@EventTarget
-	fun onFullscreenToggle(event: EventToggleFullscreen) {
-		event.isApplyState = false
-		setBorderlessFullscreen(event.state)
+	fun EventToggleFullscreen.onFullscreenToggle() {
+		this.isApplyState = false
+		setBorderlessFullscreen(this.state)
 	}
 
 	override fun onEnable() {

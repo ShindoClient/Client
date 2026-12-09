@@ -13,35 +13,35 @@ import net.minecraft.client.renderer.chunk.RenderChunk
 import java.util.*
 import kotlin.math.sin
 
-class ChunkAnimatorMod: Mod(Lucide.SUB_GRID_24, TranslateText.CHUNK_ANIMATOR, TranslateText.CHUNK_ANIMATOR_DESCRIPTION, ModCategory.RENDER, "", false) {
-	private val chunks: MutableMap<RenderChunk?, Long?> = WeakHashMap<RenderChunk?, Long?>()
+class ChunkAnimatorMod: Mod(Lucide.Grid2X2, TranslateText.CHUNK_ANIMATOR, TranslateText.CHUNK_ANIMATOR_DESCRIPTION, ModCategory.RENDER, "", false) {
 
+	private val chunks: MutableMap<RenderChunk?, Long?> = WeakHashMap()
 	private val duration = NumberSetting(TranslateText.DURATION, this, 1.0, 0.0, 5.0, true)
 
 	@EventTarget
-	fun preRenderChunk(event: EventPreRenderChunk) {
-		if (chunks.containsKey(event.renderChunk)) {
-			var time: Long = chunks.get(event.renderChunk)!!
+	fun EventPreRenderChunk.preRenderChunk( ) {
+		if (chunks.containsKey(this.renderChunk)) {
+			var time: Long = chunks[this.renderChunk]!!
 			val now = System.currentTimeMillis()
 
 			if (time == -1L) {
-				chunks.put(event.renderChunk, now)
+				chunks[this.renderChunk] = now
 				time = now
 			}
 
 			val passedTime = now - time
 
 			if (passedTime < (duration.getValue() * 1000).toInt()) {
-				val chunkY = event.renderChunk.position.y
-				GlStateManager.translate(0f, -chunkY + this.easeOut(passedTime.toFloat(), 0f, chunkY.toFloat(), (duration.getValue() * 1000).toInt().toFloat()), 0f)
+				val chunkY = this.renderChunk.position.y
+				GlStateManager.translate(0f, -chunkY + easeOut(passedTime.toFloat(), 0f, chunkY.toFloat(), (duration.getValue() * 1000).toInt().toFloat()), 0f)
 			}
 		}
 	}
 
 	@EventTarget
-	fun setPosition(event: EventRenderChunkPosition) {
+	fun EventRenderChunkPosition.setPosition() {
 		if (mc.thePlayer != null) {
-			chunks.put(event.renderChunk, -1L)
+			chunks[this.renderChunk] = -1L
 		}
 	}
 

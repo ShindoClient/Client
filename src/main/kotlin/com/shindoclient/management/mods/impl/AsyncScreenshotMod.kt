@@ -6,15 +6,20 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class AsyncScreenshotMod: Mod(Lucide.SCREENSHOT_24, TranslateText.ASYNC_SCREENSHOT, TranslateText.ASYNC_SCREENSHOT_DESCRIPTION, ModCategory.OTHER, "patcher", false) {
-	val messageSetting: BooleanSetting = BooleanSetting(TranslateText.MESSAGE, this, true)
-	val clipboardSetting: BooleanSetting = BooleanSetting(TranslateText.CLIPBOARD, this, false)
+
+class AsyncScreenshotMod: Mod(Lucide.Camera, TranslateText.ASYNC_SCREENSHOT, TranslateText.ASYNC_SCREENSHOT_DESCRIPTION, ModCategory.OTHER, "patcher", false) {
+	private val messageSetting = BooleanSetting(TranslateText.MESSAGE, this, true)
+	private val clipboardSetting = BooleanSetting(TranslateText.CLIPBOARD, this, false)
 
 	init {
 		instance = this
 	}
 
 	companion object {
-		@JvmField val instance: AsyncScreenshotMod?
+		private var instance: AsyncScreenshotMod? = null
+
+		fun getInstance(): AsyncScreenshotMod? {
+			return instance
+		}
 	}
 }

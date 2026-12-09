@@ -7,9 +7,10 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class ClearWaterMod: Mod(Lucide.DROP_24, TranslateText.CLEAR_WATER, TranslateText.CLEAR_WATER_DESCRIPTION, ModCategory.RENDER, "", false) {
+class ClearWaterMod: Mod(Lucide.Droplet, TranslateText.CLEAR_WATER, TranslateText.CLEAR_WATER_DESCRIPTION, ModCategory.RENDER, "", false) {
+
 	@EventTarget
-	fun onWaterOverlay(event: EventWaterOverlay) {
-		event.isCancelled = true
+	fun EventWaterOverlay.onWaterOverlay() {
+		this.isCancelled = true
 	}
 }

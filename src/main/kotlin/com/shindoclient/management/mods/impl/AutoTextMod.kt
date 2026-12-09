@@ -10,7 +10,7 @@ import com.shindoclient.management.mods.settings.impl.TextSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import org.lwjgl.input.Keyboard
 
-class AutoTextMod: Mod(Lucide.TEXT_ADD_T_24, TranslateText.AUTO_TEXT, TranslateText.AUTO_TEXT_DESCRIPTION, ModCategory.PLAYER, "messagetexthotkeymacro", false) {
+class AutoTextMod: Mod(Lucide.Type, TranslateText.AUTO_TEXT, TranslateText.AUTO_TEXT_DESCRIPTION, ModCategory.PLAYER, "messagetexthotkeymacro", false) {
 	private val text1KeybindSetting = KeybindSetting(TranslateText.TEXT_1_KEY, this, Keyboard.KEY_NONE)
 	private val text1Setting = TextSetting(TranslateText.TEXT_1, this, "")
 	private val text2KeybindSetting = KeybindSetting(TranslateText.TEXT_2_KEY, this, Keyboard.KEY_NONE)
@@ -19,16 +19,16 @@ class AutoTextMod: Mod(Lucide.TEXT_ADD_T_24, TranslateText.AUTO_TEXT, TranslateT
 	private val text3Setting = TextSetting(TranslateText.TEXT_3, this, "")
 
 	@EventTarget
-	fun onKey(event: EventKey) {
-		if (event.keyCode == text1KeybindSetting.getKeyCode()) {
+	fun EventKey.onKey() {
+		if (this.keyCode == text1KeybindSetting.getKeyCode()) {
 			mc.thePlayer.sendChatMessage(text1Setting.getText())
 		}
 
-		if (event.keyCode == text2KeybindSetting.getKeyCode()) {
+		if (this.keyCode == text2KeybindSetting.getKeyCode()) {
 			mc.thePlayer.sendChatMessage(text2Setting.getText())
 		}
 
-		if (event.keyCode == text3KeybindSetting.getKeyCode()) {
+		if (this.keyCode == text3KeybindSetting.getKeyCode()) {
 			mc.thePlayer.sendChatMessage(text3Setting.getText())
 		}
 	}

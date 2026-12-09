@@ -14,7 +14,7 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.awt.Color
 import java.util.*
 
-class ArrayListMod: HUDMod(Lucide.TEXT_NUMBER_LIST_RTL_24, TranslateText.ARRAY_LIST, TranslateText.ARRAY_LIST_DESCRIPTION, "modlistdisplay", false) {
+class ArrayListMod: HUDMod(Lucide.ListOrdered, TranslateText.ARRAY_LIST, TranslateText.ARRAY_LIST_DESCRIPTION, "modlistdisplay", false) {
 	private val backgroundSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
 
 	private val hudSetting = BooleanSetting(TranslateText.HUD, this, false)
@@ -22,11 +22,11 @@ class ArrayListMod: HUDMod(Lucide.TEXT_NUMBER_LIST_RTL_24, TranslateText.ARRAY_L
 	private val playerSetting = BooleanSetting(TranslateText.PLAYER, this, false)
 	private val otherSetting = BooleanSetting(TranslateText.OTHER, this, false)
 
-	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.RIGHT, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.RIGHT), Option(TranslateText.LEFT))))
+	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.RIGHT, ArrayList(listOf(Option(TranslateText.RIGHT), Option(TranslateText.LEFT))))
 
 
 	@EventTarget
-	fun onRender2D(event: EventNVG?) {
+	fun EventNVG.onRender2D() {
 		val instance: Shindo = Shindo.getInstance()
 		val currentColor = instance.getColorManager().getCurrentColor()
 
@@ -51,7 +51,7 @@ class ArrayListMod: HUDMod(Lucide.TEXT_NUMBER_LIST_RTL_24, TranslateText.ARRAY_L
 			}
 
 			if (m.isToggled() && !m.isHide()) {
-				val nameWidth = this.getTextWidth(m.getName(), 8.5f, getHudFont(1))
+				val nameWidth = getTextWidth(m.getName(), 8.5f, getHudFont(1))
 
 				enabledMods.add(m)
 
@@ -70,19 +70,19 @@ class ArrayListMod: HUDMod(Lucide.TEXT_NUMBER_LIST_RTL_24, TranslateText.ARRAY_L
 		val isRight = modeSetting.getOption().getTranslate() == TranslateText.RIGHT
 
 		for (m in enabledMods) {
-			val nameWidth = this.getTextWidth(m.getName(), 8.5f, getHudFont(1))
+			val nameWidth = getTextWidth(m.getName(), 8.5f, getHudFont(1))
 
 			if (backgroundSetting.isToggled()) {
-				this.drawRect((if (isRight) (maxWidth - nameWidth) else 0f), y.toFloat(), nameWidth + 5, 12f, Color(0, 0, 0, 100))
+				drawRect((if (isRight) (maxWidth - nameWidth) else 0f), y.toFloat(), nameWidth + 5, 12f, Color(0, 0, 0, 100))
 			}
 
-			this.drawText(m.getName(), 3 + (if (isRight) (maxWidth - nameWidth) else 0f), y + 2.5f, 8.5f, getHudFont(1), currentColor.getInterpolateColor(colorIndex))
+			drawText(m.getName(), 3 + (if (isRight) (maxWidth - nameWidth) else 0f), y + 2.5f, 8.5f, getHudFont(1), currentColor.getInterpolateColor(colorIndex))
 
 			y += 12
 			colorIndex -= 10
 		}
 
-		this.setWidth(maxWidth + 4)
-		this.setHeight(y)
+		setWidth(maxWidth + 4)
+		setHeight(y)
 	}
 }

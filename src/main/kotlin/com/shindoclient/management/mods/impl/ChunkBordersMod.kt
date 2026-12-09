@@ -14,14 +14,14 @@ import java.awt.Color
 import kotlin.math.abs
 import kotlin.math.floor
 
-class ChunkBordersMod: Mod(Lucide.BORDER_NONE_24, TranslateText.CHUNK_BORDERS, TranslateText.CHUNK_BORDERS_DESCRIPTION, ModCategory.RENDER, "boundaries", false) {
+class ChunkBordersMod: Mod(Lucide.SquareDashed, TranslateText.CHUNK_BORDERS, TranslateText.CHUNK_BORDERS_DESCRIPTION, ModCategory.RENDER, "boundaries", false) {
 	@EventTarget
-	fun onRender3D(event: EventRender3D) {
+	fun EventRender3D.onRender3D() {
 		val entity = Minecraft.getMinecraft().thePlayer
 		val tessellator = Tessellator.getInstance()
 		val worldRenderer = tessellator.worldRenderer
 
-		val frame = event.partialTicks
+		val frame = this.partialTicks
 		val inChunkPosX = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * frame.toDouble()
 		val inChunkPosY = entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * frame.toDouble()
 		val inChunkPosZ = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * frame.toDouble()
