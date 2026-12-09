@@ -1,14 +1,16 @@
 package com.shindoclient.events;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
 public class EventManager {
 
-	private Map<Class<?>, ArrayHelper<Data>> REGISTRY_MAP = new HashMap<Class<?>, ArrayHelper<Data>>();
+	private final Map<Class<?>, ArrayHelper<Data>> REGISTRY_MAP = new HashMap<Class<?>, ArrayHelper<Data>>();
 
 	public void register(Object o) {
 
@@ -28,6 +30,12 @@ public class EventManager {
 	}
 
 	@SuppressWarnings("unchecked")
+	public <T extends Event> Data register(Object owner, Class<T> type, byte priority, EventCallback<? super T> callback) {
+		Data data = new Data(owner, (EventCallback<Event>) callback, priority);
+		add(type, data);
+		return data;
+	}
+
 	private void register(Method method, Object o) {
 		Class<?> clazz = method.getParameterTypes()[0];
 		final Data methodData = new Data(o, method, method.getAnnotation(EventTarget.class).value());
@@ -36,6 +44,11 @@ public class EventManager {
 			methodData.target.setAccessible(true);
 		}
 
+		add(clazz, methodData);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void add(Class<?> clazz, final Data methodData) {
 		if (REGISTRY_MAP.containsKey(clazz)) {
 			if (!REGISTRY_MAP.get(clazz).contains(methodData)) {
 				REGISTRY_MAP.get(clazz).add(methodData);
@@ -53,11 +66,7 @@ public class EventManager {
 	public void unregister(final Object o) {
 
 		for (ArrayHelper<Data> flexibalArray : REGISTRY_MAP.values()) {
-			for (Data methodData : flexibalArray) {
-				if (methodData.source.equals(o)) {
-					flexibalArray.remove(methodData);
-				}
-			}
+			removeFrom(flexibalArray, o);
 		}
 
 		cleanMap(true);
@@ -65,13 +74,32 @@ public class EventManager {
 
 	public void unregister(final Object o, final Class<? extends Event> clazz) {
 		if (REGISTRY_MAP.containsKey(clazz)) {
-			for (final Data methodData : REGISTRY_MAP.get(clazz)) {
-				if (methodData.source.equals(o)) {
-					REGISTRY_MAP.get(clazz).remove(methodData);
-				}
-			}
+			removeFrom(REGISTRY_MAP.get(clazz), o);
 
 			cleanMap(true);
+		}
+	}
+
+	public void unregisterHandler(final Data data) {
+
+		for (ArrayHelper<Data> flexibalArray : REGISTRY_MAP.values()) {
+			flexibalArray.remove(data);
+		}
+
+		cleanMap(true);
+	}
+
+	private void removeFrom(ArrayHelper<Data> list, Object o) {
+		List<Data> matches = new ArrayList<Data>();
+
+		for (Data methodData : list) {
+			if (methodData.source.equals(o)) {
+				matches.add(methodData);
+			}
+		}
+
+		for (Data methodData : matches) {
+			list.remove(methodData);
 		}
 	}
 

@@ -3,6 +3,7 @@ package com.shindoclient.events;
 import java.lang.reflect.InvocationTargetException;
 
 import com.shindoclient.Shindo;
+import com.shindoclient.logger.ShindoLogger;
 
 public abstract class Event {
 
@@ -29,13 +30,15 @@ public abstract class Event {
 		ArrayHelper<Data> dataList = eventManager.get(event.getClass());
 		
 		if (dataList != null) {
-			for (Data data : dataList) {
+			Object[] snapshot = dataList.array();
+
+			for (Object entry : snapshot) {
+				Data data = (Data) entry;
+
 				try {
-					data.target.invoke(data.source, event);
-				} catch (IllegalAccessException e) {
-					e.printStackTrace();
-				} catch (InvocationTargetException e) {
-					e.printStackTrace();
+					data.invoke(event);
+				} catch (IllegalAccessException | InvocationTargetException e) {
+					ShindoLogger.error("Error on Event.class: ", e);
 				}
 			}
 		}
