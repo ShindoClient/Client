@@ -64,6 +64,7 @@ configurations {
 
 dependencies {
     embed(kotlin("stdlib"))
+	embed(libs.discordipc)
     "annotationProcessor"(libs.mixin)
     embed(libs.mixin) {
         exclude(module = "launchwrapper")
@@ -72,19 +73,13 @@ dependencies {
         exclude(module = "commons-io")
     }
 
-    embed(files("libs/lwjgl-soar.jar"))
-    embed(files("libs/lwjgl-tinyfd.jar"))
-    embed(files("libs/lwjgl-soar-natives.jar"))
+	embed(project(path = ":lwjgl3-compat", configuration = "lwjgl3ShadowElements"))
 
     // Hardware info
     embed("com.github.oshi:oshi-core:6.9.0") {
         exclude(module = "slf4j-api")
     }
-
-    embed(files("libs/lwjgl-shindo.jar"))
-    embed(files("libs/lwjgl-shindo-natives.jar"))
     testImplementation(kotlin("test"))
-
 }
 
 mixin {

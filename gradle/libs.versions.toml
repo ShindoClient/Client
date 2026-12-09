@@ -2,9 +2,11 @@
 kotlin = "2.4.10"
 mixin = "0.7.11-SNAPSHOT"
 shadow = "9.2.0"
+discordipc = "v1.0.0"
+
 [libraries]
 mixin = { group = "org.spongepowered", name = "mixin", version.ref = "mixin" }
-
+discordipc = { group ="com.github.GlideClient", name = "discord-ipc", version.ref = "discordipc"}
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

@@ -14,3 +14,5 @@ buildscript {
 }
 rootProject.name = "Client"
 
+include("lwjgl3-compat")
+

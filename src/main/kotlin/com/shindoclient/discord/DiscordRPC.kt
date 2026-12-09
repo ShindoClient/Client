@@ -11,7 +11,7 @@ class DiscordRPC {
 	private lateinit var client: IPCClient
 
 	fun start() {
-		client = IPCClient(1465100974950449323L)
+		client = IPCClient(0) // TODO: ADD SHINDO CLIENT ID
 		client.setListener(object: IPCListener {
 			override fun onReady(client: IPCClient) {
 				val builder = RichPresence.Builder()
@@ -37,6 +37,7 @@ class DiscordRPC {
 		return client
 	}
 
-	val isStarted: Boolean
-		get() = client != null
+	fun isStarted(): Boolean {
+		return client != null
+	}
 }
