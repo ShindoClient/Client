@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.client.Minecraft
 
-class FPSDisplayMod: SimpleHUDMod(Lucide.FPS_30_24, TranslateText.FPS_DISPLAY, TranslateText.FPS_DISPLAY_DESCRIPTION, "", false) {
+class FPSDisplayMod: SimpleHUDMod(Lucide.Monitor, TranslateText.FPS_DISPLAY, TranslateText.FPS_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -21,6 +21,6 @@ class FPSDisplayMod: SimpleHUDMod(Lucide.FPS_30_24, TranslateText.FPS_DISPLAY, T
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.MONITOR else null
+		return if (iconSetting.isToggled()) Lucide.Monitor else null
 	}
 }

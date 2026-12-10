@@ -12,7 +12,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
 import kotlin.math.min
 
-class FovModifierMod: Mod(Lucide.DUAL_SCREEN_VERTICAL_SCROLL_24, TranslateText.FOV_MODIFIER, TranslateText.FOV_MODIFIER_DESCRIPTION, ModCategory.PLAYER, "", false) {
+class FovModifierMod: Mod(Lucide.View, TranslateText.FOV_MODIFIER, TranslateText.FOV_MODIFIER_DESCRIPTION, ModCategory.PLAYER, "", false) {
 	private val sprintingSetting = NumberSetting(TranslateText.SPRINTING, this, 1.0, -5.0, 5.0, false)
 	private val bowSetting = NumberSetting(TranslateText.BOW, this, 1.0, -5.0, 5.0, false)
 	private val speedSetting = NumberSetting(TranslateText.SPEED, this, 1.0, -5.0, 5.0, false)

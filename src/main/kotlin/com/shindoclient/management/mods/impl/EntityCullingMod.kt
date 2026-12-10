@@ -30,9 +30,9 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-class EntityCullingMod: Mod(Lucide.INPRIVATE_ACCOUNT_24, TranslateText.ENTITY_CULLING, TranslateText.ENTITY_CULLING_DESCRIPTIONN, ModCategory.OTHER, "fpsperformance", false) {
+class EntityCullingMod: Mod(Lucide.Opacity, TranslateText.ENTITY_CULLING, TranslateText.ENTITY_CULLING_DESCRIPTIONN, ModCategory.OTHER, "fpsperformance", false) {
 	private val renderManager: RenderManager = mc.renderManager
-	private val queries: ConcurrentHashMap<UUID?, OcclusionQuery> = ConcurrentHashMap<UUID?, OcclusionQuery>()
+	private val queries: ConcurrentHashMap<UUID, OcclusionQuery> = ConcurrentHashMap<UUID, OcclusionQuery>()
 	private val SUPPORT_NEW_GL = GLContext.getCapabilities().OpenGL33
 	private var destroyTimer = 0
 
@@ -93,10 +93,7 @@ class EntityCullingMod: Mod(Lucide.INPRIVATE_ACCOUNT_24, TranslateText.ENTITY_CU
 		}
 
 		this.destroyTimer = 0
-		val theWorld = mc.theWorld
-		if (theWorld == null) {
-			return
-		}
+		val theWorld = mc.theWorld ?: return
 
 		val remove: MutableList<UUID> = ArrayList<UUID>()
 		val loaded: MutableSet<UUID?> = HashSet<UUID?>()
@@ -129,12 +126,12 @@ class EntityCullingMod: Mod(Lucide.INPRIVATE_ACCOUNT_24, TranslateText.ENTITY_CU
 			if (otherEntityTeam != null) {
 				val teamVisibilityRule = otherEntityTeam.nameTagVisibility
 
-				when (teamVisibilityRule) {
-					EnumVisible.NEVER -> return false
-					EnumVisible.HIDE_FOR_OTHER_TEAMS -> return playerTeam == null || otherEntityTeam.isSameTeam(playerTeam)
-					EnumVisible.HIDE_FOR_OWN_TEAM -> return playerTeam == null || !otherEntityTeam.isSameTeam(playerTeam)
-					EnumVisible.ALWAYS -> return true
-					else -> return true
+				return when (teamVisibilityRule) {
+					EnumVisible.NEVER -> false
+					EnumVisible.HIDE_FOR_OTHER_TEAMS -> playerTeam == null || otherEntityTeam.isSameTeam(playerTeam)
+					EnumVisible.HIDE_FOR_OWN_TEAM -> playerTeam == null || !otherEntityTeam.isSameTeam(playerTeam)
+					EnumVisible.ALWAYS -> true
+					else -> true
 				}
 			}
 		}
@@ -185,7 +182,7 @@ class EntityCullingMod: Mod(Lucide.INPRIVATE_ACCOUNT_24, TranslateText.ENTITY_CU
 		val query = queries.computeIfAbsent(entity.uniqueID) { uuid: UUID? -> OcclusionQuery(uuid!!) }
 
 		if (query.refresh) {
-			query.nextQuery = Companion.query
+			query.nextQuery = getQuery()
 			query.refresh = false
 			val mode = if (SUPPORT_NEW_GL) GL33.GL_ANY_SAMPLES_PASSED else GL15.GL_SAMPLES_PASSED
 			GL15.glBeginQuery(mode, query.nextQuery)
@@ -240,13 +237,12 @@ class EntityCullingMod: Mod(Lucide.INPRIVATE_ACCOUNT_24, TranslateText.ENTITY_CU
 			GlStateManager.enableAlpha()
 		}
 
-		private val query: Int
-			get() {
-				try {
-					return GL15.glGenQueries()
-				} catch (throwable: Throwable) {
-					return 0
-				}
+		private fun getQuery(): Int {
+			return try {
+				GL15.glGenQueries()
+			} catch (throwable: Throwable) {
+				0
 			}
+		}
 	}
 }

@@ -10,9 +10,10 @@ import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ServerUtils
 
-class FPSBoostMod: Mod(Lucide.FPS_960_24, TranslateText.FPS_BOOST, TranslateText.FPS_BOOST_DESCRIPTION, ModCategory.OTHER, "framespatcherperformance", false) {
-	@JvmField val chunkDelaySetting: BooleanSetting = BooleanSetting(TranslateText.CHUNK_DELAY, this, false)
-	@JvmField val delaySetting: NumberSetting = NumberSetting(TranslateText.DELAY, this, 5.0, 1.0, 12.0, true)
+
+class FPSBoostMod: Mod(Lucide.CircleGauge, TranslateText.FPS_BOOST, TranslateText.FPS_BOOST_DESCRIPTION, ModCategory.OTHER, "framespatcherperformance", false) {
+	private val chunkDelaySetting = BooleanSetting(TranslateText.CHUNK_DELAY, this, false)
+	private val delaySetting = NumberSetting(TranslateText.DELAY, this, 5.0, 1.0, 12.0, true)
 	private val removeBotSetting = BooleanSetting(TranslateText.REMOVE_BOT, this, false)
 
 	init {
@@ -30,7 +31,20 @@ class FPSBoostMod: Mod(Lucide.FPS_960_24, TranslateText.FPS_BOOST, TranslateText
 		}
 	}
 
+	fun getChunkDelaySetting(): BooleanSetting {
+		return chunkDelaySetting
+	}
+
+	fun getDelaySetting(): NumberSetting {
+		return delaySetting
+	}
+
 	companion object {
-		@JvmField val instance: FPSBoostMod?
+		private var instance: FPSBoostMod? = null
+
+		@JvmStatic
+		fun getInstance(): FPSBoostMod? {
+			return instance
+		}
 	}
 }

@@ -6,14 +6,25 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class FPSSpooferMod: Mod(Lucide.ANIMAL_RABBIT_24, TranslateText.FPS_SPOOFER, TranslateText.FPS_SPOOFER_DESCRIPTION, ModCategory.OTHER, "fake", false) {
-	@JvmField val multiplierSetting: NumberSetting = NumberSetting(TranslateText.MULTIPLIER, this, 2.0, 1.0, 30.0, true)
+
+class FPSSpooferMod: Mod(Lucide.Rabbit, TranslateText.FPS_SPOOFER, TranslateText.FPS_SPOOFER_DESCRIPTION, ModCategory.OTHER, "fake", false) {
+
+	private val multiplierSetting = NumberSetting(TranslateText.MULTIPLIER, this, 2.0, 1.0, 30.0, true)
 
 	init {
 		instance = this
 	}
 
+	fun getMultiplierSetting(): NumberSetting {
+		return multiplierSetting
+	}
+
 	companion object {
-		@JvmField val instance: FPSSpooferMod?
+		private var instance: FPSSpooferMod? = null
+
+		@JvmStatic
+		fun getInstance(): FPSSpooferMod? {
+			return instance
+		}
 	}
 }

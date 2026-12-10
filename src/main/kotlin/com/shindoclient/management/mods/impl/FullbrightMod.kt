@@ -7,7 +7,8 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class FullbrightMod: Mod(Lucide.FLASHLIGHT_24, TranslateText.FULLBRIGHT, TranslateText.FULLBRIGHT_DESCRIPTION, ModCategory.PLAYER, "nightvision", false) {
+class FullbrightMod: Mod(Lucide.Flashlight, TranslateText.FULLBRIGHT, TranslateText.FULLBRIGHT_DESCRIPTION, ModCategory.PLAYER, "nightvision", false) {
+
 	@EventTarget
 	fun onGamma(event: EventGamma) {
 		event.gamma = 20f

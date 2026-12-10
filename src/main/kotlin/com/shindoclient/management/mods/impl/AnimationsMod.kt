@@ -33,6 +33,7 @@ class AnimationsMod: Mod(Lucide.Opacity, TranslateText.OLD_ANIMATION, TranslateT
 	companion object {
 		private var instance: AnimationsMod? = null
 
+		@JvmStatic
 		fun getInstance(): AnimationsMod? {
 			return instance
 		}

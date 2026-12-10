@@ -17,7 +17,8 @@ import net.minecraft.util.MathHelper
 import org.lwjgl.input.Keyboard
 import java.util.*
 
-class FreelookMod: Mod(Lucide.CAMERA_SWITCH_24, TranslateText.FREELOOK, TranslateText.FREELOOK_DESCRIPTION, ModCategory.PLAYER, "perspectivemod", true) {
+
+class FreelookMod: Mod(Lucide.PersonEllipse, TranslateText.FREELOOK, TranslateText.FREELOOK_DESCRIPTION, ModCategory.PLAYER, "perspectivemod", true) {
 	private var active = false
 	private var yaw = 0f
 	private var pitch = 0f
@@ -26,11 +27,11 @@ class FreelookMod: Mod(Lucide.CAMERA_SWITCH_24, TranslateText.FREELOOK, Translat
 
 	private val invertYawSetting = BooleanSetting(TranslateText.INVERT_YAW, this, false)
 	private val invertPitchSetting = BooleanSetting(TranslateText.INVERT_PITCH, this, false)
-	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.KEYDOWN, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.TOGGLE), Option(TranslateText.KEYDOWN))))
+	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.KEYDOWN, ArrayList(listOf(Option(TranslateText.TOGGLE), Option(TranslateText.KEYDOWN))))
 	private val keybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_V)
 
 	@EventTarget
-	fun onTick(event: EventTick?) {
+	fun EventTick.onTick() {
 		val mode = modeSetting.getOption()
 
 		if (mode.getTranslate() == TranslateText.KEYDOWN) {
@@ -51,7 +52,7 @@ class FreelookMod: Mod(Lucide.CAMERA_SWITCH_24, TranslateText.FREELOOK, Translat
 	}
 
 	@EventTarget
-	fun onKey(event: EventKey) {
+	fun EventKey.onKey() {
 		val mode = modeSetting.getOption()
 
 		if (mode.getTranslate() == TranslateText.TOGGLE) {
@@ -60,16 +61,16 @@ class FreelookMod: Mod(Lucide.CAMERA_SWITCH_24, TranslateText.FREELOOK, Translat
 			}
 		}
 
-		if (event.keyCode == mc.gameSettings.keyBindTogglePerspective.keyCode) {
+		if (this.keyCode == mc.gameSettings.keyBindTogglePerspective.keyCode) {
 			toggled = false
 		}
 	}
 
 	@EventTarget
-	fun onCameraRotation(event: EventCameraRotation) {
+	fun EventCameraRotation.onCameraRotation() {
 		if (active) {
-			event.yaw = yaw
-			event.pitch = pitch
+			this.yaw = yaw
+			this.pitch = pitch
 		}
 	}
 

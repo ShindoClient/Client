@@ -8,11 +8,11 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class FarCameraMod: Mod(Lucide.MEET_NOW_24, TranslateText.FAR_CAMERA, TranslateText.FAR_CAMERA_DESCRIPTION, ModCategory.RENDER, "", false) {
+class FarCameraMod: Mod(Lucide.Video, TranslateText.FAR_CAMERA, TranslateText.FAR_CAMERA_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val rangeSetting = NumberSetting(TranslateText.RANGE, this, 15.0, 0.0, 50.0, true)
 
 	@EventTarget
-	fun onCameraRotation(event: EventCameraRotation) {
-		event.thirdPersonDistance = rangeSetting.getValueFloat()
+	fun EventCameraRotation.onCameraRotation() {
+		this.thirdPersonDistance = rangeSetting.getValueFloat()
 	}
 }

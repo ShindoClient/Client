@@ -9,15 +9,19 @@ import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.entity.RenderPlayer
 import net.minecraft.util.ResourceLocation
 
-class EarsMod: Mod(Lucide.DUAL_SCREEN_MIRROR_24, TranslateText.EARS, TranslateText.EARS_DESCRIPTION, ModCategory.PLAYER, "cosmetic", false) {
+class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.EARS_DESCRIPTION, ModCategory.PLAYER, "cosmetic", false) {
 	init {
 		instance = this
 	}
 
 
 	companion object {
-		@JvmField val instance: EarsMod?
+		private var instance: EarsMod? = null
 
+		@JvmStatic
+		fun getInstance(): EarsMod? {
+			return instance
+		}
 		@JvmStatic
 		fun drawLeft(entitylivingbaseIn: AbstractClientPlayer, partialTicks: Float, playerRenderer: RenderPlayer) {
 			playerRenderer.bindTexture(ResourceLocation("shindo/cosmetics/ears/blackcatleft.png"))
