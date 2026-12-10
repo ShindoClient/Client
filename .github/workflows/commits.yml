@@ -5,58 +5,60 @@ on:
     branches:
       - master
 
-permissions:
-  contents: read
+# No checkout and no API calls, so the GITHUB_TOKEN needs no access at all
+permissions: {}
 
 jobs:
   notify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 2
 
     steps:
       - name: Send Discord Components V2
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
-          COMMITS=$(printf '%s\n' '${{ toJson(github.event.commits) }}' | jq -r '
-            .[] |
-            "[`" + (.id[0:7]) + "`](" + .url + ") " +
-            .message +
-            " - " +
-            .author.name
-          ' | sed ':a;N;$!ba;s/\n/\\n/g')
-          
-          TIME=$(date +"%H:%M UTC")
+          # jq reads the commits straight from the event file, so commit text is
+          # never parsed by the shell: ( [ { ' " ` $ are all safe
+          payload=$(jq -c '
+            def esc: gsub("(?<c>[\\\\`*_~|\\[\\]])"; "\\" + .c);
+            def cut(n): if length > n then .[0:n] + "..." else . end;
+            def text(s): { type: 10, content: s };
+            def divider: { type: 14, spacing: 2, divider: true };
 
-          curl -X POST \
-            -H "Content-Type: application/json" \
-            "${{ secrets.DISCORD_WEBHOOK }}?with_components=true" \
-            -d "{
-              \"flags\": 32768,
-              \"components\": [
-                {
-                  \"type\": 17,
-                  \"components\": [
-                    {
-                      \"type\": 10,
-                      \"content\": \"### [${{ github.repository }}](https://github.com/${{ github.repository }})\"
-                    },
-                    {
-                      \"type\": 14,
-                      \"spacing\": 2,
-                      \"divider\": true
-                    },
-                    {
-                      \"type\": 10,
-                      \"content\": \"${COMMITS}\"
-                    },
-                    {
-                      \"type\": 14,
-                      \"spacing\": 2,
-                      \"divider\": true
-                    },
-                    {
-                      \"type\": 10,
-                      \"content\": \"-# ${TIME} • by ShindoClient Team.\"
-                    }
+            (.commits | length) as $total
+            | select($total > 0)
+            # Discord allows 4000 characters of text per message
+            | (reduce .commits[] as $c ({ body: "", shown: 0, full: false };
+                if .full then . else
+                  ("[`\($c.id[0:7])`](\($c.url)) "
+                    + ($c.message | rtrimstr("\n") | cut(500) | esc)
+                    + " - " + ($c.author.name | esc)) as $line
+                  | if (.body + $line | length) > 3600 then .full = true
+                    else .body += (if .shown > 0 then "\n" else "" end) + $line | .shown += 1
+                    end
+                end
+              )) as $list
+            | {
+                flags: 32768,
+                allowed_mentions: { parse: [] },
+                components: [{
+                  type: 17,
+                  components: [
+                    text("### [\(.repository.full_name)](\(.repository.html_url))"),
+                    divider,
+                    text($list.body
+                      + (if $total > $list.shown then "\n[+\($total - $list.shown) more](\(.compare))" else "" end)),
+                    divider,
+                    text("-# \(now | strftime("%H:%M UTC")) • by ShindoClient Team.")
                   ]
-                }
-              ]
-            }"
+                }]
+              }
+          ' "$GITHUB_EVENT_PATH")
+
+          [ -n "$payload" ] || exit 0
+
+          curl --fail-with-body --silent --show-error --retry 2 --max-time 10 \
+            -H 'Content-Type: application/json' \
+            --data-binary "$payload" \
+            "$DISCORD_WEBHOOK?with_components=true"
