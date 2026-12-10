@@ -1,25 +1,13 @@
-@file:Suppress("UNUSED")
+package com.shindoclient.dsl
 
-package com.shindoclient.utils.ext
-
-import com.shindoclient.animation.ColorAnimation
-import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Font
 import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.types.Rect
-import com.shindoclient.utils.buffer.ScreenAnimation
-import com.shindoclient.utils.mouse.MouseUtils
 import net.minecraft.util.ResourceLocation
 import java.awt.Color
 import java.io.File
 
-fun MouseUtils.isInside(mouseX: Number, mouseY: Number, x: Number, y: Number, width: Number, height: Number): Boolean = isInside(mouseX.toInt(), mouseY.toInt(), x.toDouble(), y.toDouble(), width.toDouble(), height.toDouble())
-
-fun MouseUtils.isInside(mouseX: Any, mouseY: Any, x: Any, y: Any, width: Any, height: Any): Boolean = isInside(mouseX as Int, mouseY as Int, x as Double, y as Double, width as Double, height as Double)
-
-
-// NVG
 
 fun NanoVGManager.drawRect(
 	x: Number,
@@ -886,77 +874,3 @@ fun NanoVGManager.drawRoundedImage(
 	radius: Number,
 ) = this.drawRoundedImage(file, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), radius.toFloat())
 
-
-// ANIMATION
-
-fun SimpleAnimation.setValue(value: Number) = setValue(value.toFloat())
-
-fun SimpleAnimation.getValueI(): Int = value.toInt()
-
-fun SimpleAnimation.setAnimation(
-	value: Number,
-	speed: Number,
-) = setAnimation(value.toFloat(), speed.toDouble())
-
-fun ScreenAnimation.wrap(
-	glRender: Runnable?,
-	task: Runnable,
-	x: Number,
-	y: Number,
-	width: Number,
-	height: Number,
-	animationProgress: Float,
-	alphaProgress: Float,
-) = wrap(glRender, task, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), animationProgress, alphaProgress)
-
-fun ScreenAnimation.wrap(
-	task: Runnable,
-	x: Number,
-	y: Number,
-	width: Number,
-	height: Number,
-	animationProgress: Float,
-	alphaProgress: Float,
-	stencil: Boolean,
-) = wrap(
-	null,
-	task,
-	x.toFloat(),
-	y.toFloat(),
-	width.toFloat(),
-	height.toFloat(),
-	animationProgress,
-	alphaProgress,
-	stencil,
-)
-
-fun ScreenAnimation.wrap(
-	task: Runnable,
-	x: Number,
-	y: Number,
-	width: Number,
-	height: Number,
-	animationProgress: Float,
-	alphaProgress: Float,
-) = wrap(
-	null,
-	task,
-	x.toFloat(),
-	y.toFloat(),
-	width.toFloat(),
-	height.toFloat(),
-	animationProgress,
-	alphaProgress,
-	false,
-)
-
-fun ScreenAnimation.wrap(
-	task: Runnable,
-	x: Number,
-	y: Number,
-	width: Number,
-	height: Number,
-	progress: Float,
-) = wrap(null, task, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), progress, progress, false)
-
-fun ColorAnimation.reset(color: Color = Color(0, 0, 0, 0)) = setColor(color)

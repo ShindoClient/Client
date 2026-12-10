@@ -10,7 +10,7 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.utils.ext.drawCenteredText
+import com.shindoclient.dsl.drawCenteredText
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color

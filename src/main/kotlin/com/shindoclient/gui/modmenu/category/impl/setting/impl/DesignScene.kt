@@ -13,7 +13,7 @@ import com.shindoclient.ui.comp.impl.CompComboBox
 import com.shindoclient.ui.comp.impl.CompSlider
 import com.shindoclient.ui.comp.impl.CompToggleButton
 import com.shindoclient.utils.ColorUtils.applyAlpha
-import com.shindoclient.utils.ext.drawCenteredIcon
+import com.shindoclient.dsl.drawCenteredIcon
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color

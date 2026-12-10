@@ -18,10 +18,10 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.ui.comp.impl.field.CompSearchBox
 import com.shindoclient.utils.MathUtils.isInRange
 import com.shindoclient.utils.buffer.ScreenAnimation
-import com.shindoclient.utils.ext.drawCenteredIcon
-import com.shindoclient.utils.ext.drawIcon
-import com.shindoclient.utils.ext.drawText
-import com.shindoclient.utils.ext.setAnimation
+import com.shindoclient.dsl.drawCenteredIcon
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawText
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.file.FileUtils
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll

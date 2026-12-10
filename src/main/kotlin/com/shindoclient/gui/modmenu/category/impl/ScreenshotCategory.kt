@@ -11,8 +11,8 @@ import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.screenshot.Screenshot
 import com.shindoclient.utils.ColorUtils.applyAlpha
-import com.shindoclient.utils.ext.drawCenteredIcon
-import com.shindoclient.utils.ext.drawIcon
+import com.shindoclient.dsl.drawCenteredIcon
+import com.shindoclient.dsl.drawIcon
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 import java.awt.Desktop

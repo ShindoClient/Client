@@ -12,7 +12,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.utils.MathUtils
-import com.shindoclient.utils.ext.isInside
+import com.shindoclient.dsl.isInside
 import com.shindoclient.utils.mouse.MouseUtils
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import eu.shoroa.contrib.render.Blur

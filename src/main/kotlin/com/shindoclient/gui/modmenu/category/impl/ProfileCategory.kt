@@ -17,10 +17,10 @@ import com.shindoclient.management.profile.ProfileType
 import com.shindoclient.ui.comp.impl.field.CompTextBox
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.SearchUtils.isSimillar
-import com.shindoclient.utils.ext.drawCenteredIcon
-import com.shindoclient.utils.ext.drawIcon
-import com.shindoclient.utils.ext.drawRoundedImage
-import com.shindoclient.utils.ext.setAnimation
+import com.shindoclient.dsl.drawCenteredIcon
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawRoundedImage
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 import java.awt.Color

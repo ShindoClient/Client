@@ -21,9 +21,9 @@ import com.shindoclient.ui.comp.impl.field.CompModTextBox
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.MathUtils.isOdd
 import com.shindoclient.utils.SearchUtils.isSimillar
-import com.shindoclient.utils.ext.drawIcon
-import com.shindoclient.utils.ext.drawText
-import com.shindoclient.utils.ext.setAnimation
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawText
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import org.lwjgl.input.Keyboard
