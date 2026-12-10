@@ -5,7 +5,6 @@ import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.management.profile.mainmenu.BackgroundManager
 import com.shindoclient.management.profile.mainmenu.impl.Background
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
@@ -24,7 +23,7 @@ class ElementBackgroundCard: WidgetButtonBase {
 	private var bm: BackgroundManager
 	private var imgFile: File?
 	private var img: ResourceLocation?
-	var imgIcon: LucideGlyph = Lucide.FileQuestionMark
+	var imgIcon: String = Lucide.FileQuestionMark
 	var doSomething: Runnable? = null
 	var doSomethingIcon: String? = null
 
@@ -33,17 +32,17 @@ class ElementBackgroundCard: WidgetButtonBase {
 	constructor(bg: Background, bm: BackgroundManager, x: Float, y: Float, width: Float, height: Float, onClick: Runnable): this(bg, bm, x, y, width, height, onClick, null, null)
 
 
-	constructor(bg: Background, bm: BackgroundManager, x: Float, y: Float, width: Float, height: Float, imgIcon: LucideGlyph, onClick: Runnable): this(bg, bm, x, y, width, height, onClick, null, null) {
+	constructor(bg: Background, bm: BackgroundManager, x: Float, y: Float, width: Float, height: Float, imgIcon: String, onClick: Runnable): this(bg, bm, x, y, width, height, onClick, null, null) {
 		this.imgIcon = imgIcon
 	}
 
 
-	constructor(bg: Background, bm: BackgroundManager, x: Float, y: Float, width: Float, height: Float, mainAction: Runnable, icon: LucideGlyph?, doSomething: Runnable?): super(x, y, width, height, mainAction) {
+	constructor(bg: Background, bm: BackgroundManager, x: Float, y: Float, width: Float, height: Float, mainAction: Runnable, icon: String?, doSomething: Runnable?): super(x, y, width, height, mainAction) {
 
 		this.bg = bg
 		this.bm = bm
 		this.doSomething = doSomething
-		this.doSomethingIcon = icon!!.text
+		this.doSomethingIcon = icon!!
 
 		if (bg is CustomBackground) {
 			this.title = bg.getName()
@@ -89,7 +88,7 @@ class ElementBackgroundCard: WidgetButtonBase {
 		} else {
 			Blur.drawBlurMod(getBounds(), 4.5f)
 			renderer.drawRoundedRect(getBounds(), 4.5f, COLOR.toARGB())
-			renderer.drawTextWithShadow(imgIcon.text, getX() + 5, getY() + 5, -0x1, 5f, 20f, Fonts.LUCIDE)
+			renderer.drawTextWithShadow(imgIcon, getX() + 5, getY() + 5, -0x1, 5f, 20f, Fonts.LUCIDE)
 		}
 
 		renderer.drawTextWithShadow(renderer.getLimitText(title, 10f, Fonts.SEMIBOLD, getWidth() - 20), getX() + 5, getY() + getHeight() - 5 - renderer.getTextHeight(title, 10f, Fonts.SEMIBOLD), -1, 5f, 10f, Fonts.SEMIBOLD)

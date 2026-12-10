@@ -88,7 +88,8 @@ def installed = installedMatch.find() ? installedMatch.group(1) : null
 
 def version = options['--version'] ?: latestVersion()
 def complete = [ttfFile, codePointsFile, licenseFile, kotlinFile].every { it.exists() }
-def upToDate = installed == version && complete
+def legacyFormat = installedText.contains('LucideGlyph(') // constants used to be LucideGlyph values, now they are strings
+def upToDate = installed == version && complete && !legacyFormat
 
 if (flags.contains('--check')) {
     println(upToDate ? "Lucide ${version} is up to date." : "Lucide update available: ${installed ?: 'not installed'} -> ${version}")
@@ -162,11 +163,11 @@ kotlin << "@Suppress(\"unused\")\n"
 kotlin << "object Lucide {\n"
 kotlin << "    const val VERSION = \"${version}\"\n\n"
 constants.each { constant, codePoint ->
-    kotlin << "    val ${constant} = LucideGlyph(${String.format('0x%04X', codePoint)})\n"
+    kotlin << "    const val ${constant}: String = \"${String.format('\\u%04X', codePoint)}\"\n"
 }
 kotlin << "}\n"
 
-def previous = (installedText =~ /val (\w+) = LucideGlyph/).collect { it[1] } as Set
+def previous = (installedText =~ /val (\w+)\b/).collect { it[1] }.findAll { it != 'VERSION' } as Set
 
 // Everything is downloaded and validated at this point, only now the project is touched.
 [ttfFile, codePointsFile, licenseFile, kotlinFile].each { it.parentFile.mkdirs() }

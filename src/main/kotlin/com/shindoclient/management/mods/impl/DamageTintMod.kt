@@ -15,19 +15,19 @@ import net.minecraft.client.renderer.Tessellator
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats
 import net.minecraft.util.ResourceLocation
 
-class DamageTintMod: Mod(Lucide.COLOR_FILL_24, TranslateText.DAMAGE_TINT, TranslateText.DAMAGE_TINT_DESCRIPTION, ModCategory.RENDER, "", false) {
+class DamageTintMod: Mod(Lucide.PaintBucket, TranslateText.DAMAGE_TINT, TranslateText.DAMAGE_TINT_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val shape = ResourceLocation("shindo/shape.png")
 	private val animation = SimpleAnimation(0.0f)
 
 	private val healthSetting = NumberSetting(TranslateText.HEALTH, this, 10.0, 5.0, 16.0, true)
 
 	@EventTarget
-	fun onRenderDamageTint(event: EventRenderDamageTint?) {
+	fun EventRenderDamageTint.onRenderDamageTint() {
 		val threshold = healthSetting.getValueFloat()
 
 		val sr = ScaledResolution(mc)
 
-		if (PlayerUtils.isCreative() || mc.thePlayer.isSpectator()) {
+		if (PlayerUtils.isCreative || mc.thePlayer.isSpectator()) {
 			return
 		}
 

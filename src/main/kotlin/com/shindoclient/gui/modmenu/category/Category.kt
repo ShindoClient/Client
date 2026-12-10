@@ -4,7 +4,6 @@ import com.shindoclient.animation.ColorAnimation
 import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.management.language.TranslateText
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.ui.comp.impl.field.CompSearchBox
 import com.shindoclient.utils.mouse.Scroll
 import net.minecraft.client.Minecraft
@@ -15,7 +14,7 @@ open class Category {
 	@JvmField var mc: Minecraft = Minecraft.getMinecraft()
 	@JvmField var scroll: Scroll
 
-	private val icon: LucideGlyph
+	private val icon: String
 	private val parent: GuiModMenu
 	private val nameTranslate: TranslateText
 
@@ -27,7 +26,7 @@ open class Category {
 	private val showSearchBox: Boolean
 	private val showTitle: Boolean
 
-	constructor(parent: GuiModMenu, nameTranslate: TranslateText, icon: LucideGlyph, showSearchBox: Boolean, showTitle: Boolean) {
+	constructor(parent: GuiModMenu, nameTranslate: TranslateText, icon: String, showSearchBox: Boolean, showTitle: Boolean) {
 		this.nameTranslate = nameTranslate
 		this.parent = parent
 		this.icon = icon
@@ -57,7 +56,7 @@ open class Category {
 		return nameTranslate.getKey()
 	}
 
-	fun getIcon(): LucideGlyph {
+	fun getIcon(): String {
 		return icon
 	}
 

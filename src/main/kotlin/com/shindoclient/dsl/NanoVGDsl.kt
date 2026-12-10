@@ -2,7 +2,6 @@ package com.shindoclient.dsl
 
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Font
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.types.Rect
 import net.minecraft.util.ResourceLocation
 import java.awt.Color
@@ -471,7 +470,7 @@ fun NanoVGManager.drawText(
 ) = this.drawText(text, x.toFloat(), y.toFloat(), color.toInt(), size.toFloat(), font)
 
 fun NanoVGManager.drawIcon(
-	icon: LucideGlyph,
+	icon: String,
 	x: Number,
 	y: Number,
 	color: Color,
@@ -479,7 +478,7 @@ fun NanoVGManager.drawIcon(
 ) = this.drawIcon(icon, x.toFloat(), y.toFloat(), color, size.toFloat())
 
 fun NanoVGManager.drawIcon(
-	icon: LucideGlyph,
+	icon: String,
 	x: Number,
 	y: Number,
 	color: Number,
@@ -487,7 +486,7 @@ fun NanoVGManager.drawIcon(
 ) = this.drawIcon(icon, x.toFloat(), y.toFloat(), color.toInt(), size.toFloat())
 
 fun NanoVGManager.drawCenteredIcon(
-	icon: LucideGlyph,
+	icon: String,
 	x: Number,
 	y: Number,
 	color: Color,
@@ -495,7 +494,7 @@ fun NanoVGManager.drawCenteredIcon(
 ) = this.drawCenteredIcon(icon, x.toFloat(), y.toFloat(), color, size.toFloat())
 
 fun NanoVGManager.drawCenteredIcon(
-	icon: LucideGlyph,
+	icon: String,
 	x: Number,
 	y: Number,
 	color: Number,

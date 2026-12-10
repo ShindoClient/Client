@@ -4,7 +4,6 @@ import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.language.TranslateText
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.management.notification.NotificationType
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.FontRenderer
@@ -24,9 +23,9 @@ open class Mod {
 	private var alias: String = "\u200B" // zerowidth space
 	private var restricted: Boolean = false
 	private var allowed: Boolean = true
-	private var icon: LucideGlyph
+	private var icon: String
 
-	constructor(icon: LucideGlyph, nameTranslate: TranslateText, descriptionTranslate: TranslateText, category: ModCategory, alias: String, restricted: Boolean) {
+	constructor(icon: String, nameTranslate: TranslateText, descriptionTranslate: TranslateText, category: ModCategory, alias: String, restricted: Boolean) {
 		this.nameTranslate = nameTranslate
 		this.descriptionTranslate = descriptionTranslate
 		this.toggled = false
@@ -78,6 +77,10 @@ open class Mod {
 
 	fun getName(): String {
 		return nameTranslate.getText()
+	}
+
+	fun getModIcon(): String {
+		return icon
 	}
 
 	fun getDescription(): String {

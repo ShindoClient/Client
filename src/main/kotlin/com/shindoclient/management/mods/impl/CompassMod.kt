@@ -18,29 +18,29 @@ import org.lwjgl.nanovg.NanoVG
 import java.awt.Color
 import java.util.*
 
-class CompassMod: SimpleHUDMod(Lucide.COMPASS_NORTHWEST_24, TranslateText.COMPASS, TranslateText.COMPASS_DESCRIPTION, "", false) {
+class CompassMod: SimpleHUDMod(Lucide.Compass, TranslateText.COMPASS, TranslateText.COMPASS_DESCRIPTION, "", false) {
 	private val stencil = ScreenStencil()
 
-	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
+	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList(listOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 	private val widthSetting = NumberSetting(TranslateText.WIDTH, this, 180.0, 50.0, 450.0, true)
 
 	@EventTarget
-	fun onRenderNVG(event: EventNVG?) {
+	fun EventNVG.onRenderNVG() {
 		val design = designSetting.getOption()
 		if (design.getTranslate() == TranslateText.SIMPLE) {
-			this.draw()
+			draw()
 		} else {
-			this.drawBackground(widthSetting.getValueInt().toFloat(), 29f)
+			drawBackground(widthSetting.getValueInt().toFloat(), 29f)
 		}
 	}
 
 	@EventTarget
-	fun onRender2D(event: EventRender2D?) {
+	fun EventRender2D.onRender2D() {
 		val design = designSetting.getOption()
 
 		if (design.getTranslate() == TranslateText.FANCY) {
-			stencil.wrap(Runnable { this.drawNanoVG() }, this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight().toFloat(), 6 * this.getScale())
+			stencil.wrap(Runnable { drawNanoVG() }, getX().toFloat(), getY().toFloat(), getWidth().toFloat(), getHeight().toFloat(), 6 * getScale())
 		}
 	}
 
@@ -236,30 +236,39 @@ class CompassMod: SimpleHUDMod(Lucide.COMPASS_NORTHWEST_24, TranslateText.COMPAS
 			rotation += 360.0
 		}
 
-		if (0 <= rotation && rotation < 22.5) {
-			return s + "W"
-		} else if (22.5 <= rotation && rotation < 67.5) {
-			return s + "NW"
-		} else if (67.5 <= rotation && rotation < 112.5) {
-			return s + "N"
-		} else if (112.5 <= rotation && rotation < 157.5) {
-			return s + "NE"
-		} else if (157.5 <= rotation && rotation < 202.5) {
-			return s + "E"
-		} else if (202.5 <= rotation && rotation < 247.5) {
-			return s + "SE"
-		} else if (247.5 <= rotation && rotation < 292.5) {
-			return s + "S"
-		} else if (292.5 <= rotation && rotation < 337.5) {
-			return s + "SW"
-		} else if (337.5 <= rotation && rotation < 360.0) {
-			return s + "W"
+		when (rotation) {
+			in 0.0..<22.5 -> {
+				return s + "W"
+			}
+			in 22.5..<67.5 -> {
+				return s + "NW"
+			}
+			in 67.5..<112.5 -> {
+				return s + "N"
+			}
+			in 112.5..<157.5 -> {
+				return s + "NE"
+			}
+			in 157.5..<202.5 -> {
+				return s + "E"
+			}
+			in 202.5..<247.5 -> {
+				return s + "SE"
+			}
+			in 247.5..<292.5 -> {
+				return s + "S"
+			}
+			in 292.5..<337.5 -> {
+				return s + "SW"
+			}
+			in 337.5..<360.0 -> {
+				return s + "W"
+			}
+			else -> return s + "Error"
 		}
-
-		return s + "Error"
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.COMPASS else null
+		return if (iconSetting.isToggled()) Lucide.Compass else null
 	}
 }

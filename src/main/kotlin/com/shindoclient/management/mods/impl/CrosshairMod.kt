@@ -15,22 +15,22 @@ import net.minecraft.client.gui.ScaledResolution
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.util.ResourceLocation
 
-class CrosshairMod: Mod(Lucide.ADD_SQUARE_24, TranslateText.CROSSHAIR, TranslateText.CROSSHAIR_DESCRIPTION, ModCategory.RENDER, "", false) {
+class CrosshairMod: Mod(Lucide.SquarePlus, TranslateText.CROSSHAIR, TranslateText.CROSSHAIR_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val hideThirdPersonViewSetting = BooleanSetting(TranslateText.HIDE_THIRD_PERSON_VIEW, this, false)
 	private val customCrosshairSetting = BooleanSetting(TranslateText.CUSTOM_CROSSHAIR, this, false)
 	private val typeSetting = NumberSetting(TranslateText.TYPE, this, 1.0, 0.0, 8.0, true)
 	private val scaleSetting = NumberSetting(TranslateText.SCALE, this, 1.0, 0.3, 2.0, false)
 
 	@EventTarget
-	fun onRenderCrosshair(event: EventRenderCrosshair) {
+	fun EventRenderCrosshair.onRenderCrosshair() {
 		val sr = ScaledResolution(Minecraft.getMinecraft())
 
 		if ((hideThirdPersonViewSetting.isToggled() && mc.gameSettings.thirdPersonView != 0)) {
-			event.isCancelled = true
+			this.isCancelled = true
 		}
 
 		if (customCrosshairSetting.isToggled()) {
-			event.isCancelled = true
+			this.isCancelled = true
 
 			if ((!hideThirdPersonViewSetting.isToggled()) || (hideThirdPersonViewSetting.isToggled() && mc.gameSettings.thirdPersonView == 0)) {
 				val index = typeSetting.getValueInt()

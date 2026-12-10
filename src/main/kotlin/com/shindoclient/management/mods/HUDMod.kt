@@ -6,7 +6,6 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Font
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.ColorUtils.interpolateColors
 import eu.shoroa.contrib.render.Blur
@@ -29,7 +28,7 @@ open class HUDMod: Mod {
 	private var draggable: Boolean
 
 
-	constructor(icon: LucideGlyph, nameTranslate: TranslateText, descriptionText: TranslateText, alias: String, restricted: Boolean): super(icon, nameTranslate, descriptionText, ModCategory.HUD, alias, restricted) {
+	constructor(icon: String, nameTranslate: TranslateText, descriptionText: TranslateText, alias: String, restricted: Boolean): super(icon, nameTranslate, descriptionText, ModCategory.HUD, alias, restricted) {
 
 		this.x = 100
 		this.y = 100

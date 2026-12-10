@@ -11,7 +11,7 @@ import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
 
 /** Debug screen that lists every Lucide icon. Type to filter, scroll to browse, click to copy the constant. */
-class LucideGalleryScreen(private val nvg: NanoVGManager): GuiScreen() {
+class LucideGalleryScreen(private val nvg: NanoVGManager) : GuiScreen() {
 	private var query = ""
 	private var names: List<String> = Lucide.names.sorted()
 	private var scroll = 0f
@@ -27,7 +27,7 @@ class LucideGalleryScreen(private val nvg: NanoVGManager): GuiScreen() {
 
 	private fun render(mouseX: Int, mouseY: Int) {
 		scroll = scroll.coerceIn(0f, maxScroll)
-		val title = query.ifEmpty { "Type to search" }
+		val title = if (query.isEmpty()) "Type to search" else query
 		nvg.drawText(title, PADDING.toFloat(), 8f, WHITE, 10f, Fonts.MEDIUM)
 		nvg.drawText("${names.size} names, Lucide ${Lucide.VERSION}", PADDING.toFloat(), 22f, GRAY, 8f, Fonts.REGULAR)
 

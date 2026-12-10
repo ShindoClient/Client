@@ -3,7 +3,6 @@ package com.shindoclient.gui.mainmenu.widget
 import com.shindoclient.gui.widget.WidgetButtonBase
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Font
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.types.Color
 import com.shindoclient.utils.MathUtils.interpolateARGB
 import eu.shoroa.contrib.render.Blur
@@ -19,9 +18,9 @@ class WidgetMenuIconButton: WidgetButtonBase {
 	private val TEXT_BASE = Color(-1)
 	private val TEXT = Color(-1)
 
-	constructor(iconFont: Font, icon: LucideGlyph, hoverColor: Color, x: Float, y: Float, width: Float, height: Float, onClick: Runnable): super(x, y, width, height, onClick) {
+	constructor(iconFont: Font, icon: String, hoverColor: Color, x: Float, y: Float, width: Float, height: Float, onClick: Runnable): super(x, y, width, height, onClick) {
 		this.iconFont = iconFont
-		this.icon = icon.text
+		this.icon = icon
 		this.hoverColor = hoverColor
 	}
 

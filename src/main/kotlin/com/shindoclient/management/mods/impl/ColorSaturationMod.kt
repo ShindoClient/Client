@@ -16,15 +16,18 @@ import net.minecraft.util.ResourceLocation
 import java.io.IOException
 import java.util.function.Consumer
 
-class ColorSaturationMod: Mod(Lucide.COLOR_BACKGROUND_24, TranslateText.COLOR_SATURATION, TranslateText.COLOR_SATURATION_DESCRIPTION, ModCategory.RENDER, "", false) {
+
+class ColorSaturationMod: Mod(Lucide.Paintbrush, TranslateText.COLOR_SATURATION, TranslateText.COLOR_SATURATION_DESCRIPTION, ModCategory.RENDER, "", false) {
+
+
 	private val colorsaturation = ResourceLocation("minecraft:shaders/post/colorsaturation.json")
 	private var group: ShaderGroup? = null
-	private var prevHue = 0f
-	private var prevSaturation = 0f
-	private var prevBrightness = 0f
-	private var prevContrast = 0f
-	private var prevWidth = 0
-	private var prevHeight = 0
+	private var prevHue: Float = 0f
+	private var prevSaturation: Float = 0f
+	private var prevBrightness: Float = 0f
+	private var prevContrast: Float = 0f
+	private var prevWidth: Int = 0
+	private var prevHeight: Int = 0
 
 	private val hueSetting = NumberSetting(TranslateText.HUE, this, 0.0, 0.0, 1.0, false)
 	private val brightnessSetting = NumberSetting(TranslateText.BRIGHTNESS, this, 0.5, 0.0, 1.0, false)
@@ -32,7 +35,7 @@ class ColorSaturationMod: Mod(Lucide.COLOR_BACKGROUND_24, TranslateText.COLOR_SA
 	private val saturationSetting = NumberSetting(TranslateText.SATURATION, this, 0.5, 0.0, 1.0, false)
 
 	@EventTarget
-	fun onShader(event: EventShader) {
+	fun EventShader.onShader() {
 		val sr = ScaledResolution(mc)
 
 		val hue = hueSetting.getValueFloat()
@@ -88,7 +91,7 @@ class ColorSaturationMod: Mod(Lucide.COLOR_BACKGROUND_24, TranslateText.COLOR_SA
 			prevContrast = contrast
 		}
 
-		event.groups.add(group)
+		this.groups.add(group)
 	}
 
 	override fun onEnable() {

@@ -16,10 +16,13 @@ import java.util.*
 import kotlin.math.cos
 import kotlin.math.sin
 
-class ClockMod: SimpleHUDMod(Lucide.CLOCK_24, TranslateText.CLOCK, TranslateText.CLOCK_DESCRIPTION, "", false) {
+
+class ClockMod: SimpleHUDMod(Lucide.Clock, TranslateText.CLOCK, TranslateText.CLOCK_DESCRIPTION, "", false) {
+
+
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
-	private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
+	private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList(listOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
 
 	private val df: DateFormat = SimpleDateFormat("HH:mm a", Locale.US)
 
@@ -28,7 +31,7 @@ class ClockMod: SimpleHUDMod(Lucide.CLOCK_24, TranslateText.CLOCK, TranslateText
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.CLOCK else null
+		return if (iconSetting.isToggled()) Lucide.Clock else null
 	}
 
 	@EventTarget

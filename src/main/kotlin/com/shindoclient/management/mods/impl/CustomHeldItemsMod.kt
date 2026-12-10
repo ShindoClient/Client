@@ -9,7 +9,7 @@ import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.client.renderer.GlStateManager
 
-class CustomHeldItemsMod: Mod(Lucide.DESIGN_IDEAS_24, TranslateText.CUSTOM_HELD_ITEMS, TranslateText.CUSTOM_HELD_ITEMS_DESCRIPTION, ModCategory.RENDER, "holdsword", false) {
+class CustomHeldItemsMod: Mod(Lucide.VectorPolygon, TranslateText.CUSTOM_HELD_ITEMS, TranslateText.CUSTOM_HELD_ITEMS_DESCRIPTION, ModCategory.RENDER, "holdsword", false) {
 	private val xSetting = NumberSetting(TranslateText.X, this, 0.75, -1.0, 1.0, false)
 	private val ySetting = NumberSetting(TranslateText.Y, this, -0.15, -1.0, 1.0, false)
 	private val zSetting = NumberSetting(TranslateText.Z, this, -1.0, -1.0, 1.0, false)

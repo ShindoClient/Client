@@ -10,7 +10,7 @@ import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class ComboCounterMod: SimpleHUDMod(Lucide.SHIFTS_30_MINUTES_24, TranslateText.COMBO_COUNTER, TranslateText.COMBO_COUNTER_DESCRIPTION, "", false) {
+class ComboCounterMod: SimpleHUDMod(Lucide.UserRoundClock, TranslateText.COMBO_COUNTER, TranslateText.COMBO_COUNTER_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	private var hitTime: Long = -1
@@ -46,14 +46,14 @@ class ComboCounterMod: SimpleHUDMod(Lucide.SHIFTS_30_MINUTES_24, TranslateText.C
 	}
 
 	override fun getText(): String {
-		if (combo == 0) {
-			return "No Combo"
+		return if (combo == 0) {
+			"No Combo"
 		} else {
-			return combo.toString() + " Combo"
+			"$combo Combo"
 		}
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.BAR_CHERT else null
+		return if (iconSetting.isToggled()) Lucide.Gauge else null
 	}
 }

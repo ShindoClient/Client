@@ -5,7 +5,6 @@ import com.shindoclient.management.nanovg.asset.AssetManager
 import com.shindoclient.management.nanovg.font.Font
 import com.shindoclient.management.nanovg.font.FontManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.types.CircQueue
 import com.shindoclient.types.Rect
 import com.shindoclient.types.Size
@@ -613,21 +612,22 @@ class NanoVGManager {
 	}
 
 	/** Draws an icon inside a size x size box whose top-left corner is (x, y). */
-	fun drawIcon(icon: LucideGlyph, x: Float, y: Float, color: Color, size: Float) {
+	fun drawIcon(icon: String, x: Float, y: Float, color: Color, size: Float) {
 		drawIcon(icon, x, y, color.rgb, size)
 	}
 
-	fun drawIcon(icon: LucideGlyph, x: Float, y: Float, color: Int, size: Float) {
-		drawText(icon.text, x, y, color, size, Fonts.LUCIDE)
+	fun drawIcon(icon: String, x: Float, y: Float, color: Int, size: Float) {
+		drawText(icon, x, y, color, size, Fonts.LUCIDE)
 	}
 
+
 	/** Draws an icon centered on (x, y). */
-	fun drawCenteredIcon(icon: LucideGlyph, x: Float, y: Float, color: Color, size: Float) {
+	fun drawCenteredIcon(icon: String, x: Float, y: Float, color: Color, size: Float) {
 		drawCenteredIcon(icon, x, y, color.rgb, size)
 	}
 
-	fun drawCenteredIcon(icon: LucideGlyph, x: Float, y: Float, color: Int, size: Float) {
-		drawCenteredText(icon.text, x, y, color, size, Fonts.LUCIDE)
+	fun drawCenteredIcon(icon: String, x: Float, y: Float, color: Int, size: Float) {
+		drawCenteredText(icon, x, y, color, size, Fonts.LUCIDE)
 	}
 
 	fun getTextWidth(text: String, size: Float, font: Font): Float {

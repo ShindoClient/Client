@@ -2,17 +2,16 @@ package com.shindoclient.gui.modmenu.category.impl.setting
 
 import com.shindoclient.gui.modmenu.category.impl.SettingCategory
 import com.shindoclient.management.language.TranslateText
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 
 
 open class SettingScene {
 	private val parent: SettingCategory
-	private val icon: LucideGlyph
+	private val icon: String
 	private val nameTranslate: TranslateText
 	private val descriptionTranslate: TranslateText
 	private var show = true
 
-	constructor(parent: SettingCategory, nameTranslate: TranslateText, descriptionTranslate: TranslateText, icon: LucideGlyph, show: Boolean) {
+	constructor(parent: SettingCategory, nameTranslate: TranslateText, descriptionTranslate: TranslateText, icon: String, show: Boolean) {
 		this.parent = parent
 		this.nameTranslate = nameTranslate
 		this.descriptionTranslate = descriptionTranslate
@@ -30,7 +29,7 @@ open class SettingScene {
 
 	open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-	fun getIcon(): LucideGlyph {
+	fun getIcon(): String {
 		return icon
 	}
 

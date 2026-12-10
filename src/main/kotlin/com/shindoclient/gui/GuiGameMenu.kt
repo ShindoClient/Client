@@ -6,10 +6,10 @@ import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.easing.EaseLiner
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.management.nanovg.font.Font
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import com.shindoclient.utils.buffer.ScreenAnimation
 import com.shindoclient.utils.mouse.MouseUtils
 import eu.shoroa.contrib.render.Blur
@@ -60,41 +60,34 @@ class GuiGameMenu: GuiScreen() {
 
 	private fun drawNanoVG(nvg: NanoVGManager) {
 		Blur.drawScreen(nvg, sr, introAnimation!!.valueFloat * 5)
-		nvg.drawIcon(Lucide.ArrowLeft, x.toFloat(), (y + 5).toFloat(), Color(255, 255, 255, 140), 11f)
+		nvg.drawText(Lucide.ArrowLeft, x.toFloat(), (y + 5).toFloat(), Color(255, 255, 255, 140), 11f, Fonts.LUCIDE)
 		nvg.drawCenteredText(I18n.format("menu.game"), centre.toFloat(), y + 5 + 6.5f, Color(255, 255, 255, 200), 13f, Fonts.SEMIBOLD)
 
 		val standardPadding = 29.5f
 		var offset = 29.5f
-		drawButton(nvg, "Minecraft Options", Lucide.Sliders, offset)
+		drawButton(nvg, "Minecraft Options", Lucide.Sliders, offset, Fonts.LUCIDE)
 		offset += standardPadding
 		if (this.mc.isSingleplayer && !this.mc.integratedServer.public) {
-			drawButton(nvg, I18n.format("menu.shareToLan"), Lucide.Users, offset)
+			drawButton(nvg, I18n.format("menu.shareToLan"), Lucide.Users, offset, Fonts.LUCIDE)
 		} else {
-			drawButton(nvg, TranslateText.EDIT_HUD.getText(), Lucide.Layout, offset)
+			drawButton(nvg, TranslateText.EDIT_HUD.getText(), Lucide.Layout, offset, Fonts.LUCIDE)
 		}
 		offset += standardPadding
-		drawButton(nvg, I18n.format("gui.stats"), Lucide.Archive, offset)
+		drawButton(nvg, I18n.format("gui.stats"), Lucide.Archive, offset, Fonts.LUCIDE)
 		offset += standardPadding
-		drawButton(nvg, I18n.format("gui.achievements"), Lucide.Map, offset)
+		drawButton(nvg, I18n.format("gui.achievements"), Lucide.Map, offset, Fonts.LUCIDE)
 		offset += standardPadding
-		drawButton(nvg, TranslateText.OPEN_MOD_MENU.getText(), Shinconic.SHINDO, offset)
+		drawButton(nvg, TranslateText.OPEN_MOD_MENU.getText(), Shinconic.SHINDO, offset, Fonts.SHINCONIC)
 		offset += standardPadding
-		drawButton(nvg, if (!this.mc.isIntegratedServerRunning) I18n.format("menu.disconnect") else TranslateText.EXIT_WORLD_SINGLEPLAYER.getText(), Lucide.LogOut, offset)
+		drawButton(nvg, if (!this.mc.isIntegratedServerRunning) I18n.format("menu.disconnect") else TranslateText.EXIT_WORLD_SINGLEPLAYER.getText(), Lucide.LogOut, offset, Fonts.LUCIDE)
 	}
 
-	private fun drawButton(nvg: NanoVGManager, s: String, i: LucideGlyph, offset: Float) {
+
+	private fun drawButton(nvg: NanoVGManager, s: String, i: String, offset: Float, fonts: Font) {
 		Blur.drawBlurRounded(x.toFloat(), y + offset, width.toFloat(), 22f, 6f)
 		nvg.drawRoundedRect(x.toFloat(), y + offset, width.toFloat(), 22f, 6f, Color(230, 230, 230, 80))
 		val startX = (nvg.getTextWidth(s, 9.5f, Fonts.MEDIUM) + 14) / 2
-		nvg.drawIcon(i, centre - startX, y + offset + 6.5f, Color.WHITE, 9.5f)
-		nvg.drawText(s, centre - startX + 14, y + offset + 7f, Color.WHITE, 9.5f, Fonts.MEDIUM)
-	}
-
-	private fun drawButton(nvg: NanoVGManager, s: String, i: String, offset: Float) {
-		Blur.drawBlurRounded(x.toFloat(), y + offset, width.toFloat(), 22f, 6f)
-		nvg.drawRoundedRect(x.toFloat(), y + offset, width.toFloat(), 22f, 6f, Color(230, 230, 230, 80))
-		val startX = (nvg.getTextWidth(s, 9.5f, Fonts.MEDIUM) + 14) / 2
-		nvg.drawText(i, centre - startX, y + offset + 6.5f, Color.WHITE, 9.5f, Fonts.SHINCONIC)
+		nvg.drawText(i, centre - startX, y + offset + 6.5f, Color.WHITE, 9.5f, fonts)
 		nvg.drawText(s, centre - startX + 14, y + offset + 7f, Color.WHITE, 9.5f, Fonts.MEDIUM)
 	}
 

@@ -19,14 +19,15 @@ import org.lwjgl.opengl.GL11
 import java.util.*
 import java.util.function.Consumer
 
-class DamageParticlesMod: Mod(Lucide.SPARKLE_24, TranslateText.DAMAGE_PARTICLES, TranslateText.DAMAGE_PARTICLES_DESCRIPTION, ModCategory.RENDER, "", false) {
-	private val healthMap = HashMap<EntityLivingBase?, Float?>()
+
+class DamageParticlesMod: Mod(Lucide.Sparkle, TranslateText.DAMAGE_PARTICLES, TranslateText.DAMAGE_PARTICLES_DESCRIPTION, ModCategory.RENDER, "", false) {
+	private val healthMap = HashMap<EntityLivingBase, Float>()
 	private val particles = ArrayList<Particle>()
 	private var canRemove = false
 	private var removeParticle: Particle? = null
 
 	@EventTarget
-	fun onTick(event: EventTick?) {
+	fun EventTick.onTick() {
 		if (canRemove) {
 			particles.remove(removeParticle)
 		}
@@ -44,27 +45,27 @@ class DamageParticlesMod: Mod(Lucide.SPARKLE_24, TranslateText.DAMAGE_PARTICLES,
 	}
 
 	@EventTarget
-	fun onLivingUpdate(event: EventLivingUpdate) {
-		val entity = event.entity
+	fun EventLivingUpdate.onLivingUpdate() {
+		val entity = this.entity
 
-		if (entity === this.mc.thePlayer) {
+		if (entity === mc.thePlayer) {
 			return
 		}
 
 		if (!healthMap.containsKey(entity)) {
-			healthMap.put(entity, entity.health)
+			healthMap[entity] = entity.health
 		}
 
-		val before: Float = healthMap.get(entity)!!
+		val before: Float = healthMap[entity]!!
 		val after = entity.health
 
 		if (before != after) {
 			val text: String
 
-			if ((before - after) < 0) {
-				text = EnumChatFormatting.GREEN.toString() + "" + MathUtils.roundToPlace(((before - after) * -1).toDouble(), 1)
+			text = if ((before - after) < 0) {
+				EnumChatFormatting.GREEN.toString() + "" + MathUtils.roundToPlace(((before - after) * -1).toDouble(), 1)
 			} else {
-				text = EnumChatFormatting.YELLOW.toString() + "" + MathUtils.roundToPlace((before - after).toDouble(), 1)
+				EnumChatFormatting.YELLOW.toString() + "" + MathUtils.roundToPlace((before - after).toDouble(), 1)
 			}
 
 			val location = LocationUtils(entity)
@@ -77,13 +78,13 @@ class DamageParticlesMod: Mod(Lucide.SPARKLE_24, TranslateText.DAMAGE_PARTICLES,
 			particles.add(Particle(location, text))
 
 			healthMap.remove(entity)
-			healthMap.put(entity, entity.health)
+			healthMap[entity] = entity.health
 		}
 	}
 
 	@EventTarget
-	fun onRender3D(event: EventRender3D?) {
-		for (particle in this.particles) {
+	fun EventRender3D.onRender3D() {
+		for (particle in particles) {
 			val x = particle.location.getX() - (mc.renderManager as IMixinRenderManager).getRenderPosX()
 			val y = particle.location.getY() - (mc.renderManager as IMixinRenderManager).getRenderPosY()
 			val z = particle.location.getZ() - (mc.renderManager as IMixinRenderManager).getRenderPosZ()
@@ -128,12 +129,20 @@ class DamageParticlesMod: Mod(Lucide.SPARKLE_24, TranslateText.DAMAGE_PARTICLES,
 	}
 
 	@EventTarget
-	fun onLoadWorld(event: EventLoadWorld?) {
-		this.particles.clear()
-		this.healthMap.clear()
+	fun EventLoadWorld.onLoadWorld() {
+		particles.clear()
+		healthMap.clear()
 	}
 
-	private class Particle(var location: LocationUtils, var text: String?) {
-		var ticks: Int = 0
+	private class Particle {
+		var ticks: Int
+		var location: LocationUtils
+		var text: String
+
+		constructor(location: LocationUtils, text: String) {
+			this.location = location
+			this.text = text
+			this.ticks = 0
+		}
 	}
 }

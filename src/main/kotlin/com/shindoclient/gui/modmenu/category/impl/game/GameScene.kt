@@ -5,7 +5,6 @@ import com.shindoclient.management.color.palette.ColorPalette
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.lucide.LucideGlyph
 import eu.shoroa.contrib.render.Blur
 import java.awt.Color
 import kotlin.math.max
@@ -14,11 +13,11 @@ import kotlin.math.min
 
 open class GameScene {
 	private val parent: GamesCategory
-	private val icon: LucideGlyph
+	private val icon: String
 	private val name: String
 	private val description: String
 
-	constructor(parent: GamesCategory, name: String, description: String, icon: LucideGlyph) {
+	constructor(parent: GamesCategory, name: String, description: String, icon: String) {
 		this.parent = parent
 		this.name = name
 		this.description = description
@@ -35,7 +34,7 @@ open class GameScene {
 
 	open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-	fun getIcon(): LucideGlyph {
+	fun getIcon(): String {
 		return icon
 	}
 

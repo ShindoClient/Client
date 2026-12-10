@@ -5,12 +5,16 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class DamageTiltMod: Mod(Lucide.VIDEO_PERSON_24, TranslateText.DAMAGE_TILT, TranslateText.DAMAGE_TILT_DESCRIPTION, ModCategory.PLAYER, "true", false) {
+class DamageTiltMod: Mod(Lucide.SquareUser, TranslateText.DAMAGE_TILT, TranslateText.DAMAGE_TILT_DESCRIPTION, ModCategory.PLAYER, "true", false) {
 	init {
 		instance = this
 	}
 
 	companion object {
-		@JvmField val instance: DamageTiltMod?
+		private var instance: DamageTiltMod? = null
+
+		fun getInstance(): DamageTiltMod? {
+			return instance
+		}
 	}
 }

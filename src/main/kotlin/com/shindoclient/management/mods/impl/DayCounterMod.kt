@@ -7,12 +7,12 @@ import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class DayCounterMod: SimpleHUDMod(Lucide.TIME_AND_WEATHER_24, TranslateText.DAY_COUNTER, TranslateText.DAY_COUNTER_DESCRIPTION, "", false) {
+class DayCounterMod: SimpleHUDMod(Lucide.CalendarClock, TranslateText.DAY_COUNTER, TranslateText.DAY_COUNTER_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
-	fun onRender2D(event: EventNVG?) {
-		this.draw()
+	fun EventNVG.onRender2D() {
+		draw()
 	}
 
 	override fun getText(): String {
@@ -22,6 +22,6 @@ class DayCounterMod: SimpleHUDMod(Lucide.TIME_AND_WEATHER_24, TranslateText.DAY_
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.SUNRISE else null
+		return if (iconSetting.isToggled()) Lucide.Sunrise else null
 	}
 }
