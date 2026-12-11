@@ -18,13 +18,13 @@ repositories {
 
 val lwjgl3Bundle by configurations.creating
 
-val lwjgl3ShadowElements by configurations.creating {
+val lwjgl3ShadowElements = configurations.create("lwjgl3ShadowElements") {
 	isCanBeConsumed = true
 	isCanBeResolved = false
 }
 
 artifacts {
-	add(lwjgl3ShadowElements.name, tasks.named("shadowJar"))
+	add(lwjgl3ShadowElements.name, tasks.named<ShadowJar>("shadowJar"))
 }
 
 dependencies {

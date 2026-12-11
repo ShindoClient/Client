@@ -186,7 +186,7 @@ class GuiModMenu: GuiScreen {
 					val folderButtonX = (x + width - 198).toFloat()
 					val folderButtonY = y + 6.5f
 					nvg.drawRoundedRect(folderButtonX, folderButtonY, 18f, 18f, 6f, palette.getBackgroundColor(ColorType.DARK))
-					nvg.drawCenteredIcon(Lucide.Folder, folderButtonX + 9f, folderButtonY + 13.5f - (nvg.getTextHeight(Lucide.Folder.text, 9f, Fonts.LUCIDE) / 2), palette.getFontColor(ColorType.NORMAL), 9)
+					nvg.drawCenteredIcon(Lucide.Folder, folderButtonX + 9f, folderButtonY + 13.5f - (nvg.getTextHeight(Lucide.Folder, 9f, Fonts.LUCIDE) / 2), palette.getFontColor(ColorType.NORMAL), 9)
 				}
 				nvg.scissor((x + 32).toFloat(), (y + yOff).toFloat(), (width - 32).toFloat(), (height - yOff).toFloat())
 				nvg.translate(0f, 50 - (c.getCategoryAnimation().value * 50))

@@ -54,17 +54,18 @@ repositories {
     maven("https://maven.cleanroommc.com")
 }
 
-val embed: Configuration by configurations.creating
-configurations {
-    val compile by creating {
-        extendsFrom(embed)
-    }
-    getByName("implementation").extendsFrom(compile)
+val embed = configurations.create("embed")
+
+val compile = configurations.create("compile") {
+	extendsFrom(embed)
+}
+
+configurations.named("implementation") {
+	extendsFrom(compile)
 }
 
 dependencies {
     embed(kotlin("stdlib"))
-	embed(libs.discordipc)
     "annotationProcessor"(libs.mixin)
     embed(libs.mixin) {
         exclude(module = "launchwrapper")
@@ -76,10 +77,11 @@ dependencies {
 	embed(project(path = ":lwjgl3-compat", configuration = "lwjgl3ShadowElements"))
 
     // Hardware info
-    embed("com.github.oshi:oshi-core:6.9.0") {
+    embed(libs.oshi.core) {
         exclude(module = "slf4j-api")
     }
-    testImplementation(kotlin("test"))
+
+	embed(libs.discordipc)
 }
 
 mixin {

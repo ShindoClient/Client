@@ -8,8 +8,8 @@ buildscript {
     }
 
     dependencies {
-        classpath("com.github.MikiDevAHM:ForgeGradle:3750acd")
-        classpath("com.github.MikiDevAHM:MixinGradle:d2d49df")
+        classpath("com.ShindoClient:ForgeGradle:809d205")
+        classpath("com.ShindoClient:MixinGradle:bca7c65")
     }
 }
 rootProject.name = "Client"
