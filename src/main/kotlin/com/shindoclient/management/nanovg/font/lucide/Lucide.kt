@@ -1,8 +1,8 @@
 package com.shindoclient.management.nanovg.font.lucide
 
-@Suppress("unused")
+@Suppress("unused", "ConstPropertyName")
 object Lucide {
-    const val VERSION = "1.89.0"
+    const val VERSION = "1.90.0"
 
     const val AArrowDown: String = "\uE585"
     const val AArrowUp: String = "\uE586"
