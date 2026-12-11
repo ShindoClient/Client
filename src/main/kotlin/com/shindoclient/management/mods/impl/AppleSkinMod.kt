@@ -21,7 +21,6 @@ import kotlin.math.min
 
 class AppleSkinMod: Mod(Lucide.Utensils, TranslateText.APPLE_SKIN, TranslateText.APPLE_SKIN_DESCRIPTION, ModCategory.PLAYER, "Food", false) {
 
-
 	private var foodBarOffsets: Vector<IntPoint> = Vector()
 
 	private val random = Random()

@@ -9,7 +9,7 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.GlUtils
 import com.shindoclient.utils.render.RenderUtils
 
-class InventoryDisplayMod: HUDMod(Lucide.SLIDE_GRID_24, TranslateText.INVENTORY_DISPLAY, TranslateText.INVENTORY_DISPLAY_DESCRIPTION, "", false) {
+class InventoryDisplayMod: HUDMod(Lucide.RectangleHorizontal, TranslateText.INVENTORY_DISPLAY, TranslateText.INVENTORY_DISPLAY_DESCRIPTION, "", false) {
 	@EventTarget
 	fun onRender2D(event: EventRender2D?) {
 		var startX = this.getX() + 6

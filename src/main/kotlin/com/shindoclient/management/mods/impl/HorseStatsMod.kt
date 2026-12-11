@@ -9,7 +9,7 @@ import net.minecraft.entity.SharedMonsterAttributes
 import net.minecraft.entity.passive.EntityHorse
 import java.text.DecimalFormat
 
-class HorseStatsMod: HUDMod(Lucide.STATUS_24, TranslateText.HORSE_STATS, TranslateText.HORSE_STATS_DESCRIPTION, "", false) {
+class HorseStatsMod: HUDMod(Lucide.ChartColumn, TranslateText.HORSE_STATS, TranslateText.HORSE_STATS_DESCRIPTION, "", false) {
 	private val df = DecimalFormat("0.0")
 
 	@EventTarget
@@ -36,7 +36,7 @@ class HorseStatsMod: HUDMod(Lucide.STATUS_24, TranslateText.HORSE_STATS, Transla
 	}
 
 	private fun getHorseSpeedRounded(baseSpeed: Double): String? {
-		val factor = 43.1703703704f
+		val factor = 43.170372f
 
 		val speed = (baseSpeed * factor).toFloat()
 

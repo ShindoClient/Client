@@ -25,7 +25,7 @@ import net.minecraft.network.play.server.S45PacketTitle
 import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 
-class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, TranslateText.HYPIXEL_DESCRIPTION, ModCategory.OTHER, "hytill", false) {
+class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, TranslateText.HYPIXEL_DESCRIPTION, ModCategory.OTHER, "hytill", false) {
 	private val autoggSetting = BooleanSetting(TranslateText.AUTO_GG, this, false)
 	private val autoggDelaySetting = NumberSetting(TranslateText.AUTO_GG_DELAY, this, 3.0, 0.0, 5.0, true)
 
@@ -41,7 +41,7 @@ class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, Translat
 
 	private val tipTimer = TimerUtils()
 
-	private var currentMode: HypixelGameMode? = null
+	private lateinit var currentMode: HypixelGameMode
 
 	init {
 		instance = this
@@ -60,27 +60,15 @@ class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, Translat
 
 		val scoreboard = mc.theWorld.scoreboard
 
-		if (scoreboard != null && scoreboard.getObjectiveInDisplaySlot(1) != null) {
+		if (scoreboard?.getObjectiveInDisplaySlot(1) != null) {
 			val title = ColorUtils.removeColorCode(scoreboard.getObjectiveInDisplaySlot(1).displayName)
 
-			if (title.contains("TNT RUN")) {
-				currentMode = HypixelGameMode.TNT_RUN
-			}
-
-			if (title.contains("BOW SPLEEF")) {
-				currentMode = HypixelGameMode.BOW_SPLEEF
-			}
-
-			if (title.contains("PVP RUN")) {
-				currentMode = HypixelGameMode.PVP_RUN
-			}
-
-			if (title.contains("TNT TAG")) {
-				currentMode = HypixelGameMode.TNT_TAG
-			}
-
-			if (title.contains("TNT WIZARDS")) {
-				currentMode = HypixelGameMode.TNT_WIZARDS
+			when {
+				"TNT RUN"     in title -> currentMode = HypixelGameMode.TNT_RUN
+				"BOW SPLEEF"  in title -> currentMode = HypixelGameMode.BOW_SPLEEF
+				"PVP RUN"     in title -> currentMode = HypixelGameMode.PVP_RUN
+				"TNT TAG"     in title -> currentMode = HypixelGameMode.TNT_TAG
+				"TNT WIZARDS" in title -> currentMode = HypixelGameMode.TNT_WIZARDS
 			}
 		}
 
@@ -95,12 +83,12 @@ class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, Translat
 	}
 
 	@EventTarget
-	fun onSentChat(event: EventSendChat) {
+	fun EventSendChat.onSentChat() {
 		if (!ServerUtils.isHypixel()) {
 			return
 		}
 
-		val message = event.message
+		val message = this.message
 
 		if (message.startsWith("/play")) {
 			val mode: HypixelGameMode? = HypixelGameMode.getModeByCommand(message)
@@ -112,47 +100,47 @@ class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, Translat
 	}
 
 	@EventTarget
-	fun onReceivePacket(event: EventReceivePacket) {
+	fun EventReceivePacket.onReceivePacket() {
 		if (!ServerUtils.isHypixel()) {
 			return
 		}
 
-		if (event.packet is S2FPacketSetSlot) {
-			val slotPacket = event.packet as S2FPacketSetSlot
+		if (this.packet is S2FPacketSetSlot) {
+			val slotPacket = this.packet as S2FPacketSetSlot
 			val stack = slotPacket.func_149174_e()
 
-			if (stack != null && stack.item == Items.paper && (HypixelGameMode.Companion.isBedwars(currentMode) || HypixelGameMode.Companion.isTntGames(currentMode))) {
+			if (stack != null && stack.item == Items.paper && (HypixelGameMode.isBedwars(currentMode) || HypixelGameMode.Companion.isTntGames(currentMode))) {
 				sendNextGame()
 				return
 			}
 		}
 
-		if (event.packet is S02PacketChat) {
-			val chatPacket = event.packet as S02PacketChat
+		if (this.packet is S02PacketChat) {
+			val chatPacket = this.packet as S02PacketChat
 			val chatMessage = chatPacket.chatComponent.unformattedText
 
 			if (antiLSetting.isToggled()) {
 				val regex = Pattern.compile(".*\\b[Ll]+\\b.*")
 				val matcher = regex.matcher(chatMessage)
 
-				event.isCancelled = matcher.find()
+				this.isCancelled = matcher.find()
 			}
 
 			if (autoglSetting.isToggled() && chatMessage.contains("The game starts in 5")) {
-				Multithreading.schedule(Runnable {
+				Multithreading.schedule({
 					mc.thePlayer.sendChatMessage("/achat gl")
 				}, autoglDelaySetting.getValueInt().toLong(), TimeUnit.SECONDS)
 			}
 		}
 
-		if (event.packet is S45PacketTitle) {
-			val titlePacket = event.packet as S45PacketTitle
+		if (this.packet is S45PacketTitle) {
+			val titlePacket = this.packet as S45PacketTitle
 
 			if (titlePacket.message != null) {
 				val title = titlePacket.message.formattedText
 
 				if (autoggSetting.isToggled() && title.startsWith("\u00a76\u00a7l") && title.endsWith("\u00a7r")) {
-					Multithreading.schedule(Runnable {
+					Multithreading.schedule({
 						mc.thePlayer.sendChatMessage("/achat gg")
 					}, autoggDelaySetting.getValueInt().toLong(), TimeUnit.SECONDS)
 				}
@@ -165,13 +153,13 @@ class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, Translat
 	}
 
 	@EventTarget
-	fun onSendPacket(event: EventSendPacket) {
+	fun EventSendPacket.onSendPacket() {
 		if (!ServerUtils.isHypixel()) {
 			return
 		}
 
-		if (event.packet is C0EPacketClickWindow) {
-			val packet = event.packet as C0EPacketClickWindow
+		if (this.packet is C0EPacketClickWindow) {
+			val packet = this.packet as C0EPacketClickWindow
 			val itemname: String
 
 			if (packet.clickedItem == null) {
@@ -230,13 +218,18 @@ class HypixelMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.HYPIXEL, Translat
 
 	private fun sendNextGame() {
 		if (autoPlaySetting.isToggled()) {
-			Multithreading.schedule(Runnable {
-				mc.thePlayer.sendChatMessage(currentMode!!.getCommand())
+			Multithreading.schedule({
+				mc.thePlayer.sendChatMessage(currentMode.getCommand())
 			}, autoPlayDelaySetting.getValueInt().toLong(), TimeUnit.SECONDS)
 		}
 	}
 
 	companion object {
-		val instance: HypixelMod?
+		private lateinit var instance: HypixelMod
+
+		@JvmStatic
+		fun getInstance(): HypixelMod {
+			return instance
+		}
 	}
 }

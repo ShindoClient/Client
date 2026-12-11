@@ -13,19 +13,19 @@ import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.awt.Color
 
-class HitColorMod: Mod(Lucide.TAP_DOUBLE_24, TranslateText.HIT_COLOR, TranslateText.HIT_COLOR_DESCRIPTION, ModCategory.RENDER, "", false) {
+class HitColorMod: Mod(Lucide.MousePointerClick, TranslateText.HIT_COLOR, TranslateText.HIT_COLOR_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val customColorSetting = BooleanSetting(TranslateText.CUSTOM_COLOR, this, false)
 	private val colorSetting = ColorSetting(TranslateText.COLOR, this, Color(255, 0, 0), false)
 	private val alphaSetting = NumberSetting(TranslateText.ALPHA, this, 0.45, 0.0, 1.0, false)
 
 	@EventTarget
-	fun onHitOverlay(event: EventHitOverlay) {
+	fun EventHitOverlay.onHitOverlay() {
 		val currentColor: AccentColor = Shindo.getInstance().getColorManager().getCurrentColor()
 		val lastColor = if (customColorSetting.isToggled()) colorSetting.getColor() else currentColor.getInterpolateColor()
 
-		event.red = lastColor.red / 255f
-		event.green = lastColor.green / 255f
-		event.blue = lastColor.blue / 255f
-		event.alpha = alphaSetting.getValueFloat()
+		this.red = lastColor.red / 255f
+		this.green = lastColor.green / 255f
+		this.blue = lastColor.blue / 255f
+		this.alpha = alphaSetting.getValueFloat()
 	}
 }

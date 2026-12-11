@@ -40,10 +40,10 @@ class FPSBoostMod: Mod(Lucide.CircleGauge, TranslateText.FPS_BOOST, TranslateTex
 	}
 
 	companion object {
-		private var instance: FPSBoostMod? = null
+		private lateinit var instance: FPSBoostMod
 
 		@JvmStatic
-		fun getInstance(): FPSBoostMod? {
+		fun getInstance(): FPSBoostMod {
 			return instance
 		}
 	}

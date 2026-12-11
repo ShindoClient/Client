@@ -20,10 +20,10 @@ class FPSSpooferMod: Mod(Lucide.Rabbit, TranslateText.FPS_SPOOFER, TranslateText
 	}
 
 	companion object {
-		private var instance: FPSSpooferMod? = null
+		private lateinit var instance: FPSSpooferMod
 
 		@JvmStatic
-		fun getInstance(): FPSSpooferMod? {
+		fun getInstance(): FPSSpooferMod {
 			return instance
 		}
 	}

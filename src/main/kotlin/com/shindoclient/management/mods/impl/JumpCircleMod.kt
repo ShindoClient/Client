@@ -21,8 +21,8 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-class JumpCircleMod: Mod(Lucide.COMPONENT_2_DOUBLE_TAP_SWIPE_UP_24, TranslateText.JUMP_CIRCLE, TranslateText.JUMP_CIRCLE_DESCRIPTION, ModCategory.RENDER, "", false) {
-	private val circles: MutableList<JumpCircle> = ArrayList<JumpCircle>()
+class JumpCircleMod: Mod(Lucide.CircleFadingArrowUp, TranslateText.JUMP_CIRCLE, TranslateText.JUMP_CIRCLE_DESCRIPTION, ModCategory.RENDER, "", false) {
+	private val circles: MutableList<JumpCircle> = ArrayList()
 	private var jumping = false
 
 	@EventTarget

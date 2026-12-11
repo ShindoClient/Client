@@ -19,7 +19,7 @@ import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
 import java.util.*
 
-class MechvibesMod: Mod(Lucide.DESKTOP_KEYBOARD_24, TranslateText.MECHVIBES, TranslateText.MECHVIBES_DESCRIPTION, ModCategory.OTHER, "", false) {
+class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.MECHVIBES_DESCRIPTION, ModCategory.OTHER, "", false) {
 	private val mouseLeftSound = Sound()
 	private val mouseRightSound = Sound()
 
@@ -35,7 +35,7 @@ class MechvibesMod: Mod(Lucide.DESKTOP_KEYBOARD_24, TranslateText.MECHVIBES, Tra
 	private var loaded = false
 
 	private val keyboardSetting = BooleanSetting(TranslateText.KEYBOARD, this, true)
-	private val keyTypeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.NK_CREAM, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.NK_CREAM), Option(TranslateText.MX_BLUE), Option(TranslateText.MX_SILVER), Option(TranslateText.RAZER_GREEN), Option(TranslateText.HYPERX_AQUA), Option(TranslateText.MX_BLACK), Option(TranslateText.TOPRE_PURPLE))))
+	private val keyTypeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.NK_CREAM, ArrayList(listOf(Option(TranslateText.NK_CREAM), Option(TranslateText.MX_BLUE), Option(TranslateText.MX_SILVER), Option(TranslateText.RAZER_GREEN), Option(TranslateText.HYPERX_AQUA), Option(TranslateText.MX_BLACK), Option(TranslateText.TOPRE_PURPLE))))
 	private val keyboardVolumeSetting = NumberSetting(TranslateText.KEYBOARD_VOLUME, this, 0.5, 0.0, 1.0, false)
 
 	private val mouseSetting = BooleanSetting(TranslateText.MOUSE, this, true)
@@ -57,7 +57,7 @@ class MechvibesMod: Mod(Lucide.DESKTOP_KEYBOARD_24, TranslateText.MECHVIBES, Tra
 		if (loaded) {
 			val mode = getKeyboardType(keyTypeSetting.getOption())
 
-			if (tempKeyboardMode !== mode) {
+			if (tempKeyboardMode != mode) {
 				tempKeyboardMode = mode
 
 				loadKeyboardSounds(mode.replace("-", "_"))
@@ -78,17 +78,17 @@ class MechvibesMod: Mod(Lucide.DESKTOP_KEYBOARD_24, TranslateText.MECHVIBES, Tra
 				mouseRightSound.setVolume(tempMouseVolume)
 			}
 
-			for (map in keyMap.entries) {
-				if (map.value.isPressed() && !Keyboard.isKeyDown(map.key!!)) {
-					map.value.setPressed(false)
+			for ((key, value) in keyMap) {
+				if (value.isPressed() && !Keyboard.isKeyDown(key!!)) {
+					value.setPressed(false)
 				}
 			}
 
 			if (keyboardSetting.isToggled()) {
 				for (keyCode in 0..255) {
 					if (Keyboard.isKeyDown(keyCode)) {
-						if (keyMap.get(keyCode) != null) {
-							val key: SoundKey = keyMap.get(keyCode)!!
+						if (keyMap[keyCode] != null) {
+							val key: SoundKey = keyMap[keyCode]!!
 							if (!key.isPressed()) {
 								key.play()
 								key.setPressed(true)
@@ -126,41 +126,41 @@ class MechvibesMod: Mod(Lucide.DESKTOP_KEYBOARD_24, TranslateText.MECHVIBES, Tra
 		Multithreading.runAsync(Runnable {
 			for (keyCode in 0..255) {
 				if (keyCode == Keyboard.KEY_TAB) {
-					keyMap.put(Keyboard.KEY_TAB, SoundKey(type, "tab"))
+					keyMap[Keyboard.KEY_TAB] = SoundKey(type, "tab")
 					continue
 				}
 
 				if (keyCode == 14) {
-					keyMap.put(14, SoundKey(type, "backspace"))
+					keyMap[14] = SoundKey(type, "backspace")
 					continue
 				}
 
 				if (keyCode == 58) {
-					keyMap.put(58, SoundKey(type, "capslock"))
+					keyMap[58] = SoundKey(type, "capslock")
 					continue
 				}
 
 				if (keyCode == 28) {
-					keyMap.put(28, SoundKey(type, "enter"))
+					keyMap[28] = SoundKey(type, "enter")
 					continue
 				}
 
 				if (keyCode == Keyboard.KEY_SPACE) {
-					keyMap.put(Keyboard.KEY_SPACE, SoundKey(type, "space"))
+					keyMap[Keyboard.KEY_SPACE] = SoundKey(type, "space")
 					continue
 				}
 
 				if (keyCode == Keyboard.KEY_LSHIFT) {
-					keyMap.put(Keyboard.KEY_LSHIFT, SoundKey(type, "shift"))
+					keyMap[Keyboard.KEY_LSHIFT] = SoundKey(type, "shift")
 					continue
 				}
 
 				if (keyCode == Keyboard.KEY_RSHIFT) {
-					keyMap.put(Keyboard.KEY_RSHIFT, SoundKey(type, "shift"))
+					keyMap[Keyboard.KEY_RSHIFT] = SoundKey(type, "shift")
 					continue
 				}
 
-				keyMap.put(keyCode, SoundKey(type, RandomUtils.getRandomInt(1, 5).toString()))
+				keyMap[keyCode] = SoundKey(type, RandomUtils.getRandomInt(1, 5).toString())
 			}
 		})
 	}
@@ -202,7 +202,7 @@ class MechvibesMod: Mod(Lucide.DESKTOP_KEYBOARD_24, TranslateText.MECHVIBES, Tra
 			try {
 				mouseLeftSound.loadClip(ResourceLocation("shindo/mechvibes/mouse.wav"))
 				mouseRightSound.loadClip(ResourceLocation("shindo/mechvibes/mouse.wav"))
-			} catch (e: Exception) {
+			} catch (_: Exception) {
 			}
 			loaded = true
 		})

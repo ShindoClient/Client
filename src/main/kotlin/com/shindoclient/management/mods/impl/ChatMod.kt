@@ -23,10 +23,34 @@ class ChatMod: Mod(Lucide.MessageSquareMore, TranslateText.CHAT, TranslateText.C
 		instance = this
 	}
 
-	companion object {
-		private var instance: ChatMod? = null
+	fun getSmoothSetting(): BooleanSetting {
+		return smoothSetting
+	}
 
-		fun getInstance(): ChatMod? {
+	fun getSmoothSpeedSetting(): NumberSetting {
+		return smoothSpeedSetting
+	}
+
+	fun getHeadSetting(): BooleanSetting {
+		return headSetting
+	}
+
+	fun getInfinitySetting(): BooleanSetting {
+		return infinitySetting
+	}
+
+	fun getBackgroundSetting(): BooleanSetting {
+		return backgroundSetting
+	}
+
+	fun getCompactSetting(): BooleanSetting {
+		return compactSetting
+	}
+
+	companion object {
+		private lateinit var instance: ChatMod
+
+		fun getInstance(): ChatMod {
 			return instance
 		}
 	}

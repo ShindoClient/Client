@@ -22,7 +22,6 @@ import org.lwjgl.opengl.GL11
 
 class BlockInfoMod: HUDMod(Lucide.ScanBox, TranslateText.BLOCK_INFO, TranslateText.BLOCK_INFO_DESCRIPTION, "waila", false) {
 
-
 	private var lastSelection: Long = 0
 
 	private var introAnimation: Animation? = null

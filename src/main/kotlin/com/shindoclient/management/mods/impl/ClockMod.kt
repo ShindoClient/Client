@@ -19,7 +19,6 @@ import kotlin.math.sin
 
 class ClockMod: SimpleHUDMod(Lucide.Clock, TranslateText.CLOCK, TranslateText.CLOCK_DESCRIPTION, "", false) {
 
-
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList(listOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))

@@ -36,10 +36,10 @@ class FPSLimiterMod: Mod(Lucide.Lock, TranslateText.FPS_LIMITER, TranslateText.F
 	}
 
 	companion object {
-		private var instance: FPSLimiterMod? = null
+		private lateinit var instance: FPSLimiterMod
 
 		@JvmStatic
-		fun getInstance(): FPSLimiterMod? {
+		fun getInstance(): FPSLimiterMod {
 			return instance
 		}
 	}

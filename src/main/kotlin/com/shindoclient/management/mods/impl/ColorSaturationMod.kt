@@ -19,7 +19,6 @@ import java.util.function.Consumer
 
 class ColorSaturationMod: Mod(Lucide.Paintbrush, TranslateText.COLOR_SATURATION, TranslateText.COLOR_SATURATION_DESCRIPTION, ModCategory.RENDER, "", false) {
 
-
 	private val colorsaturation = ResourceLocation("minecraft:shaders/post/colorsaturation.json")
 	private var group: ShaderGroup? = null
 	private var prevHue: Float = 0f

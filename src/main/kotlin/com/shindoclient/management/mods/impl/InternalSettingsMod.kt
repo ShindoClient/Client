@@ -13,7 +13,7 @@ import org.lwjgl.input.Keyboard
 
 
 class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText.NONE, ModCategory.OTHER, "", false) {
-	private val modThemeSetting: ComboSetting = ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, ArrayList<Option>(listOf(Option(TranslateText.NORMAL), Option(TranslateText.GLOW), Option(TranslateText.OUTLINE), Option(TranslateText.VANILLA), Option(TranslateText.OUTLINE_GLOW), Option(TranslateText.VANILLA_GLOW), Option(TranslateText.SHADOW), Option(TranslateText.DARK), Option(TranslateText.LIGHT), Option(TranslateText.RECT), Option(TranslateText.MODERN), Option(TranslateText.TEXT), Option(TranslateText.GRADIENT_SIMPLE))))
+	private val modThemeSetting: ComboSetting = ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, ArrayList(listOf(Option(TranslateText.NORMAL), Option(TranslateText.GLOW), Option(TranslateText.OUTLINE), Option(TranslateText.VANILLA), Option(TranslateText.OUTLINE_GLOW), Option(TranslateText.VANILLA_GLOW), Option(TranslateText.SHADOW), Option(TranslateText.DARK), Option(TranslateText.LIGHT), Option(TranslateText.RECT), Option(TranslateText.MODERN), Option(TranslateText.TEXT), Option(TranslateText.GRADIENT_SIMPLE))))
 
 	private val blurSetting: BooleanSetting = BooleanSetting(TranslateText.UI_BLUR, this, true)
 
@@ -42,7 +42,7 @@ class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText
 
 	@EventTarget
 	fun onKey(event: EventKey) {
-		if (event.keyCode == modMenuKeybindSetting.keyCode) {
+		if (event.keyCode == modMenuKeybindSetting.getKeyCode()) {
 			mc.displayGuiScreen(Shindo.getInstance().getModMenu())
 		}
 
@@ -62,10 +62,6 @@ class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText
 		//			modThemeSetting.setOption(modThemeSetting.getOptions().get(modeIndex));
 		//
 		//		}
-	}
-
-	fun getInstance(): InternalSettingsMod {
-		return instance
 	}
 
 	fun getClickEffectsSetting(): BooleanSetting {
@@ -101,17 +97,19 @@ class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText
 	}
 
 	fun getCapeConfigName(): String {
-		return capeNameSetting.text
+		return capeNameSetting.getText()
 	}
 
 	fun setCapeConfigName(a: String) {
-		capeNameSetting.text = a
+		capeNameSetting.setText(a)
 	}
 
 	companion object {
 		private lateinit var instance: InternalSettingsMod
 
 		@JvmStatic
-		fun getInstance() = instance
+		fun getInstance(): InternalSettingsMod {
+			return instance
+		}
 	}
 }

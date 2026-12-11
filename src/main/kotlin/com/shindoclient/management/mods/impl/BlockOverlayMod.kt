@@ -27,7 +27,7 @@ import net.minecraft.world.WorldSettings
 import org.lwjgl.opengl.GL11
 import java.awt.Color
 
-class BlockOverlayMod: Mod(Lucide.BoxDashed, TranslateText.BLOCK_OVERLAY, TranslateText.BLOCK_OVERLAY_DESCRIPTION, ModCategory.RENDER, "blockoutline", false) {
+class BlockOverlayMod: Mod(Lucide.Box, TranslateText.BLOCK_OVERLAY, TranslateText.BLOCK_OVERLAY_DESCRIPTION, ModCategory.RENDER, "blockoutline", false) {
 	private var currentBB: AxisAlignedBB? = null
 	private var slideBB: AxisAlignedBB? = null
 	private var timer: TimerUtils = TimerUtils()

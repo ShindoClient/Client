@@ -11,7 +11,6 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 
 class ClearGlassMod: Mod(Lucide.Eraser, TranslateText.CLEAR_GLASS, TranslateText.CLEAR_GLASS_DESCRIPTION, ModCategory.RENDER, "", false) {
 
-
 	private val normalSetting = BooleanSetting(TranslateText.NORMAL, this, true)
 	private val stainedSetting = BooleanSetting(TranslateText.STAINED, this, true)
 
@@ -56,9 +55,9 @@ class ClearGlassMod: Mod(Lucide.Eraser, TranslateText.CLEAR_GLASS, TranslateText
 	}
 
 	companion object {
-		private var instance: ClearGlassMod? = null
+		private lateinit var instance: ClearGlassMod
 
-		fun getInstance(): ClearGlassMod? {
+		fun getInstance(): ClearGlassMod {
 			return instance
 		}
 	}

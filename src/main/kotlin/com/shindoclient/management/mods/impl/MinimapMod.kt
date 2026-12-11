@@ -19,7 +19,8 @@ import net.minecraft.entity.player.EntityPlayer
 import org.lwjgl.opengl.GL11
 import java.awt.Color
 
-class MinimapMod: HUDMod(Lucide.MAP_24, TranslateText.MINIMAP, TranslateText.MINIMAP_DESCRIPTION, "", false) {
+
+class MinimapMod: HUDMod(Lucide.Map, TranslateText.MINIMAP, TranslateText.MINIMAP_DESCRIPTION, "", false) {
 	private val widthSetting = NumberSetting(TranslateText.WIDTH, this, 150.0, 10.0, 180.0, true)
 	private val heightSetting = NumberSetting(TranslateText.HEIGHT, this, 70.0, 10.0, 180.0, true)
 	private val alphaSetting = NumberSetting(TranslateText.ALPHA, this, 1.0, 0.0, 1.0, false)
@@ -63,51 +64,55 @@ class MinimapMod: HUDMod(Lucide.MAP_24, TranslateText.MINIMAP, TranslateText.MIN
 		val z = lerp(p.prevPosZ, p.posZ, partialTicks)
 		val yaw = lerp(p.prevRotationYaw.toDouble(), p.rotationYaw.toDouble(), partialTicks)
 
-		chunkAtlas!!.loadChunks(x.toInt() shr 4, z.toInt() shr 4)
+		chunkAtlas?.let { ca ->
 
-		RenderUtils.drawRect(this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight().toFloat(), Color(138, 176, 254))
+			ca.loadChunks(x.toInt() shr 4, z.toInt() shr 4)
 
-		GlUtils.startTranslate(this.getX() + (width / 2) * this.getScale(), this.getY() + (height / 2) * this.getScale())
+			RenderUtils.drawRect(this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight().toFloat(), Color(138, 176, 254))
 
-		GL11.glRotated(180 - yaw, 0.0, 0.0, 1.0)
+			GlUtils.startTranslate(this.getX() + (width / 2) * this.getScale(), this.getY() + (height / 2) * this.getScale())
 
-		GlStateManager.color(1f, 1f, 1f)
-		GlStateManager.enableTexture2D()
-		GlStateManager.enableAlpha()
-		GlStateManager.bindTexture(chunkAtlas!!.getTextureHandle())
+			GL11.glRotated(180 - yaw, 0.0, 0.0, 1.0)
 
-		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST)
-		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST)
+			GlStateManager.color(1f, 1f, 1f)
+			GlStateManager.enableTexture2D()
+			GlStateManager.enableAlpha()
+			GlStateManager.bindTexture(ca.getTextureHandle())
 
-		worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX)
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST)
+			GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST)
 
-		val chunkWidth = chunkAtlas!!.getSpriteWidth()
-		val chunkHeight = chunkAtlas!!.getSpriteHeight()
+			worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX)
 
-		for (sprite in chunkAtlas!!) {
-			val minX = chunkAtlas!!.getSpriteX(sprite.getOffset())
-			val minY = chunkAtlas!!.getSpriteY(sprite.getOffset())
+			val chunkWidth = ca.getSpriteWidth()
+			val chunkHeight = ca.getSpriteHeight()
 
-			val maxX = minX + chunkWidth
-			val maxY = minY + chunkHeight
+			ca.forEach { sprite ->
 
-			val renderX = (sprite.getChunkX() shl 4) - x
-			val renderY = (sprite.getChunkZ() shl 4) - z
+				val minX = ca.getSpriteX(sprite!!.getOffset())
+				val minY = ca.getSpriteY(sprite.getOffset())
 
-			worldRenderer.pos(renderX, renderY, 0.0).tex(minX, minY).endVertex()
-			worldRenderer.pos(renderX, renderY + 16, 0.0).tex(minX, maxY).endVertex()
-			worldRenderer.pos(renderX + 16, renderY + 16, 0.0).tex(maxX, maxY).endVertex()
-			worldRenderer.pos(renderX + 16, renderY + 0, 0.0).tex(maxX, minY).endVertex()
+				val maxX = minX + chunkWidth
+				val maxY = minY + chunkHeight
+
+				val renderX = (sprite.getChunkX() shl 4) - x
+				val renderY = (sprite.getChunkZ() shl 4) - z
+
+				worldRenderer.pos(renderX, renderY, 0.0).tex(minX, minY).endVertex()
+				worldRenderer.pos(renderX, renderY + 16, 0.0).tex(minX, maxY).endVertex()
+				worldRenderer.pos(renderX + 16, renderY + 16, 0.0).tex(maxX, maxY).endVertex()
+				worldRenderer.pos(renderX + 16, renderY + 0, 0.0).tex(maxX, minY).endVertex()
+			}
+
+			tessellator.draw()
+
+			GlUtils.stopTranslate()
 		}
-
-		tessellator.draw()
-
-		GlUtils.stopTranslate()
 	}
 
 	@EventTarget
 	fun onLoadWorld(event: EventLoadWorld?) {
-		chunkAtlas!!.clear()
+		chunkAtlas?.clear()
 	}
 
 	private fun lerp(prev: Double, current: Double, partialTicks: Float): Double {
@@ -116,6 +121,6 @@ class MinimapMod: HUDMod(Lucide.MAP_24, TranslateText.MINIMAP, TranslateText.MIN
 
 	override fun onEnable() {
 		super.onEnable()
-		chunkAtlas!!.clear()
+		chunkAtlas?.clear()
 	}
 }

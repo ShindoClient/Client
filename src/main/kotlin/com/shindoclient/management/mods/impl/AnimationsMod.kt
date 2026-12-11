@@ -30,11 +30,47 @@ class AnimationsMod: Mod(Lucide.Opacity, TranslateText.OLD_ANIMATION, TranslateT
 		return smoothSneakSpeedSetting.getValueFloat()
 	}
 
+	fun getBlockHitSetting(): BooleanSetting {
+		return blockHitSetting
+	}
+
+	fun getPushingSetting(): BooleanSetting {
+		return pushingSetting
+	}
+
+	fun getPushingParticleSetting(): BooleanSetting {
+		return pushingParticleSetting
+	}
+
+	fun getSneakSetting(): BooleanSetting {
+		return sneakSetting
+	}
+
+	fun getSmoothSneakSetting(): BooleanSetting {
+		return smoothSneakSetting
+	}
+
+	fun getHealthSetting(): BooleanSetting {
+		return healthSetting
+	}
+
+	fun getArmorDamageSetting(): BooleanSetting {
+		return armorDamageSetting
+	}
+
+	fun getItemSwitchSetting(): BooleanSetting {
+		return itemSwitchSetting
+	}
+
+	fun getRodSetting(): BooleanSetting {
+		return rodSetting
+	}
+
 	companion object {
-		private var instance: AnimationsMod? = null
+		private lateinit var instance: AnimationsMod
 
 		@JvmStatic
-		fun getInstance(): AnimationsMod? {
+		fun getInstance(): AnimationsMod {
 			return instance
 		}
 	}

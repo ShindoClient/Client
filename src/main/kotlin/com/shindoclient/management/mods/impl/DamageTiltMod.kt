@@ -11,9 +11,9 @@ class DamageTiltMod: Mod(Lucide.SquareUser, TranslateText.DAMAGE_TILT, Translate
 	}
 
 	companion object {
-		private var instance: DamageTiltMod? = null
+		private lateinit var instance: DamageTiltMod
 
-		fun getInstance(): DamageTiltMod? {
+		fun getInstance(): DamageTiltMod {
 			return instance
 		}
 	}

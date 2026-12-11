@@ -16,7 +16,8 @@ import net.minecraft.entity.EntityLivingBase
 import net.minecraft.util.ResourceLocation
 import java.io.File
 
-class KillSoundsMod: Mod(Lucide.HEADPHONES_SOUND_WAVE_24, TranslateText.KILL_SOUNDS, TranslateText.KILL_SOUNDS_DESCRIPTION, ModCategory.OTHER, "oof", false) {
+class KillSoundsMod: Mod(Lucide.Headphones, TranslateText.KILL_SOUNDS, TranslateText.KILL_SOUNDS_DESCRIPTION, ModCategory.OTHER, "oof", false) {
+
 	private var target: EntityLivingBase? = null
 
 	private var prevCustomSound: File? = null

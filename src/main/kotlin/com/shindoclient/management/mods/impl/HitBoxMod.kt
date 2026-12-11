@@ -19,7 +19,7 @@ import net.minecraft.util.AxisAlignedBB
 import org.lwjgl.opengl.GL11
 import java.awt.Color
 
-class HitBoxMod: Mod(Lucide.MAXIMIZE_24, TranslateText.HITBOX, TranslateText.HITBOX_DESCRIPTION, ModCategory.RENDER, "", false) {
+class HitBoxMod: Mod(Lucide.BoxDashed, TranslateText.HITBOX, TranslateText.HITBOX_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val eyeHeightColor: Color = Color.RED
 	private val lookVectorColor: Color = Color.BLUE
 
@@ -32,12 +32,12 @@ class HitBoxMod: Mod(Lucide.MAXIMIZE_24, TranslateText.HITBOX, TranslateText.HIT
 	private val lineWidthSetting = NumberSetting(TranslateText.LINE_WIDTH, this, 2.0, 1.0, 5.0, true)
 
 	@EventTarget
-	fun onRenderHitbox(event: EventRenderHitbox) {
-		val half = event.entity.width / 2.0f
+	fun EventRenderHitbox.onRenderHitbox() {
+		val half = this.entity.width / 2.0f
 
-		event.isCancelled = true
+		this.isCancelled = true
 
-		if (event.entity is EntityArmorStand) {
+		if (this.entity is EntityArmorStand) {
 			return
 		}
 
@@ -49,24 +49,24 @@ class HitBoxMod: Mod(Lucide.MAXIMIZE_24, TranslateText.HITBOX, TranslateText.HIT
 		GL11.glLineWidth(lineWidthSetting.getValueFloat())
 
 		if (boundingBoxSetting.isToggled()) {
-			val box = event.entity.entityBoundingBox
-			val offsetBox = AxisAlignedBB(box.minX - event.entity.posX + event.x, box.minY - event.entity.posY + event.y, box.minZ - event.entity.posZ + event.z, box.maxX - event.entity.posX + event.x, box.maxY - event.entity.posY + event.y, box.maxZ - event.entity.posZ + event.z)
+			val box = this.entity.entityBoundingBox
+			val offsetBox = AxisAlignedBB(box.minX - this.entity.posX + this.x, box.minY - this.entity.posY + this.y, box.minZ - this.entity.posZ + this.z, box.maxX - this.entity.posX + this.x, box.maxY - this.entity.posY + this.y, box.maxZ - this.entity.posZ + this.z)
 			val boundingBoxColor = colorSetting.getColor()
 			RenderGlobal.drawOutlinedBoundingBox(offsetBox, boundingBoxColor.red, boundingBoxColor.green, boundingBoxColor.blue, (alphaSetting.getValue() * 255).toInt())
 		}
 
-		if (eyeHeightSetting.isToggled() && event.entity is EntityLivingBase) {
-			RenderGlobal.drawOutlinedBoundingBox(AxisAlignedBB(event.x - half, event.y + event.entity.eyeHeight - 0.009999999776482582, event.z - half, event.x + half, event.y + event.entity.eyeHeight + 0.009999999776482582, event.z + half), eyeHeightColor.red, eyeHeightColor.green, eyeHeightColor.blue, (alphaSetting.getValue() * 255).toInt())
+		if (eyeHeightSetting.isToggled() && this.entity is EntityLivingBase) {
+			RenderGlobal.drawOutlinedBoundingBox(AxisAlignedBB(this.x - half, this.y + this.entity.eyeHeight - 0.009999999776482582, this.z - half, this.x + half, this.y + this.entity.eyeHeight + 0.009999999776482582, this.z + half), eyeHeightColor.red, eyeHeightColor.green, eyeHeightColor.blue, (alphaSetting.getValue() * 255).toInt())
 		}
 
 		if (lookVectorSetting.isToggled()) {
 			val tessellator = Tessellator.getInstance()
 			val worldrenderer = tessellator.worldRenderer
 
-			val look = event.entity.getLook(event.partialTicks)
+			val look = this.entity.getLook(this.partialTicks)
 			worldrenderer.begin(3, DefaultVertexFormats.POSITION_COLOR)
-			worldrenderer.pos(event.x, event.y + event.entity.eyeHeight, event.z).color(0, 0, 255, 255).endVertex()
-			worldrenderer.pos(event.x + look.xCoord * 2, event.y + event.entity.eyeHeight + look.yCoord * 2, event.z + look.zCoord * 2)
+			worldrenderer.pos(this.x, this.y + this.entity.eyeHeight, this.z).color(0, 0, 255, 255).endVertex()
+			worldrenderer.pos(this.x + look.xCoord * 2, this.y + this.entity.eyeHeight + look.yCoord * 2, this.z + look.zCoord * 2)
 				.color(lookVectorColor.red, lookVectorColor.green, lookVectorColor.blue, (alphaSetting.getValue() * 255).toInt())
 				.endVertex()
 			tessellator.draw()

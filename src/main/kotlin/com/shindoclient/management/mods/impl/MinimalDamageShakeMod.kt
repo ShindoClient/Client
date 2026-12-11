@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class MinimalDamageShakeMod: Mod(Lucide.PHONE_SHAKE_24, TranslateText.MINIMAL_DAMAGE_SHAKE, TranslateText.MINIMAL_DAMAGE_SHAKE_DESCRIPTION, ModCategory.RENDER, "nohurtcam", false) {
+class MinimalDamageShakeMod: Mod(Lucide.Vibrate, TranslateText.MINIMAL_DAMAGE_SHAKE, TranslateText.MINIMAL_DAMAGE_SHAKE_DESCRIPTION, ModCategory.RENDER, "nohurtcam", false) {
 	private val intensitySetting = NumberSetting(TranslateText.INTENSITY, this, 0.0, 0.0, 100.0, true)
 
 	@EventTarget

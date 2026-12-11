@@ -9,18 +9,45 @@ import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import java.util.*
 
-class InventoryMod: Mod(Lucide.GRID_24, TranslateText.INVENTORY, TranslateText.INVENTORY_DESCRIPTION, ModCategory.OTHER, "", false) {
-	@JvmField val animationSetting: BooleanSetting = BooleanSetting(TranslateText.ANIMATION, this, false)
-	@JvmField val animationTypeSetting: ComboSetting = ComboSetting(TranslateText.ANIMATION_TYPE, this, TranslateText.NORMAL, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.NORMAL), Option(TranslateText.BACKIN))))
-	@JvmField val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
-	@JvmField val preventPotionShiftSetting: BooleanSetting = BooleanSetting(TranslateText.PREVENT_POTION_SHIFT, this, true)
-	@JvmField val particleSetting: BooleanSetting = BooleanSetting(TranslateText.PARTICLE, this, false)
+
+class InventoryMod: Mod(Lucide.Grid, TranslateText.INVENTORY, TranslateText.INVENTORY_DESCRIPTION, ModCategory.OTHER, "", false) {
+	private val animationSetting: BooleanSetting = BooleanSetting(TranslateText.ANIMATION, this, false)
+	private val animationTypeSetting: ComboSetting = ComboSetting(TranslateText.ANIMATION_TYPE, this, TranslateText.NORMAL, ArrayList(listOf(Option(TranslateText.NORMAL), Option(TranslateText.BACKIN))))
+	private val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
+	private val preventPotionShiftSetting: BooleanSetting = BooleanSetting(TranslateText.PREVENT_POTION_SHIFT, this, true)
+	private val particleSetting: BooleanSetting = BooleanSetting(TranslateText.PARTICLE, this, false)
 
 	init {
 		instance = this
 	}
 
-	companion object {
-		@JvmField val instance: InventoryMod?
+	fun getAnimationSetting(): BooleanSetting {
+		return animationSetting
 	}
+
+	fun getAnimationTypeSetting(): ComboSetting {
+		return animationTypeSetting
+	}
+
+	fun getBackgroundSetting(): BooleanSetting {
+		return backgroundSetting
+	}
+
+	fun getPreventPotionShiftSetting(): BooleanSetting {
+		return preventPotionShiftSetting
+	}
+
+	fun getParticleSetting(): BooleanSetting {
+		return particleSetting
+	}
+
+	companion object {
+		private lateinit var instance: InventoryMod
+
+		@JvmStatic
+		fun getInstance(): InventoryMod {
+			return instance
+		}
+	}
+
 }

@@ -16,10 +16,10 @@ class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.
 
 
 	companion object {
-		private var instance: EarsMod? = null
+		private lateinit var instance: EarsMod
 
 		@JvmStatic
-		fun getInstance(): EarsMod? {
+		fun getInstance(): EarsMod {
 			return instance
 		}
 		@JvmStatic

@@ -47,9 +47,9 @@ class ChatTranslateMod: Mod(Lucide.Languages, TranslateText.CHAT_TRANSLATE, Tran
 	}
 
 	companion object {
-		private var instance: ChatTranslateMod? = null
+		private lateinit var instance: ChatTranslateMod
 
-		fun getInstance(): ChatTranslateMod? {
+		fun getInstance(): ChatTranslateMod {
 			return instance
 		}
 	}

@@ -12,12 +12,13 @@ import net.minecraft.client.gui.ScaledResolution
 import net.minecraft.item.ItemBlock
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.roundToLong
 
-class GodbridgeAssistMod: HUDMod(Lucide.ARROW_CLOCKWISE_24, TranslateText.GODBRIDGE_ASSIST, TranslateText.GODBRIDGE_ASSIST_DESCRIPTION, "", false) {
+class GodbridgeAssistMod: HUDMod(Lucide.RotateCw, TranslateText.GODBRIDGE_ASSIST, TranslateText.GODBRIDGE_ASSIST_DESCRIPTION, "", false) {
 	private var shiftedTicks = 0
 
 	@EventTarget
-	fun onTick(event: EventTick?) {
+	fun EventTick.onTick() {
 		if (mc.inGameHasFocus) {
 			if (mc.gameSettings.keyBindSneak.isKeyDown) {
 				shiftedTicks++
@@ -28,7 +29,7 @@ class GodbridgeAssistMod: HUDMod(Lucide.ARROW_CLOCKWISE_24, TranslateText.GODBRI
 	}
 
 	@EventTarget
-	fun onRender2D(event: EventNVG?) {
+	fun EventNVG.onRender2D() {
 		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 		val sr = ScaledResolution(mc)
 
@@ -49,7 +50,7 @@ class GodbridgeAssistMod: HUDMod(Lucide.ARROW_CLOCKWISE_24, TranslateText.GODBRI
 				return
 			}
 
-			if (this.shiftedTicks < 5) {
+			if (shiftedTicks < 5) {
 				return
 			}
 
@@ -61,14 +62,14 @@ class GodbridgeAssistMod: HUDMod(Lucide.ARROW_CLOCKWISE_24, TranslateText.GODBRI
 				return
 			}
 
-			if (Math.round(abs(mc.thePlayer.posX - floor(mc.thePlayer.posX)) * 10.0) != 3L && Math.round(abs(mc.thePlayer.posX - floor(mc.thePlayer.posX)) * 10.0) != 7L && Math.round(abs(mc.thePlayer.posZ - floor(mc.thePlayer.posZ)) * 10.0) != 3L && Math.round(abs(mc.thePlayer.posZ - floor(mc.thePlayer.posZ)) * 10.0) != 7L) {
+			if ((abs(mc.thePlayer.posX - floor(mc.thePlayer.posX)) * 10.0).roundToLong() != 3L && (abs(mc.thePlayer.posX - floor(mc.thePlayer.posX)) * 10.0).roundToLong() != 7L && (abs(mc.thePlayer.posZ - floor(mc.thePlayer.posZ)) * 10.0).roundToLong() != 3L && (abs(mc.thePlayer.posZ - floor(mc.thePlayer.posZ)) * 10.0).roundToLong() != 7L) {
 				return
 			}
 
 			val alpha = ((abs(abs(mc.thePlayer.rotationYaw.toDouble() % 90.0) - 45.0) / 5) * 255).toInt()
 			val round = ((abs(abs(mc.thePlayer.rotationYaw.toDouble() % 90.0) - 45.0) / 5) * 360).toInt()
 
-			nvg.drawArc((sr.scaledWidth / 2).toFloat(), (sr.scaledHeight / 2).toFloat(), 12f, -90f, round.toFloat(), 1.6f, this.getFontColor(alpha))
+			nvg.drawArc((sr.scaledWidth / 2).toFloat(), (sr.scaledHeight / 2).toFloat(), 12f, -90f, round.toFloat(), 1.6f, getFontColor(alpha))
 		}
 	}
 }

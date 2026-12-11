@@ -32,13 +32,13 @@ import java.util.*
 import kotlin.math.abs
 import kotlin.math.max
 
-class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, TranslateText.KILL_EFFECTS_DESCRIPTION, ModCategory.RENDER, "", false) {
+class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, TranslateText.KILL_EFFECTS_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val trackedEntities = ArrayList<EntityLivingBase>()
 	private var entityID = 0
 	private val physicsParticles: ArrayList<PhysicsParticle> = ArrayList<PhysicsParticle>()
 
 	private val soundSetting = BooleanSetting(TranslateText.SOUND, this, true)
-	private val effectSetting = ComboSetting(TranslateText.EFFECT, this, TranslateText.BLOOD, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.LIGHTING), Option(TranslateText.FLAMES), Option(TranslateText.CLOUD), Option(TranslateText.BLOOD), Option(TranslateText.PHYSICS))))
+	private val effectSetting = ComboSetting(TranslateText.EFFECT, this, TranslateText.BLOOD, ArrayList(listOf(Option(TranslateText.LIGHTING), Option(TranslateText.FLAMES), Option(TranslateText.CLOUD), Option(TranslateText.BLOOD), Option(TranslateText.PHYSICS))))
 
 	private val multiplierSetting = NumberSetting(TranslateText.MULTIPLIER, this, 1.0, 1.0, 10.0, true)
 
@@ -46,9 +46,8 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 	fun onUpdate(event: EventUpdate?) {
 		for (obj in mc.theWorld.loadedEntityList) {
 			if (obj is EntityLivingBase && obj !== mc.thePlayer) {
-				val entity = obj
-				if (!trackedEntities.contains(entity)) {
-					trackedEntities.add(entity)
+				if (!trackedEntities.contains(obj)) {
+					trackedEntities.add(obj)
 				}
 			}
 		}
@@ -60,7 +59,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 				toRemove.add(entity)
 			}
 		}
-		trackedEntities.removeAll(toRemove)
+		trackedEntities.removeAll(toRemove.toSet())
 	}
 
 	private fun spawnKillEffect(target: EntityLivingBase) {
@@ -75,7 +74,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 					mc.soundHandler.playSound(PositionedSoundRecord.create(ResourceLocation("ambient.weather.thunder"), (target.posX.toFloat()), (target.posY.toFloat()), (target.posZ.toFloat())))
 				}
 			} else if (option.getTranslate() == TranslateText.FLAMES) {
-				for (i in 0..<multiplierSetting.getValueInt()) {
+				for (_ in 0..<multiplierSetting.getValueInt()) {
 					mc.effectRenderer.emitParticleAtEntity(target, EnumParticleTypes.FLAME)
 				}
 
@@ -83,7 +82,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 					mc.soundHandler.playSound(PositionedSoundRecord.create(ResourceLocation("item.fireCharge.use"), (target.posX.toFloat()), (target.posY.toFloat()), (target.posZ.toFloat())))
 				}
 			} else if (option.getTranslate() == TranslateText.CLOUD) {
-				for (i in 0..<multiplierSetting.getValueInt()) {
+				for (_ in 0..<multiplierSetting.getValueInt()) {
 					mc.effectRenderer.emitParticleAtEntity(target, EnumParticleTypes.CLOUD)
 				}
 
@@ -91,7 +90,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 					mc.soundHandler.playSound(PositionedSoundRecord.create(ResourceLocation("fireworks.twinkle"), (target.posX.toFloat()), (target.posY.toFloat()), (target.posZ.toFloat())))
 				}
 			} else if (option.getTranslate() == TranslateText.BLOOD) {
-				for (i in 0..49) {
+				for (_ in 0..49) {
 					mc.theWorld.spawnParticle(EnumParticleTypes.BLOCK_CRACK, target.posX, target.posY + target.height - 0.75, target.posZ, 0.0, 0.0, 0.0, Block.getStateId(Blocks.redstone_block.defaultState))
 				}
 
@@ -102,7 +101,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 				val random = Random()
 				val particleCount = multiplierSetting.getValueInt() * 10
 
-				for (i in 0..<particleCount) {
+				for (_ in 0..<particleCount) {
 					val offsetX = (random.nextDouble() - 0.5) * 0.5
 					val offsetY = (random.nextDouble() - 0.5) * 0.5 + target.height / 2
 					val offsetZ = (random.nextDouble() - 0.5) * 0.5
@@ -130,7 +129,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 
 	@EventTarget
 	fun onTick(event: EventTick?) {
-		for (particle in ArrayList<PhysicsParticle>(physicsParticles)) {
+		for (particle in ArrayList(physicsParticles)) {
 			particle.update()
 
 			if (particle.age > 100 || particle.posY < 0) {
@@ -146,20 +145,31 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 		}
 	}
 
-	private inner class PhysicsParticle(private var posX: Double, private var posY: Double, private var posZ: Double, vx: Double, vy: Double, vz: Double) {
-		private var prevPosX: Double
-		private var prevPosY: Double
-		private var prevPosZ: Double
-		private var velocityX: Double
-		private var velocityY: Double
-		private var velocityZ: Double
-		private var age: Int
+	@Suppress("PrivatePropertyName")
+	inner class PhysicsParticle {
+		internal var posX: Double
+		internal var  posY: Double
+		internal var  posZ: Double
+		internal var prevPosX: Double
+		internal var prevPosY: Double
+		internal var prevPosZ: Double
+		internal var velocityX: Double
+		internal var velocityY: Double
+		internal var velocityZ: Double
+		internal var age: Int
 		private val size = 0.05
 
-		init {
-			this.prevPosX = posX
-			this.prevPosY = posY
-			this.prevPosZ = posZ
+		private val GRAVITY = 0.03
+		private val BOUNCE_DAMPING = 0.6
+		private val FRICTION = 0.98
+
+		constructor(x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double) {
+			this.posX = x
+			this.posY = y
+			this.posZ = z
+			this.prevPosX = x
+			this.prevPosY = y
+			this.prevPosZ = z
 			this.velocityX = vx
 			this.velocityY = vy
 			this.velocityZ = vz
@@ -253,12 +263,7 @@ class KillEffectsMod: Mod(Lucide.MATH_FORMULA_24, TranslateText.KILL_EFFECTS, Tr
 			GlStateManager.disableBlend()
 			GlStateManager.enableCull()
 			GlStateManager.popMatrix()
-		}
 
-		companion object {
-			private const val GRAVITY = 0.03
-			private const val BOUNCE_DAMPING = 0.6
-			private const val FRICTION = 0.98
 		}
 	}
 }

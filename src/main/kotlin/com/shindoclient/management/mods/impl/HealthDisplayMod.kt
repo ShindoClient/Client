@@ -7,12 +7,12 @@ import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class HealthDisplayMod: SimpleHUDMod(Lucide.CLIPBOARD_HEART_24, TranslateText.HEALTH_DISPLAY, TranslateText.HEALTH_DISPLAY_DESCRIPTION, "", false) {
+class HealthDisplayMod: SimpleHUDMod(Lucide.SquareActivity, TranslateText.HEALTH_DISPLAY, TranslateText.HEALTH_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
-	fun onRender2D(event: EventNVG?) {
-		this.draw()
+	fun EventNVG.onRender2D() {
+		draw()
 	}
 
 	override fun getText(): String {
@@ -20,6 +20,6 @@ class HealthDisplayMod: SimpleHUDMod(Lucide.CLIPBOARD_HEART_24, TranslateText.HE
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.HEART else null
+		return if (iconSetting.isToggled()) Lucide.Heart else null
 	}
 }

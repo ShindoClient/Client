@@ -15,10 +15,18 @@ class AsyncScreenshotMod: Mod(Lucide.Camera, TranslateText.ASYNC_SCREENSHOT, Tra
 		instance = this
 	}
 
-	companion object {
-		private var instance: AsyncScreenshotMod? = null
+	fun getMessageSetting(): BooleanSetting {
+		return messageSetting
+	}
 
-		fun getInstance(): AsyncScreenshotMod? {
+	fun getClipboardSetting(): BooleanSetting {
+		return clipboardSetting
+	}
+
+	companion object {
+		private lateinit var instance: AsyncScreenshotMod
+
+		fun getInstance(): AsyncScreenshotMod {
 			return instance
 		}
 	}

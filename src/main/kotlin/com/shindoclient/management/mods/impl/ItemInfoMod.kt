@@ -18,7 +18,8 @@ import net.minecraft.potion.PotionEffect
 import net.minecraft.util.EnumChatFormatting
 import net.minecraft.util.StatCollector
 
-class ItemInfoMod: Mod(Lucide.TAG_QUESTION_MARK_24, TranslateText.ITEM_INFO, TranslateText.ITEM_INFO_DESCRIPTION, ModCategory.RENDER, "", false) {
+@Suppress("PrivatePropertyName")
+class ItemInfoMod: Mod(Lucide.BadgeQuestionMark, TranslateText.ITEM_INFO, TranslateText.ITEM_INFO_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val potionColorSetting = BooleanSetting(TranslateText.POTION_COLOR, this, false)
 
 	@EventTarget
@@ -32,13 +33,13 @@ class ItemInfoMod: Mod(Lucide.TAG_QUESTION_MARK_24, TranslateText.ITEM_INFO, Tra
 		if (heldItemStack != null) {
 			var s1 = ""
 
-			if (heldItemStack.item is ItemPotion) {
-				s1 = this.getPotionEffectString(heldItemStack)
+			s1 = if (heldItemStack.item is ItemPotion) {
+				this.getPotionEffectString(heldItemStack)
 			} else {
-				s1 = this.getEnchantmentString(heldItemStack)
+				this.getEnchantmentString(heldItemStack)
 			}
 
-			if (PlayerUtils.isCreative()) {
+			if (PlayerUtils.isCreative) {
 				addY = 55
 			}
 
@@ -61,32 +62,16 @@ class ItemInfoMod: Mod(Lucide.TAG_QUESTION_MARK_24, TranslateText.ITEM_INFO, Tra
 				val duration = entry.duration / 20
 
 				if (potionColorSetting.isToggled()) {
-					if (entry.potionID == Potion.moveSpeed.getId()) {
-						potionBuilder.append(EnumChatFormatting.AQUA)
-					}
-					if (entry.potionID == Potion.regeneration.getId()) {
-						potionBuilder.append(EnumChatFormatting.LIGHT_PURPLE)
-					}
-					if (entry.potionID == Potion.poison.getId()) {
-						potionBuilder.append(EnumChatFormatting.DARK_GREEN)
-					}
-					if (entry.potionID == Potion.jump.getId()) {
-						potionBuilder.append(EnumChatFormatting.GREEN)
-					}
-					if (entry.potionID == Potion.fireResistance.getId()) {
-						potionBuilder.append(EnumChatFormatting.GOLD)
-					}
-					if (entry.potionID == Potion.heal.getId()) {
-						potionBuilder.append(EnumChatFormatting.RED)
-					}
-					if (entry.potionID == Potion.moveSlowdown.getId()) {
-						potionBuilder.append(EnumChatFormatting.GRAY)
-					}
-					if (entry.potionID == Potion.nightVision.getId()) {
-						potionBuilder.append(EnumChatFormatting.DARK_BLUE)
-					}
-					if (entry.potionID == Potion.damageBoost.getId()) {
-						potionBuilder.append(EnumChatFormatting.DARK_PURPLE)
+					when (entry.potionID) {
+						Potion.moveSpeed.getId() -> potionBuilder.append(EnumChatFormatting.AQUA)
+						Potion.regeneration.getId() -> potionBuilder.append(EnumChatFormatting.LIGHT_PURPLE)
+						Potion.poison.getId() -> potionBuilder.append(EnumChatFormatting.DARK_GREEN)
+						Potion.jump.getId() -> potionBuilder.append(EnumChatFormatting.GREEN)
+						Potion.fireResistance.getId() -> potionBuilder.append(EnumChatFormatting.GOLD)
+						Potion.heal.getId() -> potionBuilder.append(EnumChatFormatting.RED)
+						Potion.moveSlowdown.getId() -> potionBuilder.append(EnumChatFormatting.GRAY)
+						Potion.nightVision.getId() -> potionBuilder.append(EnumChatFormatting.DARK_BLUE)
+						Potion.damageBoost.getId() -> potionBuilder.append(EnumChatFormatting.DARK_PURPLE)
 					}
 				}
 
@@ -112,7 +97,7 @@ class ItemInfoMod: Mod(Lucide.TAG_QUESTION_MARK_24, TranslateText.ITEM_INFO, Tra
 		while (iterator.hasNext()) {
 			val entry = iterator.next() as MutableMap.MutableEntry<*, *>
 
-			enchantBuilder.append(this.ENCHANTMENT_SHORT_NAME.get(entry.key) as String?)
+			enchantBuilder.append(this.ENCHANTMENT_SHORT_NAME[entry.key] as String?)
 			enchantBuilder.append(" ")
 			enchantBuilder.append(entry.value)
 			enchantBuilder.append(" ")

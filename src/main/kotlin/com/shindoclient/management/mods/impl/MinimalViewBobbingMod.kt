@@ -5,12 +5,17 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class MinimalViewBobbingMod: Mod(Lucide.DATA_SUNBURST_24, TranslateText.MINIMAL_VIEW_BOBBING, TranslateText.MINIMAL_VIEW_BOBBING_DESCRIPTION, ModCategory.RENDER, "", false) {
+class MinimalViewBobbingMod: Mod(Lucide.Rotate3d, TranslateText.MINIMAL_VIEW_BOBBING, TranslateText.MINIMAL_VIEW_BOBBING_DESCRIPTION, ModCategory.RENDER, "", false) {
 	init {
 		instance = this
 	}
 
 	companion object {
-		@JvmField val instance: MinimalViewBobbingMod?
+		private lateinit var instance: MinimalViewBobbingMod
+
+		@JvmStatic
+		fun getInstance(): MinimalViewBobbingMod {
+			return instance
+		}
 	}
 }

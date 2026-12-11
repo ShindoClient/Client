@@ -9,30 +9,38 @@ import kotlin.math.min
 
 @Suppress("UNUSED")
 object MathUtils {
+
+	@JvmStatic
 	fun isOdd(number: Int): Boolean {
 		return number % 2 != 0
 	}
 
+	@JvmStatic
 	fun clamp(value: Float): Float {
 		return if (value.toDouble() < 0.0) 0.0f else (if (value.toDouble() > 1.0) 1.0f else value)
 	}
 
+	@JvmStatic
 	fun clamp(number: Float, min: Float, max: Float): Float {
 		return if (number < min) min else min(number, max)
 	}
 
+	@JvmStatic
 	fun interpolate(oldValue: Double, newValue: Double, interpolationValue: Double): Double {
 		return (oldValue + (newValue - oldValue) * interpolationValue)
 	}
 
+	@JvmStatic
 	fun interpolateFloat(oldValue: Float, newValue: Float, interpolationValue: Double): Float {
 		return interpolate(oldValue.toDouble(), newValue.toDouble(), interpolationValue.toFloat().toDouble()).toFloat()
 	}
 
+	@JvmStatic
 	fun interpolateInt(oldValue: Int, newValue: Int, interpolationValue: Double): Int {
 		return interpolate(oldValue.toDouble(), newValue.toDouble(), interpolationValue.toFloat().toDouble()).toInt()
 	}
 
+	@JvmStatic
 	fun interpolateARGB(start: Int, end: Int, progress: Float): Int {
 		val a = interpolateInt((start shr 24) and 0xFF, (end shr 24) and 0xFF, progress.toDouble())
 		val r = interpolateInt((start shr 16) and 0xFF, (end shr 16) and 0xFF, progress.toDouble())
@@ -41,26 +49,32 @@ object MathUtils {
 		return (a shl 24) or (r shl 16) or (g shl 8) or b
 	}
 
+	@JvmStatic
 	fun isInRange(value: Float, min: Float, max: Float): Boolean {
 		return value > min && value < max
 	}
 
+	@JvmStatic
 	fun sin(value: Double): Float {
 		return kotlin.math.sin(value).toFloat()
 	}
 
+	@JvmStatic
 	fun cos(value: Double): Float {
 		return kotlin.math.cos(value).toFloat()
 	}
 
+	@JvmStatic
 	fun lerp(f: Float, g: Float, h: Float): Float {
 		return g + f * (h - g)
 	}
 
+	@JvmStatic
 	fun lerp(d: Double, e: Double, f: Double): Double {
 		return e + d * (f - e)
 	}
 
+	@JvmStatic
 	fun fastInvSqrt(f: Float): Float {
 		var f = f
 		val g = 0.5f * f
@@ -71,6 +85,7 @@ object MathUtils {
 		return f
 	}
 
+	@JvmStatic
 	fun fastInvCubeRoot(f: Float): Float {
 		var i = floatToIntBits(f)
 		i = 1419967116 - i / 3
@@ -80,6 +95,7 @@ object MathUtils {
 		return g
 	}
 
+	@JvmStatic
 	fun roundToPlace(value: Double, places: Int): Double {
 		require(places >= 0)
 
@@ -88,6 +104,7 @@ object MathUtils {
 		return bd.toDouble()
 	}
 
+	@JvmStatic
 	fun abs(value: Double): Double {
 		return if (value >= 0.0f) value else -value
 	}

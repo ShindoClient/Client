@@ -15,7 +15,7 @@ import java.io.File
 import java.io.IOException
 import javax.imageio.ImageIO
 
-class ImageDisplayMod: HUDMod(Lucide.IMAGE_24, TranslateText.IMAGE_DISPLAY, TranslateText.IMAGE_DISPLAY_DESCRIPTION, "", false) {
+class ImageDisplayMod: HUDMod(Lucide.Image, TranslateText.IMAGE_DISPLAY, TranslateText.IMAGE_DISPLAY_DESCRIPTION, "", false) {
 	private val radiusSetting = NumberSetting(TranslateText.RADIUS, this, 6.0, 2.0, 64.0, true)
 	private val alphaSetting = NumberSetting(TranslateText.ALPHA, this, 1.0, 0.0, 1.0, false)
 	private val shadowSetting = BooleanSetting(TranslateText.SHADOW, this, false)
@@ -42,13 +42,13 @@ class ImageDisplayMod: HUDMod(Lucide.IMAGE_24, TranslateText.IMAGE_DISPLAY, Tran
 
 			if (width > 500 || height > 500) {
 				if ((width < 1000 || height < 1000)) {
-					width = width / 2
-					height = height / 2
+					width /= 2
+					height /= 2
 				}
 
 				if ((width > 1000 || height > 1000)) {
-					width = width / 3
-					height = height / 3
+					width /= 3
+					height /= 3
 				}
 			}
 
@@ -56,7 +56,7 @@ class ImageDisplayMod: HUDMod(Lucide.IMAGE_24, TranslateText.IMAGE_DISPLAY, Tran
 				this.drawShadow(0f, 0f, width.toFloat(), height.toFloat(), radiusSetting.getValueFloat())
 			}
 
-			this.drawRoundedImage(imageSetting.getImage(), 0f, 0f, width.toFloat(), height.toFloat(), radiusSetting.getValueFloat(), alphaSetting.getValueFloat())
+			this.drawRoundedImage(imageSetting.getImage()!!, 0f, 0f, width.toFloat(), height.toFloat(), radiusSetting.getValueFloat(), alphaSetting.getValueFloat())
 
 			this.setWidth(width)
 			this.setHeight(height)

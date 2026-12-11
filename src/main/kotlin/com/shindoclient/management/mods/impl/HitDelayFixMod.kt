@@ -5,12 +5,17 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class HitDelayFixMod: Mod(Lucide.WINDOW_DEV_TOOLS_24, TranslateText.HIT_DELAY_FIX, TranslateText.HIT_DELAY_FIX_DESCRIPTION, ModCategory.PLAYER, "nodelay", true) {
+class HitDelayFixMod: Mod(Lucide.MouseRight, TranslateText.HIT_DELAY_FIX, TranslateText.HIT_DELAY_FIX_DESCRIPTION, ModCategory.PLAYER, "nodelay", true) {
 	init {
 		instance = this
 	}
 
 	companion object {
-		@JvmField val instance: HitDelayFixMod?
+		private lateinit var instance: HitDelayFixMod
+
+		@JvmStatic
+		fun getInstance(): HitDelayFixMod {
+			return instance
+		}
 	}
 }

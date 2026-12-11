@@ -9,7 +9,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.network.play.server.S02PacketChat
 
-class MinemenMod: Mod(Lucide.QUESTION_CIRCLE_24, TranslateText.MINEMEN, TranslateText.MINEMEN_DESCRIPTION, ModCategory.OTHER, "", false) {
+class MinemenMod: Mod(Lucide.CircleQuestionMark, TranslateText.MINEMEN, TranslateText.MINEMEN_DESCRIPTION, ModCategory.OTHER, "", false) {
 	private val autoPlaySetting = BooleanSetting(TranslateText.AUTO_PLAY, this, false)
 
 	@EventTarget

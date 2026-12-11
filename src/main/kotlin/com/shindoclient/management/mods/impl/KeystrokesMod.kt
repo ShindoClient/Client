@@ -10,7 +10,7 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 
-class KeystrokesMod: HUDMod(Lucide.KEYBOARD_24, TranslateText.KEYSTROKES, TranslateText.KEYSTROKES_DESCRIPTION, "", false) {
+class KeystrokesMod: HUDMod(Lucide.Keyboard, TranslateText.KEYSTROKES, TranslateText.KEYSTROKES_DESCRIPTION, "", false) {
 	private val spaceSetting = BooleanSetting(TranslateText.SPACE, this, true)
 	private val unmarkedSetting = BooleanSetting(TranslateText.UNMARKED, this, false)
 
@@ -32,18 +32,14 @@ class KeystrokesMod: HUDMod(Lucide.KEYBOARD_24, TranslateText.KEYSTROKES, Transl
 		animations[3]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindRight.keyCode)) 1.0f else 0.0f, 16.0)
 		animations[4]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindJump.keyCode)) 1.0f else 0.0f, 16.0)
 
-
 		// W
 		this.drawBackground(32f, 0f, 28f, 28f)
-
 
 		// A
 		this.drawBackground(0f, 32f, 28f, 28f)
 
-
 		// S
 		this.drawBackground(32f, 32f, 28f, 28f)
-
 
 		// D
 		this.drawBackground(64f, 32f, 28f, 28f)
@@ -54,20 +50,17 @@ class KeystrokesMod: HUDMod(Lucide.KEYBOARD_24, TranslateText.KEYSTROKES, Transl
 		this.drawHighlight(32f, 0f, 28f, 28f, 6f, this.getFontColor((120 * animations[0]!!.value).toInt()))
 		this.restore()
 
-
 		// A
 		this.save()
 		this.scale(0f, 32f, 28f, 28f, animations[1]!!.value)
 		this.drawHighlight(0f, 32f, 28f, 28f, 6f, this.getFontColor((120 * animations[1]!!.value).toInt()))
 		this.restore()
 
-
 		// S
 		this.save()
 		this.scale(32f, 32f, 28f, 28f, animations[2]!!.value)
 		this.drawHighlight(32f, 32f, 28f, 28f, 6f, this.getFontColor((120 * animations[2]!!.value).toInt()))
 		this.restore()
-
 
 		// D
 		this.save()
@@ -99,7 +92,7 @@ class KeystrokesMod: HUDMod(Lucide.KEYBOARD_24, TranslateText.KEYSTROKES, Transl
 		this.setHeight(if (spaceSetting.isToggled()) 64 + 22 else 32 + 28)
 	}
 
-	private fun drawHighlight(addX: Float, addY: Float, width: Float, height: Float, radius: Float, color: Color?) {
+	private fun drawHighlight(addX: Float, addY: Float, width: Float, height: Float, radius: Float, color: Color) {
 		val rect = InternalSettingsMod.getInstance().getModThemeSetting().getOption().getTranslate() == TranslateText.RECT
 		if (!rect) this.drawRoundedRect(addX, addY, width, height, radius, color) else this.drawRect(addX, addY, width, height, color)
 	}
