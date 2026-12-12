@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class BedwarsQuickPlay: QuickPlay("Bedwars", ResourceLocation("shindo/icons/hypixel/Bedwars.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l b"))
 		commands.add(QuickPlayCommand("Solo", "/play bedwars_eight_one"))

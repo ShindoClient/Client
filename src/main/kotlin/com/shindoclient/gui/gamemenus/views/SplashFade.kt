@@ -37,7 +37,7 @@ class SplashFade: ShindoScreen {
 				soundPlayed = true
 			}
 		} else {
-			instance.started = true
+			instance.setStarted(true)
 			setMenu(instance)
 		}
 	}

@@ -21,7 +21,7 @@ class ClockMod: SimpleHUDMod(Lucide.Clock, TranslateText.CLOCK, TranslateText.CL
 
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
-	private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList(listOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
+	private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, arrayListOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY)))
 
 	private val df: DateFormat = SimpleDateFormat("HH:mm a", Locale.US)
 

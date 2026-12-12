@@ -1,6 +1,7 @@
 package com.shindoclient.injection.mixin.mixins.client;
 
 import com.shindoclient.events.impl.*;
+import com.shindoclient.logger.ShindoLogger;
 import eu.shoroa.contrib.animation.Animate;
 import eu.shoroa.contrib.render.Blur;
 import com.shindoclient.Shindo;
@@ -29,6 +30,7 @@ import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.stream.IStream;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Session;
 import net.minecraft.util.Timer;
@@ -38,10 +40,8 @@ import org.lwjgl.Sys;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -61,6 +61,8 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     @Shadow
     public int displayHeight;
     
+    @Mutable
+    @Final
     @Shadow
     private Session session;
     
@@ -96,10 +98,10 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     private DefaultResourcePack mcDefaultResourcePack;
     
     @Shadow
-    public abstract void clickMouse();
+    protected abstract void clickMouse();
     
     @Shadow
-    public abstract void rightClickMouse();
+    protected abstract void rightClickMouse();
     
 	@Shadow
     public abstract void displayGuiScreen(GuiScreen guiScreenIn);
@@ -121,7 +123,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 
 	@Shadow protected abstract void resize(int width, int height);
 
-	@Inject(method = "startGame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;ingameGUI:Lnet/minecraft/client/gui/GuiIngame;", shift = At.Shift.AFTER))
+	@Inject(method = "startGame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;ingameGUI:Lnet/minecraft/client/gui/GuiIngame;", shift = At.Shift.AFTER, opcode = Opcodes.PUTFIELD))
     public void preStartGame(CallbackInfo ci) {
     	Shindo.getInstance().start();
     }
@@ -162,7 +164,6 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     }
 
 	/**
-	 * @reason : let the shutdown sound play before killing the process
 	 * @param i : exit code
 	 */
 	@Redirect(method = "shutdownMinecraftApplet", at = @At(value = "INVOKE", target = "Ljava/lang/System;exit(I)V", remap = false))
@@ -191,7 +192,9 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 		try {
 			effectRenderer.updateEffects();
 		}
-		catch(Exception e) {}
+		catch(Exception e) {
+			ShindoLogger.error("Error occurred while fixing effect renderer.", e);
+		}
 	}
 	
     @Inject(method = "startGame", at = @At("TAIL"))
@@ -205,7 +208,9 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 			try {
 				KeyBinding.setKeyBindState(keyBinding.getKeyCode(), keyBinding.getKeyCode() < 256 && Keyboard.isKeyDown(keyBinding.getKeyCode()));
 			}
-			catch (Exception e) {}
+			catch (Exception e) {
+                ShindoLogger.error("Error occurred while fixing key binding.", e);
+            }
 		}
 	}
 	
@@ -227,7 +232,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
                         effectRenderer.addBlockHitEffects(objectMouseOver.getBlockPos(), objectMouseOver.sideHit);
                     }
                     
-                    if (!thePlayer.isSwingInProgress || thePlayer.swingProgressInt >= ((IMixinEntityLivingBase) thePlayer).getArmSwingAnimation() / 2 || thePlayer.swingProgressInt < 0) {
+                    if (!thePlayer.isSwingInProgress || thePlayer.swingProgressInt >= ((IMixinEntityLivingBase) thePlayer).client$getArmSwingAnimation() / 2 || thePlayer.swingProgressInt < 0) {
                         thePlayer.swingProgressInt = -1;
                         thePlayer.isSwingInProgress = true;
                     }
@@ -240,7 +245,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     
     @Inject(method = "updateDisplay", at = @At("HEAD"))
     public void onUpdateDisplay(CallbackInfo ci) {
-    	if(Shindo.getInstance().getEventManager() != null) {
+    	if(Shindo.getInstance().isStarted()) {
     		new EventUpdateDisplay().call();
     	}
     }
@@ -252,7 +257,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	
     @Inject(method = "updateFramebufferSize", at = @At("HEAD"))
     private void onUpdateFramebufferSize(CallbackInfo ci) {
-    	if(Shindo.getInstance().getEventManager() != null) {
+    	if(Shindo.getInstance().isStarted()) {
         	new EventUpdateFramebufferSize().call();
     	}
     }
@@ -284,7 +289,11 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 		new EventRenderTick().call();
 	}
 	
-	@Overwrite
+	/**
+     * @author EldoDebug
+     * @reason Override the frame rate limit to use custom settings
+     */
+    @Overwrite
     public int getLimitFramerate() {
 		
 		FPSLimiterMod limiter = FPSLimiterMod.getInstance();
@@ -301,6 +310,10 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
         return this.theWorld == null && this.currentScreen != null ? 60 : this.gameSettings.limitFramerate;
     }
 	
+    /**
+     * @author EldoDebug
+     * @reason Override the frame rate limit to use custom settings
+     */
     @Overwrite
     public boolean isFramerateLimitBelowMax() {
     	
@@ -356,17 +369,19 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     @Redirect(method = "loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Ljava/lang/System;gc()V"))
     private void optimizedWorldSwapping() {}
 
-	long lastFrame = getCurrentTime();
+	@Unique
+    long client$lastFrame = client$getCurrentTime();
 
-	private long getCurrentTime() {
+	@Unique
+    private long client$getCurrentTime() {
 		return (Sys.getTime() * 1000) / Sys.getTimerResolution();
 	}
 
 	@Inject(method = "runGameLoop", at = @At(value = "INVOKE", target = "Ljava/lang/System;nanoTime()J"))
 	private void setDelta(CallbackInfo ci) {
-		long currentTime = getCurrentTime();
-		long deltaTimeMillis = currentTime - lastFrame;
-		lastFrame = currentTime;
+		long currentTime = client$getCurrentTime();
+		long deltaTimeMillis = currentTime - client$lastFrame;
+		client$lastFrame = currentTime;
 
 		float deltaTimeSeconds = deltaTimeMillis / 1000.0f;
 
@@ -381,7 +396,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     @Redirect(method = "runGameLoop", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/stream/IStream;func_152922_k()V"))
     private void skipTwitchCode2(IStream instance) {}
     
-    @ModifyArg(method = "launchIntegratedServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;displayGuiScreen(Lnet/minecraft/client/gui/GuiScreen;)V", ordinal = 1))
+    @ModifyArg(method = "launchIntegratedServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;displayGuiScreen(Lnet/minecraft/client/gui/GuiScreen;)V", ordinal = 0))
     private GuiScreen displayWorkingScreen(GuiScreen original) {
         return new GuiScreenWorking();
     }
@@ -410,16 +425,20 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	}
     
     @Redirect(method = "clickMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;swingItem()V"))
-    private void redirectSwing() {
+    private void redirectSwing(EntityPlayerSP instance) {
     		thePlayer.swingItem();
     }
     
     @Redirect(method = "clickMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;attackEntity(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)V"))
-    private void redirectAttack() {
+    private void redirectAttack(PlayerControllerMP instance, EntityPlayer playerIn, Entity targetEntity) {
     		playerController.attackEntity(thePlayer, objectMouseOver.entityHit);
     }
     
-	@Overwrite
+	/**
+     * @author EldoDebug
+     * @reason Override the frame rate limit to use custom settings
+     */
+    @Overwrite
 	public static int getDebugFPS() {
 		
 		if(FPSSpooferMod.getInstance().isToggled()) {
@@ -433,32 +452,32 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     private void keepShadersOnPerspectiveChange(EntityRenderer entityRenderer, Entity entityIn) {}
     
 	@Override
-	public Timer getTimer() {
+	public Timer client$getTimer() {
 		return timer;
 	}
 
 	@Override
-	public void setSession(Session session) {
+	public void client$setSession(Session session) {
 		this.session = session;
 	}
 
 	@Override
-	public void callClickMouse() {
+	public void client$callClickMouse() {
 		clickMouse();
 	}
 	
 	@Override
-	public void callRightClickMouse() {
+	public void client$callRightClickMouse() {
 		rightClickMouse();
 	}
 	
     @Override
-    public DefaultResourcePack getMcDefaultResourcePack() {
+    public DefaultResourcePack client$getMcDefaultResourcePack() {
     	return this.mcDefaultResourcePack;
     }
     
     @Override
-    public Entity getRenderViewEntity() {
+    public Entity client$getRenderViewEntity() {
     	return renderViewEntity;
     }
     
@@ -570,7 +589,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	}
 
 	@Override
-	public void resizeWindow(int width, int height) {
+	public void client$resizeWindow(int width, int height) {
 		resize(width, height);
 	}
 

@@ -42,7 +42,7 @@ class ElementBackgroundCard: WidgetButtonBase {
 		this.bg = bg
 		this.bm = bm
 		this.doSomething = doSomething
-		this.doSomethingIcon = icon!!
+		this.doSomethingIcon = icon
 
 		if (bg is CustomBackground) {
 			this.title = bg.getName()

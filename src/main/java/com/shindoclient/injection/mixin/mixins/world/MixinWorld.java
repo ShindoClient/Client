@@ -15,14 +15,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import com.shindoclient.injection.interfaces.IMixinWorld;
 import com.shindoclient.management.language.TranslateText;
 import com.shindoclient.management.mods.impl.WeatherChangerMod;
 import com.shindoclient.management.mods.settings.impl.ComboSetting;
 import com.shindoclient.management.mods.settings.impl.combo.Option;
-import com.shindoclient.utils.EnumFacings;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityFallingBlock;
@@ -43,8 +41,8 @@ public abstract class MixinWorld implements IMixinWorld {
 	public boolean isRemote;
 	
     @Unique
-    private int updateRange;
-    
+    private int updateRange$;
+
 	@Shadow
     public abstract boolean isAreaLoaded(BlockPos center, int radius, boolean allowEmpty);
 	
@@ -80,26 +78,28 @@ public abstract class MixinWorld implements IMixinWorld {
     }
     
 	@Override
+	@Unique
 	public boolean isLoaded(int x, int z, boolean allowEmpty) {
 		return isChunkLoaded(x, z, allowEmpty);
 	}
 	
-    @ModifyVariable(method = "updateEntityWithOptionalForce", at = @At("STORE"), ordinal = 1)
+    @ModifyVariable(method = "updateEntityWithOptionalForce", at = @At("STORE"), ordinal = 0, argsOnly = true)
     private boolean checkIfWorldIsRemoteBeforeForceUpdating(boolean isForced) {
         return isForced && !this.isRemote;
     }
     
-    @Inject(method = "getCollidingBoundingBoxes", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;"), cancellable = true, locals = LocalCapture.CAPTURE_FAILSOFT)
-    private void filterEntities(Entity entityIn, AxisAlignedBB bb, CallbackInfoReturnable<List<AxisAlignedBB>> cir, List<AxisAlignedBB> list) {
+    @Redirect(method = "getCollidingBoundingBoxes", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;"))
+    private List<Entity> filterEntities(World world, Entity entityIn, AxisAlignedBB bb) {
         if (entityIn instanceof EntityTNTPrimed || entityIn instanceof EntityFallingBlock || entityIn instanceof EntityItem || entityIn instanceof EntityFX) {
-            cir.setReturnValue(list);
+            return java.util.Collections.emptyList();
         }
+        return world.getEntitiesWithinAABBExcludingEntity(entityIn, bb);
     }
     
-    @Redirect(method = "getHorizon", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/WorldProvider;getHorizon()D", remap = false))
-    private double alwaysZero(WorldProvider worldProvider) {
-        return 0.0D;
-    }
+    //@Redirect(method = "getHorizon", at = @At(value = "STORE", target = "Lnet/minecraft/world/WorldProvider;getHorizon()D"))
+    //private double alwaysZero(WorldProvider worldProvider) {
+    //    return 0.0D;
+    //}
     
     @ModifyArg(method = "checkLightFor", at = @At(value="INVOKE", target="Lnet/minecraft/world/World;isAreaLoaded(Lnet/minecraft/util/BlockPos;IZ)Z", ordinal=0), index=1)
     public int reduceAreaLoadedCheckRange(int radius) {
@@ -108,27 +108,27 @@ public abstract class MixinWorld implements IMixinWorld {
 
     @Inject(method = "checkLightFor", at = @At(value="INVOKE", target="Lnet/minecraft/profiler/Profiler;startSection(Ljava/lang/String;)V", ordinal=0))
     public void calculateUpdateRange(EnumSkyBlock lightType, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        this.updateRange = this.isAreaLoaded(pos, 18, false) ? 17 : 15;
+        this.updateRange$ = this.isAreaLoaded(pos, 18, false) ? 17 : 15;
     }
 
     @ModifyConstant(method = "checkLightFor", constant = @Constant(intValue=17), slice = @Slice(from=@At(value="INVOKE", target="Lnet/minecraft/profiler/Profiler;startSection(Ljava/lang/String;)V", ordinal=0)), allow=2)
     public int replaceRangeConstants(int constant) {
-        return this.updateRange;
+        return this.updateRange$;
     }
     
     @Redirect(method = "getRawLight", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     public EnumFacing[] getRawLight$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacing.values();
     }
 
     @Redirect(method = "checkLightFor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     public EnumFacing[] checkLightFor$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacing.values();
     }
 
     @Redirect(method = "isBlockIndirectlyGettingPowered", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     public EnumFacing[] isBlockIndirectlyGettingPowered$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacing.values();
     }
 
 }

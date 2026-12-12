@@ -2,6 +2,9 @@ package com.shindoclient.gui.gamemenus.views
 
 import com.shindoclient.Shindo
 import com.shindoclient.ShindoMeta
+import com.shindoclient.dsl.drawRoundedRect
+import com.shindoclient.dsl.drawTextBox
+import com.shindoclient.dsl.getTextBoxHeight
 import com.shindoclient.gui.gamemenus.MenuManager
 import com.shindoclient.gui.gamemenus.ShindoScreen
 import com.shindoclient.management.nanovg.NanoVGManager
@@ -36,11 +39,11 @@ class UpdateScreen: ShindoScreen {
 		nvg.drawTextWithShadow(String.format("%s (%s) -> %s (%s)", ShindoMeta.VERSION_NUMBER, ShindoMeta.VERSION_IDENTIFIER, u.getVersionString(), u.getBuildID()), startX.toFloat(), posY, -0x44000001, 5f, 8f, Fonts.REGULAR)
 		posY += 15f
 		try {
-			u.updateChangelog?.getChangelogs()?.forEach { c ->
-				val tbSize = nvg.getTextBoxHeight(c!!.text!!, 8f, Fonts.MEDIUM, 250f)
-				nvg.drawRoundedRect(startX.toFloat(), posY, 13f, 13f, 7f, c.type!!.color)
-				nvg.drawCenteredTextWithShadow(c.type.text, startX + 6.5f, posY + 6.5f, -0x1, 5f, 7f, Fonts.LUCIDE)
-				nvg.drawTextBox(c.text, startX.toFloat() + 17f, posY + 4, 250f, Color.WHITE, 8f, Fonts.MEDIUM)
+			for (c in u.updateChangelog!!.getChangelogs()) {
+				val tbSize = nvg.getTextBoxHeight(c.getText(), 8, Fonts.MEDIUM, 250)
+				nvg.drawRoundedRect(startX, posY, 13, 13, 7f, c.getType().getColor())
+				nvg.drawCenteredTextWithShadow(c.getType().getText(), startX + 6.5f, posY + 6.5f, -0x1, 5f, 7f, Fonts.LUCIDE)
+				nvg.drawTextBox(c.getText(), startX.toFloat() + 17f, posY + 4, 250, Color.WHITE, 8f, Fonts.MEDIUM)
 				posY += (tbSize + 12)
 			}
 		} catch (ignored: Exception) {

@@ -34,7 +34,7 @@ public class MixinScreenshotHelper {
     @Inject(method = "saveScreenshot(Ljava/io/File;Ljava/lang/String;IILnet/minecraft/client/shader/Framebuffer;)Lnet/minecraft/util/IChatComponent;", at = @At("HEAD"), cancellable = true)
     private static void screenshotManager(File gameDirectory, String screenshotName, int width, int height, Framebuffer buffer, CallbackInfoReturnable<IChatComponent> cir) {
     	
-        if (AsyncScreenshotMod.getInstance().isToggled()) {
+        if (AsyncScreenshotMod.Companion.getInstance().isToggled()) {
         	
             if (OpenGlHelper.isFramebufferEnabled()) {
                 width = buffer.framebufferTextureWidth;
@@ -66,6 +66,10 @@ public class MixinScreenshotHelper {
         }
     }
     
+    /**
+     * @author EldoDebug
+     * @reason AsyncScreenshot stuff
+     */
     @Overwrite
     private static File getTimestampedPNGFileForDirectory(File gameDirectory) {
     	return AsyncScreenshots.getTimestampedPNGFileForDirectory();

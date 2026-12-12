@@ -70,7 +70,7 @@ class CompSearchBox: CompTextBoxBase {
 
 		searchAnimation.setAnimation(if (!focused && this.getText().isEmpty()) 1.0f else 0.0f, 16.0)
 
-		nvg.drawText(Lucide.SEARCH, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), palette.getFontColor(ColorType.NORMAL), halfHeight, Fonts.LUCIDE)
+		nvg.drawText(Lucide.Search, this.getX() + 5, this.getY() + (this.getHeight() / 2) - (nvg.getTextHeight(text, halfHeight, Fonts.REGULAR) / 2), palette.getFontColor(ColorType.NORMAL), halfHeight, Fonts.LUCIDE)
 
 		if (this.getText().isEmpty()) {
 			nvg.save()

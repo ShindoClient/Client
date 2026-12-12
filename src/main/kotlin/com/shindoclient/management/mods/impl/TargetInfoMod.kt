@@ -26,15 +26,15 @@ import net.minecraft.util.ResourceLocation
 import kotlin.math.min
 
 
-class TargetInfoMod: HUDMod(Lucide.PERSON_NOTE_24, TranslateText.TARGET_INFO, TranslateText.TARGET_INFO_DESCRIPTION, "targethud", true) {
+class TargetInfoMod: HUDMod(Lucide.UserRoundExclamationPoint, TranslateText.TARGET_INFO, TranslateText.TARGET_INFO_DESCRIPTION, "targethud", true) {
 	private val healthAnimation = SimpleAnimation()
 	private val armorAnimation = SimpleAnimation()
 	private val screenAnimation = ScreenAnimation()
 	private var introAnimation: Animation? = null
 
-	private val positionType = ComboSetting(TranslateText.POSITION, this, TranslateText.HUD, Lists.newArrayList<Option?>(Option(TranslateText.HUD), Option(TranslateText.WORLD)))
+	private val positionType = ComboSetting(TranslateText.POSITION, this, TranslateText.HUD, arrayListOf(Option(TranslateText.HUD), Option(TranslateText.WORLD)))
 
-	private var name: String? = null
+	private var name: String = ""
 	private var health = 0f
 	private var armor = 0f
 	private var head: ResourceLocation? = null
@@ -120,13 +120,15 @@ class TargetInfoMod: HUDMod(Lucide.PERSON_NOTE_24, TranslateText.TARGET_INFO, Tr
 		}
 		this.drawText(name, 45.5f, 8f, 10.2f, getHudFont(2))
 
-		this.drawText(Lucide.HEART_FILL, 51f, 25.5f, 11f, Fonts.LEGACYICON)
-		this.drawText(Lucide.HEART, 51f, 25.5f, 11f, Fonts.LEGACYICON)
+		// TODO: AT THE TIME IM DOING THIS LUCIDE TEAM HASNT RELEASED THEIR ICONS VARIANT (e.g FILLED), SO THIS FEATURE WILL HAVE TO WAIT UNTIL THEY RELEASE IT.
+		// this.drawText(Lucide.HEART_FILL, 51f, 25.5f, 11f, Fonts.LEGACYICON)
+		this.drawText(Lucide.Heart, 51f, 25.5f, 11f, Fonts.LUCIDE)
 		this.drawArc(56.5f, 30.5f, 9f, -90f, -90f + 360, 1.6f, this.getFontColor(120))
 		this.drawArc(56.5f, 30.5f, 9f, -90f, -90f + (360 * healthAnimation.value), 1.6f)
 
-		this.drawText(Lucide.SHIELD_FILL, 75f, 25.5f, 11f, Fonts.LEGACYICON)
-		this.drawText(Lucide.SHIELD, 75f, 25.5f, 11f, Fonts.LEGACYICON)
+		// TODO: AT THE TIME IM DOING THIS LUCIDE TEAM HASNT RELEASED THEIR ICONS VARIANT (e.g FILLED), SO THIS FEATURE WILL HAVE TO WAIT UNTIL THEY RELEASE IT.
+		//this.drawText(Lucide.SHIELD_FILL, 75f, 25.5f, 11f, Fonts.LEGACYICON)
+		this.drawText(Lucide.Shield, 75f, 25.5f, 11f, Fonts.LUCIDE)
 		this.drawArc(80.5f, 30.5f, 9f, -90f, -90f + 360, 1.6f, this.getFontColor(120))
 		this.drawArc(80.5f, 30.5f, 9f, -90f, -90f + (18 * armorAnimation.value), 1.6f)
 

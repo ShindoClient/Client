@@ -38,8 +38,7 @@ class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, Translate
 	private val physicsParticles: ArrayList<PhysicsParticle> = ArrayList<PhysicsParticle>()
 
 	private val soundSetting = BooleanSetting(TranslateText.SOUND, this, true)
-	private val effectSetting = ComboSetting(TranslateText.EFFECT, this, TranslateText.BLOOD, ArrayList(listOf(Option(TranslateText.LIGHTING), Option(TranslateText.FLAMES), Option(TranslateText.CLOUD), Option(TranslateText.BLOOD), Option(TranslateText.PHYSICS))))
-
+	private val effectSetting = ComboSetting(TranslateText.EFFECT, this, TranslateText.BLOOD, arrayListOf(Option(TranslateText.LIGHTING), Option(TranslateText.FLAMES), Option(TranslateText.CLOUD), Option(TranslateText.BLOOD), Option(TranslateText.PHYSICS)))
 	private val multiplierSetting = NumberSetting(TranslateText.MULTIPLIER, this, 1.0, 1.0, 10.0, true)
 
 	@EventTarget

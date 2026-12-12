@@ -4,6 +4,10 @@ import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.normal.Animation
 import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.other.SmoothStepAnimation
+import com.shindoclient.dsl.drawCenteredIcon
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawRoundedImage
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
 import com.shindoclient.management.color.palette.ColorType
@@ -17,10 +21,6 @@ import com.shindoclient.management.profile.ProfileType
 import com.shindoclient.ui.comp.impl.field.CompTextBox
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.SearchUtils.isSimillar
-import com.shindoclient.dsl.drawCenteredIcon
-import com.shindoclient.dsl.drawIcon
-import com.shindoclient.dsl.drawRoundedImage
-import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 import java.awt.Color
@@ -116,13 +116,13 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 			if (p.getId() == 999) {
 				nvg.drawCenteredIcon(Lucide.Plus, this.getX() + offsetX + 14.5f + (123 / 2), this.getY() + offsetY + 23, palette.getFontColor(ColorType.DARK), 20)
 			} else {
-				nvg.drawIcon(Lucide.Star, this.getX() + 62 + offsetX, this.getY() + 29 + offsetY, palette.materialYellow, 11)
+				nvg.drawIcon(Lucide.Star, this.getX() + 62 + offsetX, this.getY() + 29 + offsetY, palette.getMaterialYellow(), 11)
 
 				p.getStarAnimation().setAnimation(if (p.getType() == ProfileType.FAVORITE) 1.0f else 0.0f, 16)
 
 				nvg.drawIcon(Lucide.Star, (this.getX() + 62 + offsetX).toFloat(), this.getY() + 29 + offsetY, palette.getMaterialYellow((p.getStarAnimation().value * 255).toInt()), 11f)
 
-				nvg.drawIcon(Lucide.Trash, this.getX() + 62 + 14 + offsetX, this.getY() + 29 + offsetY, palette.materialRed, 11)
+				nvg.drawIcon(Lucide.Trash, this.getX() + 62 + 14 + offsetX, this.getY() + 29 + offsetY, palette.getMaterialRed(), 11)
 			}
 
 			offsetX += 133
@@ -165,13 +165,13 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 		nvg.drawText(TranslateText.NAME.getText(), (this.getX() + 30).toFloat(), this.getY() + offsetY + 96, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
 		nameBox.setPosition((this.getX() + 32).toFloat(), (this.getY() + 128).toFloat(), 130f, 18f)
-		nameBox.defaultText = TranslateText.NAME.getText()
+		nameBox.setDefaultText(TranslateText.NAME.getText())
 		nameBox.draw(mouseX, mouseY, partialTicks)
 
 		nvg.drawText(TranslateText.AUTO_LOAD.getText(), (this.getX() + (this.getWidth() / 2)).toFloat(), this.getY() + offsetY + 95, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
 		serverIpBox.setPosition((this.getX() + (this.getWidth() / 2) + 2).toFloat(), (this.getY() + 128).toFloat(), 130f, 18f)
-		serverIpBox.defaultText = TranslateText.SERVER_IP.getText()
+		serverIpBox.setDefaultText(TranslateText.SERVER_IP.getText())
 		serverIpBox.draw(mouseX, mouseY, partialTicks)
 
 		nvg.drawRoundedRect((this.getX() + this.getWidth() - 124).toFloat(), (this.getY() + this.getHeight() - 44).toFloat(), 100f, 21f, 6f, palette.getBackgroundColor(ColorType.NORMAL))

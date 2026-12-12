@@ -13,7 +13,7 @@ open class Cape {
 
 	private val animation = SimpleAnimation()
 
-	constructor(name: String, cape: ResourceLocation, category: CapeCategory) {
+	constructor(name: String, cape: ResourceLocation?, category: CapeCategory) {
 		this.name = name
 		this.category = category
 		this.cape = cape

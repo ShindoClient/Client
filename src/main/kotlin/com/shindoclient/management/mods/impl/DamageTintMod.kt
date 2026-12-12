@@ -27,7 +27,7 @@ class DamageTintMod: Mod(Lucide.PaintBucket, TranslateText.DAMAGE_TINT, Translat
 
 		val sr = ScaledResolution(mc)
 
-		if (PlayerUtils.isCreative || mc.thePlayer.isSpectator()) {
+		if (PlayerUtils.isCreative() || PlayerUtils.isSpectator()) {
 			return
 		}
 

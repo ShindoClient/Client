@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class PlayTimeDisplayMod: SimpleHUDMod(Lucide.ACCESS_TIME_24, TranslateText.PLAY_TIME_DISPLAY, TranslateText.PLAY_TIME_DISPLAY_DESCRIPTION, "", false) {
+class PlayTimeDisplayMod: SimpleHUDMod(Lucide.Timer, TranslateText.PLAY_TIME_DISPLAY, TranslateText.PLAY_TIME_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -20,12 +20,12 @@ class PlayTimeDisplayMod: SimpleHUDMod(Lucide.ACCESS_TIME_24, TranslateText.PLAY
 		var sec = ((System.currentTimeMillis() - Shindo.getInstance().getLaunchTime()) / 1000).toInt()
 		val min = (sec % 3600) / 60
 		val hour = sec / 3600
-		sec = sec % 60
+		sec %= 60
 
 		return String.format("%02d", hour) + ":" + String.format("%02d", min) + ":" + String.format("%02d", sec)
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.CLOCK else null
+		return if (iconSetting.isToggled()) Lucide.Clock else null
 	}
 }

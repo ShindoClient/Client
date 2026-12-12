@@ -7,10 +7,10 @@ import java.nio.FloatBuffer
 import java.nio.IntBuffer
 
 object Projection {
-	lateinit var MODELVIEW: FloatBuffer
-	lateinit var PROJECTION: FloatBuffer
-	lateinit var VIEWPORT: IntBuffer
-	var SCREEN_COORDS: FloatBuffer = BufferUtils.createFloatBuffer(3)
+	@JvmStatic lateinit var MODELVIEW: FloatBuffer
+	@JvmStatic lateinit var PROJECTION: FloatBuffer
+	@JvmStatic lateinit var VIEWPORT: IntBuffer
+	@JvmStatic var SCREEN_COORDS: FloatBuffer = BufferUtils.createFloatBuffer(3)
 
 	@JvmStatic
 	fun update(modelView: FloatBuffer, projection: FloatBuffer, viewport: IntBuffer) {
@@ -19,6 +19,7 @@ object Projection {
 		VIEWPORT = viewport
 	}
 
+	@JvmStatic
 	fun w2s(x: Float, y: Float, z: Float): Vec3? {
 		SCREEN_COORDS.clear()
 

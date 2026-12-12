@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 public abstract class MixinEntityLivingBase extends Entity implements IMixinEntityLivingBase {
 
 	@Shadow
-	public abstract int getArmSwingAnimationEnd();
+    protected abstract int getArmSwingAnimationEnd();
 	
 	public MixinEntityLivingBase(World worldIn) {
 		super(worldIn);
@@ -49,7 +49,7 @@ public abstract class MixinEntityLivingBase extends Entity implements IMixinEnti
     }
     
 	@Override
-	public int getArmSwingAnimation() {
+	public int client$getArmSwingAnimation() {
 		return getArmSwingAnimationEnd();
 	}
 }

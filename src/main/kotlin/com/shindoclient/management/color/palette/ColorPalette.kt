@@ -66,9 +66,11 @@ class ColorPalette {
 		return Color(255, 255, 0, alpha)
 	}
 
-	val materialRed: Color
-		get() = getMaterialRed(255)
+	fun getMaterialRed(): Color {
+		return getMaterialRed(255)
+	}
 
-	val materialYellow: Color
-		get() = getMaterialYellow(255)
+	fun getMaterialYellow(): Color {
+		return getMaterialYellow(255)
+	}
 }

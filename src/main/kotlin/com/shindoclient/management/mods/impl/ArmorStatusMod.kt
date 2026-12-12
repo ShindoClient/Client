@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack
 import kotlin.math.abs
 
 class ArmorStatusMod: HUDMod(Lucide.Shield, TranslateText.ARMOR_STATUS, TranslateText.ARMOR_STATUS_DESCRIPTION, "", false) {
-	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.HORIZONTAL, ArrayList(listOf(Option(TranslateText.VERTICAL), Option(TranslateText.HORIZONTAL))))
+	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.HORIZONTAL, arrayListOf(Option(TranslateText.VERTICAL), Option(TranslateText.HORIZONTAL)))
 	private val valueSetting = BooleanSetting(TranslateText.VALUE, this, false)
 
 	@EventTarget

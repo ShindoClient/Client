@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class PlayerListMod: HUDMod(Lucide.APPS_LIST_24, TranslateText.PLAYER_LIST, TranslateText.PLAYER_LIST_DESCRIPTION, "", false) {
+class PlayerListMod: HUDMod(Lucide.SquareText, TranslateText.PLAYER_LIST, TranslateText.PLAYER_LIST_DESCRIPTION, "", false) {
 	private val maxSetting = NumberSetting(TranslateText.MAX, this, 16.0, 1.0, 100.0, true)
 
 	private var index = 0
@@ -23,7 +23,7 @@ class PlayerListMod: HUDMod(Lucide.APPS_LIST_24, TranslateText.PLAYER_LIST, Tran
 		this.drawRect(0f, 18f, maxName, 1f)
 
 		for (playerInfo in mc.netHandler.playerInfoMap) {
-			if (playerInfo != null && playerInfo.gameProfile != null) {
+			if (playerInfo?.gameProfile != null) {
 				val name = playerInfo.gameProfile.name
 
 				if (this.getTextWidth(name, 9f, getHudFont(2)) + 26 > maxName) {

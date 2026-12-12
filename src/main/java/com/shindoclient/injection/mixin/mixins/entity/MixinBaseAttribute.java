@@ -14,15 +14,19 @@ import net.minecraft.entity.ai.attributes.IAttribute;
 public class MixinBaseAttribute {
 
     @Unique
-    private int cachedHashcode;
+    private int client$cachedHashcode;
 
     @Inject(method="<init>", at=@At("RETURN"))
     private void cacheHashcode(IAttribute i, String s, double d1, CallbackInfo ci) {
-        this.cachedHashcode = this.hashCode();
+        this.client$cachedHashcode = this.hashCode();
     }
 
+    /**
+     * @author
+     * @reason
+     */
     @Overwrite
     public int hashCode() {
-        return this.cachedHashcode;
+        return this.client$cachedHashcode;
     }
 }

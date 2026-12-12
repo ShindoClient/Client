@@ -9,7 +9,7 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.PlayerUtils
 import net.minecraft.potion.Potion
 
-class PotionCounterMod: SimpleHUDMod(Lucide.BEAKER_OFF_20, TranslateText.POTION_COUNTER, TranslateText.POTION_COUNTER_DESCRIPTION, "", false) {
+class PotionCounterMod: SimpleHUDMod(Lucide.FlaskConicalOff, TranslateText.POTION_COUNTER, TranslateText.POTION_COUNTER_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -24,6 +24,6 @@ class PotionCounterMod: SimpleHUDMod(Lucide.BEAKER_OFF_20, TranslateText.POTION_
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.ARCHIVE else null
+		return if (iconSetting.isToggled()) Lucide.Archive else null
 	}
 }

@@ -88,6 +88,6 @@ public abstract class MixinRenderItem {
 	
     @Redirect(method = "renderModel(Lnet/minecraft/client/resources/model/IBakedModel;ILnet/minecraft/item/ItemStack;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     private EnumFacing[] renderModel$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacings.getFACINGS();
     }
 }

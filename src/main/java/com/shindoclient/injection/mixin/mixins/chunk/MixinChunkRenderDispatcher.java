@@ -1,5 +1,6 @@
 package com.shindoclient.injection.mixin.mixins.chunk;
 
+import com.shindoclient.logger.ShindoLogger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +22,7 @@ public class MixinChunkRenderDispatcher {
 			try {
 				Thread.sleep(mod.getDelaySetting().getValueLong() * 15);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+                ShindoLogger.error("Error while limiting chunk updates", e);
 			}
     	}
     }

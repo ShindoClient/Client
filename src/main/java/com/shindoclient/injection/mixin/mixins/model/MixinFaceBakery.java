@@ -13,16 +13,16 @@ public class MixinFaceBakery {
 
     @Redirect(method = "getPositionsDiv16", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     private EnumFacing[] getPositionsDiv16$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacings.getFACINGS();
     }
 
     @Redirect(method = "getFacingFromVertexData", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     private static EnumFacing[] getFacingFromVertexData$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacings.getFACINGS();
     }
 
     @Redirect(method = "applyFacing", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     private EnumFacing[] applyFacing$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacings.getFACINGS();
     }
 }

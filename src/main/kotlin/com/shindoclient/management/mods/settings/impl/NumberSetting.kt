@@ -1,33 +1,29 @@
 package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.settings.Setting
 
-class NumberSetting(
-	text: TranslateText?,
-	parent: Mod?,
-	private var value: Double,
-	minValue: Double,
-	maxValue: Double,
-	integer: Boolean,
-): Setting(text, parent) {
-	private val defaultValue: Double
-	private val minValue: Double
-	private val maxValue: Double
-	private val integer: Boolean
 
-	init {
-		this.defaultValue = value
+class NumberSetting: Setting {
+	private var defaultValue: Double
+	private var value: Double
+	private var minValue: Double
+	private var maxValue: Double
+	private var integer: Boolean
+
+	constructor(text: TranslateText, parent: Mod, defaultValue: Double, minValue: Double, maxValue: Double, integer: Boolean): super(text, parent) {
+		this.value = defaultValue
+		this.defaultValue = defaultValue
 		this.minValue = minValue
 		this.maxValue = maxValue
 		this.integer = integer
 
-		Shindo.getInstance().getModManager().addSettings(this)
+		getInstance().getModManager().addSettings(this)
 	}
 
-	override fun reset() {
+	 override fun reset() {
 		this.value = defaultValue
 	}
 
@@ -46,7 +42,6 @@ class NumberSetting(
 
 		return value.toInt()
 	}
-
 
 	fun getValueFloat(): Float {
 		if (integer) {
@@ -68,7 +63,15 @@ class NumberSetting(
 		this.value = value
 	}
 
-	fun getMinValue() = minValue
-	fun getMaxValue() = maxValue
-	fun getDefaultValue() = defaultValue
+	fun getMinValue(): Double {
+		return minValue
+	}
+
+	fun getMaxValue(): Double {
+		return maxValue
+	}
+
+	fun getDefaultValue(): Double {
+		return defaultValue
+	}
 }

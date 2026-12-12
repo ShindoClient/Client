@@ -17,25 +17,26 @@ import net.minecraft.world.World;
 public class MixinEntityList {
 
     @Unique
-    private static final Map<Class<?>, Constructor<?>> CLASS_TO_CONSTRUCTOR = new HashMap<Class<?>, Constructor<?>>();
+    private static final Map<Class<?>, Constructor<?>> CLASS_TO_CONSTRUCTOR = new HashMap<>();
 
     @Redirect(method={"createEntityByName"}, at=@At(value="INVOKE", target="Ljava/lang/Class;getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;", remap=false))
     private static Constructor<?> createEntityByName$cacheConstructor(Class<? extends Entity> instance, Class<?>[] parameterTypes) {
-        return MixinEntityList.getConstructor(instance);
+        return MixinEntityList.client$getConstructor(instance);
     }
 
     @Redirect(method={"createEntityFromNBT"}, at=@At(value="INVOKE", target="Ljava/lang/Class;getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;", remap=false))
     private static Constructor<?> createEntityFromNBT$cacheConstructor(Class<? extends Entity> instance, Class<?>[] parameterTypes) {
-        return MixinEntityList.getConstructor(instance);
+        return MixinEntityList.client$getConstructor(instance);
     }
 
     @Redirect(method={"createEntityByID"}, at=@At(value="INVOKE", target="Ljava/lang/Class;getConstructor([Ljava/lang/Class;)Ljava/lang/reflect/Constructor;", remap=false))
     private static Constructor<?> createEntityByID$cacheConstructor(Class<? extends Entity> instance, Class<?>[] parameterTypes) {
-        return MixinEntityList.getConstructor(instance);
+        return MixinEntityList.client$getConstructor(instance);
     }
 
+    @Unique
     @SuppressWarnings("unchecked")
-	private static Constructor<?> getConstructor(Class<? extends Entity> entityClass) {
+	private static Constructor<?> client$getConstructor(Class<? extends Entity> entityClass) {
         Constructor<? extends Entity> constructor = (Constructor<? extends Entity>) CLASS_TO_CONSTRUCTOR.get(entityClass);
         if (constructor == null) {
             try {

@@ -5,6 +5,10 @@ import com.shindoclient.animation.normal.Animation
 import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.easing.EaseBackIn
 import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.dsl.drawCenteredIcon
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawText
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.events.impl.EventRenderNotification
 import com.shindoclient.gui.GuiEditHUD
 import com.shindoclient.gui.modmenu.category.Category
@@ -18,10 +22,6 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.ui.comp.impl.field.CompSearchBox
 import com.shindoclient.utils.MathUtils.isInRange
 import com.shindoclient.utils.buffer.ScreenAnimation
-import com.shindoclient.dsl.drawCenteredIcon
-import com.shindoclient.dsl.drawIcon
-import com.shindoclient.dsl.drawText
-import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.file.FileUtils
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
@@ -38,7 +38,7 @@ import kotlin.math.min
 class GuiModMenu: GuiScreen {
 
 	lateinit var sr: ScaledResolution
-	private var introAnimation: Animation? = null
+	private lateinit var introAnimation: Animation
 	private var x = 0
 	private var y: Int = 0
 	private var width: Int = 0
@@ -82,7 +82,7 @@ class GuiModMenu: GuiScreen {
 		height = addY * 2
 
 		introAnimation = EaseBackIn(320, 1.0, 2.0f)
-		introAnimation!!.setDirection(Direction.FORWARDS)
+		introAnimation.setDirection(Direction.FORWARDS)
 
 		for (c in categories) {
 			c.initGui()
@@ -96,13 +96,13 @@ class GuiModMenu: GuiScreen {
 	override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
 		val instance = getInstance()
 		val nvg = instance.getNanoVGManager()
-		Blur.drawScreen(nvg, sr, introAnimation!!.valueFloat * 5)
+		Blur.drawScreen(nvg, sr, introAnimation.valueFloat * 5)
 		screenAnimation.wrap(Runnable {
 			nvg.drawShadow(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 12f)
-		}, 2 - introAnimation!!.valueFloat, min(introAnimation!!.valueFloat, 1f))
+		}, 2 - introAnimation.valueFloat, min(introAnimation.valueFloat, 1f))
 
 		screenAnimation.wrap(Runnable { drawNanoVG(mouseX, mouseY, partialTicks) }, this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight()
-			.toFloat(), 2 - introAnimation!!.valueFloat, min(introAnimation!!.valueFloat, 1f), true)
+			.toFloat(), 2 - introAnimation.valueFloat, min(introAnimation.valueFloat, 1f), true)
 
 		EventRenderNotification().call()
 
@@ -116,9 +116,10 @@ class GuiModMenu: GuiScreen {
 		val palette = colorManager.getPalette()
 		val currentColor = colorManager.getCurrentColor()
 
-		if (introAnimation!!.isDone(Direction.BACKWARDS)) {
+		if (introAnimation.isDone(Direction.BACKWARDS)) {
 			mc.displayGuiScreen(if (toEditHUD) GuiEditHUD(true) else null)
 		}
+
 		nvg.drawRoundedRect(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 12f, palette.getBackgroundColor(ColorType.NORMAL))
 
 		if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
@@ -215,7 +216,7 @@ class GuiModMenu: GuiScreen {
 
 		// exit gui if not clicked in the gui area
 		if (!isInside(mouseX, mouseY, (x - 5).toDouble(), (y - 5).toDouble(), (width + 10).toDouble(), (height + 10).toDouble()) && mouseButton == 0 && canClose) {
-			introAnimation!!.setDirection(Direction.BACKWARDS)
+			introAnimation.setDirection(Direction.BACKWARDS)
 		}
 
 		for (c in categories) {
@@ -228,7 +229,7 @@ class GuiModMenu: GuiScreen {
 
 		if (isInside(mouseX, mouseY, (x + 5.5f).toDouble(), (y + height - 30).toDouble(), 21.0, 21.0) && mouseButton == 0) {
 			toEditHUD = true
-			introAnimation!!.setDirection(Direction.BACKWARDS)
+			introAnimation.setDirection(Direction.BACKWARDS)
 		}
 
 		currentCategory!!.mouseClicked(mouseX, mouseY, mouseButton)
@@ -272,7 +273,7 @@ class GuiModMenu: GuiScreen {
 		}
 
 		if (keyCode == Keyboard.KEY_ESCAPE && canClose) {
-			introAnimation!!.setDirection(Direction.BACKWARDS)
+			introAnimation.setDirection(Direction.BACKWARDS)
 		}
 	}
 

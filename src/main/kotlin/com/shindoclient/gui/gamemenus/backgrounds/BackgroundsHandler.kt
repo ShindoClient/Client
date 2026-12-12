@@ -46,7 +46,7 @@ class BackgroundsHandler {
 		currentBackground!!.update(width, height)
 	}
 
-	fun draw(sr: ScaledResolution?, instance: Shindo, nvg: NanoVGManager?, partialTicks: Float) {
+	fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
 		val currentBg = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 
 		if (currentBg !== lastBackground) {

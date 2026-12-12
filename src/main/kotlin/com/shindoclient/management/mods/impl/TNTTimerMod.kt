@@ -19,15 +19,14 @@ import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import org.lwjgl.opengl.GL11
 import java.awt.Color
 import java.text.DecimalFormat
-import java.util.*
 import kotlin.math.min
 
-class TNTTimerMod: SimpleHUDMod(Lucide.SHIFTS_ACTIVITY_24, TranslateText.TNT_TIMER, TranslateText.TNT_TIMER_DESCRIPTION, "", false) {
+class TNTTimerMod: SimpleHUDMod(Lucide.Bomb, TranslateText.TNT_TIMER, TranslateText.TNT_TIMER_DESCRIPTION, "", false) {
 	private val timeFormatter = DecimalFormat("0.00")
 	private var currentTNT: EntityTNTPrimed? = null
 	private val partialTicks = 0f
 
-	private val typeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.TAG, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.TAG), Option(TranslateText.HUD))))
+	private val typeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.TAG, arrayListOf(Option(TranslateText.TAG), Option(TranslateText.HUD)))
 
 	@EventTarget
 	fun onRender2D(event: EventNVG?) {

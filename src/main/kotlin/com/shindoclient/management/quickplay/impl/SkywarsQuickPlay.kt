@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class SkywarsQuickPlay: QuickPlay("Skywars", ResourceLocation("shindo/icons/hypixel/Skywars.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l s"))
 		commands.add(QuickPlayCommand("Solo Normal", "/play solo_normal"))

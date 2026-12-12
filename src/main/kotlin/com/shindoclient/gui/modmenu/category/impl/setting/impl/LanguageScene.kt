@@ -1,6 +1,10 @@
 package com.shindoclient.gui.modmenu.category.impl.setting.impl
 
 import com.shindoclient.Shindo.Companion.getInstance
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawRoundedImage
+import com.shindoclient.dsl.drawText
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.gui.modmenu.category.impl.SettingCategory
 import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
 import com.shindoclient.management.color.palette.ColorType
@@ -10,10 +14,6 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ColorUtils.applyAlpha
-import com.shindoclient.dsl.drawIcon
-import com.shindoclient.dsl.drawRoundedImage
-import com.shindoclient.dsl.drawText
-import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 

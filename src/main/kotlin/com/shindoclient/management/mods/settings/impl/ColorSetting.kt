@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.settings.Setting
 import com.shindoclient.utils.ColorUtils
 import java.awt.Color
 
-class ColorSetting(text: TranslateText?, parent: Mod?, private var color: Color, showAlpha: Boolean): Setting(text, parent) {
+class ColorSetting(text: TranslateText, parent: Mod, private var color: Color, showAlpha: Boolean): Setting(text, parent) {
 	private var hue: Float
 	private var saturation: Float
 	private var brightness: Float

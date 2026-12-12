@@ -8,7 +8,7 @@ import com.shindoclient.utils.TimerUtils
 import java.awt.Color
 
 class CompTextBox: CompTextBoxBase {
-	var defaultText: String? = null
+	private var defaultText: String? = null
 	private val timer = TimerUtils()
 	private val animation = SimpleAnimation()
 
@@ -91,6 +91,22 @@ class CompTextBox: CompTextBoxBase {
 		}
 
 		nvg.restore()
+	}
+
+	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+		super.mouseClicked(mouseX, mouseY, mouseButton)
+	}
+
+	override fun keyTyped(typedChar: Char, keyCode: Int) {
+		super.keyTyped(typedChar, keyCode)
+	}
+
+	fun getDefaultText(): String? {
+		return defaultText
+	}
+
+	fun setDefaultText(defaultText: String?) {
+		this.defaultText = defaultText
 	}
 
 }

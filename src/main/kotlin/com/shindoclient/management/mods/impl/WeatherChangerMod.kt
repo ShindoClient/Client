@@ -7,19 +7,37 @@ import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import java.util.*
 
-class WeatherChangerMod: Mod(Lucide.WEATHER_MOON_OFF_24, TranslateText.WEATHER_CHANGER, TranslateText.WEATHER_CHANGER_DESCRIPTION, ModCategory.WORLD, "", false) {
-	@JvmField val weatherSetting: ComboSetting = ComboSetting(TranslateText.WEATHER, this, TranslateText.CLEAR, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.CLEAR), Option(TranslateText.RAIN), Option(TranslateText.STORM), Option(TranslateText.SNOW))))
 
-	@JvmField val rainStrength: NumberSetting = NumberSetting(TranslateText.RAIN_STRENGTH, this, 1.0, 0.0, 1.0, false)
-	@JvmField val thunderStrength: NumberSetting = NumberSetting(TranslateText.THUNDER_STRENGTH, this, 1.0, 0.0, 1.0, false)
+class WeatherChangerMod: Mod(Lucide.CloudSunRain, TranslateText.WEATHER_CHANGER, TranslateText.WEATHER_CHANGER_DESCRIPTION, ModCategory.WORLD, "", false) {
+
+	private val weatherSetting = ComboSetting(TranslateText.WEATHER, this, TranslateText.CLEAR, arrayListOf(Option(TranslateText.CLEAR), Option(TranslateText.RAIN), Option(TranslateText.STORM), Option(TranslateText.SNOW)))
+
+	private val rainStrength = NumberSetting(TranslateText.RAIN_STRENGTH, this, 1.0, 0.0, 1.0, false)
+	private val thunderStrength = NumberSetting(TranslateText.THUNDER_STRENGTH, this, 1.0, 0.0, 1.0, false)
 
 	init {
 		instance = this
 	}
 
+	fun getWeatherSetting(): ComboSetting {
+		return weatherSetting
+	}
+
+	fun getRainStrength(): NumberSetting {
+		return rainStrength
+	}
+
+	fun getThunderStrength(): NumberSetting {
+		return thunderStrength
+	}
+
 	companion object {
-		@JvmField val instance: WeatherChangerMod?
+		private lateinit var instance: WeatherChangerMod
+
+		@JvmStatic
+		fun getInstance(): WeatherChangerMod {
+			return instance
+		}
 	}
 }

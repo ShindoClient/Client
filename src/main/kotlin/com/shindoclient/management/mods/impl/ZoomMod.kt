@@ -14,7 +14,7 @@ import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import org.lwjgl.input.Keyboard
 
-class ZoomMod: Mod(Lucide.ZOOM_IN_24, TranslateText.ZOOM, TranslateText.ZOOM_DESCRIPTION, ModCategory.PLAYER, "optifine", false) {
+class ZoomMod: Mod(Lucide.ZoomIn, TranslateText.ZOOM, TranslateText.ZOOM_DESCRIPTION, ModCategory.PLAYER, "optifine", false) {
 	private val zoomAnimation = SimpleAnimation()
 
 	private var active = false
@@ -55,7 +55,7 @@ class ZoomMod: Mod(Lucide.ZOOM_IN_24, TranslateText.ZOOM, TranslateText.ZOOM_DES
 	fun onFov(event: EventZoomFov) {
 		zoomAnimation.setAnimation(currentFactor, zoomSpeedSetting.getValueFloat().toDouble())
 
-		event.fov = event.fov * (if (smoothZoomSetting.isToggled()) zoomAnimation.value else currentFactor)
+		event.fov *= (if (smoothZoomSetting.isToggled()) zoomAnimation.value else currentFactor)
 	}
 
 	@EventTarget

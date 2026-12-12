@@ -1,6 +1,7 @@
 package com.shindoclient.management.profile.mainmenu
 
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.shindoclient.Shindo
@@ -49,7 +50,7 @@ class BackgroundManager {
 
 		val removeImages = load()
 
-		for (f in bgCacheDir.listFiles()) {
+		for (f in bgCacheDir.listFiles()!!) {
 			if (FileUtils.getExtension(f) == "png") {
 				if (removeImages.isNotEmpty() && removeImages.contains(f.getName())) {
 					f.delete()
@@ -70,8 +71,8 @@ class BackgroundManager {
 
 		try {
 			FileReader(dataJson).use { reader ->
-				val gson = Gson()
-				val jsonObject = gson.fromJson<JsonObject?>(reader, JsonObject::class.java)
+				val gson = GsonBuilder().create()
+				val jsonObject = gson.fromJson(reader, JsonObject::class.java)
 				if (jsonObject != null) {
 					val jsonArray = JsonUtils.getArrayProperty(jsonObject, "Remove Images")
 
@@ -102,13 +103,11 @@ class BackgroundManager {
 			FileWriter(dataJson).use { writer ->
 				val jsonObject = JsonObject()
 				val jsonArray = JsonArray()
-				val gson = Gson()
+				val gson = GsonBuilder().setPrettyPrinting().create()
 
-				for (bg in removeBackgrounds) {
+				removeBackgrounds.forEach { bg ->
 					val innerJsonObject = JsonObject()
-
 					innerJsonObject.addProperty("Image", bg.getImage().getName())
-
 					jsonArray.add(innerJsonObject)
 				}
 

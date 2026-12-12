@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11
 import kotlin.math.cos
 import kotlin.math.sin
 
-class ReachCirclesMod: Mod(Lucide.PHOTO_FILTER_24, TranslateText.REACH_CIRCLES, TranslateText.REACH_CIRCLES_DESCRIPTION, ModCategory.PLAYER, "", false) {
+class ReachCirclesMod: Mod(Lucide.Blend, TranslateText.REACH_CIRCLES, TranslateText.REACH_CIRCLES_DESCRIPTION, ModCategory.PLAYER, "", false) {
 	private val lineWidthSetting = NumberSetting(TranslateText.LINE_WIDTH, this, 2.0, 1.0, 5.0, true)
 
 	@EventTarget

@@ -78,10 +78,10 @@ class RearviewCamera {
 
 		w = mc.displayWidth
 		h = mc.displayHeight
-		y = (mc as IMixinMinecraft).getRenderViewEntity().rotationYaw
-		py = (mc as IMixinMinecraft).getRenderViewEntity().prevRotationYaw
-		p = (mc as IMixinMinecraft).getRenderViewEntity().rotationPitch
-		pp = (mc as IMixinMinecraft).getRenderViewEntity().prevRotationPitch
+		y = (mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationYaw
+		py = (mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationYaw
+		p = (mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationPitch
+		pp = (mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationPitch
 		hide = mc.gameSettings.hideGUI
 		view = mc.gameSettings.thirdPersonView
 		limit = mc.gameSettings.limitFramerate
@@ -103,21 +103,21 @@ class RearviewCamera {
 			mc.gameSettings.limitFramerate = 0
 			mc.gameSettings.fovSetting = fov
 
-			(mc as IMixinMinecraft).getRenderViewEntity().rotationYaw += 180f
-			(mc as IMixinMinecraft).getRenderViewEntity().prevRotationYaw += 180f
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationYaw += 180f
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationYaw += 180f
 
 			if (lockCamera) {
-				(mc as IMixinMinecraft).getRenderViewEntity().rotationPitch = 0f
-				(mc as IMixinMinecraft).getRenderViewEntity().prevRotationPitch = 0f
+				(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationPitch = 0f
+				(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationPitch = 0f
 			} else {
-				(mc as IMixinMinecraft).getRenderViewEntity().rotationPitch = -p + 18
-				(mc as IMixinMinecraft).getRenderViewEntity().prevRotationPitch = -pp + 18
+				(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationPitch = -p + 18
+				(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationPitch = -pp + 18
 			}
 
 			recording = true
 			mirrorRenderGlobal.switchTo()
 
-			mc.entityRenderer.renderWorld((mc as IMixinMinecraft).getTimer().renderPartialTicks, System.nanoTime())
+			mc.entityRenderer.renderWorld((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks, System.nanoTime())
 			mc.entityRenderer.setupOverlayRendering()
 
 
@@ -129,10 +129,10 @@ class RearviewCamera {
 			recording = false
 
 			mc.currentScreen = currentScreen
-			(mc as IMixinMinecraft).getRenderViewEntity().rotationYaw = y
-			(mc as IMixinMinecraft).getRenderViewEntity().prevRotationYaw = py
-			(mc as IMixinMinecraft).getRenderViewEntity().rotationPitch = p
-			(mc as IMixinMinecraft).getRenderViewEntity().prevRotationPitch = pp
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationYaw = y
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationYaw = py
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationPitch = p
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationPitch = pp
 			mc.gameSettings.limitFramerate = limit
 			mc.gameSettings.thirdPersonView = view
 			mc.gameSettings.hideGUI = hide

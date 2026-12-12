@@ -24,7 +24,7 @@ class AssetManager {
 	@JvmOverloads
 	fun loadImage(nvg: Long, texture: Int, width: Float, height: Float, flags: Int = 0): Boolean {
 		if (!glTextureCache.containsKey(texture)) {
-			glTextureCache.put(texture, NanoVGGL2.nvglCreateImageFromHandle(nvg, texture, width.toInt(), -height.toInt(), flags))
+			glTextureCache[texture] = NanoVGGL2.nvglCreateImageFromHandle(nvg, texture, width.toInt(), -height.toInt(), flags)
 
 			return true
 		}
@@ -38,19 +38,11 @@ class AssetManager {
 			val height = intArrayOf(0)
 			val channels = intArrayOf(0)
 
-			val image = IOUtils.resourceToByteBuffer(location)
+			val image = IOUtils.resourceToByteBuffer(location) ?: return false
 
-			if (image == null) {
-				return false
-			}
+			val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4) ?: return false
 
-			val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4)
-
-			if (buffer == null) {
-				return false
-			}
-
-			imageCache.put(location.getResourcePath(), NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0]))
+			imageCache[location.getResourcePath()] = NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0])
 
 			return true
 		}
@@ -64,19 +56,11 @@ class AssetManager {
 			val height = intArrayOf(0)
 			val channels = intArrayOf(0)
 
-			val image = IOUtils.resourceToByteBuffer(file)
+			val image = IOUtils.resourceToByteBuffer(file) ?: return false
 
-			if (image == null) {
-				return false
-			}
+			val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4) ?: return false
 
-			val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4)
-
-			if (buffer == null) {
-				return false
-			}
-
-			imageCache.put(file.getName(), NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0]))
+			imageCache[file.getName()] = NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0])
 
 			return true
 		}
@@ -89,11 +73,7 @@ class AssetManager {
 
 		if (!svgCache.containsKey(name)) {
 			try {
-				val inputStream = mc.resourceManager.getResource(location).inputStream
-
-				if (inputStream == null) {
-					return false
-				}
+				val inputStream = mc.resourceManager.getResource(location).inputStream ?: return false
 
 				val resultStringBuilder = StringBuilder()
 
@@ -104,11 +84,7 @@ class AssetManager {
 					}
 				}
 				val s: CharSequence = resultStringBuilder.toString()
-				val svg = NanoSVG.nsvgParse(s, "px", 96f)
-
-				if (svg == null) {
-					return false
-				}
+				val svg = NanoSVG.nsvgParse(s, "px", 96f) ?: return false
 
 				val rasterizer = NanoSVG.nsvgCreateRasterizer()
 
@@ -125,7 +101,7 @@ class AssetManager {
 				NanoSVG.nsvgDeleteRasterizer(rasterizer)
 				NanoSVG.nsvgDelete(svg)
 
-				svgCache.put(name, NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, w, h, NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, image), w, h))
+				svgCache[name] = NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, w, h, NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, image), w, h)
 
 				return true
 			} catch (e: Exception) {
@@ -139,37 +115,37 @@ class AssetManager {
 	}
 
 	fun getImage(location: ResourceLocation): Int {
-		return imageCache.get(location.getResourcePath())!!.getImage()
+		return imageCache[location.getResourcePath()]!!.image
 	}
 
 	fun getImage(file: File): Int {
-		return imageCache.get(file.getName())!!.getImage()
+		return imageCache[file.getName()]!!.image
 	}
 
 	fun getImage(texture: Int): Int {
-		return glTextureCache.get(texture)!!
+		return glTextureCache[texture]!!
 	}
 
 	fun removeImage(nvg: Long, location: ResourceLocation) {
-		NanoVG.nvgDeleteImage(nvg, imageCache.get(location.getResourcePath())!!.getImage())
+		NanoVG.nvgDeleteImage(nvg, imageCache[location.getResourcePath()]!!.image)
 		imageCache.remove(location.getResourcePath())
 	}
 
 	fun removeImage(nvg: Long, file: File) {
-		NanoVG.nvgDeleteImage(nvg, imageCache.get(file.getName())!!.getImage())
+		NanoVG.nvgDeleteImage(nvg, imageCache[file.getName()]!!.image)
 		imageCache.remove(file.getName())
 	}
 
 	fun getSvg(location: ResourceLocation, width: Float, height: Float): Int {
 		val name = location.getResourcePath() + "-" + width + "-" + height
 
-		return svgCache.get(name)!!.getImage()
+		return svgCache[name]!!.image
 	}
 
 	fun removeSvg(nvg: Long, path: String?, width: Float, height: Float) {
-		val name = path + "-" + width + "-" + height
+		val name = "$path-$width-$height"
 
-		NanoVG.nvgDeleteImage(nvg, svgCache.get(name)!!.getImage())
+		NanoVG.nvgDeleteImage(nvg, svgCache[name]!!.image)
 		svgCache.remove(name)
 	}
 }

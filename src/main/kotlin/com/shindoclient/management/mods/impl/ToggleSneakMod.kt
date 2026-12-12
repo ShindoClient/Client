@@ -10,7 +10,7 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.client.gui.Gui
 import net.minecraft.client.settings.KeyBinding
 
-class ToggleSneakMod: Mod(Lucide.KEYBOARD_SHIFT_24, TranslateText.TOGGLE_SNEAK, TranslateText.TOGGLE_SNEAK_DESCRIPTION, ModCategory.PLAYER, "sprint", false) {
+class ToggleSneakMod: Mod(Lucide.ArrowBigUpDash, TranslateText.TOGGLE_SNEAK, TranslateText.TOGGLE_SNEAK_DESCRIPTION, ModCategory.PLAYER, "sprint", false) {
 	private var toggle = false
 
 	override fun setup() {

@@ -11,7 +11,7 @@ import com.shindoclient.utils.PlayerUtils
 import net.minecraft.init.Items
 import org.lwjgl.input.Keyboard
 
-class QuickSwitchMod: Mod(Lucide.TABLE_SWITCH_24, TranslateText.QUICK_SWITCH, TranslateText.QUICK_SWITCH_DESCRIPTION, ModCategory.PLAYER, "itemhotkey", true) {
+class QuickSwitchMod: Mod(Lucide.ArrowRightLeft, TranslateText.QUICK_SWITCH, TranslateText.QUICK_SWITCH_DESCRIPTION, ModCategory.PLAYER, "itemhotkey", true) {
 	private val swordSetting = KeybindSetting(TranslateText.SWORD, this, Keyboard.KEY_NONE)
 	private val blockSetting = KeybindSetting(TranslateText.BLOCK, this, Keyboard.KEY_NONE)
 	private val rodSetting = KeybindSetting(TranslateText.ROD, this, Keyboard.KEY_NONE)

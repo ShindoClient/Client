@@ -2,6 +2,7 @@ package com.shindoclient.management.security.impl
 
 import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventReceivePacket
+import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.security.SecurityFeature
 import net.minecraft.network.play.server.S48PacketResourcePackSend
 import java.net.URI
@@ -12,16 +13,16 @@ import java.util.*
 
 class ResourcePackSecurity: SecurityFeature() {
 	@EventTarget
-	fun onReceivePacket(event: EventReceivePacket) {
-		if (event.packet is S48PacketResourcePackSend) {
-			val pack = (event.packet as S48PacketResourcePackSend)
+	fun EventReceivePacket.onReceivePacket() {
+		if (this.packet is S48PacketResourcePackSend) {
+			val pack = (this.packet as S48PacketResourcePackSend)
 
 			val url = pack.url
 			val hash = pack.hash
 
 			if (url.lowercase(Locale.getDefault()).startsWith("level://")) {
 				if (check(url, hash)) {
-					event.isCancelled = true
+					this.isCancelled = true
 				}
 			}
 		}
@@ -47,6 +48,7 @@ class ResourcePackSecurity: SecurityFeature() {
 
 			return false
 		} catch (e: Exception) {
+			ShindoLogger.error("ResourcePackSecurity: Invalid resource pack URL: $url, hash: $hash", e)
 			return true
 		}
 	}

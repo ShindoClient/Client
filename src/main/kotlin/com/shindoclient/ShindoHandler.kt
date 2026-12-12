@@ -7,16 +7,12 @@ import com.shindoclient.utils.OptifineUtils
 import com.shindoclient.utils.TargetUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.network.play.server.S2EPacketCloseWindow
-import net.minecraft.util.ResourceLocation
 import org.apache.commons.lang3.StringUtils
 
 class ShindoHandler {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
 	private val instance: Shindo
-
-	private val prevOfflineName: String? = null
-	private val offlineSkin: ResourceLocation? = null
 
 	init {
 		instance = Shindo.getInstance()
@@ -30,7 +26,7 @@ class ShindoHandler {
 	@EventTarget
 	fun onJoinServer(event: EventJoinServer) {
 		for (p in instance.getProfileManager().getProfiles()) {
-			if (!p.getServerIp().isEmpty() && StringUtils.containsIgnoreCase(event.ip, p.getServerIp())) {
+			if (p.getServerIp()!!.isNotEmpty() && StringUtils.containsIgnoreCase(event.ip, p.getServerIp())) {
 				instance.getModManager().disableAll()
 				instance.getProfileManager().load(p.getJsonFile())
 				break
@@ -74,7 +70,7 @@ class ShindoHandler {
 
 			if (currentCape != capeManager.getCapeByName("None")) {
 				event.isCancelled = true
-				event.setCape(currentCape.getCape())
+				event.setCape(currentCape!!.getCape())
 			}
 		}
 	}

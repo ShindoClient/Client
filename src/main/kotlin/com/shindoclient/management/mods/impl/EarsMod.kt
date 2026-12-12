@@ -10,10 +10,10 @@ import net.minecraft.client.renderer.entity.RenderPlayer
 import net.minecraft.util.ResourceLocation
 
 class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.EARS_DESCRIPTION, ModCategory.PLAYER, "cosmetic", false) {
+
 	init {
 		instance = this
 	}
-
 
 	companion object {
 		private lateinit var instance: EarsMod

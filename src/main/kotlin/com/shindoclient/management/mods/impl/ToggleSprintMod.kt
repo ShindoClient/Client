@@ -11,14 +11,14 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.client.settings.KeyBinding
 import org.lwjgl.input.Keyboard
 
-class ToggleSprintMod: SimpleHUDMod(Lucide.PERSON_ARROW_RIGHT_24, TranslateText.TOGGLE_SPRINT, TranslateText.TOGGLE_SPRINT_DESCRIPTION, "", false) {
+class ToggleSprintMod: SimpleHUDMod(Lucide.PersonRunning, TranslateText.TOGGLE_SPRINT, TranslateText.TOGGLE_SPRINT_DESCRIPTION, "", false) {
 	private val hudSetting = BooleanSetting(TranslateText.HUD, this, true)
 	private val alwaysSetting = BooleanSetting(TranslateText.ALWAYS, this, false)
 
 	private var startTime: Long = 0
 	private var wasDown = false
 
-	private var state: State? = null
+	private lateinit var state: State
 
 	override fun setup() {
 		state = State.WALK
@@ -50,10 +50,10 @@ class ToggleSprintMod: SimpleHUDMod(Lucide.PERSON_ARROW_RIGHT_24, TranslateText.
 			if (!wasDown) {
 				startTime = System.currentTimeMillis()
 
-				if (state == State.TOGGLED) {
-					state = State.HELD
+				state = if (state == State.TOGGLED) {
+					State.HELD
 				} else {
-					state = State.TOGGLED
+					State.TOGGLED
 				}
 			} else if ((System.currentTimeMillis() - startTime) > 250) {
 				state = State.HELD
@@ -71,17 +71,23 @@ class ToggleSprintMod: SimpleHUDMod(Lucide.PERSON_ARROW_RIGHT_24, TranslateText.
 		val prefix = "Sprinting"
 
 		if (alwaysSetting.isToggled()) {
-			return prefix + " (Always)"
+			return "$prefix (Always)"
 		}
 
 		if (state == State.WALK) {
 			return "Walking"
 		}
 
-		return prefix + " (" + state.name + ")"
+		return prefix + " (" + state.tName + ")"
 	}
 
-	private enum class State(private val name: String) {
-		WALK("Walking"), VANILLA("Vanilla"), HELD("Key Held"), TOGGLED("Toggled")
+	enum class State {
+		WALK("Walking"), VANILLA("Vanilla"), HELD("Key Held"), TOGGLED("Toggled");
+
+		internal var tName: String
+
+		constructor(tName: String) {
+			this.tName = tName
+		}
 	}
 }

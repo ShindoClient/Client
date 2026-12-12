@@ -9,12 +9,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 
-object StickSimulation {
+class StickSimulation {
 	@JvmField var points: MutableList<Point> = ArrayList()
 	@JvmField var sticks: MutableList<Stick> = ArrayList()
 	@JvmField var gravity: Float = 20f
 	@JvmField var numIterations: Int = 30
-	private const val maxBend = 5f
+	private  val maxBend = 5f
 
 	fun simulate() {
 		gravity = getInstance().getGravitySetting().getValueFloat()

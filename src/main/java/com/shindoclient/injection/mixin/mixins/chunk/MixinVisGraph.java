@@ -18,17 +18,17 @@ import net.minecraft.util.EnumFacing;
 public class MixinVisGraph implements IMixinVisGraph {
 
     @Unique
-    private boolean limitScan;
+    private boolean client$limitScan;
 
     @Inject(method = "func_178604_a", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/VisGraph;func_178610_a(ILjava/util/Set;)V", shift = At.Shift.AFTER), locals = LocalCapture.CAPTURE_FAILSOFT, cancellable = true)
     private void checkLimitScan(int enumfacing, CallbackInfoReturnable<Set<EnumFacing>> cir, Set<EnumFacing> set, Queue<Integer> queue, int i) {
-        if (this.limitScan && set.size() > 1) {
+        if (this.client$limitScan && set.size() > 1) {
             cir.setReturnValue(set);
         }
     }
 
     @Override
-    public void setLimitScan(boolean limitScan) {
-        this.limitScan = limitScan;
+    public void client$setLimitScan(boolean limitScan) {
+        this.client$limitScan = limitScan;
     }
 }

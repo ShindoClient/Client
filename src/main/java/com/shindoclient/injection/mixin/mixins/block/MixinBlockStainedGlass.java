@@ -20,7 +20,7 @@ public class MixinBlockStainedGlass extends Block {
     @Override
     public boolean shouldSideBeRendered(IBlockAccess worldIn, BlockPos pos, EnumFacing side) {
     	
-    	ClearGlassMod clearGlass = ClearGlassMod.getInstance();
+    	ClearGlassMod clearGlass = ClearGlassMod.Companion.getInstance();
     	
     	return (!clearGlass.isToggled() || (clearGlass.isToggled() && !clearGlass.getStainedSetting().isToggled()) 
     			&& super.shouldSideBeRendered(worldIn, pos, side));

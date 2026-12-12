@@ -39,7 +39,7 @@ class ItemInfoMod: Mod(Lucide.BadgeQuestionMark, TranslateText.ITEM_INFO, Transl
 				this.getEnchantmentString(heldItemStack)
 			}
 
-			if (PlayerUtils.isCreative) {
+			if (PlayerUtils.isCreative()) {
 				addY = 55
 			}
 

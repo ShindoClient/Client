@@ -4,6 +4,7 @@ import com.shindoclient.Shindo
 import com.shindoclient.animation.normal.Animation
 import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.easing.EaseBackIn
+import com.shindoclient.dsl.isInside
 import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.events.impl.EventRender2D
 import com.shindoclient.events.impl.EventRenderNotification
@@ -12,7 +13,6 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.utils.MathUtils
-import com.shindoclient.dsl.isInside
 import com.shindoclient.utils.mouse.MouseUtils
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import eu.shoroa.contrib.render.Blur

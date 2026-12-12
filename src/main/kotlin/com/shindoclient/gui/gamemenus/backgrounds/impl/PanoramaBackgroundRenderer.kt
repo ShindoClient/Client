@@ -48,7 +48,7 @@ open class PanoramaBackgroundRenderer: AbstractBackground() {
 		lastFrameTime = System.currentTimeMillis()
 	}
 
-	override fun draw(sr: ScaledResolution?, instance: Shindo?, nvg: NanoVGManager?, partialTicks: Float) {
+	override fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
 		drawGradientRect(0, 0, mc.displayWidth, mc.displayHeight, -1, -1) // for some reason the menu goes white without this
 		GlStateManager.disableAlpha()
 		this.renderSkybox(partialTicks)

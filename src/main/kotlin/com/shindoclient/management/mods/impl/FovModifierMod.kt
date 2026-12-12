@@ -36,7 +36,7 @@ class FovModifierMod: Mod(Lucide.View, TranslateText.FOV_MODIFIER, TranslateText
 
 		if (item != null && item.item === Items.bow) {
 			val duration = min(useDuration.toFloat(), 20.0f).toInt()
-			val modifier: Float = PlayerUtils.MODIFIER_BY_TICK.get(duration)!!
+			val modifier: Float = PlayerUtils.MODIFIER_BY_TICK[duration]!!
 			base -= modifier * bowFov
 		}
 

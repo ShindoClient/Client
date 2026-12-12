@@ -15,7 +15,6 @@ class ComboSetting: Setting {
 
 	constructor(text: TranslateText, parent: Mod, defaultOption: TranslateText, options: ArrayList<Option>): super(text, parent) {
 
-
 		this.options = options
 		this.option = getOptionByNameKey(defaultOption.getKey())
 		this.defaultOption = getOptionByNameKey(defaultOption.getKey())

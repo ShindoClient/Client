@@ -38,7 +38,7 @@ class CompImageSelect: Comp {
 
 		nvg.drawGradientRoundedRect(this.getX(), this.getY(), 16f, 16f, 4f, accentColor.getColor1(), accentColor.getColor2())
 		nvg.drawText(name, this.getX() - nameWidth - 5, this.getY() + 4, palette.getFontColor(ColorType.DARK), 9f, Fonts.REGULAR)
-		nvg.drawCenteredText(Lucide.FOLDER, this.getX() + 8, this.getY() + 2.5f + 5, Color.WHITE, 10f, Fonts.LUCIDE)
+		nvg.drawCenteredText(Lucide.Folder, this.getX() + 8, this.getY() + 2.5f + 5, Color.WHITE, 10f, Fonts.LUCIDE)
 	}
 
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {

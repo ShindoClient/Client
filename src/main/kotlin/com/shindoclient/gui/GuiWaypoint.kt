@@ -103,7 +103,7 @@ class GuiWaypoint: GuiScreen() {
 				nvg.drawRoundedRect((x + 16).toFloat(), (y + 4 + offsetY + 26).toFloat(), 18f, 18f, 4f, waypoint.getColor())
 				nvg.drawText(waypoint.getName(), (x + 40).toFloat(), y + 35.5f + offsetY, palette.getFontColor(ColorType.DARK), 9.5f, Fonts.REGULAR)
 
-				nvg.drawText(Lucide.TRASH, (x + 162).toFloat(), (y + 34 + offsetY).toFloat(), palette.getMaterialRed(), 11f, Fonts.LEGACYICON)
+				nvg.drawText(Lucide.Trash, (x + 162).toFloat(), (y + 34 + offsetY).toFloat(), palette.getMaterialRed(), 11f, Fonts.LUCIDE)
 
 				offsetY += 38
 				index++
@@ -143,7 +143,7 @@ class GuiWaypoint: GuiScreen() {
 			nvg.drawRoundedRect((x + width - 120 + offsetX).toFloat(), (y + 74 + offsetY).toFloat(), 13f, 13f, 2f, c)
 
 			if (currentColor == c) {
-				nvg.drawText(Lucide.CHECK, (x + width - 118 + offsetX).toFloat(), y + 76.5f + offsetY, Color.WHITE, 9f, Fonts.LEGACYICON)
+				nvg.drawText(Lucide.Check, (x + width - 118 + offsetX).toFloat(), y + 76.5f + offsetY, Color.WHITE, 9f, Fonts.LUCIDE)
 			}
 
 			offsetX += 17

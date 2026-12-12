@@ -2,8 +2,9 @@ package com.shindoclient.management.quickplay
 
 import com.shindoclient.management.quickplay.impl.*
 
+
 class QuickPlayManager {
-	val quickPlays: ArrayList<QuickPlay?> = ArrayList<QuickPlay?>()
+	private val quickPlays = ArrayList<QuickPlay>()
 
 	init {
 		quickPlays.add(ArcadeQuickPlay())
@@ -14,5 +15,9 @@ class QuickPlayManager {
 		quickPlays.add(SkywarsQuickPlay())
 		quickPlays.add(TNTQuickPlay())
 		quickPlays.add(UHCQuickPlay())
+	}
+
+	fun getQuickPlays(): ArrayList<QuickPlay> {
+		return quickPlays
 	}
 }

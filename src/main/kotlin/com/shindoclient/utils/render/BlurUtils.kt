@@ -54,7 +54,7 @@ object BlurUtils {
 		(blurShader as IMixinShaderGroup).getListShaders()[1].shaderManager.getShaderUniform("BlurCoord").set((width - x) * (sr.scaleFactor / 2.0f), (height - y) * (sr.scaleFactor / 2.0f))
 		(blurShader as IMixinShaderGroup).getListShaders()[0].shaderManager.getShaderUniform("Radius").set(radius)
 		(blurShader as IMixinShaderGroup).getListShaders()[1].shaderManager.getShaderUniform("Radius").set(radius)
-		blurShader!!.loadShaderGroup((mc as IMixinMinecraft).getTimer().renderPartialTicks)
+		blurShader!!.loadShaderGroup((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks)
 		mc.framebuffer.bindFramebuffer(true)
 	}
 }

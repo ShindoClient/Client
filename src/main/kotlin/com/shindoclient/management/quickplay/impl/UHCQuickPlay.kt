@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class UHCQuickPlay: QuickPlay("UHC", ResourceLocation("shindo/icons/hypixel/UHC.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l hc"))
 		commands.add(QuickPlayCommand("Solo", "/play uhc_solo"))

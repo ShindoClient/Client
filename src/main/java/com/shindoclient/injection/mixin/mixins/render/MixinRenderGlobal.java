@@ -2,13 +2,12 @@ package com.shindoclient.injection.mixin.mixins.render;
 
 import java.util.Set;
 
+import net.minecraft.util.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import com.shindoclient.injection.interfaces.IMixinRenderGlobal;
 import com.shindoclient.injection.interfaces.IMixinVisGraph;
@@ -23,19 +22,21 @@ public class MixinRenderGlobal implements IMixinRenderGlobal {
 
     @Shadow
     private WorldClient theWorld;
-    
+
     @Redirect(method = "setupTerrain", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     private EnumFacing[] setupTerrain$getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacings.getFACINGS();
     }
     
-    @Inject(method = "getVisibleFacings", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/chunk/VisGraph;<init>()V", shift = At.Shift.AFTER, remap = false), locals = LocalCapture.CAPTURE_FAILSOFT)
-    private void setLimitScan(CallbackInfoReturnable<Set<EnumFacing>> cir, VisGraph visgraph) {
-        ((IMixinVisGraph) visgraph).setLimitScan(true);
+    @Redirect(method = "getVisibleFacings", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/chunk/VisGraph;<init>()V", remap = false))
+    private VisGraph setLimitScan() {
+        VisGraph visGraph = new VisGraph();
+        ((IMixinVisGraph) visGraph).client$setLimitScan(true);
+        return visGraph;
     }
     
 	@Override
-	public WorldClient getWorldClient() {
+	public WorldClient client$getWorldClient() {
 		return theWorld;
 	}
 }

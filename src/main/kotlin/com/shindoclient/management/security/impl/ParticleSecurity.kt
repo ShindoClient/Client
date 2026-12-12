@@ -11,16 +11,16 @@ class ParticleSecurity: SecurityFeature() {
 	private var particles = 0
 
 	@EventTarget
-	fun onReceivePacket(event: EventReceivePacket) {
-		if (event.packet is S2APacketParticles) {
-			val particle = (event.packet as S2APacketParticles)
+	fun EventReceivePacket.onReceivePacket() {
+		if (this.packet is S2APacketParticles) {
+			val particle = (this.packet as S2APacketParticles)
 
 			particles += particle.particleCount
 			particles -= 6
 			particles = min(particles, 150)
 
 			if (particles > 100 || particle.particleCount < 1 || abs(particle.particleCount) > 20 || particle.particleSpeed < 0 || particle.particleSpeed > 1000) {
-				event.isCancelled = true
+				this.isCancelled = true
 			}
 		}
 	}

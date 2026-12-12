@@ -9,6 +9,7 @@ object TargetUtils {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 	private val timer = TimerUtils()
 
+	@JvmStatic
 	fun onUpdate() {
 		if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit != null && mc.objectMouseOver.entityHit !== target) {
 			if (mc.objectMouseOver.entityHit is AbstractClientPlayer && isInTablist(mc.objectMouseOver.entityHit)) {
@@ -31,6 +32,7 @@ object TargetUtils {
 		}
 	}
 
+	@JvmStatic
 	fun getTarget(): AbstractClientPlayer? {
 		return target
 	}

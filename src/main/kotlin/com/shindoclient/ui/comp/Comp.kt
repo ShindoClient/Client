@@ -18,12 +18,18 @@ open class Comp {
 
 	open fun keyTyped(typedChar: Char, keyCode: Int) {}
 
-	fun getX() = x
+	fun getX(): Float {
+		return x
+	}
+
 	fun setX(x: Float) {
 		this.x = x
 	}
 
-	fun getY() = y
+	fun getY(): Float {
+		return y
+	}
+
 	fun setY(y: Float) {
 		this.y = y
 	}

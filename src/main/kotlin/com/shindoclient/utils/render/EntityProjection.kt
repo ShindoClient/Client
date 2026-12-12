@@ -12,7 +12,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 class EntityProjection {
-	val positionMap: MutableMap<Entity?, Rect?> = HashMap<Entity?, Rect?>()
+	private val positionMap: MutableMap<Entity?, Rect?> = HashMap()
 
 	init {
 		instance = this
@@ -78,8 +78,12 @@ class EntityProjection {
 		}
 	}
 
+	fun getPositionMap(): MutableMap<Entity?, Rect?> {
+		return positionMap
+	}
+
 	fun getScreenPosition(entity: Entity?): Rect {
-		return positionMap.get(entity)!!
+		return positionMap[entity]!!
 	}
 
 	companion object {

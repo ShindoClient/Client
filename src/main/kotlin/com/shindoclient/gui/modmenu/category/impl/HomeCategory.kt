@@ -2,6 +2,7 @@ package com.shindoclient.gui.modmenu.category.impl
 
 import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.ShindoMeta
+import com.shindoclient.dsl.drawCenteredText
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
 import com.shindoclient.logger.ShindoLogger
@@ -10,7 +11,6 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.dsl.drawCenteredText
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color
@@ -53,15 +53,15 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 		nvg.scissor((this.getX() + outerPadding).toFloat(), (this.getY() + outerPadding + 20).toFloat(), 200f, 230f)
 		nvg.translate(0f, newsScroll.getValue())
 
-		for (n in newsManager.news) {
-			val titleSize = nvg.getTextBoxHeight(n!!.title!!, 10f, Fonts.SEMIBOLD, 180f)
-			nvg.drawTextBox(n.title, (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 10f, Fonts.SEMIBOLD)
+		for (n in newsManager.getNews()) {
+			val titleSize = nvg.getTextBoxHeight(n!!.getTitle(), 10f, Fonts.SEMIBOLD, 180f)
+			nvg.drawTextBox(n.getTitle(), (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 10f, Fonts.SEMIBOLD)
 			offsetNewsY += (titleSize).toInt()
-			val subTitleSize = nvg.getTextBoxHeight(n.subTitle!!, 8.5f, Fonts.MEDIUM, 180f)
-			nvg.drawTextBox(n.subTitle, (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8.5f, Fonts.MEDIUM)
+			val subTitleSize = nvg.getTextBoxHeight(n.getSubTitle(), 8.5f, Fonts.MEDIUM, 180f)
+			nvg.drawTextBox(n.getSubTitle(), (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8.5f, Fonts.MEDIUM)
 			offsetNewsY += (subTitleSize + 1).toInt()
-			val bodySize = nvg.getTextBoxHeight(n.body!!, 8f, Fonts.REGULAR, 180f)
-			nvg.drawTextBox(n.body, (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR)
+			val bodySize = nvg.getTextBoxHeight(n.getBody(), 8f, Fonts.REGULAR, 180f)
+			nvg.drawTextBox(n.getBody(), (this.getX() + outerPadding + 8).toFloat(), this.getY() + 43f + offsetNewsY, 180f, palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR)
 			offsetNewsY += (bodySize + 9).toInt()
 		}
 		nvg.restore()
@@ -87,11 +87,11 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 		nvg.scissor((this.getX() + 230).toFloat(), (this.getY() + outerPadding + 20).toFloat(), 174f, 131f)
 		nvg.translate(0f, changelogScroll.getValue())
 
-		for (c in changelogManager.changelogs) {
-			val tbSize = nvg.getTextBoxHeight(c!!.text!!, 8f, Fonts.MEDIUM, (174 - 33).toFloat())
-			nvg.drawRoundedRect((this.getX() + 230 + 8).toFloat(), this.getY() + 40 + offsetChangelogY + ((tbSize / 2) - 4), 13f, 13f, 7f, c.type!!.color)
-			nvg.drawCenteredText(c.type.text, this.getX() + 230 + 8 + (13 / 2f), this.getY() + 42f + offsetChangelogY + ((tbSize / 2) - 3) + 3.5f, Color.WHITE, 7, Fonts.LUCIDE)
-			nvg.drawTextBox(c.text, (this.getX() + 230 + 25).toFloat(), this.getY() + 43f + offsetChangelogY, (174 - 33).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
+		for (c in changelogManager.getChangelogs()) {
+			val tbSize = nvg.getTextBoxHeight(c!!.getText(), 8f, Fonts.MEDIUM, (174 - 33).toFloat())
+			nvg.drawRoundedRect((this.getX() + 230 + 8).toFloat(), this.getY() + 40 + offsetChangelogY + ((tbSize / 2) - 4), 13f, 13f, 7f, c.getType().getColor())
+			nvg.drawCenteredText(c.getType().getText(), this.getX() + 230 + 8 + (13 / 2f), this.getY() + 42f + offsetChangelogY + ((tbSize / 2) - 3) + 3.5f, Color.WHITE, 7, Fonts.LUCIDE)
+			nvg.drawTextBox(c.getText(), (this.getX() + 230 + 25).toFloat(), this.getY() + 43f + offsetChangelogY, (174 - 33).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
 			offsetChangelogY += (tbSize + 9).toInt()
 		}
 		nvg.restore()
@@ -114,11 +114,11 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 		nvg.drawCenteredText(Shinconic.MOD_DISCORD_RPC, discordStartX + discordWidth - 11, discordStartY + 4 + 7, Color.WHITE, 14f, Fonts.SHINCONIC) // txt
 		nvg.drawText(TranslateText.JOIN_OUR_DISCORD_SERVER.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + standardPadding).toFloat(), palette.getFontColor(ColorType.DARK), 11f, Fonts.SEMIBOLD)
 		nvg.drawTextBox(TranslateText.DISCORD_DESCRIPTION.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + 26).toFloat(), (discordWidth - 16).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR) // stats
-		if (discStat.memberCount != -1) {
+		if (discStat.getMemberCount() != -1) {
 			nvg.drawRoundedRect((discordStartX + 10).toFloat(), (discordStartY + 66).toFloat(), 6f, 6f, 3f, onlineColour)
 			nvg.drawRoundedGlow((discordStartX + 10).toFloat(), (discordStartY + 66).toFloat(), 6f, 6f, 3f, onlineColour, 7)
-			nvg.drawTextGlowing(discStat.memberCount.toString() + " Members", (discordStartX + 20).toFloat(), (discordStartY + 62).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
-			nvg.drawTextGlowing(discStat.memberOnline.toString() + " Online", (discordStartX + 20).toFloat(), (discordStartY + 70).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
+			nvg.drawTextGlowing(discStat.getMemberCount().toString() + " Members", (discordStartX + 20).toFloat(), (discordStartY + 62).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
+			nvg.drawTextGlowing(discStat.getMemberOnline().toString() + " Online", (discordStartX + 20).toFloat(), (discordStartY + 70).toFloat(), onlineColour, 4f, 8f, Fonts.REGULAR)
 		} // join button
 		nvg.drawRoundedRect((discordStartX + discordWidth - 60).toFloat(), (discordStartY + 60).toFloat(), 52f, 18f, 9f, Color(114, 137, 214))
 		nvg.drawCenteredText(TranslateText.JOIN.getText() + " >", (discordStartX + discordWidth - 60 + (52 / 2)).toFloat(), discordStartY + 66 + 3.5f, Color.WHITE, 7f, Fonts.REGULAR)

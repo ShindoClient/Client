@@ -16,7 +16,7 @@ class DefaultBackgroundRenderer: AbstractBackground() {
 	private val backgroundRect = Rect()
 	private val backgroundSize = Size()
 
-	fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
+	override fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
 		val currentBackground = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 
 		val bg = currentBackground as DefaultBackground

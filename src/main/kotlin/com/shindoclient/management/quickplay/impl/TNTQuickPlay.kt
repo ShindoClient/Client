@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class TNTQuickPlay: QuickPlay("TNT", ResourceLocation("shindo/icons/hypixel/TNT.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l tnt"))
 		commands.add(QuickPlayCommand("TNT Run", "/play tnt_tntrun"))

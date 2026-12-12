@@ -2,6 +2,8 @@ package com.shindoclient.gui.modmenu.category.impl
 
 import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.dsl.drawCenteredIcon
+import com.shindoclient.dsl.drawIcon
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
 import com.shindoclient.logger.ShindoLogger
@@ -11,8 +13,6 @@ import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.management.screenshot.Screenshot
 import com.shindoclient.utils.ColorUtils.applyAlpha
-import com.shindoclient.dsl.drawCenteredIcon
-import com.shindoclient.dsl.drawIcon
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 import java.awt.Desktop
@@ -35,8 +35,8 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 	override fun initGui() {
 		val screenshotManager = getInstance().getScreenshotManager()
 
-		if (currentScreenshot == null && !screenshotManager.screenshots.isEmpty()) {
-			currentScreenshot = screenshotManager.screenshots[0]
+		if (currentScreenshot == null && !screenshotManager.getScreenshots().isEmpty()) {
+			currentScreenshot = screenshotManager.getScreenshots()[0]
 		}
 	}
 
@@ -55,8 +55,8 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 
 		screenshotManager.loadScreenshots()
 
-		if (currentScreenshot == null && !screenshotManager.screenshots.isEmpty()) {
-			currentScreenshot = screenshotManager.screenshots[0]
+		if (currentScreenshot == null && !screenshotManager.getScreenshots().isEmpty()) {
+			currentScreenshot = screenshotManager.getScreenshots()[0]
 		}
 
 		leftAnimation.setAnimation(if (isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), 42.0, this.getHeight().toDouble())) 1.0f else 0.0f, 16.0)
@@ -65,7 +65,7 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 		if (currentScreenshot != null) {
 			trashAnimation.setAnimation(if (isInside(mouseX, mouseY, (this.getX() + addX).toDouble(), (this.getY() + addY).toDouble(), (this.getWidth() - (addX * 2)).toDouble(), (this.getHeight() - (addY * 2) - 38).toDouble())) 1.0f else 0.0f, 16.0)
 
-			nvg.drawRoundedImage(currentScreenshot!!.image!!, (this.getX() + addX).toFloat(), (this.getY() + addY).toFloat(), (this.getWidth() - (addX * 2)).toFloat(), (this.getHeight() - (addY * 2) - 38).toFloat(), 6f)
+			nvg.drawRoundedImage(currentScreenshot!!.getImage(), (this.getX() + addX).toFloat(), (this.getY() + addY).toFloat(), (this.getWidth() - (addX * 2)).toFloat(), (this.getHeight() - (addY * 2) - 38).toFloat(), 6f)
 			nvg.drawIcon(Lucide.Trash, this.getX() + this.getWidth() - 59, this.getY() + addY + 6, palette.getMaterialRed((trashAnimation.value * 255).toInt()), 12)
 
 			addX = 58
@@ -75,20 +75,20 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 			nvg.save()
 			nvg.translate(scroll.getValue(), 0f)
 
-			screenshotManager.screenshots.forEach { s ->
-				val alpha = (s.selectAnimation.value * 255).toInt()
+			screenshotManager.getScreenshots().forEach { s ->
+				val alpha = (s.getSelectAnimation().value * 255).toInt()
 
 				if (offsetX + scroll.getValue() + 30 > 0 && offsetX + scroll.getValue() < this.getWidth() - 100) {
 					nvg.drawRoundedRect((this.getX() + offsetX + 62).toFloat(), (this.getY() + this.getHeight() - 36).toFloat(), 23f, 23f, 5f, palette.getBackgroundColor(ColorType.NORMAL))
 
 					nvg.save()
 					nvg.scale((this.getX() + offsetX + 62).toFloat(), (this.getY() + this.getHeight() - 31).toFloat(), 0.07f)
-					nvg.drawImage(s.image!!, (this.getX() + offsetX + 62).toFloat(), (this.getY() + this.getHeight() - 31).toFloat(), (16 * 20).toFloat(), (9 * 20).toFloat())
+					nvg.drawImage(s.getImage(), (this.getX() + offsetX + 62).toFloat(), (this.getY() + this.getHeight() - 31).toFloat(), (16 * 20).toFloat(), (9 * 20).toFloat())
 					nvg.restore()
 
-					s.selectAnimation.setAnimation(if (currentScreenshot == s) 1.0f else 0.0f, 16.0)
+					s.getSelectAnimation().setAnimation(if (currentScreenshot == s) 1.0f else 0.0f, 16.0)
 
-					nvg.drawGradientOutlineRoundedRect((this.getX() + offsetX + 62).toFloat(), (this.getY() + this.getHeight() - 36).toFloat(), 23f, 23f, 5f, s.selectAnimation.value * 1.2f, applyAlpha(accentColor.getColor1(), alpha), applyAlpha(accentColor.getColor2(), alpha))
+					nvg.drawGradientOutlineRoundedRect((this.getX() + offsetX + 62).toFloat(), (this.getY() + this.getHeight() - 36).toFloat(), 23f, 23f, 5f, s.getSelectAnimation().value * 1.2f, applyAlpha(accentColor.getColor1(), alpha), applyAlpha(accentColor.getColor2(), alpha))
 				}
 
 				offsetX += 27
@@ -142,7 +142,7 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 		val trash = isInside(mouseX, mouseY, (this.getX() + this.getWidth() - 61).toDouble(), (this.getY() + addY + 4.5f).toDouble(), 16.0, 16.0)
 
 		if (trash && mouseButton == 0) {
-			var index = screenshotManager.screenshots.indexOf(currentScreenshot) - 1
+			var index = screenshotManager.getScreenshots().indexOf(currentScreenshot) - 1
 
 			screenshotManager.delete(currentScreenshot!!)
 
@@ -150,16 +150,16 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 				index = 0
 			}
 
-			if (screenshotManager.screenshots.isEmpty()) {
+			if (screenshotManager.getScreenshots().isEmpty()) {
 				currentScreenshot = null
 			} else {
-				currentScreenshot = screenshotManager.screenshots[index]
+				currentScreenshot = screenshotManager.getScreenshots()[index]
 			}
 		}
 
 		addX = 58
 
-		for (s in screenshotManager.screenshots) {
+		for (s in screenshotManager.getScreenshots()) {
 			if (isInside(mouseX, mouseY, (this.getX() + offsetX + 62).toDouble(), (this.getY() + this.getHeight() - 36).toDouble(), 23.0, 23.0) && mouseButton == 0 && isInside(mouseX, mouseY, (this.getX() + addX).toDouble(), (this.getY() + this.getHeight() - 40).toDouble(), (this.getWidth() - (addX * 2)).toDouble(), 30.0)) {
 				currentScreenshot = s
 			}
@@ -169,7 +169,7 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 
 		if (inside && !trash && mouseButton == 0 && currentScreenshot != null) {
 			try {
-				Desktop.getDesktop().open(currentScreenshot!!.image)
+				Desktop.getDesktop().open(currentScreenshot!!.getImage())
 			} catch (e: IOException) {
 				ShindoLogger.error("Failed to open screenshot file.", e)
 			}

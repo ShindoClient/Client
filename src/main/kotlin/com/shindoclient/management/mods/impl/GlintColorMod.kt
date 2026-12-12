@@ -14,7 +14,7 @@ import java.awt.Color
 
 
 class GlintColorMod: Mod(Lucide.Layers, TranslateText.GLINT_COLOR, TranslateText.GLINT_COLOR_DESCRIPTION, ModCategory.RENDER, "changeru", false) {
-	private val typeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.SYNC, ArrayList(listOf(Option(TranslateText.SYNC), Option(TranslateText.RAINBOW), Option(TranslateText.CUSTOM))))
+	private val typeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.SYNC, arrayListOf(Option(TranslateText.SYNC), Option(TranslateText.RAINBOW), Option(TranslateText.CUSTOM)))
 
 	private val colorSetting = ColorSetting(TranslateText.COLOR, this, Color.RED, false)
 

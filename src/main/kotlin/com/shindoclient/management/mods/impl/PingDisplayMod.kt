@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ServerUtils
 
-class PingDisplayMod: SimpleHUDMod(Lucide.NETWORK_CHECK_24, TranslateText.PING_DISPLAY, TranslateText.PING_DISPLAY_DESCRIPTION, "", false) {
+class PingDisplayMod: SimpleHUDMod(Lucide.Wifi, TranslateText.PING_DISPLAY, TranslateText.PING_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -21,6 +21,6 @@ class PingDisplayMod: SimpleHUDMod(Lucide.NETWORK_CHECK_24, TranslateText.PING_D
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.BAR_CHERT else null
+		return if (iconSetting.isToggled()) Lucide.ChartNoAxesColumnIncreasing else null
 	}
 }

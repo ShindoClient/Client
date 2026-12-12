@@ -12,11 +12,11 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import org.lwjgl.input.Keyboard
 import java.util.*
 
-class TaplookMod: Mod(Lucide.TAP_SINGLE_24, TranslateText.TAPLOOK, TranslateText.TAPLOOK_DESCRIPTION, ModCategory.PLAYER, "", false) {
+class TaplookMod: Mod(Lucide.Pointer, TranslateText.TAPLOOK, TranslateText.TAPLOOK_DESCRIPTION, ModCategory.PLAYER, "", false) {
 	private var active = false
 	private var prevPerspective = 0
 
-	private val modeSetting = ComboSetting(TranslateText.PERSPECTIVE, this, TranslateText.FRONT, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.FRONT), Option(TranslateText.BEHIND))))
+	private val modeSetting = ComboSetting(TranslateText.PERSPECTIVE, this, TranslateText.FRONT, arrayListOf(Option(TranslateText.FRONT), Option(TranslateText.BEHIND)))
 
 	private val keybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_P)
 

@@ -86,7 +86,7 @@ class CustomCapeRenderLayer: LayerRenderer<AbstractClientPlayer> {
 	}
 
 	private fun modifyPoseStackSimulation(abstractClientPlayer: AbstractClientPlayer, delta: Float, part: Int) {
-		val simulation = (abstractClientPlayer as IMixinEntityPlayer).getSimulation()
+		val simulation = (abstractClientPlayer as IMixinEntityPlayer).`client$getSimulation`()
 		GlStateManager.translate(0.0, 0.0, 0.125)
 
 		var z = simulation.points[part].getLerpX(delta) - simulation.points[0].getLerpX(delta)

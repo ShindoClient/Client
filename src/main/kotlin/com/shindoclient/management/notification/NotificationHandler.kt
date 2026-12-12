@@ -4,8 +4,14 @@ import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventRenderNotification
 import java.util.concurrent.LinkedBlockingQueue
 
-class NotificationHandler(private val notifications: LinkedBlockingQueue<Notification?>) {
+class NotificationHandler {
+
+	private var notifications: LinkedBlockingQueue<Notification>
 	private var currentNotification: Notification? = null
+
+	constructor(notifications: LinkedBlockingQueue<Notification>) {
+		this.notifications = notifications
+	}
 
 	@EventTarget
 	fun onRenderNotification(event: EventRenderNotification?) {

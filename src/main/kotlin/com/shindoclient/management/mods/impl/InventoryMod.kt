@@ -12,7 +12,7 @@ import java.util.*
 
 class InventoryMod: Mod(Lucide.Grid, TranslateText.INVENTORY, TranslateText.INVENTORY_DESCRIPTION, ModCategory.OTHER, "", false) {
 	private val animationSetting: BooleanSetting = BooleanSetting(TranslateText.ANIMATION, this, false)
-	private val animationTypeSetting: ComboSetting = ComboSetting(TranslateText.ANIMATION_TYPE, this, TranslateText.NORMAL, ArrayList(listOf(Option(TranslateText.NORMAL), Option(TranslateText.BACKIN))))
+	private val animationTypeSetting: ComboSetting = ComboSetting(TranslateText.ANIMATION_TYPE, this, TranslateText.NORMAL, arrayListOf(Option(TranslateText.NORMAL), Option(TranslateText.BACKIN)))
 	private val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
 	private val preventPotionShiftSetting: BooleanSetting = BooleanSetting(TranslateText.PREVENT_POTION_SHIFT, this, true)
 	private val particleSetting: BooleanSetting = BooleanSetting(TranslateText.PARTICLE, this, false)

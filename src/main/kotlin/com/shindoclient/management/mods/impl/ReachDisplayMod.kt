@@ -10,7 +10,7 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.util.MovingObjectPosition.MovingObjectType
 import java.text.DecimalFormat
 
-class ReachDisplayMod: SimpleHUDMod(Lucide.ARROW_AUTOFIT_WIDTH_24, TranslateText.REACH_DISPLAY, TranslateText.REACH_DISPLAY_DESCRIPTION, "", false) {
+class ReachDisplayMod: SimpleHUDMod(Lucide.ArrowsFromAxisVertical, TranslateText.REACH_DISPLAY, TranslateText.REACH_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	private val df = DecimalFormat("0.##")
@@ -36,14 +36,14 @@ class ReachDisplayMod: SimpleHUDMod(Lucide.ARROW_AUTOFIT_WIDTH_24, TranslateText
 			distance = 0.0
 		}
 
-		if (distance == 0.0) {
-			return "Hasn't attacked"
+		return if (distance == 0.0) {
+			"Hasn't attacked"
 		} else {
-			return df.format(distance) + " blocks"
+			df.format(distance) + " blocks"
 		}
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.ACTIVITY else null
+		return if (iconSetting.isToggled()) Lucide.Activity else null
 	}
 }

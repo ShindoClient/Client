@@ -10,7 +10,7 @@ import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.TimerUtils
 
-class RearviewMod: HUDMod(Lucide.EYE_TRACKING_24, TranslateText.REARVIEW, TranslateText.REARVIEW_DESCRIPTION, "", true) {
+class RearviewMod: HUDMod(Lucide.ScanEye, TranslateText.REARVIEW, TranslateText.REARVIEW_DESCRIPTION, "", true) {
 	private val rearviewCamera = RearviewCamera()
 	private val timer = TimerUtils()
 

@@ -13,22 +13,14 @@ import org.lwjgl.input.Keyboard
 
 
 class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText.NONE, ModCategory.OTHER, "", false) {
-	private val modThemeSetting: ComboSetting = ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, ArrayList(listOf(Option(TranslateText.NORMAL), Option(TranslateText.GLOW), Option(TranslateText.OUTLINE), Option(TranslateText.VANILLA), Option(TranslateText.OUTLINE_GLOW), Option(TranslateText.VANILLA_GLOW), Option(TranslateText.SHADOW), Option(TranslateText.DARK), Option(TranslateText.LIGHT), Option(TranslateText.RECT), Option(TranslateText.MODERN), Option(TranslateText.TEXT), Option(TranslateText.GRADIENT_SIMPLE))))
-
+	private val modThemeSetting: ComboSetting = ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, arrayListOf(Option(TranslateText.NORMAL), Option(TranslateText.GLOW), Option(TranslateText.OUTLINE), Option(TranslateText.VANILLA), Option(TranslateText.OUTLINE_GLOW), Option(TranslateText.VANILLA_GLOW), Option(TranslateText.SHADOW), Option(TranslateText.DARK), Option(TranslateText.LIGHT), Option(TranslateText.RECT), Option(TranslateText.MODERN), Option(TranslateText.TEXT), Option(TranslateText.GRADIENT_SIMPLE)))
 	private val blurSetting: BooleanSetting = BooleanSetting(TranslateText.UI_BLUR, this, true)
-
 	private val blurStrengthSetting: NumberSetting = NumberSetting(TranslateText.BLUR_STRENGTH, this, 10.0, 1.0, 20.0, false)
-
 	private val mcFontSetting: BooleanSetting = BooleanSetting(TranslateText.MC_FONT, this, false)
-
 	private val volumeSetting: NumberSetting = NumberSetting(TranslateText.VOLUME, this, 0.8, 0.0, 1.0, false)
-
 	private val modMenuKeybindSetting: KeybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_RSHIFT)
-
 	private val capeNameSetting = TextSetting(TranslateText.CUSTOM_CAPE, this, "None")
-
 	private val clickEffectsSetting: BooleanSetting = BooleanSetting(TranslateText.CLICK_EFFECT, this, true)
-
 	private val soundsUISetting: BooleanSetting = BooleanSetting(TranslateText.UI_SOUNDS, this, true)
 
 	init {

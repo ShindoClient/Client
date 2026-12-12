@@ -69,7 +69,7 @@ class SmoothCapeRenderer {
 	}
 
 	private fun modifyPoseStackSimulation(layer: CustomCapeRenderLayer, poseStack: PoseStack, abstractClientPlayer: AbstractClientPlayer, delta: Float, part: Int) {
-		val simulation = (abstractClientPlayer as IMixinEntityPlayer).getSimulation()
+		val simulation = (abstractClientPlayer as IMixinEntityPlayer).`client$getSimulation`()
 		poseStack.pushPose()
 		poseStack.translate(0.0, 0.0, 0.125)
 

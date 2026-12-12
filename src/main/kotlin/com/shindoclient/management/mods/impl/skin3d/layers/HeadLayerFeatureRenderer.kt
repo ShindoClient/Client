@@ -43,7 +43,7 @@ class HeadLayerFeatureRenderer: LayerRenderer<AbstractClientPlayer> {
 
 		val settings = player as IMixinEntityPlayer
 
-		if (settings.getHeadLayers() == null && !setupModel(player, settings)) {
+		if (settings.`client$getHeadLayers`() == null && !setupModel(player, settings)) {
 			return
 		}
 
@@ -61,7 +61,7 @@ class HeadLayerFeatureRenderer: LayerRenderer<AbstractClientPlayer> {
 	}
 
 	fun renderCustomHelmet(settings: IMixinEntityPlayer, abstractClientPlayer: AbstractClientPlayer, deltaTick: Float) {
-		if (settings.getHeadLayers() == null) {
+		if (settings.`client$getHeadLayers`() == null) {
 			return
 		}
 
@@ -82,7 +82,7 @@ class HeadLayerFeatureRenderer: LayerRenderer<AbstractClientPlayer> {
 		GlStateManager.scale(voxelSize, voxelSize, voxelSize)
 
 		val tintRed = abstractClientPlayer.hurtTime > 0 || abstractClientPlayer.deathTime > 0
-		settings.getHeadLayers().render(tintRed)
+		settings.`client$getHeadLayers`().render(tintRed)
 		GlStateManager.popMatrix()
 	}
 

@@ -10,16 +10,16 @@ import net.minecraft.util.MathHelper;
 
 public interface IMixinEntityPlayer {
 	
-	public CustomizableModelPart getHeadLayers();
-	public void setupHeadLayers(CustomizableModelPart box);
-	public CustomizableModelPart[] getSkinLayers();
-	public void setupSkinLayers(CustomizableModelPart[] box);
+	public CustomizableModelPart client$getHeadLayers();
+	public void client$setupHeadLayers(CustomizableModelPart box);
+	public CustomizableModelPart[] client$getSkinLayers();
+	public void client$setupSkinLayers(CustomizableModelPart[] box);
 	
-    public StickSimulation getSimulation();
+    public StickSimulation client$getSimulation();
     
     public default void updateSimulation(EntityPlayer abstractClientPlayer, int partCount) {
     	
-        StickSimulation simulation = getSimulation();
+        StickSimulation simulation = client$getSimulation();
         boolean dirty = false;
         
         if(simulation.points.size() != partCount) {
@@ -48,7 +48,7 @@ public interface IMixinEntityPlayer {
     
     public default void simulate(EntityPlayer abstractClientPlayer) {
     	
-        StickSimulation simulation = getSimulation();
+        StickSimulation simulation = client$getSimulation();
         
         if(simulation.points.isEmpty()) {
             return;

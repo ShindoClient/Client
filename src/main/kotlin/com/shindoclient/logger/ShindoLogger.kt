@@ -4,7 +4,7 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
 object ShindoLogger {
-	val logger: Logger = LogManager.getLogger("Shindo Client")
+	private val logger: Logger = LogManager.getLogger("Shindo Client")
 
 	@JvmStatic
 	fun info(message: String?) {

@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class MurderMysteryQuickPlay: QuickPlay("Murder", ResourceLocation("shindo/icons/hypixel/MurderMystery.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l mm"))
 		commands.add(QuickPlayCommand("Classic", "/play murder_classic"))

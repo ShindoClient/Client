@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class DuelsQuickPlay: QuickPlay("Duels", ResourceLocation("shindo/icons/hypixel/Duels.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l 1v1"))
 		commands.add(QuickPlayCommand("Classic", "/play duels_classic_duel"))

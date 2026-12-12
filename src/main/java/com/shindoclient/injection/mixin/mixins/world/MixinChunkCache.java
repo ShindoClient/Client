@@ -13,6 +13,6 @@ public class MixinChunkCache {
 
     @Redirect(method = "getLightForExt", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/EnumFacing;values()[Lnet/minecraft/util/EnumFacing;"))
     private EnumFacing[] getCachedArray() {
-        return EnumFacings.FACINGS;
+        return EnumFacings.getFACINGS();
     }
 }

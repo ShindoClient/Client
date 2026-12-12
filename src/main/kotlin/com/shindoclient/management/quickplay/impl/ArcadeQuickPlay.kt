@@ -6,7 +6,7 @@ import net.minecraft.util.ResourceLocation
 
 class ArcadeQuickPlay: QuickPlay("Arcade", ResourceLocation("shindo/icons/hypixel/Arcade.png")) {
 	override fun addCommands() {
-		val commands = ArrayList<QuickPlayCommand?>()
+		val commands = ArrayList<QuickPlayCommand>()
 
 		commands.add(QuickPlayCommand("Lobby", "/l a"))
 		commands.add(QuickPlayCommand("Hole In The Wall", "/play arcade_hole_in_the_wall"))

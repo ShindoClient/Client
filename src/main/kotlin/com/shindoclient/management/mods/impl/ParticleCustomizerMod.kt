@@ -14,7 +14,7 @@ import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.potion.Potion
 import net.minecraft.util.EnumParticleTypes
 
-class ParticleCustomizerMod: Mod(Lucide.VIDEO_PERSON_SPARKLE_24, TranslateText.PARTICLE_CUSTOMIZER, TranslateText.PARTICLE_CUSTOMIZER_DESCRIPTION, ModCategory.RENDER, "", false) {
+class ParticleCustomizerMod: Mod(Lucide.Wand, TranslateText.PARTICLE_CUSTOMIZER, TranslateText.PARTICLE_CUSTOMIZER_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val alwaysSharpnessSetting = BooleanSetting(TranslateText.ALWAYS_SHARPNESS, this, false)
 	private val alwaysCriticalsSetting = BooleanSetting(TranslateText.ALWAYS_CRITICALS, this, false)
 	private val sharpnessSetting = BooleanSetting(TranslateText.SHARPNESS, this, true)

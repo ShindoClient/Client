@@ -4,6 +4,7 @@ import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.normal.Animation
 import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.other.SmoothStepAnimation
+import com.shindoclient.dsl.drawIcon
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
 import com.shindoclient.gui.modmenu.category.impl.game.GameScene
@@ -13,7 +14,6 @@ import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.dsl.drawIcon
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 

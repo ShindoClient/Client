@@ -37,7 +37,7 @@ import java.io.File
 class Shindo {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
-	@JvmField var started: Boolean = false
+	private var started: Boolean = false
 	private var updateNeeded: Boolean = false
 
 	private lateinit var fileManager: FileManager
@@ -157,9 +157,9 @@ class Shindo {
 		nanoVGManager = nvg
 	}
 
-	fun getModMenu() = modMenu
+	fun getModMenu(): GuiModMenu = modMenu
 
-	fun getMainMenu() = mainMenu
+	fun getMainMenu(): GuiShindoMainMenu = mainMenu
 
 	fun getFileManager(): FileManager = fileManager
 
@@ -199,10 +199,21 @@ class Shindo {
 
 	fun getUpdate(): Update = updateInstance
 
-
 	fun isUpdateNeeded(): Boolean = updateNeeded
 
 	fun setUpdateNeeded(updateNeeded: Boolean) {
 		this.updateNeeded = updateNeeded
+	}
+
+	fun getLaunchTime(): Long {
+		return launchTime
+	}
+
+	fun isStarted(): Boolean {
+		return started
+	}
+
+	fun setStarted(started: Boolean) {
+		this.started = started
 	}
 }

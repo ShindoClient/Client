@@ -10,11 +10,8 @@ class Rect @JvmOverloads constructor(
 	height: Float = 0f,
 ) {
 	@JvmField var x = 0f
-
 	@JvmField var y = 0f
-
 	@JvmField var width = 0f
-
 	@JvmField var height = 0f
 
 	operator fun set(

@@ -35,7 +35,7 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 	private var loaded = false
 
 	private val keyboardSetting = BooleanSetting(TranslateText.KEYBOARD, this, true)
-	private val keyTypeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.NK_CREAM, ArrayList(listOf(Option(TranslateText.NK_CREAM), Option(TranslateText.MX_BLUE), Option(TranslateText.MX_SILVER), Option(TranslateText.RAZER_GREEN), Option(TranslateText.HYPERX_AQUA), Option(TranslateText.MX_BLACK), Option(TranslateText.TOPRE_PURPLE))))
+	private val keyTypeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.NK_CREAM, arrayListOf(Option(TranslateText.NK_CREAM), Option(TranslateText.MX_BLUE), Option(TranslateText.MX_SILVER), Option(TranslateText.RAZER_GREEN), Option(TranslateText.HYPERX_AQUA), Option(TranslateText.MX_BLACK), Option(TranslateText.TOPRE_PURPLE)))
 	private val keyboardVolumeSetting = NumberSetting(TranslateText.KEYBOARD_VOLUME, this, 0.5, 0.0, 1.0, false)
 
 	private val mouseSetting = BooleanSetting(TranslateText.MOUSE, this, true)

@@ -189,7 +189,7 @@ class ScreenAnimation {
 		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 
 		if (fb != null) {
-			NanoVGGL2.nvgluDeleteFramebuffer(nvg.getContext(), fb)
+			NanoVGGL2.nvgluDeleteFramebuffer(nvg.getContext(), fb!!)
 			fb = null
 		}
 	}

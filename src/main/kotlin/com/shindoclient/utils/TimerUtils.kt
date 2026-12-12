@@ -1,7 +1,7 @@
 package com.shindoclient.utils
 
 class TimerUtils {
-	private var lastMs: Long = 0
+	private var lastMs: Long
 
 	init {
 		this.lastMs = 0L

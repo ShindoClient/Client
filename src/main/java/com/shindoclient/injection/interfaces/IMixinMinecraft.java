@@ -7,11 +7,11 @@ import net.minecraft.util.Timer;
 
 public interface IMixinMinecraft {
 	boolean isRunning();
-	Timer getTimer();
-	void setSession(Session session);
-	void callClickMouse();
-	void callRightClickMouse();
-	DefaultResourcePack getMcDefaultResourcePack();
-    void resizeWindow(int width, int height);
-    Entity getRenderViewEntity();
+	Timer client$getTimer();
+	void client$setSession(Session session);
+	void client$callClickMouse();
+	void client$callRightClickMouse();
+	DefaultResourcePack client$getMcDefaultResourcePack();
+    void client$resizeWindow(int width, int height);
+    Entity client$getRenderViewEntity();
 }

@@ -20,10 +20,10 @@ import net.minecraft.scoreboard.ScoreObjective
 import net.minecraft.scoreboard.ScorePlayerTeam
 import net.minecraft.util.EnumChatFormatting
 import java.awt.Color
-import java.util.*
 import kotlin.math.max
 
-class ScoreboardMod: HUDMod(Lucide.TEXT_WORD_COUNT_24, TranslateText.SCOREBOARD, TranslateText.SCOREBOARD_DESCRIPTION, "", false) {
+@Suppress("LocalVariableName")
+class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, TranslateText.SCOREBOARD_DESCRIPTION, "", false) {
 	private var objective: ScoreObjective? = null
 	private var isFirstLoad = false
 
@@ -43,13 +43,14 @@ class ScoreboardMod: HUDMod(Lucide.TEXT_WORD_COUNT_24, TranslateText.SCOREBOARD,
 			objective = null
 		}
 
-		if (objective != null) {
-			val scoreboard = objective!!.scoreboard
+		objective?.let { objective ->
+			val scoreboard = objective.scoreboard
 			var scores = scoreboard.getSortedScores(objective)
-			val filteredScores: MutableList<Score> = Lists.newArrayList<Score>(Iterables.filter<Score>(scores, Predicate { p_apply_1_: Score ->
-				p_apply_1_.playerName != null && !p_apply_1_.playerName.startsWith("#")
+			val filteredScores: MutableList<Score> = Lists.newArrayList(Iterables.filter(scores, Predicate { p_apply_1_: Score? ->
+				p_apply_1_?.playerName != null && !p_apply_1_.playerName.startsWith("#")
 			}))
-			Collections.reverse(filteredScores)
+
+			filteredScores.reverse()
 
 			nvg.setupAndDraw(Runnable {
 				if (shadowSetting.isToggled()) {
@@ -57,20 +58,20 @@ class ScoreboardMod: HUDMod(Lucide.TEXT_WORD_COUNT_24, TranslateText.SCOREBOARD,
 				}
 			})
 
-			if (filteredScores.size > 15) {
-				scores = Lists.newArrayList<Score?>(Iterables.skip<Score?>(filteredScores, scores.size - 15))
+			scores = if (filteredScores.size > 15) {
+				Lists.newArrayList(Iterables.skip(filteredScores, scores.size - 15))
 			} else {
-				scores = filteredScores
+				filteredScores
 			}
 
-			var maxWidth = fr.getStringWidth(objective!!.displayName)
+			var maxWidth = fr.getStringWidth(objective.displayName)
 
-			for (score in scores) {
-				val scoreplayerteam = scoreboard.getPlayersTeam(score.getPlayerName())
-				var s = ScorePlayerTeam.formatPlayerName(scoreplayerteam, score.getPlayerName())
+			scores.forEach { score ->
+				val scoreplayerteam = scoreboard.getPlayersTeam(score.playerName)
+				var s = ScorePlayerTeam.formatPlayerName(scoreplayerteam, score.playerName)
 
 				if (numberSetting.isToggled()) {
-					s += ": " + EnumChatFormatting.RED + score.getScorePoints()
+					s += ": " + EnumChatFormatting.RED + score.scorePoints
 				}
 
 				maxWidth = max(maxWidth, mc.fontRendererObj.getStringWidth(s))
@@ -80,12 +81,12 @@ class ScoreboardMod: HUDMod(Lucide.TEXT_WORD_COUNT_24, TranslateText.SCOREBOARD,
 
 			GlUtils.startScale(this.getX().toFloat(), this.getY().toFloat(), this.getScale())
 
-			for (score in scores) {
+			scores.forEach { score ->
 				index++
 
-				val scoreplayerteam = scoreboard.getPlayersTeam(score.getPlayerName())
-				val playerName = ScorePlayerTeam.formatPlayerName(scoreplayerteam, score.getPlayerName())
-				val scorePoints = EnumChatFormatting.RED.toString() + "" + score.getScorePoints()
+				val scoreplayerteam = scoreboard.getPlayersTeam(score.playerName)
+				val playerName = ScorePlayerTeam.formatPlayerName(scoreplayerteam, score.playerName)
+				val scorePoints = EnumChatFormatting.RED.toString() + "" + score.scorePoints
 
 				RenderUtils.drawRect(this.getX()
 					.toFloat(), (this.getY() + (index * fr.FONT_HEIGHT) + 1).toFloat(), (maxWidth + 4).toFloat(), fr.FONT_HEIGHT.toFloat(), if (backgroundSetting.isToggled()) ColorUtils.getColorByInt(1342177280) else Color(0, 0, 0, 0))
@@ -97,7 +98,7 @@ class ScoreboardMod: HUDMod(Lucide.TEXT_WORD_COUNT_24, TranslateText.SCOREBOARD,
 				}
 
 				if (index == scores.size) {
-					val displayName = objective!!.displayName
+					val displayName = objective.displayName
 
 					RenderUtils.drawRect(this.getX().toFloat(), this.getY().toFloat(), (2 + maxWidth + 2).toFloat(), fr.FONT_HEIGHT.toFloat(), if (backgroundSetting.isToggled()) ColorUtils.getColorByInt(1610612736) else Color(0, 0, 0, 0))
 					RenderUtils.drawRect(this.getX().toFloat(), (this.getY() + fr.FONT_HEIGHT).toFloat(), (2 + maxWidth + 2).toFloat(), 1f, if (backgroundSetting.isToggled()) ColorUtils.getColorByInt(1610612736) else Color(0, 0, 0, 0))

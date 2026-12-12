@@ -44,11 +44,11 @@ class BodyLayerFeatureRenderer: LayerRenderer<AbstractClientPlayer> {
 
 		val settings = player as IMixinEntityPlayer
 
-		if (settings.getSkinLayers() == null && !setupModel(player, settings)) {
+		if (settings.`client$getSkinLayers`() == null && !setupModel(player, settings)) {
 			return
 		}
 
-		renderLayers(player, settings.getSkinLayers() as Array<CustomizableModelPart?>?, deltaTick)
+		renderLayers(player, settings.`client$getSkinLayers`() as Array<CustomizableModelPart?>?, deltaTick)
 	}
 
 	private fun setupModel(abstractClientPlayerEntity: AbstractClientPlayer, settings: IMixinEntityPlayer): Boolean {

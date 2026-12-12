@@ -1,6 +1,7 @@
 package com.shindoclient.management.profile
 
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.shindoclient.Shindo
 import com.shindoclient.logger.ShindoLogger
@@ -18,8 +19,11 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 
 class ProfileManager {
-	private val profiles = CopyOnWriteArrayList<Profile?>()
+	private val profiles = CopyOnWriteArrayList<Profile>()
 	private val backgroundManager = BackgroundManager()
+
+	private val gson: Gson = GsonBuilder().create()
+	private val prettyGson: Gson = GsonBuilder().setPrettyPrinting().create()
 
 	init {
 		loadProfiles(true)
@@ -40,7 +44,8 @@ class ProfileManager {
 			}
 
 			try {
-				val json = f.reader(Charsets.UTF_8).use { Gson().fromJson(it, JsonObject::class.java) }
+
+				val json = f.reader(Charsets.UTF_8).use { gson.fromJson(it, JsonObject::class.java) }
 				val data = JsonUtils.getObjectProperty(json, "Profile Data")!!
 
 				val serverIp = JsonUtils.getStringProperty(data, "Server", "")
@@ -123,8 +128,7 @@ class ProfileManager {
 
 			jsonObject.add("Mods", modJsonObject)
 
-			// Serialize fully before touching the file, so a failure can't leave it empty
-			file.writeText(Gson().toJson(jsonObject), Charsets.UTF_8)
+			file.writeText(prettyGson.toJson(jsonObject), Charsets.UTF_8)
 		} catch (e: Exception) {
 			ShindoLogger.error("Failed to save profile", e)
 		}
@@ -138,7 +142,7 @@ class ProfileManager {
 		val colorManager = instance.getColorManager()
 
 		try {
-			val jsonObject = file.reader(Charsets.UTF_8).use { Gson().fromJson(it, JsonObject::class.java) }
+			val jsonObject = file.reader(Charsets.UTF_8).use { gson.fromJson(it, JsonObject::class.java) }
 			val appJsonObject = JsonUtils.getObjectProperty(jsonObject, "Appearance")!!
 			val modJsonObject = JsonUtils.getObjectProperty(jsonObject, "Mods")!!
 
@@ -163,7 +167,7 @@ class ProfileManager {
 				val settings = modManager.getSettingsByMod(m) ?: continue
 				val sJsonObject = JsonUtils.getObjectProperty(mJsonObject, "Settings") ?: continue
 
-				for (s in settings) {
+				settings.forEach { s ->
 					val key = s.getNameKey()
 
 					when (s) {
@@ -171,7 +175,7 @@ class ProfileManager {
 						is BooleanSetting -> s.setToggled(JsonUtils.getBooleanProperty(sJsonObject, key, false))
 						is ComboSetting -> s.setOption(s.getOptionByNameKey(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultOption().getNameKey())))
 						is NumberSetting -> s.setValue(JsonUtils.getDoubleProperty(sJsonObject, key, s.getDefaultValue()))
-						is TextSetting -> s.setText(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultText()))
+						is TextSetting -> s.setText(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultText())!!)
 						is KeybindSetting -> s.setKeyCode(JsonUtils.getIntProperty(sJsonObject, key, s.getDefaultKeyCode()))
 						is ImageSetting -> loadCachedFile("custom-image", sJsonObject, key)?.let { s.setImage(it) }
 						is SoundSetting -> loadCachedFile("custom-sound", sJsonObject, key)?.let { s.setSound(it) }
@@ -200,7 +204,7 @@ class ProfileManager {
 		return backgroundManager
 	}
 
-	fun getProfiles(): CopyOnWriteArrayList<Profile?> {
+	fun getProfiles(): CopyOnWriteArrayList<Profile> {
 		return profiles
 	}
 }

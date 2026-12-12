@@ -29,13 +29,17 @@ enum class ProjectileTrailType {
 		return nameTranslate
 	}
 
-	fun getTypeByKey(key: String?): ProjectileTrailType {
-		for (t in entries) {
-			if (t.getNameTranslate().getKey() == key) {
-				return t
+	companion object {
+		@JvmStatic
+		fun getTypeByKey(key: String?): ProjectileTrailType {
+			for (t in entries) {
+				if (t.getNameTranslate().getKey() == key) {
+					return t
+				}
 			}
-		}
 
-		return HEARTS
+			return HEARTS
+		}
 	}
+
 }

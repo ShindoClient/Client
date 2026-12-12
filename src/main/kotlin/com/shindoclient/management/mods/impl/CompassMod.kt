@@ -21,7 +21,7 @@ import java.util.*
 class CompassMod: SimpleHUDMod(Lucide.Compass, TranslateText.COMPASS, TranslateText.COMPASS_DESCRIPTION, "", false) {
 	private val stencil = ScreenStencil()
 
-	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList(listOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
+	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, arrayListOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY)))
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 	private val widthSetting = NumberSetting(TranslateText.WIDTH, this, 180.0, 50.0, 450.0, true)
 

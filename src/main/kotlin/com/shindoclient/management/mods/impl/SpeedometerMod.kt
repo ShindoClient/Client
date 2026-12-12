@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.GlStateManager
 import org.lwjgl.opengl.GL11
 import java.text.DecimalFormat
 
-class SpeedometerMod: SimpleHUDMod(Lucide.TOP_SPEED_24, TranslateText.SPEEDOMETER, TranslateText.SPEEDOMETER_DESCRIPTION, "", false) {
+class SpeedometerMod: SimpleHUDMod(Lucide.CircleGauge, TranslateText.SPEEDOMETER, TranslateText.SPEEDOMETER_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 	private val graphSetting = BooleanSetting(TranslateText.GRAPH, this, true)
 
@@ -78,7 +78,7 @@ class SpeedometerMod: SimpleHUDMod(Lucide.TOP_SPEED_24, TranslateText.SPEEDOMETE
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.ACTIVITY else null
+		return if (iconSetting.isToggled()) Lucide.Activity else null
 	}
 
 	private fun addSpeed(speed: Double) {

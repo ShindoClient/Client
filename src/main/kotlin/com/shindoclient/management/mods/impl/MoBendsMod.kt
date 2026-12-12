@@ -20,14 +20,17 @@ import org.lwjgl.util.vector.Vector3f
 import java.awt.Color
 import java.util.*
 
-class MoBendsMod: Mod(Lucide.GESTURE_24, TranslateText.MO_BENDS, TranslateText.MO_BENDS_DESCRIPTION, ModCategory.PLAYER, "", false) {
-	var currentlyRenderedEntities: MutableList<UUID?> = ArrayList<UUID?>()
+
+class MoBendsMod: Mod(Lucide.GraphPath, TranslateText.MO_BENDS, TranslateText.MO_BENDS_DESCRIPTION, ModCategory.PLAYER, "", false) {
+
 
 	private val loaded = false
-	var isRenderingGuiScreen: Boolean = false
+	private var renderingGuiScreen: Boolean = false
 
-	@JvmField val customColorSetting: BooleanSetting = BooleanSetting(TranslateText.CUSTOM_COLOR, this, false)
-	@JvmField val colorSetting: ColorSetting = ColorSetting(TranslateText.COLOR, this, Color.RED, false)
+	@JvmField var currentlyRenderedEntities: MutableList<UUID?> = ArrayList()
+
+	private val customColorSetting = BooleanSetting(TranslateText.CUSTOM_COLOR, this, false)
+	private val colorSetting = ColorSetting(TranslateText.COLOR, this, Color.RED, false)
 
 	init {
 		instance = this
@@ -40,7 +43,7 @@ class MoBendsMod: Mod(Lucide.GESTURE_24, TranslateText.MO_BENDS, TranslateText.M
 		}
 
 		for (i in Data_Player.dataList.indices) {
-			Data_Player.dataList.get(i).update((mc as IMixinMinecraft).getTimer().renderPartialTicks)
+			Data_Player.dataList[i].update((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks)
 		}
 	}
 
@@ -51,7 +54,7 @@ class MoBendsMod: Mod(Lucide.GESTURE_24, TranslateText.MO_BENDS, TranslateText.M
 		}
 
 		for (i in Data_Player.dataList.indices) {
-			val data = Data_Player.dataList.get(i)
+			val data = Data_Player.dataList[i]
 			val entity = mc.theWorld.getEntityByID(data.entityID)
 
 			if (entity != null) {
@@ -121,6 +124,22 @@ class MoBendsMod: Mod(Lucide.GESTURE_24, TranslateText.MO_BENDS, TranslateText.M
 		if (!loaded) {
 			AnimatedEntity.register()
 		}
+	}
+
+	fun getColorSetting(): ColorSetting {
+		return colorSetting
+	}
+
+	fun getCustomColorSetting(): BooleanSetting {
+		return customColorSetting
+	}
+
+	fun isRenderingGuiScreen(): Boolean {
+		return renderingGuiScreen
+	}
+
+	fun setRenderingGuiScreen(renderingGuiScreen: Boolean) {
+		this.renderingGuiScreen = renderingGuiScreen
 	}
 
 	companion object {

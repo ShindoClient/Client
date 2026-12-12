@@ -21,8 +21,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
 
-class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.SOUND_SUBTITLES, TranslateText.SOUND_SUBTITLES_DESCRIPTION, "", false) {
-	private val subtitles: MutableList<Subtitle> = Lists.newArrayList<Subtitle>()
+class SoundSubtitlesMod: HUDMod(Lucide.TextAlignJustify, TranslateText.SOUND_SUBTITLES, TranslateText.SOUND_SUBTITLES_DESCRIPTION, "", false) {
+	private val subtitles: MutableList<Subtitle> = Lists.newArrayList()
 	private val soundMap = HashMap<String?, String?>()
 
 	private val maxSetting = NumberSetting(TranslateText.MAX, this, 3.0, 1.0, 10.0, true)
@@ -36,8 +36,8 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 
 		try {
 			val obj = JsonParser().parse(read(mc.resourceManager.getResource(mapped).inputStream)).getAsJsonObject()
-			for (entry in obj.entrySet()) {
-				soundMap.put(entry.key, entry.value.asString)
+			for ((key, value) in obj.entrySet()) {
+				soundMap[key] = value.asString
 			}
 		} catch (e: Exception) {
 			e.printStackTrace()
@@ -52,10 +52,10 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 	}
 
 	private fun drawNanoVG() {
-		val Vec3 = Vec3(mc.thePlayer.posX, mc.thePlayer.posY + mc.thePlayer.getEyeHeight().toDouble(), mc.thePlayer.posZ)
-		val Vec31 = (Vec3(0.0, 0.0, -1.0)).rotatePitch(-mc.thePlayer.rotationPitch * 0.017453292f).rotateYaw(-mc.thePlayer.rotationYaw * 0.017453292f)
-		val Vec32 = (Vec3(0.0, 1.0, 0.0)).rotatePitch(-mc.thePlayer.rotationPitch * 0.017453292f).rotateYaw(-mc.thePlayer.rotationYaw * 0.017453292f)
-		val Vec33 = Vec31.crossProduct(Vec32)
+		val vec3 = Vec3(mc.thePlayer.posX, mc.thePlayer.posY + mc.thePlayer.getEyeHeight().toDouble(), mc.thePlayer.posZ)
+		val vec31 = (Vec3(0.0, 0.0, -1.0)).rotatePitch(-mc.thePlayer.rotationPitch * 0.017453292f).rotateYaw(-mc.thePlayer.rotationYaw * 0.017453292f)
+		val vec32 = (Vec3(0.0, 1.0, 0.0)).rotatePitch(-mc.thePlayer.rotationPitch * 0.017453292f).rotateYaw(-mc.thePlayer.rotationYaw * 0.017453292f)
+		val vec33 = vec31.crossProduct(vec32)
 
 		val subtitleWidth = 120
 		val subtitleHeight = (if (this.isEditing()) 3 else subtitles.size) * 16
@@ -72,7 +72,7 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 			}
 		}
 
-		subtitles.removeAll(removeList)
+		subtitles.removeAll(removeList.toSet())
 
 		backgroundAnimation.setAnimation(subtitleHeight.toFloat(), 20.0)
 
@@ -94,9 +94,9 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 			}
 
 			for (subtitle in (if (this.isEditing()) fakeSubtitle else subtitles)) {
-				val Vec34 = subtitle!!.getLocation().subtract(Vec3).normalize()
-				val d0 = -Vec33.dotProduct(Vec34)
-				val d1 = -Vec31.dotProduct(Vec34)
+				val vec34 = subtitle!!.getLocation().subtract(vec3).normalize()
+				val d0 = -vec33.dotProduct(vec34)
+				val d1 = -vec31.dotProduct(vec34)
 				val flag = d1 > 0.5
 
 				subtitle.animation.setAnimation((if (subtitle.isRemove()) 0 else 1).toFloat(), 17.0)
@@ -145,7 +145,7 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 			return
 		}
 
-		if (!this.subtitles.isEmpty()) {
+		if (this.subtitles.isNotEmpty()) {
 			for (subtitle in subtitles) {
 				if (subtitle.getString() == s) {
 					subtitle.refresh(Vec3(soundIn.xPosF.toDouble(), soundIn.yPosF.toDouble(), soundIn.zPosF.toDouble()))
@@ -158,7 +158,7 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 	}
 
 	private fun getSoundName(location: ResourceLocation): String? {
-		return soundMap.get(location.getResourcePath())
+		return soundMap[location.getResourcePath()]
 	}
 
 	@Throws(IOException::class)
@@ -176,6 +176,9 @@ class SoundSubtitlesMod: HUDMod(Lucide.TEXT_ALIGN_DISTRIBUTED_24, TranslateText.
 	}
 
 	companion object {
-		@JvmField val instance: SoundSubtitlesMod?
+		private lateinit var instance: SoundSubtitlesMod
+
+		@JvmStatic
+		fun getInstance(): SoundSubtitlesMod = instance
 	}
 }

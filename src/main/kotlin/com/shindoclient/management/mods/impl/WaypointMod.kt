@@ -21,7 +21,7 @@ import org.lwjgl.opengl.GL11
 import java.awt.Color
 import kotlin.math.sqrt
 
-class WaypointMod: Mod(Lucide.LOCATION_LIVE_24, TranslateText.WAYPOINT, TranslateText.WAYPOINT_DESCRIPTION, ModCategory.WORLD, "", false) {
+class WaypointMod: Mod(Lucide.MapPinned, TranslateText.WAYPOINT, TranslateText.WAYPOINT_DESCRIPTION, ModCategory.WORLD, "", false) {
 	private val keybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_B)
 
 	@EventTarget

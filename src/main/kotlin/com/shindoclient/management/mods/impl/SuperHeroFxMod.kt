@@ -19,7 +19,7 @@ import net.minecraft.util.Vec3
 import java.awt.Color
 import java.util.*
 
-class SuperHeroFxMod: Mod(Lucide.FLASH_24, TranslateText.SUPERHEROFX_NAME, TranslateText.SUPERHEROFX_DESCRIPTION, ModCategory.RENDER, "", false) {
+class SuperHeroFxMod: Mod(Lucide.Zap, TranslateText.SUPERHEROFX_NAME, TranslateText.SUPERHEROFX_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val particles: MutableList<HeroTextParticle> = ArrayList<HeroTextParticle>()
 
 	private var attackCounter = 0
@@ -115,17 +115,18 @@ class SuperHeroFxMod: Mod(Lucide.FLASH_24, TranslateText.SUPERHEROFX_NAME, Trans
 	}
 
 
-	class HeroTextParticle(var pos: Vec3, velocity: Vec3, text: String?, maxAge: Int, color: Int) {
-		var prevPos: Vec3
-		var velocity: Vec3
-		var text: String?
-		var age: Int
-		var maxAge: Int
+	inner class HeroTextParticle {
+		internal var pos: Vec3
+		internal var prevPos: Vec3
+		internal var velocity: Vec3
+		internal var text: String
+		internal var age: Int
+		internal var maxAge: Int
+		internal var scale: Float
+		internal var color: Int
 
-		var scale: Float
-		var color: Int
-
-		init {
+		constructor(pos: Vec3, velocity: Vec3, text: String, maxAge: Int, color: Int) {
+			this.pos = pos
 			this.prevPos = pos
 			this.velocity = velocity
 			this.text = text
@@ -137,8 +138,7 @@ class SuperHeroFxMod: Mod(Lucide.FLASH_24, TranslateText.SUPERHEROFX_NAME, Trans
 	}
 
 	companion object {
-		private val WORDS = arrayOf<String>("POW!", "BAM!", "OUCH!", "ZAP!", "WHAM!", "CRIT!", "SMASH!", "BOOM!", "KAPOW!", "BANG!", "SLAM!", "WHACK!", "THWACK!", "ZING!", "BOP!", "CLANG!", "CLASH!", "KABLAM!", "SPLAT!", "THUD!")
-
+		private val WORDS = arrayOf("POW!", "BAM!", "OUCH!", "ZAP!", "WHAM!", "CRIT!", "SMASH!", "BOOM!", "KAPOW!", "BANG!", "SLAM!", "WHACK!", "THWACK!", "ZING!", "BOP!", "CLANG!", "CLASH!", "KABLAM!", "SPLAT!", "THUD!")
 		private val COLORS = arrayOf<Color?>(Color.RED, Color.YELLOW, Color.ORANGE, Color.CYAN, Color.MAGENTA, Color.GREEN)
 	}
 }

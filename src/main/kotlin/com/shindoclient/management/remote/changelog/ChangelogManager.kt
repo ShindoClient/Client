@@ -1,22 +1,24 @@
 package com.shindoclient.management.remote.changelog
 
-import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.shindoclient.ShindoMeta
 import com.shindoclient.utils.JsonUtils
-import com.shindoclient.utils.Multithreading
+import com.shindoclient.utils.Multithreading.runAsync
+import com.shindoclient.utils.network.HttpUtils.readJson
 import java.util.concurrent.CopyOnWriteArrayList
 
+
 class ChangelogManager {
-	val changelogs: CopyOnWriteArrayList<Changelog?> = CopyOnWriteArrayList<Changelog?>()
+
+	private val changelogs = CopyOnWriteArrayList<Changelog>()
 
 	init {
-		Multithreading.runAsync(Runnable { loadChangelog() })
+		runAsync(Runnable { loadChangelog() })
 	}
 
 	private fun loadChangelog() {
-		val jsonObject: JsonObject? = readJson(ShindoMeta.API + "/changelogs/versions/" + ShindoMeta.VERSION_IDENTIFIER + ".json", null)
-
+		val jsonObject = readJson(ShindoMeta.API + "/changelogs/versions/" + ShindoMeta.VERSION_IDENTIFIER + ".json", null)
 
 		if (jsonObject != null) {
 			val jsonArray = JsonUtils.getArrayProperty(jsonObject, "changelogs")
@@ -26,12 +28,16 @@ class ChangelogManager {
 
 				while (iterator.hasNext()) {
 					val jsonElement = iterator.next()
-					val gson = Gson()
-					val changelogJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
+					val gson = GsonBuilder().create()
+					val changelogJsonObject = gson.fromJson(jsonElement, JsonObject::class.java)
 
-					changelogs.add(Changelog(JsonUtils.getStringProperty(changelogJsonObject, "text", "null"), ChangelogType.getTypeById(JsonUtils.getIntProperty(changelogJsonObject, "type", 999))))
+					changelogs.add(Changelog(JsonUtils.getStringProperty(changelogJsonObject!!, "text", "null")!!, ChangelogType.getTypeById(JsonUtils.getIntProperty(changelogJsonObject, "type", 999))))
 				}
 			}
 		}
+	}
+
+	fun getChangelogs(): CopyOnWriteArrayList<Changelog> {
+		return changelogs
 	}
 }

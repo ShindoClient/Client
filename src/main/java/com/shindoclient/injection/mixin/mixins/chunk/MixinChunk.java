@@ -54,6 +54,12 @@ public class MixinChunk {
         return y - 1;
     }
 
+    /**
+     * @author EldoDebug
+     * @reason Fixes a bug where the chunk's getBlockState method would return air for blocks that are in the chunk but not in an ExtendedBlockStorage (e.g. blocks at y=0).
+     * This is a bug in vanilla Minecraft that can cause issues with mods that rely on getBlockState returning the correct block state for all blocks in the chunk.
+     * This mixin fixes the bug by checking if the y coordinate is within the bounds of the chunk's ExtendedBlockStorage array
+     */
     @Overwrite
     public IBlockState getBlockState(BlockPos pos) {
     	

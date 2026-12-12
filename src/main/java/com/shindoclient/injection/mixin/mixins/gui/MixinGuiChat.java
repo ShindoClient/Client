@@ -22,31 +22,29 @@ public class MixinGuiChat extends GuiScreen {
 	
 	@Inject(method = "drawScreen", at = @At("TAIL"))
 	public void postDrawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
-		if(ChatTranslateMod.getInstance().isToggled()) {
+		if(ChatTranslateMod.Companion.getInstance().isToggled()) {
 			GuiChatHook.drawScreen(mouseX, mouseY, partialTicks);
 		}
 	}
 	
 	@Inject(method = "mouseClicked", at = @At("HEAD"))
 	public void preMouseClicked(int mouseX, int mouseY, int mouseButton, CallbackInfo ci) {
-		if(ChatTranslateMod.getInstance().isToggled()) {
+		if(ChatTranslateMod.Companion.getInstance().isToggled()) {
 			GuiChatHook.mouseClicked(mouseX, mouseY, mouseButton);
 		}
 	}
 	
 	@Redirect(method = "keyTyped", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiChat;sendChatMessage(Ljava/lang/String;)V"))
-	public void cancelSendMessage() {
-		
-        String s = this.inputField.getText().trim();
-        
-        if (s.length() > 0) {
+	public void cancelSendMessage(GuiChat instance, String s) {
+
+        if (!s.isEmpty()) {
         	
-    		if(ChatTranslateMod.getInstance().isToggled() && GuiChatHook.isToggled()) {
+    		if(ChatTranslateMod.Companion.getInstance().isToggled() && GuiChatHook.isToggled()) {
     			Multithreading.runAsync(() -> {
     				GuiChatHook.sendTranslatedMessage(s);
     			});
     		} else {
-    			this.sendChatMessage(s);
+    			instance.sendChatMessage(s);
     		}
         }
 	}

@@ -13,7 +13,7 @@ import net.minecraft.network.play.server.S02PacketChat
 import net.minecraft.util.StringUtils
 import java.util.*
 
-class SessionInfoMod: HUDMod(Lucide.BOOK_INFORMATION_24, TranslateText.SESSION_INFO, TranslateText.SESSION_INFO_DESCRIPTION, "stats", false) {
+class SessionInfoMod: HUDMod(Lucide.BookText, TranslateText.SESSION_INFO, TranslateText.SESSION_INFO_DESCRIPTION, "stats", false) {
 	private var killCount = 0
 	private val killTrigger = arrayOf<String?>("by *", "para *", "fue destrozado a manos de *")
 
@@ -37,14 +37,14 @@ class SessionInfoMod: HUDMod(Lucide.BOOK_INFORMATION_24, TranslateText.SESSION_I
 		this.drawText("Session Info", 5.5f, 6f, 10.5f, getHudFont(1))
 		this.drawRect(0f, 17.5f, 140f, 1f)
 
-		this.drawText(Lucide.CLOCK, 5.5f, 22.5f, 10f, Fonts.LEGACYICON)
+		this.drawText(Lucide.Clock, 5.5f, 22.5f, 10f, Fonts.LUCIDE)
 		this.drawText(time, 18f, 24f, 9f, getHudFont(1))
 
-		this.drawText(Lucide.SERVER, 5.5f, 22.5f + 13, 10f, Fonts.LEGACYICON)
+		this.drawText(Lucide.Server, 5.5f, 22.5f + 13, 10f, Fonts.LUCIDE)
 		this.drawText(ServerUtils.getServerIP(), 18f, (24 + 12).toFloat(), 9f, getHudFont(1))
 
-		this.drawText(Lucide.USER, 5.5f, 22.5f + 26, 10f, Fonts.LEGACYICON)
-		this.drawText(killCount.toString() + " kill", 18f, 24 + 26.5f, 9f, getHudFont(1))
+		this.drawText(Lucide.User, 5.5f, 22.5f + 26, 10f, Fonts.LUCIDE)
+		this.drawText("$killCount kill", 18f, 24 + 26.5f, 9f, getHudFont(1))
 
 		this.setWidth(140)
 		this.setHeight(64)

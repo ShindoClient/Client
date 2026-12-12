@@ -16,15 +16,15 @@ import net.minecraft.entity.projectile.EntityThrowable
 import net.minecraft.util.Vec3
 import java.util.*
 
-class ProjectileTrailMod: Mod(Lucide.STAR_LINE_HORIZONTAL_3_24, TranslateText.PROJECTILE_TRAIL, TranslateText.PROJECTILE_TRAIL_DESCRIPTION, ModCategory.PLAYER, "", false) {
+
+class ProjectileTrailMod: Mod(Lucide.ZodiacSagittarius, TranslateText.PROJECTILE_TRAIL, TranslateText.PROJECTILE_TRAIL_DESCRIPTION, ModCategory.PLAYER, "", false) {
 	private var type: ProjectileTrailType? = null
 
 	private val throwables = ArrayList<Any?>()
 	private var ticks = 0
 
-	private val mode = ComboSetting(TranslateText.TYPE, this, TranslateText.HEARTS, object: ArrayList<Option?>() {
-		private val serialVersionUID = 1L
-
+	private val mode = ComboSetting(TranslateText.TYPE, this, TranslateText.HEARTS, object: ArrayList<Option>() {
+		private val serialVersionUID: Long = 1L
 		init {
 			for (t in ProjectileTrailType.entries) {
 				add(Option(t.getNameTranslate()))
@@ -55,7 +55,7 @@ class ProjectileTrailMod: Mod(Lucide.STAR_LINE_HORIZONTAL_3_24, TranslateText.PR
 				val translate = trail.translate
 				val velocity = trail.velocity
 
-				for (i in 0..<trail.count) {
+				for (_ in 0..<trail.count) {
 					val random = Random()
 					val x = random.nextFloat() * translate * 2.0f - translate
 					val y = random.nextFloat() * translate * 2.0f - translate

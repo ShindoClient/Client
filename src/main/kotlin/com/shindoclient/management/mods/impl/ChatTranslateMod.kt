@@ -17,7 +17,7 @@ import net.minecraft.util.EnumChatFormatting
 
 
 class ChatTranslateMod: Mod(Lucide.Languages, TranslateText.CHAT_TRANSLATE, TranslateText.CHAT_TRANSLATE_DESCRIPTION, ModCategory.OTHER, "", false) {
-	private val languageSetting = ComboSetting(TranslateText.LANGUAGE, this, TranslateText.JAPANESE, ArrayList(listOf(Option(TranslateText.JAPANESE), Option(TranslateText.ENGLISH), Option(TranslateText.CHINESE), Option(TranslateText.POLISH))))
+	private val languageSetting = ComboSetting(TranslateText.LANGUAGE, this, TranslateText.JAPANESE, arrayListOf(Option(TranslateText.JAPANESE), Option(TranslateText.ENGLISH), Option(TranslateText.CHINESE), Option(TranslateText.POLISH)))
 
 	init {
 		instance = this

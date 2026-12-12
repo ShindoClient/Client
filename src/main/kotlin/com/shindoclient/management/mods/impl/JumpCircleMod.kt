@@ -60,11 +60,11 @@ class JumpCircleMod: Mod(Lucide.CircleFadingArrowUp, TranslateText.JUMP_CIRCLE, 
 				val blue = (currentColor.getInterpolateColor().rgb and 255).toFloat() / 255.0f
 
 				val pos = circle.pos()
-				val x: Double = cos(Math.toRadians(i.toDouble())) * createAnimation(1.0 - circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks)) * 0.7
-				val z: Double = sin(Math.toRadians(i.toDouble())) * createAnimation(1.0 - circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks)) * 0.7
-				GL11.glColor4d(red.toDouble(), green.toDouble(), blue.toDouble(), 0.6 * circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks))
+				val x: Double = cos(Math.toRadians(i.toDouble())) * createAnimation(1.0 - circle.getAnimation((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks)) * 0.7
+				val z: Double = sin(Math.toRadians(i.toDouble())) * createAnimation(1.0 - circle.getAnimation((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks)) * 0.7
+				GL11.glColor4d(red.toDouble(), green.toDouble(), blue.toDouble(), 0.6 * circle.getAnimation((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks))
 				GL11.glVertex3d(pos.xCoord + x, pos.yCoord + 0.2, pos.zCoord + z)
-				GL11.glColor4d(red.toDouble(), green.toDouble(), blue.toDouble(), 0.2 * circle.getAnimation((mc as IMixinMinecraft).getTimer().renderPartialTicks))
+				GL11.glColor4d(red.toDouble(), green.toDouble(), blue.toDouble(), 0.2 * circle.getAnimation((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks))
 				GL11.glVertex3d(pos.xCoord + x * 1.4, pos.yCoord + 0.2, pos.zCoord + z * 1.4)
 				i += 5
 			}

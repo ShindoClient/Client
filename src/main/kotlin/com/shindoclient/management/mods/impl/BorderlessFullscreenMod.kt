@@ -69,11 +69,11 @@ class BorderlessFullscreenMod: Mod(Lucide.AppWindow, TranslateText.BORDERLESS_FU
 				prevHeight = mc.displayHeight
 				Display.setDisplayMode(DisplayMode(Display.getDesktopDisplayMode().width, Display.getDesktopDisplayMode().height))
 				Display.setLocation(0, 0)
-				(mc as IMixinMinecraft).resizeWindow(Display.getDesktopDisplayMode().width, Display.getDesktopDisplayMode().height)
+				(mc as IMixinMinecraft).`client$resizeWindow`(Display.getDesktopDisplayMode().width, Display.getDesktopDisplayMode().height)
 			} else {
 				Display.setDisplayMode(DisplayMode(prevWidth, prevHeight))
 				Display.setLocation(prevX, prevY)
-				(mc as IMixinMinecraft).resizeWindow(prevWidth, prevHeight)
+				(mc as IMixinMinecraft).`client$resizeWindow`(prevWidth, prevHeight)
 
 				if (mc.inGameHasFocus) {
 					mc.mouseHelper.ungrabMouseCursor()

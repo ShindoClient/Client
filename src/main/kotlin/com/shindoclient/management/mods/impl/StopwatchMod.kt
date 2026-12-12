@@ -13,7 +13,7 @@ import com.shindoclient.utils.TimerUtils
 import org.lwjgl.input.Keyboard
 import java.text.DecimalFormat
 
-class StopwatchMod: SimpleHUDMod(Lucide.TIMER_10_24, TranslateText.STOPWATCH, TranslateText.STOPWATCH_DESCRIPTION, "", false) {
+class StopwatchMod: SimpleHUDMod(Lucide.Timer, TranslateText.STOPWATCH, TranslateText.STOPWATCH_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	private val keybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_P)
@@ -53,15 +53,13 @@ class StopwatchMod: SimpleHUDMod(Lucide.TIMER_10_24, TranslateText.STOPWATCH, Tr
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.WATCH else null
+		return if (iconSetting.isToggled()) Lucide.Watch else null
 	}
 
 	override fun onEnable() {
 		super.onEnable()
 
-		if (timer != null) {
-			timer.reset()
-		}
+		timer?.reset()
 
 		pressCount = 0
 		currentTime = 0f

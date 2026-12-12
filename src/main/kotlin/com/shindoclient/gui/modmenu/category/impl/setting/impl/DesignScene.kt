@@ -1,6 +1,7 @@
 package com.shindoclient.gui.modmenu.category.impl.setting.impl
 
 import com.shindoclient.Shindo.Companion.getInstance
+import com.shindoclient.dsl.drawCenteredIcon
 import com.shindoclient.gui.modmenu.category.impl.SettingCategory
 import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
 import com.shindoclient.management.color.Theme
@@ -13,7 +14,6 @@ import com.shindoclient.ui.comp.impl.CompComboBox
 import com.shindoclient.ui.comp.impl.CompSlider
 import com.shindoclient.ui.comp.impl.CompToggleButton
 import com.shindoclient.utils.ColorUtils.applyAlpha
-import com.shindoclient.dsl.drawCenteredIcon
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color

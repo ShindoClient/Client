@@ -2,6 +2,7 @@ package com.shindoclient.injection.mixin.mixins.entity;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -30,8 +31,10 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
     @Shadow
     private boolean smallArms;
     
-    private HeadLayerFeatureRenderer headLayer;
-    private BodyLayerFeatureRenderer bodyLayer;
+    @Unique
+    private HeadLayerFeatureRenderer client$headLayer;
+    @Unique
+    private BodyLayerFeatureRenderer client$bodyLayer;
     
     public MixinRenderPlayer(RenderManager p_i46156_1_, ModelBase p_i46156_2_, float p_i46156_3_) {
         super(p_i46156_1_, p_i46156_2_, p_i46156_3_);
@@ -39,8 +42,8 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
     
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onCreate(CallbackInfo info) {
-        headLayer = new HeadLayerFeatureRenderer((RenderPlayer)(Object)this);
-        bodyLayer = new BodyLayerFeatureRenderer((RenderPlayer)(Object)this);
+        client$headLayer = new HeadLayerFeatureRenderer((RenderPlayer)(Object)this);
+        client$bodyLayer = new BodyLayerFeatureRenderer((RenderPlayer)(Object)this);
         addLayer(new CustomCapeRenderLayer((RenderPlayer)(Object)this, getMainModel()));
     }
     
@@ -101,7 +104,7 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
         ModelPlayer modelplayer = (ModelPlayer) getMainModel();
         float pixelScaling = Skin3DMod.getInstance().getBaseVoxelSize();
         
-        if(settings.getSkinLayers() == null && !setupModel(player, settings)) {
+        if(settings.client$getSkinLayers() == null && !setupModel(player, settings)) {
             return;
         }
         
@@ -111,12 +114,12 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
         GlStateManager.scale(pixelScaling, pixelScaling, pixelScaling);
         
         if(!smallArms) {
-            settings.getSkinLayers()[layerId].x = -0.998f*16f;
+            settings.client$getSkinLayers()[layerId].x = -0.998f*16f;
         } else {
-            settings.getSkinLayers()[layerId].x = -0.499f*16;
+            settings.client$getSkinLayers()[layerId].x = -0.499f*16;
         }
         
-        settings.getSkinLayers()[layerId].render(false);
+        settings.client$getSkinLayers()[layerId].render(false);
         
         GlStateManager.popMatrix();
     }
@@ -139,12 +142,12 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
     
     @Override
     public HeadLayerFeatureRenderer getHeadLayer() {
-        return headLayer;
+        return client$headLayer;
     }
 
     @Override
     public BodyLayerFeatureRenderer getBodyLayer() {
-        return bodyLayer;
+        return client$bodyLayer;
     }
 
     @Override

@@ -16,7 +16,7 @@ import com.shindoclient.utils.TargetUtils
 import net.minecraft.client.renderer.GlStateManager
 import java.awt.Color
 
-class TargetIndicatorMod: Mod(Lucide.HIGHLIGHT_24, TranslateText.TARGET_INDICATOR, TranslateText.TARGET_INDICATOR_DESCRIPTION, ModCategory.RENDER, "", false) {
+class TargetIndicatorMod: Mod(Lucide.Target, TranslateText.TARGET_INDICATOR, TranslateText.TARGET_INDICATOR_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val customColorSetting = BooleanSetting(TranslateText.CUSTOM_COLOR, this, false)
 	private val colorSetting = ColorSetting(TranslateText.COLOR, this, Color.RED, false)
 
@@ -25,7 +25,7 @@ class TargetIndicatorMod: Mod(Lucide.HIGHLIGHT_24, TranslateText.TARGET_INDICATO
 		val currentColor: AccentColor = Shindo.getInstance().getColorManager().getCurrentColor()
 
 		if (TargetUtils.getTarget() != null && TargetUtils.getTarget() != mc.thePlayer) {
-			Render3DUtils.drawTargetIndicator(TargetUtils.getTarget(), 0.67, if (customColorSetting.isToggled()) ColorUtils.applyAlpha(colorSetting.getColor(), 255) else currentColor.getInterpolateColor())
+			Render3DUtils.drawTargetIndicator(TargetUtils.getTarget()!!, 0.67, if (customColorSetting.isToggled()) ColorUtils.applyAlpha(colorSetting.getColor(), 255) else currentColor.getInterpolateColor())
 			GlStateManager.enableBlend()
 		}
 	}

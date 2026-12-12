@@ -11,10 +11,10 @@ import org.lwjgl.input.Keyboard
 
 class KeybindSetting: Setting {
 
-	private var defaultKeyCode
+	private var defaultKeyCode: Int
 	private var keyCode: Int
 
-	constructor(text: TranslateText, parent: Mod?, keyCode: Int): super(text, parent) {
+	constructor(text: TranslateText, parent: Mod, keyCode: Int): super(text, parent) {
 
 		this.defaultKeyCode = keyCode
 		this.keyCode = keyCode

@@ -195,7 +195,7 @@ class MenuManager: GuiScreen {
 	}
 
 	fun setView(instance: Shindo) {
-		if (!instance.started) {
+		if (!instance.isStarted()) {
 			setCurrentView(getViewByClass(SplashFade::class.java))
 		} else if (instance.isFirstLogin) {
 			setCurrentView(getViewByClass(MainMenuClassic::class.java))
@@ -226,7 +226,7 @@ class MenuManager: GuiScreen {
 	}
 
 	companion object {
-		lateinit var menuManager: MenuManager
+		private lateinit var menuManager: MenuManager
 
 		fun getMenuManager(): MenuManager {
 			return menuManager

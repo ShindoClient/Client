@@ -34,13 +34,13 @@ public class MixinEntity {
     
 	@Inject(method = "setVelocity", at = @At("HEAD"))
     public void preSetVelocity(double x, double y, double z, CallbackInfo ci) {
-		if(DamageTiltMod.getInstance().isToggled()) {
+		if(DamageTiltMod.Companion.getInstance().isToggled()) {
 			if((Entity)(Object)this != null) {
 				EntityPlayer player = Minecraft.getMinecraft().thePlayer;
 				if(player != null && ((Entity)(Object)this).equals(player)) {
-					
+
 					float result = (float)(Math.atan2(player.motionZ - z, player.motionX - x) * (180D / Math.PI) - (double)player.rotationYaw);
-					
+
 					if(Float.isFinite(result)) {
 						player.attackedAtYaw = result;
 					}

@@ -8,8 +8,7 @@ class NormalCape: Cape {
 
 	private var sample: ResourceLocation?
 
-	constructor(name: String, sample: ResourceLocation?, cape: ResourceLocation?, category: CapeCategory): super(name, cape!!, category) {
-
+	constructor(name: String, sample: ResourceLocation?, cape: ResourceLocation?, category: CapeCategory): super(name, cape, category) {
 		this.sample = sample
 	}
 

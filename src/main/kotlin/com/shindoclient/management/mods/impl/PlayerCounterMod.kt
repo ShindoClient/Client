@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class PlayerCounterMod: SimpleHUDMod(Lucide.PERSON_ADD_24, TranslateText.PLAYER_COUNTER, TranslateText.PLAYER_COUNTER_DESCRIPTION, "", false) {
+class PlayerCounterMod: SimpleHUDMod(Lucide.UserPlus, TranslateText.PLAYER_COUNTER, TranslateText.PLAYER_COUNTER_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -20,6 +20,6 @@ class PlayerCounterMod: SimpleHUDMod(Lucide.PERSON_ADD_24, TranslateText.PLAYER_
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.USERS else null
+		return if (iconSetting.isToggled()) Lucide.Users else null
 	}
 }

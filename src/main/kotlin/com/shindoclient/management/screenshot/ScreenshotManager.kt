@@ -1,10 +1,10 @@
 package com.shindoclient.management.screenshot
 
-import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.shindoclient.Shindo
-import com.shindoclient.management.file.FileManager
+import com.shindoclient.Shindo.Companion.getInstance
+import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.utils.JsonUtils
 import com.shindoclient.utils.file.FileUtils
 import java.io.File
@@ -12,13 +12,15 @@ import java.io.FileReader
 import java.io.FileWriter
 import java.util.concurrent.CopyOnWriteArrayList
 
+
 class ScreenshotManager {
-	val screenshots: CopyOnWriteArrayList<Screenshot> = CopyOnWriteArrayList<Screenshot>()
+
+	private val screenshots = CopyOnWriteArrayList<Screenshot>()
 	private val removeScreenshots = CopyOnWriteArrayList<File>()
 	private var prevSize = 0
 
 	init {
-		val fileManager: FileManager = Shindo.getInstance().getFileManager()
+		val fileManager = getInstance().getFileManager()
 		val screenshotCacheDir = File(fileManager.getCacheDir(), "screenshot")
 		val dataJson = File(screenshotCacheDir, "Data.json")
 		val removeScreenshots = loadData()
@@ -31,8 +33,8 @@ class ScreenshotManager {
 			fileManager.createFile(dataJson)
 		}
 
-		for (f in fileManager.getScreenshotDir().listFiles()) {
-			if (!removeScreenshots.isEmpty() && removeScreenshots.contains(f.getName())) {
+		for (f in fileManager.getScreenshotDir().listFiles()!!) {
+			if (removeScreenshots.isNotEmpty() && removeScreenshots.contains(f.getName())) {
 				f.delete()
 			}
 		}
@@ -41,7 +43,7 @@ class ScreenshotManager {
 	}
 
 	fun loadData(): ArrayList<String?> {
-		val fileManager: FileManager = Shindo.getInstance().getFileManager()
+		val fileManager = getInstance().getFileManager()
 		val screenshotCacheDir = File(fileManager.getCacheDir(), "screenshot")
 		val dataJson = File(screenshotCacheDir, "Data.json")
 
@@ -49,7 +51,7 @@ class ScreenshotManager {
 
 		try {
 			FileReader(dataJson).use { reader ->
-				val gson = Gson()
+				val gson = GsonBuilder().create()
 				val jsonObject = gson.fromJson<JsonObject?>(reader, JsonObject::class.java)
 				if (jsonObject != null) {
 					val jsonArray = JsonUtils.getArrayProperty(jsonObject, "Remove Screenshots")
@@ -61,19 +63,20 @@ class ScreenshotManager {
 							val jsonElement = iterator.next()
 							val rJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
 
-							output.add(JsonUtils.getStringProperty(rJsonObject, "Screenshot", "null"))
+							output.add(JsonUtils.getStringProperty(rJsonObject!!, "Screenshot", "null"))
 						}
 					}
 				}
 			}
 		} catch (e: Exception) {
+			ShindoLogger.error("Failed to load screenshot data", e)
 		}
 
 		return output
 	}
 
 	fun saveData() {
-		val fileManager: FileManager = Shindo.getInstance().getFileManager()
+		val fileManager = getInstance().getFileManager()
 		val screenshotCacheDir = File(fileManager.getCacheDir(), "screenshot")
 		val dataJson = File(screenshotCacheDir, "Data.json")
 
@@ -81,7 +84,7 @@ class ScreenshotManager {
 			FileWriter(dataJson).use { writer ->
 				val jsonObject = JsonObject()
 				val jsonArray = JsonArray()
-				val gson = Gson()
+				val gson = GsonBuilder().setPrettyPrinting().create()
 
 				for (f in removeScreenshots) {
 					val innerJsonObject = JsonObject()
@@ -95,20 +98,21 @@ class ScreenshotManager {
 				gson.toJson(jsonObject, writer)
 			}
 		} catch (e: Exception) {
+			ShindoLogger.error("Failed to save screenshot data", e)
 		}
 	}
 
 	fun loadScreenshots() {
-		val screenshotDir: File = Shindo.getInstance().getFileManager().getScreenshotDir()
+		val screenshotDir = getInstance().getFileManager().getScreenshotDir()
 
-		if (prevSize != screenshotDir.listFiles().size) {
-			prevSize = screenshotDir.listFiles().size
+		if (prevSize != screenshotDir.listFiles()!!.size) {
+			prevSize = screenshotDir.listFiles()!!.size
 
-			for (f in screenshotDir.listFiles()) {
-				if (FileUtils.getExtension(f) == "png") {
+			for (f in screenshotDir.listFiles()!!) {
+				if (FileUtils.getExtension(f).equals("png")) {
 					if (!removeScreenshots.contains(f) && getScreenshotByFile(f) == null) {
 						screenshots.add(Screenshot(f))
-						Shindo.getInstance().getNanoVGManager().loadImage(f)
+						getInstance().getNanoVGManager().loadImage(f)
 					}
 				}
 			}
@@ -125,7 +129,7 @@ class ScreenshotManager {
 			index = 0
 		}
 
-		return screenshots.get(index)
+		return screenshots[index]
 	}
 
 	fun getBackScreenshot(currentScreenshot: Screenshot?): Screenshot {
@@ -138,7 +142,7 @@ class ScreenshotManager {
 			index = max - 1
 		}
 
-		return screenshots.get(index)
+		return screenshots[index]
 	}
 
 	fun getScreenshotByFile(file: File?): Screenshot? {
@@ -156,5 +160,9 @@ class ScreenshotManager {
 		screenshots.remove(screenshot)
 		saveData()
 		loadScreenshots()
+	}
+
+	fun getScreenshots(): CopyOnWriteArrayList<Screenshot> {
+		return screenshots
 	}
 }

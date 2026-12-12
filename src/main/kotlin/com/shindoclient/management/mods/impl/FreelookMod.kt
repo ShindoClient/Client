@@ -27,7 +27,7 @@ class FreelookMod: Mod(Lucide.PersonEllipse, TranslateText.FREELOOK, TranslateTe
 
 	private val invertYawSetting = BooleanSetting(TranslateText.INVERT_YAW, this, false)
 	private val invertPitchSetting = BooleanSetting(TranslateText.INVERT_PITCH, this, false)
-	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.KEYDOWN, ArrayList(listOf(Option(TranslateText.TOGGLE), Option(TranslateText.KEYDOWN))))
+	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.KEYDOWN, arrayListOf(Option(TranslateText.TOGGLE), Option(TranslateText.KEYDOWN)))
 	private val keybindSetting = KeybindSetting(TranslateText.KEYBIND, this, Keyboard.KEY_V)
 
 	@EventTarget

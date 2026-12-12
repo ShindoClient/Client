@@ -14,7 +14,7 @@ import net.minecraft.util.BlockPos
 import java.util.*
 
 class CoordsMod: SimpleHUDMod(Lucide.MapPin, TranslateText.COORDS, TranslateText.COORDS_DEDSCRIPTION, "coordinates", false) {
-	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, ArrayList(listOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY))))
+	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, arrayListOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY)))
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget

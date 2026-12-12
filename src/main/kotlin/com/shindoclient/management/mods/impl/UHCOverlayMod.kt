@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
 
-class UHCOverlayMod: Mod(Lucide.FOOD_APPLE_24, TranslateText.UHC_OVERLAY, TranslateText.UHC_OVERLAY_DESCRIPTION, ModCategory.RENDER, "", false) {
+class UHCOverlayMod: Mod(Lucide.Apple, TranslateText.UHC_OVERLAY, TranslateText.UHC_OVERLAY_DESCRIPTION, ModCategory.RENDER, "", false) {
 
 
 	private val goldIngotScaleSetting = NumberSetting(TranslateText.GOLD_INGOT_SCALE, this, 1.5, 1.0, 5.0, false)

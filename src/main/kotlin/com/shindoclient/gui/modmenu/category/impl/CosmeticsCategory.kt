@@ -54,11 +54,11 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 			val textWidth = nvg.getTextWidth(c.name, 9f, Fonts.MEDIUM)
 			val isCurrentCategory = c == currentCategory
 
-			c.backgroundAnimation.setAnimation(if (isCurrentCategory) 1.0f else 0.0f, 16.0)
+			c.getBackgroundAnimation().setAnimation(if (isCurrentCategory) 1.0f else 0.0f, 16.0)
 
-			val color1 = applyAlpha(accentColor.getColor1(), (c.backgroundAnimation.value * 255).toInt())
-			val color2 = applyAlpha(accentColor.getColor2(), (c.backgroundAnimation.value * 255).toInt())
-			val textColor = c.textColorAnimation.getColor(if (isCurrentCategory) Color.WHITE else palette.getFontColor(ColorType.DARK), 20)
+			val color1 = applyAlpha(accentColor.getColor1(), (c.getBackgroundAnimation().value * 255).toInt())
+			val color2 = applyAlpha(accentColor.getColor2(), (c.getBackgroundAnimation().value * 255).toInt())
+			val textColor = c.getTextColorAnimation().getColor(if (isCurrentCategory) Color.WHITE else palette.getFontColor(ColorType.DARK), 20)
 
 			nvg.drawRoundedRect((this.getX() + 15 + offsetX).toFloat(), this.getY() + offsetY - 3, textWidth + 20, 16f, 6f, defaultColor)
 			nvg.drawGradientRoundedRect((this.getX() + 15 + offsetX).toFloat(), this.getY() + offsetY - 3, textWidth + 20, 16f, 6f, color1, color2)
@@ -72,31 +72,31 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 		offsetY += 23
 		capeCount = 0
 
-		for (cape in capeManager.capes) {
+		for (cape in capeManager.getCapes()) {
 			if (filterCape(cape)) {
 				continue
 			}
 
-			cape.animation.setAnimation(if (cape == capeManager.getCurrentCape()) 1.0f else 0.0f, 16.0)
-			nvg.drawGradientRoundedRect((this.getX() + 15 + offsetX - 2).toFloat(), this.getY() + offsetY - 2, (88 + 4).toFloat(), (135 + 4).toFloat(), 8.5f, applyAlpha(accentColor.getColor1(), (cape.animation.value * 255).toInt()), applyAlpha(accentColor.getColor2(), (cape.animation.value * 255).toInt()))
+			cape.getAnimation().setAnimation(if (cape == capeManager.getCurrentCape()) 1.0f else 0.0f, 16.0)
+			nvg.drawGradientRoundedRect((this.getX() + 15 + offsetX - 2).toFloat(), this.getY() + offsetY - 2, (88 + 4).toFloat(), (135 + 4).toFloat(), 8.5f, applyAlpha(accentColor.getColor1(), (cape.getAnimation().value * 255).toInt()), applyAlpha(accentColor.getColor2(), (cape.getAnimation().value * 255).toInt()))
 			nvg.drawRoundedRect((this.getX() + 15 + offsetX).toFloat(), this.getY() + offsetY, 88f, 135f, 8f, palette.getBackgroundColor(ColorType.DARK))
 
 			when (cape) {
 				is NormalCape -> {
-					if (cape.sample != null) {
-						nvg.drawRoundedImage(cape.sample, (this.getX() + 24 + offsetX).toFloat(), this.getY() + offsetY + 9, 70f, 105f, 8f)
+					if (cape.getSample() != null) {
+						nvg.drawRoundedImage(cape.getSample()!!, (this.getX() + 24 + offsetX).toFloat(), this.getY() + offsetY + 9, 70f, 105f, 8f)
 					}
 				}
 
 				is CustomCape -> {
-					if (cape.sample != null) {
-						nvg.drawRoundedImage(cape.sample, (this.getX() + 24 + offsetX).toFloat(), this.getY() + offsetY + 9, 70f, 105f, 8f)
+					if (cape.getSample() != null) {
+						nvg.drawRoundedImage(cape.getSample()!!, (this.getX() + 24 + offsetX).toFloat(), this.getY() + offsetY + 9, 70f, 105f, 8f)
 					}
 				}
 			}
 
 			val cColour = palette.getFontColor(ColorType.DARK)
-			nvg.drawCenteredText(cape.name, (this.getX() + 15 + offsetX + (88 / 2)).toFloat(), this.getY() + offsetY + 120.5f + 5, cColour, 10f, Fonts.MEDIUM)
+			nvg.drawCenteredText(cape.getName(), (this.getX() + 15 + offsetX + (88 / 2)).toFloat(), this.getY() + offsetY + 120.5f + 5, cColour, 10f, Fonts.MEDIUM)
 
 			offsetX += 100
 
@@ -149,7 +149,7 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 		offsetX = 0
 		offsetY += 23
 
-		for (cape in capeManager.capes) {
+		for (cape in capeManager.getCapes()) {
 			if (filterCape(cape)) {
 				continue
 			}
@@ -175,11 +175,11 @@ class CosmeticsCategory(parent: GuiModMenu): Category(parent, TranslateText.COSM
 	}
 
 	private fun filterCape(cape: Cape): Boolean {
-		if (currentCategory != CapeCategory.ALL && currentCategory != cape.category) {
+		if (currentCategory != CapeCategory.ALL && currentCategory != cape.getCategory()) {
 			return true
 		}
 
-		if (this.getSearchBox().getText().isNotEmpty() && !SearchUtils.isSimillar(cape.name, this.getSearchBox().getText())) {
+		if (this.getSearchBox().getText().isNotEmpty() && !SearchUtils.isSimillar(cape.getName(), this.getSearchBox().getText())) {
 			return true
 		}
 

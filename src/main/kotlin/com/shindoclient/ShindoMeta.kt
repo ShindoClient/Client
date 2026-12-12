@@ -7,7 +7,7 @@ object ShindoMeta {
 	const val API: String = "https://cdn.shindoclient.com"
 	const val SITE: String = "https://shindoclient.com"
 	const val DISCORD_SERVER_MEMBER_COUNT_API: String = ""
-	val BUILD_TYPE: Type = Type.DEV
+	@JvmField val BUILD_TYPE: Type = Type.DEV
 
 
 	enum class Type(val kind: String) {

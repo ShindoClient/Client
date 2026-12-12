@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class SoundModifierMod: Mod(Lucide.HEADPHONES_SOUND_WAVE_24, TranslateText.SOUND_MODIFIER, TranslateText.SOUND_MODIFIER_DESCRIPTION, ModCategory.OTHER, "", false) {
+class SoundModifierMod: Mod(Lucide.BookHeadphones, TranslateText.SOUND_MODIFIER, TranslateText.SOUND_MODIFIER_DESCRIPTION, ModCategory.OTHER, "", false) {
 	private val noteSetting = NumberSetting(TranslateText.NOTE, this, 100.0, 0.0, 100.0, true)
 	private val tntSetting = NumberSetting(TranslateText.TNT, this, 100.0, 0.0, 100.0, true)
 	private val portalSetting = NumberSetting(TranslateText.PORTAL, this, 100.0, 0.0, 100.0, true)

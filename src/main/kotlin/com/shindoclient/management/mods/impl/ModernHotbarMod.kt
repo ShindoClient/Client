@@ -24,7 +24,7 @@ import java.awt.Color
 import java.util.*
 import kotlin.math.max
 
-class ModernHotbarMod: HUDMod(Lucide.EXTENDED_DOCK_24, TranslateText.MODERN_HOTBAR, TranslateText.MODERN_HOTBAR_DESCRIPTION, "", false) {
+class ModernHotbarMod: HUDMod(Lucide.Dock, TranslateText.MODERN_HOTBAR, TranslateText.MODERN_HOTBAR_DESCRIPTION, "", false) {
 	private val animation = SimpleAnimation(0.0f)
 
 	private var barX = 0f
@@ -33,11 +33,11 @@ class ModernHotbarMod: HUDMod(Lucide.EXTENDED_DOCK_24, TranslateText.MODERN_HOTB
 	private var barHeight = 0f
 	private var selX = 0f
 
-	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.CLIENT, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.NORMAL), Option(TranslateText.SHINDO), Option(TranslateText.CHILL), Option(TranslateText.CLIENT))))
+	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.CLIENT, arrayListOf(Option(TranslateText.NORMAL), Option(TranslateText.SHINDO), Option(TranslateText.CHILL), Option(TranslateText.CLIENT)))
 
 	private val smoothSetting = BooleanSetting(TranslateText.SMOOTH, this, true)
 
-	private val pickupAnimation = ComboSetting(TranslateText.PICKUP_ANIM, this, TranslateText.PICKUP_POP, ArrayList<Option?>(Arrays.asList<Option?>(Option(TranslateText.PICKUP_POP), Option(TranslateText.PICKUP_BREAD), Option(TranslateText.PICKUP_VANILLA))))
+	private val pickupAnimation = ComboSetting(TranslateText.PICKUP_ANIM, this, TranslateText.PICKUP_POP, arrayListOf(Option(TranslateText.PICKUP_POP), Option(TranslateText.PICKUP_BREAD), Option(TranslateText.PICKUP_VANILLA)))
 
 	init {
 		this.setDraggable(false)
@@ -69,7 +69,7 @@ class ModernHotbarMod: HUDMod(Lucide.EXTENDED_DOCK_24, TranslateText.MODERN_HOTB
 				var l = sr.scaledHeight - 16 - 3
 
 				if (option.getTranslate() == TranslateText.CHILL) {
-					l = l + 4
+					l += 4
 				}
 
 				renderHotBarItem(j, k, l - 4, event.partialTicks, entityplayer)

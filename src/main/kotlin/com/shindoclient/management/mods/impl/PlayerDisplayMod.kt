@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.OpenGlHelper
 import net.minecraft.client.renderer.RenderHelper
 
-class PlayerDisplayMod: HUDMod(Lucide.PERSON_BOARD_24, TranslateText.PLAYER_DISPLAY, TranslateText.PLAYER_DISPLAY_DESCRIPTION, "paperdoll", false) {
+class PlayerDisplayMod: HUDMod(Lucide.Contact, TranslateText.PLAYER_DISPLAY, TranslateText.PLAYER_DISPLAY_DESCRIPTION, "paperdoll", false) {
 	private val yawOffsetSetting = NumberSetting(TranslateText.YAW_OFFSET, this, 0.0, -90.0, 120.0, true)
 
 	@EventTarget

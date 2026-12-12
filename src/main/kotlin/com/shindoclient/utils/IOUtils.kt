@@ -27,10 +27,11 @@ object IOUtils {
 	@JvmStatic
 	fun getStringFromClipboard(): String? {
 
-		return try {
-			getToolkit().systemClipboard.getContents(null).getTransferData(DataFlavor.stringFlavor).toString()
+		try {
+			return getToolkit().systemClipboard.getContents(null).getTransferData(DataFlavor.stringFlavor).toString()
 		} catch (e: Exception) {
-			null
+			ShindoLogger.error("Failed to get string from clipboard", e)
+			return null
 		}
 	}
 
@@ -42,10 +43,11 @@ object IOUtils {
 
 	@JvmStatic
 	fun getImageFromClipboard(): Image? {
-		return try {
-			getToolkit().systemClipboard.getContents(null).getTransferData(DataFlavor.imageFlavor) as Image
+		 try {
+			return getToolkit().systemClipboard.getContents(null).getTransferData(DataFlavor.imageFlavor) as Image
 		} catch (e: Exception) {
-			null
+			ShindoLogger.error("Failed to get image from clipboard", e)
+			return null
 		}
 	}
 

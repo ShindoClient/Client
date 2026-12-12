@@ -9,7 +9,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class OverlayEditorMod: Mod(Lucide.PROHIBITED_MULTIPLE_24, TranslateText.OVERLAY_EDITOR, TranslateText.OVERLAY_EDITOR_DESCRIPTION, ModCategory.RENDER, "", false) {
+class OverlayEditorMod: Mod(Lucide.Ban, TranslateText.OVERLAY_EDITOR, TranslateText.OVERLAY_EDITOR_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val hidePumpkinSetting = BooleanSetting(TranslateText.HIDE_PUMPKIN, this, false)
 	private val hideFireSetting = BooleanSetting(TranslateText.HIDE_FIRE, this, false)
 

@@ -16,7 +16,7 @@ import net.minecraft.client.resources.ResourcePackRepository
 import net.minecraft.util.ResourceLocation
 import java.io.IOException
 
-class PackDisplayMod: HUDMod(Lucide.TEXT_BULLET_LIST_SQUARE_24, TranslateText.PACK_DISPLAY, TranslateText.PACK_DISPLAY_DESCRIPTION, "", false) {
+class PackDisplayMod: HUDMod(Lucide.TableProperties, TranslateText.PACK_DISPLAY, TranslateText.PACK_DISPLAY_DESCRIPTION, "", false) {
 	private var pack: IResourcePack? = null
 	private var currentPack: ResourceLocation? = null
 	private val resourcePackRepository: ResourcePackRepository = mc.resourcePackRepository
@@ -66,14 +66,13 @@ class PackDisplayMod: HUDMod(Lucide.TEXT_BULLET_LIST_SQUARE_24, TranslateText.PA
 	}
 
 	private fun loadTexture() {
-		var dynamicTexture: DynamicTexture?
-		try {
-			dynamicTexture = DynamicTexture(getCurrentPack()!!.packImage)
+		val dynamicTexture: DynamicTexture? = try {
+			DynamicTexture(getCurrentPack()!!.packImage)
 		} catch (e: Exception) {
 			try {
-				dynamicTexture = DynamicTexture((mc as IMixinMinecraft).getMcDefaultResourcePack().packImage)
+				DynamicTexture((mc as IMixinMinecraft).`client$getMcDefaultResourcePack`().packImage)
 			} catch (e1: IOException) {
-				dynamicTexture = TextureUtil.missingTexture
+				TextureUtil.missingTexture
 			}
 		}
 
@@ -81,10 +80,10 @@ class PackDisplayMod: HUDMod(Lucide.TEXT_BULLET_LIST_SQUARE_24, TranslateText.PA
 	}
 
 	private fun getCurrentPack(): IResourcePack? {
-		if (packs.size > 0) {
-			val last = packs.get(packs.size - 1)!!.resourcePack
+		if (packs.isNotEmpty()) {
+			val last = packs[packs.size - 1]!!.resourcePack
 			return last
 		}
-		return (mc as IMixinMinecraft).getMcDefaultResourcePack()
+		return (mc as IMixinMinecraft).`client$getMcDefaultResourcePack`()
 	}
 }

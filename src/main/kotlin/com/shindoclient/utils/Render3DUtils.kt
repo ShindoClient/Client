@@ -177,9 +177,9 @@ object Render3DUtils {
 		GlStateManager.disableCull()
 		GL11.glBegin(GL11.GL_TRIANGLE_STRIP)
 
-		val x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * (mc as IMixinMinecraft).getTimer().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosX()
-		val y = (entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * (mc as IMixinMinecraft).getTimer().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosY()) + sin(System.currentTimeMillis() / 2E+2) + 1
-		val z = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * (mc as IMixinMinecraft).getTimer().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosZ()
+		val x = entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * (mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosX()
+		val y = (entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * (mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosY()) + sin(System.currentTimeMillis() / 2E+2) + 1
+		val z = entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * (mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks - ((mc.renderManager as IMixinRenderManager?))!!.getRenderPosZ()
 
 		var c: Color
 

@@ -8,11 +8,11 @@ import com.shindoclient.ShindoMeta
 import java.time.OffsetDateTime
 
 class DiscordRPC {
-	private lateinit var client: IPCClient
+	private var client: IPCClient? = null
 
 	fun start() {
 		client = IPCClient(0) // TODO: ADD SHINDO CLIENT ID
-		client.setListener(object: IPCListener {
+		client?.setListener(object: IPCListener {
 			override fun onReady(client: IPCClient) {
 				val builder = RichPresence.Builder()
 
@@ -23,17 +23,17 @@ class DiscordRPC {
 		})
 
 		try {
-			client.connect()
+			client?.connect()
 		} catch (e: NoDiscordClientException) {
 			e.printStackTrace()
 		}
 	}
 
 	fun stop() {
-		client.close()
+		client?.close()
 	}
 
-	fun getClient(): IPCClient {
+	fun getClient(): IPCClient? {
 		return client
 	}
 

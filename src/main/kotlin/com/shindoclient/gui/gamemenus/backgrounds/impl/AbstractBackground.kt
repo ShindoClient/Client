@@ -11,6 +11,6 @@ open class AbstractBackground {
 	open fun update(width: Float, height: Float) {
 	}
 
-	open fun draw(sr: ScaledResolution?, instance: Shindo?, nvg: NanoVGManager?, partialTicks: Float) {
+	open fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
 	}
 }

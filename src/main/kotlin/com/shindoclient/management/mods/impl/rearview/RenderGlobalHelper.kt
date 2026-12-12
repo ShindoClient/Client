@@ -29,8 +29,8 @@ class RenderGlobalHelper {
 
 	fun switchTo() {
 		if (orig == null) orig = mc.renderGlobal
-		if ((orig as IMixinRenderGlobal).getWorldClient() !== (rg as IMixinRenderGlobal).getWorldClient()) {
-			rg.setWorldAndLoadRenderers((orig as IMixinRenderGlobal).getWorldClient())
+		if ((orig as IMixinRenderGlobal).`client$getWorldClient`() !== (rg as IMixinRenderGlobal).`client$getWorldClient`()) {
+			rg.setWorldAndLoadRenderers((orig as IMixinRenderGlobal).`client$getWorldClient`())
 			getSettings()
 		} else if (settingsChanged()) {
 			rg.loadRenderers()

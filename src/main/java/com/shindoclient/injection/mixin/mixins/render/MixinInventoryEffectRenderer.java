@@ -1,5 +1,6 @@
 package com.shindoclient.injection.mixin.mixins.render;
 
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -16,7 +17,7 @@ public abstract class MixinInventoryEffectRenderer extends GuiContainer {
 		super(inventorySlotsIn);
 	}
 
-	@Redirect(method = "updateActivePotionEffects", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/InventoryEffectRenderer;guiLeft:I", ordinal = 0))
+	@Redirect(method = "updateActivePotionEffects", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/InventoryEffectRenderer;guiLeft:I", ordinal = 0, opcode = Opcodes.PUTFIELD))
 	public void preventPotionShift(InventoryEffectRenderer instance, int value) {
 		
 		if(InventoryMod.getInstance().isToggled() && InventoryMod.getInstance().getPreventPotionShiftSetting().isToggled()) {

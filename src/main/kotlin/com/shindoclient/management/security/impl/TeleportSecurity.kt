@@ -8,12 +8,12 @@ import kotlin.math.abs
 
 class TeleportSecurity: SecurityFeature() {
 	@EventTarget
-	fun onReceivePacket(event: EventReceivePacket) {
-		if (event.packet is S08PacketPlayerPosLook) {
-			val pos = (event.packet as S08PacketPlayerPosLook)
+	fun EventReceivePacket.onReceivePacket() {
+		if (this.packet is S08PacketPlayerPosLook) {
+			val pos = (this.packet as S08PacketPlayerPosLook)
 
 			if (abs(pos.x) > 1E+9 || abs(pos.y) > 1E+9 || abs(pos.z) > 1E+9) {
-				event.isCancelled = true
+				this.isCancelled = true
 			}
 		}
 	}

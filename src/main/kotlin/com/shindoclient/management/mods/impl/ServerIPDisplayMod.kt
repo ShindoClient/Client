@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ServerUtils
 
-class ServerIPDisplayMod: SimpleHUDMod(Lucide.WIFI_1_24, TranslateText.SERVER_IP, TranslateText.SERVER_IP_DISPLAY_DESCRIPTION, "", false) {
+class ServerIPDisplayMod: SimpleHUDMod(Lucide.Wifi, TranslateText.SERVER_IP, TranslateText.SERVER_IP_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -21,6 +21,6 @@ class ServerIPDisplayMod: SimpleHUDMod(Lucide.WIFI_1_24, TranslateText.SERVER_IP
 	}
 
 	override fun getIcon(): String? {
-		return if (iconSetting.isToggled()) Lucide.SERVER else null
+		return if (iconSetting.isToggled()) Lucide.Server else null
 	}
 }

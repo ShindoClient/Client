@@ -5,17 +5,17 @@ import com.shindoclient.management.mods.Mod
 
 
 open class Setting {
-	private var parent: Mod? = null
-	private var nameTranslate: TranslateText? = null
+	private var parent: Mod
+	private var nameTranslate: TranslateText
 
-	constructor(nameTranslate: TranslateText?, parent: Mod?) {
+	constructor(nameTranslate: TranslateText, parent: Mod) {
 		this.nameTranslate = nameTranslate
 		this.parent = parent
 	}
 
 	open fun reset() {}
 
-	fun getParent(): Mod? {
+	fun getParent(): Mod {
 		return parent
 	}
 

@@ -21,7 +21,7 @@ class ArrayListMod: HUDMod(Lucide.ListOrdered, TranslateText.ARRAY_LIST, Transla
 	private val playerSetting = BooleanSetting(TranslateText.PLAYER, this, false)
 	private val otherSetting = BooleanSetting(TranslateText.OTHER, this, false)
 
-	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.RIGHT, ArrayList(listOf(Option(TranslateText.RIGHT), Option(TranslateText.LEFT))))
+	private val modeSetting = ComboSetting(TranslateText.MODE, this, TranslateText.RIGHT, arrayListOf(Option(TranslateText.RIGHT), Option(TranslateText.LEFT)))
 
 
 	@EventTarget

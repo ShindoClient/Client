@@ -7,12 +7,12 @@ import net.minecraft.network.play.server.S2BPacketChangeGameState
 
 class DemoSecurity: SecurityFeature() {
 	@EventTarget
-	fun onReceivePacket(event: EventReceivePacket) {
-		if (event.packet is S2BPacketChangeGameState) {
-			val state = (event.packet as S2BPacketChangeGameState)
+	fun EventReceivePacket.onReceivePacket() {
+		if (this.packet is S2BPacketChangeGameState) {
+			val state = (this.packet as S2BPacketChangeGameState)
 
 			if (state.gameState == 5 && state.func_149137_d() == 0f) {
-				event.isCancelled = true
+				this.isCancelled = true
 			}
 		}
 	}

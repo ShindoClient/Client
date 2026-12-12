@@ -11,11 +11,12 @@ import net.minecraft.potion.PotionEffect
 import net.minecraft.util.MathHelper
 import net.minecraft.world.WorldSettings
 
+
 @Suppress("unused")
 object PlayerUtils {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
-	@JvmField var MODIFIER_BY_TICK: MutableMap<Int?, Float?> = HashMap()
+	 @JvmStatic var MODIFIER_BY_TICK: MutableMap<Int?, Float?> = HashMap()
 
 	init {
 		MODIFIER_BY_TICK[0] = 0.0f
@@ -41,6 +42,7 @@ object PlayerUtils {
 		MODIFIER_BY_TICK[20] = 0.14999998f
 	}
 
+	@JvmStatic
 	fun hasItem(item: Item?): Boolean {
 		for (i in 0..8) {
 			val itemStack = mc.thePlayer.inventory.getStackInSlot(i)
@@ -53,15 +55,16 @@ object PlayerUtils {
 		return false
 	}
 
-	val speed: Float
-		get() {
-			val distTraveledLastTickX = mc.thePlayer.posX - mc.thePlayer.prevPosX
-			val distTraveledLastTickZ = mc.thePlayer.posZ - mc.thePlayer.prevPosZ
-			val currentSpeed = MathHelper.sqrt_double(distTraveledLastTickX * distTraveledLastTickX + distTraveledLastTickZ * distTraveledLastTickZ).toDouble()
+	@JvmStatic
+	fun getSpeed(): Float {
+		val distTraveledLastTickX = mc.thePlayer.posX - mc.thePlayer.prevPosX
+		val distTraveledLastTickZ = mc.thePlayer.posZ - mc.thePlayer.prevPosZ
+		val currentSpeed = MathHelper.sqrt_double(distTraveledLastTickX * distTraveledLastTickX + distTraveledLastTickZ * distTraveledLastTickZ).toDouble()
 
-			return (currentSpeed / 0.05).toFloat()
-		}
+		return (currentSpeed / 0.05).toFloat()
+	}
 
+	@JvmStatic
 	fun getItemSlot(item: Item?): Int {
 		var slot = -1
 
@@ -81,6 +84,7 @@ object PlayerUtils {
 		return slot
 	}
 
+	@JvmStatic
 	fun getBestBow(entity: Entity?): Int {
 		var slot = -1
 		var bestBow: ItemStack? = null
@@ -103,6 +107,7 @@ object PlayerUtils {
 		return slot
 	}
 
+	@JvmStatic
 	fun getBestSword(entity: Entity?): Int {
 		var slot = -1
 		var bestSword: ItemStack? = null
@@ -125,6 +130,7 @@ object PlayerUtils {
 		return slot
 	}
 
+	@JvmStatic
 	fun getBestAxe(entity: Entity?): Int {
 		var slot = -1
 		var bestAxe: ItemStack? = null
@@ -147,6 +153,7 @@ object PlayerUtils {
 		return slot
 	}
 
+	@JvmStatic
 	fun getBestPickaxe(entity: Entity?): Int {
 		var slot = -1
 		var bestPickaxe: ItemStack? = null
@@ -169,6 +176,7 @@ object PlayerUtils {
 		return slot
 	}
 
+	@JvmStatic
 	fun getBestBlock(entity: Entity?): Int {
 		var slot = -1
 		var bestBlock: ItemBlock? = null
@@ -221,6 +229,7 @@ object PlayerUtils {
 		return slot
 	}
 
+	@JvmStatic
 	private fun getBowStrength(stack: ItemStack): Float {
 		if (stack.item is ItemBow) {
 			val bow = stack.item as ItemBow
@@ -233,6 +242,7 @@ object PlayerUtils {
 		return 0f
 	}
 
+	@JvmStatic
 	private fun getSwordStrength(stack: ItemStack): Float {
 		if (stack.item is ItemSword) {
 			val sword = stack.item as ItemSword
@@ -245,6 +255,7 @@ object PlayerUtils {
 		return 0f
 	}
 
+	@JvmStatic
 	private fun getToolEfficiency(stack: ItemStack): Float {
 		if (stack.item is ItemAxe) {
 			val axe = stack.item as ItemAxe
@@ -265,6 +276,7 @@ object PlayerUtils {
 		return 0f
 	}
 
+	@JvmStatic
 	fun getPotionsFromInventory(inputPotion: Potion): Int {
 		var count = 0
 
@@ -274,10 +286,9 @@ object PlayerUtils {
 				val item = `is`.item
 
 				if (item is ItemPotion) {
-					val potion = item
 
-					if (potion.getEffects(`is`) != null) {
-						val iterator = potion.getEffects(`is`).iterator()
+					if (item.getEffects(`is`) != null) {
+						val iterator = item.getEffects(`is`).iterator()
 
 						while (iterator.hasNext()) {
 							val o: Any = iterator.next()!!
@@ -295,21 +306,21 @@ object PlayerUtils {
 		return count
 	}
 
-	val isSpectator: Boolean
-		get() {
-			val networkplayerinfo = mc.netHandler.getPlayerInfo(mc.thePlayer.gameProfile.id)
-			return networkplayerinfo != null && networkplayerinfo.gameType == WorldSettings.GameType.SPECTATOR
-		}
+	@JvmStatic
+	fun isSpectator(): Boolean {
+		val networkplayerinfo = mc.netHandler.getPlayerInfo(mc.thePlayer.gameProfile.id)
+		return networkplayerinfo != null && networkplayerinfo.gameType == WorldSettings.GameType.SPECTATOR
+	}
 
-	val isCreative: Boolean
-		get() {
-			val networkplayerinfo = mc.netHandler.getPlayerInfo(mc.thePlayer.gameProfile.id)
-			return networkplayerinfo != null && networkplayerinfo.gameType == WorldSettings.GameType.CREATIVE
-		}
+	@JvmStatic
+	fun isCreative(): Boolean {
+		val networkplayerinfo = mc.netHandler.getPlayerInfo(mc.thePlayer.gameProfile.id)
+		return networkplayerinfo != null && networkplayerinfo.gameType == WorldSettings.GameType.CREATIVE
+	}
 
-	val isSurvival: Boolean
-		get() {
-			val networkplayerinfo = mc.netHandler.getPlayerInfo(mc.thePlayer.gameProfile.id)
-			return networkplayerinfo != null && networkplayerinfo.gameType == WorldSettings.GameType.SURVIVAL
-		}
+	@JvmStatic
+	fun isSurvival(): Boolean {
+		val networkplayerinfo = mc.netHandler.getPlayerInfo(mc.thePlayer.gameProfile.id)
+		return networkplayerinfo != null && networkplayerinfo.gameType == WorldSettings.GameType.SURVIVAL
+	}
 }

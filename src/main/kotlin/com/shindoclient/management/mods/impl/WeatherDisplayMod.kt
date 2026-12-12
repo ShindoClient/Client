@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.util.BlockPos
 
-class WeatherDisplayMod: SimpleHUDMod(Lucide.WEATHER_RAIN_SHOWERS_DAY_24, TranslateText.WEATHER_DISPLAY, TranslateText.WEATHER_DISPLAY_DESCRIPTION, "", false) {
+class WeatherDisplayMod: SimpleHUDMod(Lucide.Cloud, TranslateText.WEATHER_DISPLAY, TranslateText.WEATHER_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)
 
 	@EventTarget
@@ -42,18 +42,18 @@ class WeatherDisplayMod: SimpleHUDMod(Lucide.WEATHER_RAIN_SHOWERS_DAY_24, Transl
 		val chunk = mc.theWorld.getChunkFromBlockCoords(BlockPos(mc.thePlayer))
 		biome = chunk.getBiome(BlockPos(mc.thePlayer), this.mc.theWorld.worldChunkManager).biomeName
 
-		var iconFont = Lucide.SUN
+		var iconFont = Lucide.Sun
 
 		if (mc.theWorld.isRaining) {
-			if (biome.contains("Extreme Hills") && mc.thePlayer.posY > 100) {
-				iconFont = Lucide.CLOUD_SNOW
+			iconFont = if (biome.contains("Extreme Hills") && mc.thePlayer.posY > 100) {
+				Lucide.CloudSnow
 			} else {
-				iconFont = Lucide.CLOUD_RAIN
+				Lucide.CloudRain
 			}
 		}
 
 		if (mc.theWorld.isThundering) {
-			iconFont = Lucide.CLOUD_LIGHTING
+			iconFont = Lucide.CloudLightning
 		}
 
 		return if (iconSetting.isToggled()) iconFont else null

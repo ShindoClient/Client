@@ -20,8 +20,8 @@ import net.minecraft.network.play.server.S14PacketEntity
 import net.minecraft.network.play.server.S18PacketEntityTeleport
 import org.lwjgl.opengl.GL11
 
-class PlayerPredicatorMod: Mod(Lucide.PREDICTIONS_24, TranslateText.PLAYER_PREDICATOR, TranslateText.PLAYER_PREDICATOR_DESCRIPTION, ModCategory.WORLD, "", true) {
-	private var realTargetPosition: Position = PlayerPredicatorMod.Position(0.0, 0.0, 0.0)
+class PlayerPredicatorMod: Mod(Lucide.TrendingUpDown, TranslateText.PLAYER_PREDICATOR, TranslateText.PLAYER_PREDICATOR_DESCRIPTION, ModCategory.WORLD, "", true) {
+	private var realTargetPosition: Position = Position(0.0, 0.0, 0.0)
 	private var target: AbstractClientPlayer? = null
 	private var isActive = false
 
@@ -35,7 +35,7 @@ class PlayerPredicatorMod: Mod(Lucide.PREDICTIONS_24, TranslateText.PLAYER_PREDI
 		}
 
 		if (isActive) {
-			realTargetPosition = PlayerPredicatorMod.Position(target!!.posX, target!!.posY, target!!.posZ)
+			realTargetPosition = Position(target!!.posX, target!!.posY, target!!.posZ)
 			isActive = false
 		}
 	}
@@ -49,8 +49,7 @@ class PlayerPredicatorMod: Mod(Lucide.PREDICTIONS_24, TranslateText.PLAYER_PREDI
 		}
 
 		if (packet is S14PacketEntity) {
-			val s14PacketEntity = packet
-			val iS14PacketEntity = s14PacketEntity as IMixinS14PacketEntity
+			val iS14PacketEntity = packet as IMixinS14PacketEntity
 
 			if (iS14PacketEntity.getEntityId() == target!!.entityId) {
 				realTargetPosition.x += iS14PacketEntity.getPosX() / 32.0
@@ -58,9 +57,8 @@ class PlayerPredicatorMod: Mod(Lucide.PREDICTIONS_24, TranslateText.PLAYER_PREDI
 				realTargetPosition.z += iS14PacketEntity.getPosZ() / 32.0
 			}
 		} else if (packet is S18PacketEntityTeleport) {
-			val s18PacketEntityTeleport = packet
 
-			realTargetPosition = PlayerPredicatorMod.Position(s18PacketEntityTeleport.x / 32.0, s18PacketEntityTeleport.y / 32.0, s18PacketEntityTeleport.z / 32.0)
+			realTargetPosition = Position(packet.x / 32.0, packet.y / 32.0, packet.z / 32.0)
 		}
 	}
 
@@ -96,11 +94,21 @@ class PlayerPredicatorMod: Mod(Lucide.PREDICTIONS_24, TranslateText.PLAYER_PREDI
 		}
 	}
 
-	private inner class Position(private var x: Double, private var y: Double, private var z: Double) {
-		fun squareDistanceTo(x: Double, y: Double, z: Double): Double {
-			val d0 = x - this.x
-			val d1 = y - this.y
-			val d2 = z - this.z
+	inner class Position {
+		internal var x: Double
+		internal var y: Double
+		internal var z: Double
+
+		internal constructor(x: Double, y: Double, z: Double) {
+			this.x = x
+			this.y = y
+			this.z = z
+		}
+
+		 internal fun squareDistanceTo(x: Double, y: Double, z: Double): Double {
+			val d0: Double = x - this.x
+			val d1: Double = y - this.y
+			val d2: Double = z - this.z
 
 			return d0 * d0 + d1 * d1 + d2 * d2
 		}

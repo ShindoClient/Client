@@ -9,7 +9,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.util.MathHelper
 
-class MouseStrokesMod: HUDMod(Lucide.CURSOR_HOVER_24, TranslateText.MOUSE_STROKES, TranslateText.MOUSE_STROKES_DESCRIPTION, "", false) {
+class MouseStrokesMod: HUDMod(Lucide.SplinePointer, TranslateText.MOUSE_STROKES, TranslateText.MOUSE_STROKES_DESCRIPTION, "", false) {
 	private var mouseX = 0f
 	private var mouseY = 0f
 	private var lastMouseX = 0f

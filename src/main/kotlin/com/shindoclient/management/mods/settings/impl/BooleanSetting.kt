@@ -10,7 +10,7 @@ class BooleanSetting: Setting {
 	private var defaultValue = false
 	private var toggled: Boolean = false
 
-	constructor(text: TranslateText, parent: Mod?, toggled: Boolean): super(text, parent) {
+	constructor(text: TranslateText, parent: Mod, toggled: Boolean): super(text, parent) {
 
 
 		this.toggled = toggled

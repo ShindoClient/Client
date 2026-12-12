@@ -5,6 +5,9 @@ import com.shindoclient.animation.normal.Animation
 import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.other.SmoothStepAnimation
 import com.shindoclient.animation.simple.SimpleAnimation
+import com.shindoclient.dsl.drawIcon
+import com.shindoclient.dsl.drawText
+import com.shindoclient.dsl.setAnimation
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
 import com.shindoclient.management.color.palette.ColorType
@@ -21,9 +24,6 @@ import com.shindoclient.ui.comp.impl.field.CompModTextBox
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.MathUtils.isOdd
 import com.shindoclient.utils.SearchUtils.isSimillar
-import com.shindoclient.dsl.drawIcon
-import com.shindoclient.dsl.drawText
-import com.shindoclient.dsl.setAnimation
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import org.lwjgl.input.Keyboard
@@ -85,7 +85,7 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 		nvg.save()
 		nvg.translate(0f, scrollValue)
 
-		ModCategory.entries.forEach { c ->
+		for (c in ModCategory.entries) {
 			val textWidth = nvg.getTextWidth(c.getName(), 9f, Fonts.MEDIUM)
 			val isCurrentCategory = c == currentCategory
 
@@ -118,7 +118,7 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 					nvg.drawText(m.getName(), this.getX() + 56, this.getY() + offsetY + 9f, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM)
 					nvg.drawText(m.getDescription(), this.getX() + 56 + (nvg.getTextWidth(m.getName(), 13f, Fonts.MEDIUM)) + 5, this.getY() + offsetY + 12, palette.getFontColor(ColorType.NORMAL), 9, Fonts.REGULAR)
 					nvg.drawIcon(Lucide.Info, this.getX() + 56, this.getY() + offsetY + 23, Color(255, 145, 0), 9)
-					nvg.drawText("This mod may be restricted on some servers", this.getX() + 57 + (nvg.getTextWidth(Lucide.Info.text, 9f, Fonts.LUCIDE)), this.getY() + offsetY + 24, Color(255, 145, 0), 9f, Fonts.REGULAR)
+					nvg.drawText("This mod may be restricted on some servers", this.getX() + 57 + (nvg.getTextWidth(Lucide.Info, 9f, Fonts.LUCIDE)), this.getY() + offsetY + 24, Color(255, 145, 0), 9f, Fonts.REGULAR)
 				} else {
 					nvg.drawText(m.getName(), this.getX() + 56, this.getY() + offsetY + 15f, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM)
 					nvg.drawText(m.getDescription(), this.getX() + 56 + (nvg.getTextWidth(m.getName(), 13f, Fonts.MEDIUM)) + 5, this.getY() + offsetY + 17, palette.getFontColor(ColorType.NORMAL), 9, Fonts.REGULAR)
@@ -175,7 +175,7 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 			nvg.scissor((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), (this.getHeight() - 59).toFloat())
 			nvg.translate(0f, settingScroll.getValue())
 
-			comps.forEach { s ->
+			for (s in comps) {
 				s.openAnimation.setAnimation(s.openY, 16.0)
 
 				nvg.drawText(s.setting.getName(), this.getX() + offsetX + 26, this.getY() + offsetY + 15f + s.openAnimation.value, palette.getFontColor(ColorType.DARK), 10, Fonts.MEDIUM)
@@ -287,94 +287,97 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 						offsetX = 0
 						offsetY = 44f
 
-						settings?.forEach { s ->
+						if (settings != null) {
 							comps.clear()
-							when (s) {
-								is BooleanSetting -> {
 
-									val toggleButton = CompToggleButton(s)
+							for (s in settings) {
+								when (s) {
+									is BooleanSetting -> {
 
-									toggleButton.setX((this.getX() + offsetX + 168).toFloat())
-									toggleButton.setY(this.getY() + offsetY + 8)
-									toggleButton.setScale(0.85f)
+										val toggleButton = CompToggleButton(s)
 
-									comps.add(ModuleSetting(s, toggleButton))
+										toggleButton.setX((this.getX() + offsetX + 168).toFloat())
+										toggleButton.setY(this.getY() + offsetY + 8)
+										toggleButton.setScale(0.85f)
+
+										comps.add(ModuleSetting(s, toggleButton))
+									}
+
+									is NumberSetting -> {
+										val slider = CompSlider(s)
+
+										slider.setX((this.getX() + offsetX + 122).toFloat())
+										slider.setY(this.getY() + offsetY + 13)
+										slider.setWidth(75.0)
+
+										comps.add(ModuleSetting(s, slider))
+									}
+
+									is ComboSetting -> {
+										val comboBox = CompComboBox(75f, s)
+
+										comboBox.setX((this.getX() + offsetX + 122).toFloat())
+										comboBox.setY(this.getY() + offsetY + 11)
+
+										comps.add(ModuleSetting(s, comboBox))
+									}
+
+									is ImageSetting -> {
+										val imageSelect = CompImageSelect(s)
+
+										imageSelect.setX((this.getX() + offsetX + 181).toFloat())
+										imageSelect.setY(this.getY() + offsetY + 11)
+
+										comps.add(ModuleSetting(s, imageSelect))
+									}
+
+									is SoundSetting -> {
+										val soundSelect = CompSoundSelect(s)
+
+										soundSelect.setX((this.getX() + offsetX + 181).toFloat())
+										soundSelect.setY(this.getY() + offsetY + 11)
+
+										comps.add(ModuleSetting(s, soundSelect))
+									}
+
+									is KeybindSetting -> {
+										val keybind = CompKeybind(75f, s)
+
+										keybind.setX((this.getX() + offsetX + 122).toFloat())
+										keybind.setY(this.getY() + offsetY + 7)
+
+										comps.add(ModuleSetting(s, keybind))
+									}
+
+									is TextSetting -> {
+										val textBox = CompModTextBox(s)
+
+										textBox.setX((this.getX() + offsetX + 122).toFloat())
+										textBox.setY(this.getY() + offsetY + 7)
+										textBox.setWidth(75f)
+										textBox.setHeight(16f)
+
+										comps.add(ModuleSetting(s, textBox))
+									}
+
+									is ColorSetting -> {
+										val picker = CompColorPicker(s)
+
+										picker.setX((this.getX() + offsetX + 98).toFloat())
+										picker.setY(this.getY() + offsetY + 8.5f)
+										picker.setScale(0.8f)
+
+										comps.add(ModuleSetting(s, picker))
+									}
 								}
 
-								is NumberSetting -> {
-									val slider = CompSlider(s)
+								offsetX += 194
+								setIndex++
 
-									slider.setX((this.getX() + offsetX + 122).toFloat())
-									slider.setY(this.getY() + offsetY + 13)
-									slider.setWidth(75.0)
-
-									comps.add(ModuleSetting(s, slider))
+								if (setIndex % 2 == 0) {
+									offsetY += 29f
+									offsetX = 0
 								}
-
-								is ComboSetting -> {
-									val comboBox = CompComboBox(75f, s)
-
-									comboBox.setX((this.getX() + offsetX + 122).toFloat())
-									comboBox.setY(this.getY() + offsetY + 11)
-
-									comps.add(ModuleSetting(s, comboBox))
-								}
-
-								is ImageSetting -> {
-									val imageSelect = CompImageSelect(s)
-
-									imageSelect.setX((this.getX() + offsetX + 181).toFloat())
-									imageSelect.setY(this.getY() + offsetY + 11)
-
-									comps.add(ModuleSetting(s, imageSelect))
-								}
-
-								is SoundSetting -> {
-									val soundSelect = CompSoundSelect(s)
-
-									soundSelect.setX((this.getX() + offsetX + 181).toFloat())
-									soundSelect.setY(this.getY() + offsetY + 11)
-
-									comps.add(ModuleSetting(s, soundSelect))
-								}
-
-								is KeybindSetting -> {
-									val keybind = CompKeybind(75f, s)
-
-									keybind.setX((this.getX() + offsetX + 122).toFloat())
-									keybind.setY(this.getY() + offsetY + 7)
-
-									comps.add(ModuleSetting(s, keybind))
-								}
-
-								is TextSetting -> {
-									val textBox = CompModTextBox(s)
-
-									textBox.setX((this.getX() + offsetX + 122).toFloat())
-									textBox.setY(this.getY() + offsetY + 7)
-									textBox.setWidth(75f)
-									textBox.setHeight(16f)
-
-									comps.add(ModuleSetting(s, textBox))
-								}
-
-								is ColorSetting -> {
-									val picker = CompColorPicker(s)
-
-									picker.setX((this.getX() + offsetX + 98).toFloat())
-									picker.setY(this.getY() + offsetY + 8.5f)
-									picker.setScale(0.8f)
-
-									comps.add(ModuleSetting(s, picker))
-								}
-							}
-
-							offsetX += 194
-							setIndex++
-
-							if (setIndex % 2 == 0) {
-								offsetY += 29f
-								offsetX = 0
 							}
 						}
 

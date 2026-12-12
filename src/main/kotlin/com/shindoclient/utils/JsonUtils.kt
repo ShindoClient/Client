@@ -57,7 +57,7 @@ object JsonUtils {
 		return value.getAsJsonPrimitive().asBoolean
 	}
 
-	fun getArrayProperty(jsonObject: JsonObject, key: String): JsonArray? {
+	fun getArrayProperty(jsonObject: JsonObject, key: String): JsonArray {
 		val result = getProperty(jsonObject, key)
 
 		if (result == null || !result.isJsonArray) {

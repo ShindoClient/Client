@@ -1,21 +1,24 @@
 package com.shindoclient.management.remote.news
 
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.shindoclient.ShindoMeta
 import com.shindoclient.utils.JsonUtils
-import com.shindoclient.utils.Multithreading
+import com.shindoclient.utils.Multithreading.runAsync
+import com.shindoclient.utils.network.HttpUtils.readJson
 import java.util.concurrent.CopyOnWriteArrayList
 
+
 class NewsManager {
-	val news: CopyOnWriteArrayList<News?> = CopyOnWriteArrayList<News?>()
+	private val news = CopyOnWriteArrayList<News>()
 
 	init {
-		Multithreading.runAsync(Runnable { this.loadNews() })
+		runAsync(Runnable { this.loadNews() })
 	}
 
 	private fun loadNews() {
-		val jsonObject: JsonObject? = readJson(ShindoMeta.API + "/data/news/news.json", null)
+		val jsonObject = readJson(ShindoMeta.API + "/data/news/news.json", null)
 
 		if (jsonObject != null) {
 			val jsonArray = JsonUtils.getArrayProperty(jsonObject, "news")
@@ -25,12 +28,16 @@ class NewsManager {
 
 				while (iterator.hasNext()) {
 					val jsonElement = iterator.next()
-					val gson = Gson()
+					val gson = GsonBuilder().create()
 					val changelogJsonObject = gson.fromJson<JsonObject?>(jsonElement, JsonObject::class.java)
 
-					news.add(News(JsonUtils.getStringProperty(changelogJsonObject, "title", "null"), JsonUtils.getStringProperty(changelogJsonObject, "subtitle", "null"), JsonUtils.getStringProperty(changelogJsonObject, "body", "null")))
+					news.add(News(JsonUtils.getStringProperty(changelogJsonObject!!, "title", "null")!!, JsonUtils.getStringProperty(changelogJsonObject, "subtitle", "null")!!, JsonUtils.getStringProperty(changelogJsonObject, "body", "null")!!))
 				}
 			}
 		}
+	}
+
+	fun getNews(): CopyOnWriteArrayList<News> {
+		return news
 	}
 }

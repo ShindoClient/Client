@@ -9,7 +9,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.util.ResourceLocation
 
-class SkinProtectMod: Mod(Lucide.PERSON_LOCK_24, TranslateText.SKIN_PROTECT, TranslateText.SKIN_PROTECT_DESCRIPTION, ModCategory.PLAYER, "nickhider", false) {
+class SkinProtectMod: Mod(Lucide.UserLock, TranslateText.SKIN_PROTECT, TranslateText.SKIN_PROTECT_DESCRIPTION, ModCategory.PLAYER, "nickhider", false) {
 	@EventTarget
 	fun onLocationSkin(event: EventLocationSkin) {
 		val uuid = UUIDTypeAdapter.fromUUID(event.playerInfo.gameProfile.id)

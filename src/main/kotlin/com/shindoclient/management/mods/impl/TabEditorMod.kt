@@ -6,15 +6,30 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 
-class TabEditorMod: Mod(Lucide.TEXT_BULLET_LIST_SQUARE_EDIT_24, TranslateText.TAB_EDITOR, TranslateText.TAB_EDITOR_DESCRIPTION, ModCategory.RENDER, "", false) {
-	@JvmField val backgroundSetting: BooleanSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
-	@JvmField val headSetting: BooleanSetting = BooleanSetting(TranslateText.HEAD, this, true)
+
+class TabEditorMod: Mod(Lucide.GridLinesHorizontal, TranslateText.TAB_EDITOR, TranslateText.TAB_EDITOR_DESCRIPTION, ModCategory.RENDER, "", false) {
+
+	private val backgroundSetting = BooleanSetting(TranslateText.BACKGROUND, this, true)
+	private val headSetting = BooleanSetting(TranslateText.HEAD, this, true)
 
 	init {
 		instance = this
 	}
 
+	fun getBackgroundSetting(): BooleanSetting {
+		return backgroundSetting
+	}
+
+	fun getHeadSetting(): BooleanSetting {
+		return headSetting
+	}
+
 	companion object {
-		@JvmField val instance: TabEditorMod?
+		private lateinit var instance: TabEditorMod
+
+		@JvmStatic
+		fun getInstance(): TabEditorMod {
+			return instance
+		}
 	}
 }

@@ -213,7 +213,7 @@ open class CompTextBoxBase: Comp {
 		val negative = num < 0
 		val j = abs(num)
 
-		for (k in 0..<j) {
+		for (_ in 0..<j) {
 			if (!negative) {
 				val l = this.text.length
 				i = this.text.indexOf(32.toChar(), i)

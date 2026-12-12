@@ -11,14 +11,13 @@ import org.lwjgl.input.Mouse
 
 class CustomBackgroundRenderer: AbstractBackground() {
 
-
 	private val backgroundParallaxAnimations = arrayOfNulls<SimpleAnimation>(2)
 
 	private val screenRect = Rect()
 	private val backgroundRect = Rect()
 	private val backgroundSize = Size()
 
-	fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
+	override fun draw(sr: ScaledResolution, instance: Shindo, nvg: NanoVGManager, partialTicks: Float) {
 		val currentBackground = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 
 		//      nvg.setupAndDraw(() -> nvg.drawImage(bg.getImage(), -21 + backgroundParallaxAnimations[0].getValue() / 90, backgroundParallaxAnimations[1].getValue() * -1 / 90, sr.getScaledWidth() + 21, sr.getScaledHeight() + 20));
