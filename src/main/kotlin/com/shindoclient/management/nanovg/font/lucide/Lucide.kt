@@ -1,8 +1,8 @@
 package com.shindoclient.management.nanovg.font.lucide
 
-@Suppress("unused", "ConstPropertyName")
+@Suppress("unused")
 object Lucide {
-    const val VERSION = "1.90.0"
+    const val VERSION = "1.91.0"
 
     const val AArrowDown: String = "\uE585"
     const val AArrowUp: String = "\uE586"
@@ -255,6 +255,7 @@ object Lucide {
     const val BetweenVerticalEnd: String = "\uE593"
     const val BetweenVerticalStart: String = "\uE594"
     const val BicepsFlexed: String = "\uE5EB"
+    const val BigWave: String = "\uE8D7"
     const val Bike: String = "\uE1D2"
     const val Binary: String = "\uE1F2"
     const val Binoculars: String = "\uE621"
@@ -1185,6 +1186,7 @@ object Lucide {
     const val HouseArrowLeft: String = "\uE872"
     const val HouseArrowRight: String = "\uE873"
     const val HouseCog: String = "\uE788"
+    const val HouseCrackGround: String = "\uE8D8"
     const val HouseHeart: String = "\uE695"
     const val HousePlug: String = "\uE5F0"
     const val HousePlus: String = "\uE5F1"
@@ -2429,6 +2431,7 @@ object Lucide {
     const val Virus: String = "\uE75D"
     const val VirusOff: String = "\uE75C"
     const val Voicemail: String = "\uE1A8"
+    const val Volcano: String = "\uE8D9"
     const val Volleyball: String = "\uE62F"
     const val Volume: String = "\uE1A9"
     const val Volume1: String = "\uE1AA"
