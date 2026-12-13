@@ -14,6 +14,7 @@ import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
+import com.shindoclient.management.mods.impl.MechvibesMod
 import com.shindoclient.management.mods.settings.Setting
 import com.shindoclient.management.mods.settings.impl.*
 import com.shindoclient.management.nanovg.font.Fonts
@@ -437,16 +438,14 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 			}
 		}
 
-		if (openSetting && mouseButton == 3 || mouseButton == 1) {
+		if (openSetting && (mouseButton == 3 || mouseButton == 1)) {
 			openSetting = false
 		}
 	}
 
 	override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
 		for (s in comps) {
-			if (isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble()) && mouseButton == 0) {
-				s.comp.mouseReleased(mouseX, mouseY, mouseButton)
-			}
+			s.comp.mouseReleased(mouseX, mouseY, mouseButton)
 		}
 	}
 

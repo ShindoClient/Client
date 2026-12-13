@@ -2,6 +2,7 @@ package com.shindoclient.management.mods.impl
 
 import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventTick
+import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
@@ -17,13 +18,14 @@ import com.shindoclient.utils.Sound
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
-import java.util.*
+import java.util.concurrent.ConcurrentHashMap
+
 
 class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.MECHVIBES_DESCRIPTION, ModCategory.OTHER, "", false) {
 	private val mouseLeftSound = Sound()
 	private val mouseRightSound = Sound()
 
-	private val keyMap = HashMap<Int?, SoundKey>()
+	private val keyMap = ConcurrentHashMap<Int, SoundKey>()
 	private var tempKeyboardVolume = 0f
 	private var tempKeyboardMode: String? = null
 
@@ -32,14 +34,14 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 	private var mouseLeftPress = false
 	private var mouseRightPress = false
 
-	private var loaded = false
+	@Volatile private var loaded = false
 
-	private val keyboardSetting = BooleanSetting(TranslateText.KEYBOARD, this, true)
-	private val keyTypeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.NK_CREAM, arrayListOf(Option(TranslateText.NK_CREAM), Option(TranslateText.MX_BLUE), Option(TranslateText.MX_SILVER), Option(TranslateText.RAZER_GREEN), Option(TranslateText.HYPERX_AQUA), Option(TranslateText.MX_BLACK), Option(TranslateText.TOPRE_PURPLE)))
-	private val keyboardVolumeSetting = NumberSetting(TranslateText.KEYBOARD_VOLUME, this, 0.5, 0.0, 1.0, false)
+	private var keyboardSetting = BooleanSetting(TranslateText.KEYBOARD, this, true)
+	private var keyTypeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.NK_CREAM, arrayListOf(Option(TranslateText.NK_CREAM), Option(TranslateText.MX_BLUE), Option(TranslateText.MX_SILVER), Option(TranslateText.RAZER_GREEN), Option(TranslateText.HYPERX_AQUA), Option(TranslateText.MX_BLACK), Option(TranslateText.TOPRE_PURPLE)))
+	private var keyboardVolumeSetting = NumberSetting(TranslateText.KEYBOARD_VOLUME, this, 0.5, 0.0, 1.0, false)
 
-	private val mouseSetting = BooleanSetting(TranslateText.MOUSE, this, true)
-	private val mouseVolumeSetting = NumberSetting(TranslateText.MOUSE_VOLUME, this, 0.5, 0.0, 1.0, false)
+	private var mouseSetting = BooleanSetting(TranslateText.MOUSE, this, true)
+	private var mouseVolumeSetting = NumberSetting(TranslateText.MOUSE_VOLUME, this, 0.5, 0.0, 1.0, false)
 
 	override fun setup() {
 		loaded = false
@@ -47,17 +49,34 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 
 	override fun onEnable() {
 		super.onEnable()
-
-		loadKeyboardSounds(getKeyboardType(keyTypeSetting.getOption()).replace("-", "_"))
+		
+		val mode = getKeyboardType(keyTypeSetting.getOption())
+		tempKeyboardMode = mode
+		loadKeyboardSounds(mode.replace("-", "_"))
 		loadMouseSounds()
 	}
 
+	override fun onDisable() {
+		super.onDisable()
+		loaded = false
+		closeKeyboardSounds()
+		mouseLeftSound.close()
+		mouseRightSound.close()
+	}
+
+	private fun closeKeyboardSounds() {
+		for (key in keyMap.values) {
+			key.close()
+		}
+		keyMap.clear()
+	}
+
 	@EventTarget
-	fun onTick(event: EventTick?) {
+	fun EventTick.onTick() {
 		if (loaded) {
 			val mode = getKeyboardType(keyTypeSetting.getOption())
 
-			if (tempKeyboardMode != mode) {
+			if(mode != tempKeyboardMode) {
 				tempKeyboardMode = mode
 
 				loadKeyboardSounds(mode.replace("-", "_"))
@@ -78,6 +97,7 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 				mouseRightSound.setVolume(tempMouseVolume)
 			}
 
+
 			for ((key, value) in keyMap) {
 				if (value.isPressed() && !Keyboard.isKeyDown(key!!)) {
 					value.setPressed(false)
@@ -87,8 +107,8 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 			if (keyboardSetting.isToggled()) {
 				for (keyCode in 0..255) {
 					if (Keyboard.isKeyDown(keyCode)) {
-						if (keyMap[keyCode] != null) {
-							val key: SoundKey = keyMap[keyCode]!!
+						val key = keyMap[keyCode]
+						if (key != null) {
 							if (!key.isPressed()) {
 								key.play()
 								key.setPressed(true)
@@ -122,47 +142,58 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 		}
 	}
 
+	private fun putKey(keyCode: Int, newKey: SoundKey) {
+		val previous = keyMap.put(keyCode, newKey)
+		if (previous != null) {
+			previous.close()
+		}
+	}
+
 	private fun loadKeyboardSounds(type: String) {
-		Multithreading.runAsync(Runnable {
+		Multithreading.runAsync {
 			for (keyCode in 0..255) {
+				if(!this.isToggled()) {
+					return@runAsync;
+				}
+
 				if (keyCode == Keyboard.KEY_TAB) {
-					keyMap[Keyboard.KEY_TAB] = SoundKey(type, "tab")
+					putKey(Keyboard.KEY_TAB, SoundKey(type, "tab"))
 					continue
 				}
 
 				if (keyCode == 14) {
-					keyMap[14] = SoundKey(type, "backspace")
+					putKey(14, SoundKey(type, "backspace"))
 					continue
 				}
 
 				if (keyCode == 58) {
-					keyMap[58] = SoundKey(type, "capslock")
+					putKey(58, SoundKey(type, "capslock"))
 					continue
 				}
 
 				if (keyCode == 28) {
-					keyMap[28] = SoundKey(type, "enter")
+					putKey(28, SoundKey(type, "enter"))
 					continue
 				}
 
 				if (keyCode == Keyboard.KEY_SPACE) {
-					keyMap[Keyboard.KEY_SPACE] = SoundKey(type, "space")
+					putKey(Keyboard.KEY_SPACE, SoundKey(type, "space"))
 					continue
 				}
 
 				if (keyCode == Keyboard.KEY_LSHIFT) {
-					keyMap[Keyboard.KEY_LSHIFT] = SoundKey(type, "shift")
+					putKey(Keyboard.KEY_LSHIFT, SoundKey(type, "shift"))
 					continue
 				}
 
 				if (keyCode == Keyboard.KEY_RSHIFT) {
-					keyMap[Keyboard.KEY_RSHIFT] = SoundKey(type, "shift")
+					putKey(Keyboard.KEY_RSHIFT, SoundKey(type, "shift"))
 					continue
 				}
 
-				keyMap[keyCode] = SoundKey(type, RandomUtils.getRandomInt(1, 5).toString())
+				putKey(keyCode, SoundKey(type, java.lang.String.valueOf(RandomUtils.getRandomInt(1, 5))))
 			}
-		})
+		}
 	}
 
 	private fun getKeyboardType(option: Option): String {
@@ -198,13 +229,14 @@ class MechvibesMod: Mod(Lucide.Keyboard, TranslateText.MECHVIBES, TranslateText.
 	}
 
 	private fun loadMouseSounds() {
-		Multithreading.runAsync(Runnable {
+		Multithreading.runAsync {
 			try {
 				mouseLeftSound.loadClip(ResourceLocation("shindo/mechvibes/mouse.wav"))
 				mouseRightSound.loadClip(ResourceLocation("shindo/mechvibes/mouse.wav"))
-			} catch (_: Exception) {
+			} catch (e: Exception) {
+				ShindoLogger.error("An error occurred while loading mouse sounds", e)
 			}
 			loaded = true
-		})
+		}
 	}
 }

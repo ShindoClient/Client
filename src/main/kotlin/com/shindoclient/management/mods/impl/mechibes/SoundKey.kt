@@ -30,6 +30,10 @@ class SoundKey {
 		sound.setVolume(volume)
 	}
 
+	fun close() {
+		sound?.close()
+	}
+
 	fun isPressed(): Boolean {
 		return pressed
 	}

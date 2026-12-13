@@ -1,6 +1,6 @@
 package com.shindoclient.management.nanovg.font.lucide
 
-@Suppress("unused")
+@Suppress("unused", "ConstPropertyName")
 object Lucide {
     const val VERSION = "1.91.0"
 
