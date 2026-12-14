@@ -13,8 +13,8 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ColorUtils
-import com.shindoclient.utils.Multithreading
-import com.shindoclient.utils.ServerUtils
+import com.shindoclient.utils.Multithreading.schedule
+import com.shindoclient.utils.ServerUtils.isHypixel
 import com.shindoclient.utils.TimerUtils
 import net.minecraft.init.Items
 import net.minecraft.item.Item
@@ -22,8 +22,11 @@ import net.minecraft.network.play.client.C0EPacketClickWindow
 import net.minecraft.network.play.server.S02PacketChat
 import net.minecraft.network.play.server.S2FPacketSetSlot
 import net.minecraft.network.play.server.S45PacketTitle
+import java.util.*
 import java.util.concurrent.TimeUnit
+import java.util.regex.Matcher
 import java.util.regex.Pattern
+import kotlin.concurrent.Volatile
 
 class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, TranslateText.HYPIXEL_DESCRIPTION, ModCategory.OTHER, "hytill", false) {
 	private val autoggSetting = BooleanSetting(TranslateText.AUTO_GG, this, false)
@@ -41,7 +44,7 @@ class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, Translat
 
 	private val tipTimer = TimerUtils()
 
-	private lateinit var currentMode: HypixelGameMode
+	@Volatile private var currentMode: HypixelGameMode? = null
 
 	init {
 		instance = this
@@ -53,7 +56,7 @@ class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, Translat
 
 	@EventTarget
 	fun onUpdate(event: EventUpdate?) {
-		if (!ServerUtils.isHypixel()) {
+		if (!isHypixel()) {
 			tipTimer.reset()
 			return
 		}
@@ -84,7 +87,7 @@ class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, Translat
 
 	@EventTarget
 	fun EventSendChat.onSentChat() {
-		if (!ServerUtils.isHypixel()) {
+		if (!isHypixel()) {
 			return
 		}
 
@@ -99,49 +102,65 @@ class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, Translat
 		}
 	}
 
+	private val ANTI_L_PATTERN: Pattern = Pattern.compile(".*\\b[Ll]+\\b.*")
+
+
 	@EventTarget
-	fun EventReceivePacket.onReceivePacket() {
-		if (!ServerUtils.isHypixel()) {
+	fun onReceivePacket(event: EventReceivePacket) {
+		if (!isHypixel()) {
 			return
 		}
 
-		if (this.packet is S2FPacketSetSlot) {
-			val slotPacket = this.packet as S2FPacketSetSlot
+		if (event.packet is S2FPacketSetSlot) {
+			val slotPacket = event.packet as S2FPacketSetSlot
 			val stack = slotPacket.func_149174_e()
 
-			if (stack != null && stack.item == Items.paper && (HypixelGameMode.isBedwars(currentMode) || HypixelGameMode.Companion.isTntGames(currentMode))) {
+			if (stack != null && stack.item == Items.paper && stack.hasDisplayName() && stack.getDisplayName()
+					.lowercase(Locale.getDefault())
+					.contains("play again") && (HypixelGameMode.isBedwars(currentMode!!) || HypixelGameMode.isTntGames(currentMode!!))) {
 				sendNextGame()
 				return
 			}
 		}
 
-		if (this.packet is S02PacketChat) {
-			val chatPacket = this.packet as S02PacketChat
+		if (event.packet is S02PacketChat) {
+			val chatPacket = event.packet as S02PacketChat
+			if (chatPacket.chatComponent == null) {
+				return
+			}
 			val chatMessage = chatPacket.chatComponent.unformattedText
 
 			if (antiLSetting.isToggled()) {
-				val regex = Pattern.compile(".*\\b[Ll]+\\b.*")
-				val matcher = regex.matcher(chatMessage)
-
-				this.isCancelled = matcher.find()
+				val matcher: Matcher = ANTI_L_PATTERN.matcher(chatMessage)
+				if (matcher.find()) {
+					event.isCancelled = true
+				}
 			}
 
 			if (autoglSetting.isToggled() && chatMessage.contains("The game starts in 5")) {
-				Multithreading.schedule({
-					mc.thePlayer.sendChatMessage("/achat gl")
+				schedule(Runnable {
+					mc.addScheduledTask(Runnable {
+						if (mc.thePlayer != null) {
+							mc.thePlayer.sendChatMessage("/achat gl")
+						}
+					})
 				}, autoglDelaySetting.getValueInt().toLong(), TimeUnit.SECONDS)
 			}
 		}
 
-		if (this.packet is S45PacketTitle) {
-			val titlePacket = this.packet as S45PacketTitle
+		if (event.packet is S45PacketTitle) {
+			val titlePacket = event.packet as S45PacketTitle
 
 			if (titlePacket.message != null) {
 				val title = titlePacket.message.formattedText
 
 				if (autoggSetting.isToggled() && title.startsWith("\u00a76\u00a7l") && title.endsWith("\u00a7r")) {
-					Multithreading.schedule({
-						mc.thePlayer.sendChatMessage("/achat gg")
+					schedule(Runnable {
+						mc.addScheduledTask(Runnable {
+							if (mc.thePlayer != null) {
+								mc.thePlayer.sendChatMessage("/achat gg")
+							}
+						})
 					}, autoggDelaySetting.getValueInt().toLong(), TimeUnit.SECONDS)
 				}
 
@@ -154,7 +173,7 @@ class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, Translat
 
 	@EventTarget
 	fun EventSendPacket.onSendPacket() {
-		if (!ServerUtils.isHypixel()) {
+		if (!isHypixel()) {
 			return
 		}
 
@@ -218,8 +237,13 @@ class HypixelMod: Mod(Lucide.CircleQuestionMark, TranslateText.HYPIXEL, Translat
 
 	private fun sendNextGame() {
 		if (autoPlaySetting.isToggled()) {
-			Multithreading.schedule({
-				mc.thePlayer.sendChatMessage(currentMode.getCommand())
+			val mode = currentMode ?: return
+			schedule(Runnable {
+				mc.addScheduledTask(Runnable {
+					if (mc.thePlayer != null) {
+						mc.thePlayer.sendChatMessage(mode.getCommand())
+					}
+				})
 			}, autoPlayDelaySetting.getValueInt().toLong(), TimeUnit.SECONDS)
 		}
 	}

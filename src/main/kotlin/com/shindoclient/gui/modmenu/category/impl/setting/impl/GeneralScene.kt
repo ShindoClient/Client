@@ -73,8 +73,12 @@ class GeneralScene(parent: SettingCategory): SettingScene(parent, TranslateText.
 		mcFontSetting.mouseClicked(mouseX, mouseY, mouseButton)
 	}
 
-	override fun keyTyped(typedChar: Char, keyCode: Int) {
-		if (modMenuKeybind.isBinding()) {
+	fun isBinding(): Boolean {
+		return modMenuKeybind != null && modMenuKeybind.isBinding()
+	}
+
+	public override fun keyTyped(typedChar: Char, keyCode: Int) {
+		if (modMenuKeybind != null && modMenuKeybind.isBinding()) {
 			modMenuKeybind.keyTyped(typedChar, keyCode)
 		}
 	}

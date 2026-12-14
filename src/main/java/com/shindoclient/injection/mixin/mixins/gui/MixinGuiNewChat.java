@@ -112,6 +112,9 @@ public abstract class MixinGuiNewChat extends Gui {
      */
     @Overwrite
 	public void printChatMessage(IChatComponent component) {
+    	if(component == null) {
+    		return;
+    	}
     	
     	ChatMod mod = ChatMod.Companion.getInstance();
     	

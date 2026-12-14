@@ -237,7 +237,10 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 			}
 		}
 
-		super.drawScreen(mouseX, mouseY, mouseButton.toFloat())
+		try {
+			super.mouseClicked(mouseX, mouseY, mouseButton)
+		} catch (e: IOException) {
+		}
 	}
 
 	public override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
@@ -245,10 +248,7 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 			m.setDragging(false)
 		}
 
-		try {
-			super.mouseClicked(mouseX, mouseY, mouseButton)
-		} catch (e: IOException) {
-		}
+		super.mouseReleased(mouseX, mouseY, mouseButton)
 	}
 
 	public override fun keyTyped(typedChar: Char, keyCode: Int) {

@@ -23,7 +23,7 @@ class ClockMod: SimpleHUDMod(Lucide.Clock, TranslateText.CLOCK, TranslateText.CL
 
 	private val modeSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, arrayListOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY)))
 
-	private val df: DateFormat = SimpleDateFormat("HH:mm a", Locale.US)
+	private val df: DateFormat = SimpleDateFormat("hh:mm a", Locale.US)
 
 	override fun getText(): String? {
 		return df.format(Calendar.getInstance().getTime())

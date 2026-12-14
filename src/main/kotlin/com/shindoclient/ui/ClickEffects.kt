@@ -7,8 +7,8 @@ import com.shindoclient.animation.normal.easing.EaseBackIn
 import com.shindoclient.utils.ColorUtils
 
 class ClickEffects {
-	private val effects: ArrayList<ClickEffect> = ArrayList<ClickEffect>()
-	private val removeEffects: ArrayList<ClickEffect?> = ArrayList<ClickEffect?>()
+	private val effects: ArrayList<ClickEffect> = ArrayList()
+	private val removeEffects: ArrayList<ClickEffect?> = ArrayList()
 
 	init {
 		instance = this
@@ -23,7 +23,8 @@ class ClickEffects {
 			ce.draw()
 		}
 
-		effects.removeAll(removeEffects)
+		effects.removeAll(removeEffects.toSet())
+		removeEffects.clear()
 	}
 
 	fun addClickEffect(mouseX: Int, mouseY: Int) {

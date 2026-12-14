@@ -57,7 +57,7 @@ object JsonUtils {
 		return value.getAsJsonPrimitive().asBoolean
 	}
 
-	fun getArrayProperty(jsonObject: JsonObject, key: String): JsonArray {
+	fun getArrayProperty(jsonObject: JsonObject, key: String): JsonArray? {
 		val result = getProperty(jsonObject, key)
 
 		if (result == null || !result.isJsonArray) {
@@ -87,7 +87,7 @@ object JsonUtils {
 		var parent = jsonObject
 
 		for (i in tokens.indices) {
-			val child = parent.get(tokens[i]!!.replace("\\.", ","))
+			val child = parent.get(tokens[i]!!.replace("\\,", ","))
 
 			if (i + 1 == tokens.size) {
 				return child

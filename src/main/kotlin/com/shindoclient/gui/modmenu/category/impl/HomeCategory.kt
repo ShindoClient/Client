@@ -23,7 +23,13 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 	private val changelogScroll = Scroll()
 	private val newsScroll = Scroll()
 
-	override fun initGui() {
+
+	public override fun initGui() {
+		changelogScroll.resetAll()
+		newsScroll.resetAll()
+	}
+
+	public override fun initCategory() {
 		changelogScroll.resetAll()
 		newsScroll.resetAll()
 		getInstance().getDiscordStats().check()
@@ -127,7 +133,7 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
 		val discordStartX = this.getX() + 230
 		val discordStartY = this.getY() + 179
-		if (isInside(mouseX, mouseY, (discordStartX + 174 - 60).toDouble(), (discordStartY + 60).toDouble(), 52.0, 18.0)) {
+		if (mouseButton == 0 && isInside(mouseX, mouseY, (discordStartX + 174 - 60).toDouble(), (discordStartY + 60).toDouble(), 52.0, 18.0)) {
 			try {
 				Desktop.getDesktop().browse(URL(ShindoMeta.SITE + "/discord").toURI())
 			} catch (e: Exception) {

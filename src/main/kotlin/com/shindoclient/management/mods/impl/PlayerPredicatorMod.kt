@@ -44,21 +44,33 @@ class PlayerPredicatorMod: Mod(Lucide.TrendingUpDown, TranslateText.PLAYER_PREDI
 	fun onReceivePacket(event: EventReceivePacket) {
 		val packet = event.packet
 
-		if (target == null) {
-			return
-		}
-
 		if (packet is S14PacketEntity) {
-			val iS14PacketEntity = packet as IMixinS14PacketEntity
+			val s14PacketEntity = packet
+			val iS14PacketEntity = s14PacketEntity as IMixinS14PacketEntity
+			val entityId = iS14PacketEntity.getEntityId()
+			val dx = iS14PacketEntity.getPosX() / 32.0
+			val dy = iS14PacketEntity.getPosY() / 32.0
+			val dz = iS14PacketEntity.getPosZ() / 32.0
 
-			if (iS14PacketEntity.getEntityId() == target!!.entityId) {
-				realTargetPosition.x += iS14PacketEntity.getPosX() / 32.0
-				realTargetPosition.y += iS14PacketEntity.getPosY() / 32.0
-				realTargetPosition.z += iS14PacketEntity.getPosZ() / 32.0
-			}
+			mc.addScheduledTask(Runnable {
+				if (target != null && realTargetPosition != null && entityId == target!!.entityId) {
+					realTargetPosition.x += dx
+					realTargetPosition.y += dy
+					realTargetPosition.z += dz
+				}
+			})
 		} else if (packet is S18PacketEntityTeleport) {
+			val s18PacketEntityTeleport = packet
+			val entityId = s18PacketEntityTeleport.entityId
+			val x = s18PacketEntityTeleport.x / 32.0
+			val y = s18PacketEntityTeleport.y / 32.0
+			val z = s18PacketEntityTeleport.z / 32.0
 
-			realTargetPosition = Position(packet.x / 32.0, packet.y / 32.0, packet.z / 32.0)
+			mc.addScheduledTask(Runnable {
+				if (target != null && entityId == target!!.entityId) {
+					realTargetPosition = Position(x, y, z)
+				}
+			})
 		}
 	}
 

@@ -2,6 +2,7 @@ package com.shindoclient.events;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Objects;
 
 public class Data {
 
@@ -35,5 +36,22 @@ public class Data {
 		} catch (Throwable t) {
 			throw new InvocationTargetException(t);
 		}
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof Data)) {
+			return false;
+		}
+		Data other = (Data) obj;
+		return Objects.equals(this.source, other.source) && Objects.equals(this.target, other.target);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.source, this.target);
 	}
 }

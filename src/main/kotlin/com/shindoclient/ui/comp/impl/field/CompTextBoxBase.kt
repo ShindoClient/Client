@@ -1,7 +1,8 @@
 package com.shindoclient.ui.comp.impl.field
 
 import com.shindoclient.ui.comp.Comp
-import com.shindoclient.utils.IOUtils
+import com.shindoclient.utils.IOUtils.copyStringToClipboard
+import com.shindoclient.utils.IOUtils.getStringFromClipboard
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import net.minecraft.util.ChatAllowedCharacters
 import net.minecraft.util.MathHelper
@@ -37,27 +38,38 @@ open class CompTextBoxBase: Comp {
 		this.setFocused(flag)
 	}
 
+	private fun isControlDown(): Boolean {
+		return Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_LMETA) || Keyboard.isKeyDown(Keyboard.KEY_RMETA)
+	}
+
+	private fun isShiftDown(): Boolean {
+		return Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)
+	}
+
 	override fun keyTyped(typedChar: Char, keyCode: Int) {
 		if (!focused) {
 			return
-		} else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_C) {
-			IOUtils.copyStringToClipboard(this.getSelectedText())
+		} else if (isControlDown() && keyCode == Keyboard.KEY_C) {
+			copyStringToClipboard(this.getSelectedText())
 			return
-		} else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_V) {
-			writeText(IOUtils.getStringFromClipboard()!!)
+		} else if (isControlDown() && keyCode == Keyboard.KEY_V) {
+			val clip = getStringFromClipboard()
+			if (clip != null) {
+				writeText(clip)
+			}
 			return
-		} else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_X) {
-			IOUtils.copyStringToClipboard(this.getSelectedText())
+		} else if (isControlDown() && keyCode == Keyboard.KEY_X) {
+			copyStringToClipboard(this.getSelectedText())
 			this.writeText("")
 			return
-		} else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) && keyCode == Keyboard.KEY_A) {
+		} else if (isControlDown() && keyCode == Keyboard.KEY_A) {
 			this.setCursorPosition(this.text.length)
 			this.setSelectionPos(0)
 			return
 		} else {
 			when (keyCode) {
 				Keyboard.KEY_BACK -> {
-					if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+					if (isControlDown()) {
 						this.deleteWords(-1)
 					} else {
 						this.deleteFromCursor(-1)
@@ -66,7 +78,7 @@ open class CompTextBoxBase: Comp {
 				}
 
 				Keyboard.KEY_HOME -> {
-					if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+					if (isShiftDown()) {
 						this.setSelectionPos(0)
 					} else {
 						this.setCursorPosition(0)
@@ -75,13 +87,13 @@ open class CompTextBoxBase: Comp {
 				}
 
 				Keyboard.KEY_LEFT -> {
-					if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-						if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+					if (isShiftDown()) {
+						if (isControlDown()) {
 							this.setSelectionPos(this.getNthWordFromPos(-1, this.selectionEnd))
 						} else {
 							this.setSelectionPos(this.selectionEnd - 1)
 						}
-					} else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+					} else if (isControlDown()) {
 						this.setCursorPosition(this.getNthWordFromCursor(-1))
 					} else {
 						this.moveCursorBy(-1)
@@ -90,13 +102,13 @@ open class CompTextBoxBase: Comp {
 				}
 
 				Keyboard.KEY_RIGHT -> {
-					if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
-						if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+					if (isShiftDown()) {
+						if (isControlDown()) {
 							this.setSelectionPos(this.getNthWordFromPos(1, this.selectionEnd))
 						} else {
 							this.setSelectionPos(this.selectionEnd + 1)
 						}
-					} else if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+					} else if (isControlDown()) {
 						this.setCursorPosition(this.getNthWordFromCursor(1))
 					} else {
 						this.moveCursorBy(1)
@@ -105,7 +117,7 @@ open class CompTextBoxBase: Comp {
 				}
 
 				Keyboard.KEY_END -> {
-					if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
+					if (isShiftDown()) {
 						this.setSelectionPos(this.text.length)
 					} else {
 						this.setCursorPosition(this.text.length)
@@ -114,7 +126,7 @@ open class CompTextBoxBase: Comp {
 				}
 
 				Keyboard.KEY_DELETE -> {
-					if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL)) {
+					if (isControlDown()) {
 						this.deleteWords(1)
 					} else {
 						this.deleteFromCursor(1)
@@ -132,7 +144,11 @@ open class CompTextBoxBase: Comp {
 		}
 	}
 
-	private fun writeText(text: String) {
+	private fun writeText(text: String?) {
+		if (text == null) {
+			return
+		}
+
 		var s = ""
 		val s1 = ChatAllowedCharacters.filterAllowedCharacters(text)
 		val min = min(this.cursorPosition, this.selectionEnd)
@@ -294,7 +310,14 @@ open class CompTextBoxBase: Comp {
 		return text
 	}
 
-	fun setText(text: String) {
+	fun setText(text: String?) {
+		var text = text
+		if (text == null) {
+			text = ""
+		}
+		if (text.length > maxStringLength) {
+			text = text.substring(0, maxStringLength)
+		}
 		this.text = text
 		this.setCursorPosition(this.getText().length)
 	}

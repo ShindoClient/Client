@@ -163,15 +163,13 @@ class SoundSubtitlesMod: HUDMod(Lucide.TextAlignJustify, TranslateText.SOUND_SUB
 
 	@Throws(IOException::class)
 	private fun read(stream: InputStream): String {
-		val reader = BufferedReader(InputStreamReader(stream))
 		val stringBuilder = StringBuilder()
-
-		var line: String?
-
-		while ((reader.readLine().also { line = it }) != null) {
-			stringBuilder.append(line)
+		BufferedReader(InputStreamReader(stream)).use { reader ->
+			var line: String?
+			while ((reader.readLine().also { line = it }) != null) {
+				stringBuilder.append(line)
+			}
 		}
-
 		return stringBuilder.toString()
 	}
 

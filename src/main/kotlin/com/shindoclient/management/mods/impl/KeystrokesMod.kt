@@ -8,6 +8,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import org.lwjgl.input.Keyboard
+import org.lwjgl.input.Mouse
 import java.awt.Color
 
 class KeystrokesMod: HUDMod(Lucide.Keyboard, TranslateText.KEYSTROKES, TranslateText.KEYSTROKES_DESCRIPTION, "", false) {
@@ -22,15 +23,33 @@ class KeystrokesMod: HUDMod(Lucide.Keyboard, TranslateText.KEYSTROKES, Translate
 		}
 	}
 
+	private fun isKeyBindDown(keyCode: Int): Boolean {
+		if (keyCode < 0) {
+			val button = keyCode + 100
+			return button >= 0 && button < Mouse.getButtonCount() && Mouse.isButtonDown(button)
+		}
+		return keyCode > 0 && keyCode < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(keyCode)
+	}
+
+	private fun getKeyDisplayName(keyCode: Int): String {
+		if (keyCode < 0) {
+			val button = keyCode + 100
+			val name = if (button >= 0) Mouse.getButtonName(button) else null
+			return name ?: ("M" + (button + 1))
+		}
+		val name = if (keyCode > 0 && keyCode < Keyboard.KEYBOARD_SIZE) Keyboard.getKeyName(keyCode) else null
+		return name ?: ""
+	}
+
 	@EventTarget
 	fun onRender2D(event: EventNVG?) {
 		val openGui = mc.currentScreen != null
 
-		animations[0]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindForward.keyCode)) 1.0f else 0.0f, 16.0)
-		animations[1]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindLeft.keyCode)) 1.0f else 0.0f, 16.0)
-		animations[2]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindBack.keyCode)) 1.0f else 0.0f, 16.0)
-		animations[3]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindRight.keyCode)) 1.0f else 0.0f, 16.0)
-		animations[4]!!.setAnimation(if (!openGui && Keyboard.isKeyDown(mc.gameSettings.keyBindJump.keyCode)) 1.0f else 0.0f, 16.0)
+		animations[0]!!.setAnimation(if (!openGui && isKeyBindDown(mc.gameSettings.keyBindForward.keyCode)) 1.0f else 0.0f, 16.0)
+		animations[1]!!.setAnimation(if (!openGui && isKeyBindDown(mc.gameSettings.keyBindLeft.keyCode)) 1.0f else 0.0f, 16.0)
+		animations[2]!!.setAnimation(if (!openGui && isKeyBindDown(mc.gameSettings.keyBindBack.keyCode)) 1.0f else 0.0f, 16.0)
+		animations[3]!!.setAnimation(if (!openGui && isKeyBindDown(mc.gameSettings.keyBindRight.keyCode)) 1.0f else 0.0f, 16.0)
+		animations[4]!!.setAnimation(if (!openGui && isKeyBindDown(mc.gameSettings.keyBindJump.keyCode)) 1.0f else 0.0f, 16.0)
 
 		// W
 		this.drawBackground(32f, 0f, 28f, 28f)
@@ -69,10 +88,10 @@ class KeystrokesMod: HUDMod(Lucide.Keyboard, TranslateText.KEYSTROKES, Translate
 		this.restore()
 
 		if (!unmarkedSetting.isToggled()) {
-			this.drawCenteredText(Keyboard.getKeyName(mc.gameSettings.keyBindForward.keyCode), (32 + (28 / 2)).toFloat(), ((28 / 2) + 1).toFloat(), 12f, getHudFont(1))
-			this.drawCenteredText(Keyboard.getKeyName(mc.gameSettings.keyBindLeft.keyCode), (0 + (28 / 2)).toFloat(), (32 + (28 / 2) + 1).toFloat(), 12f, getHudFont(1))
-			this.drawCenteredText(Keyboard.getKeyName(mc.gameSettings.keyBindBack.keyCode), (32 + (28 / 2)).toFloat(), (32 + (28 / 2) + 1).toFloat(), 12f, getHudFont(1))
-			this.drawCenteredText(Keyboard.getKeyName(mc.gameSettings.keyBindRight.keyCode), (64 + (28 / 2)).toFloat(), (32 + (28 / 2) + 1).toFloat(), 12f, getHudFont(1))
+			this.drawCenteredText(getKeyDisplayName(mc.gameSettings.keyBindForward.keyCode), (32 + (28 / 2)).toFloat(), ((28 / 2) + 1).toFloat(), 12f, getHudFont(1))
+			this.drawCenteredText(getKeyDisplayName(mc.gameSettings.keyBindLeft.keyCode), (0 + (28 / 2)).toFloat(), (32 + (28 / 2) + 1).toFloat(), 12f, getHudFont(1))
+			this.drawCenteredText(getKeyDisplayName(mc.gameSettings.keyBindBack.keyCode), (32 + (28 / 2)).toFloat(), (32 + (28 / 2) + 1).toFloat(), 12f, getHudFont(1))
+			this.drawCenteredText(getKeyDisplayName(mc.gameSettings.keyBindRight.keyCode), (64 + (28 / 2)).toFloat(), (32 + (28 / 2) + 1).toFloat(), 12f, getHudFont(1))
 		}
 
 		if (spaceSetting.isToggled()) {

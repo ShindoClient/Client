@@ -22,12 +22,10 @@ object TargetUtils {
 		}
 
 		if (target != null) {
-			if (target!!.isDead || mc.thePlayer.isDead) {
+			if (mc.thePlayer == null || target!!.isDead || mc.thePlayer.isDead) {
 				target = null
-			} else if (mc.thePlayer != null) {
-				if (target!!.isInvisible || target!!.getDistanceToEntity(mc.thePlayer) > 12) {
-					target = null
-				}
+			} else if (target!!.isInvisible || target!!.getDistanceToEntity(mc.thePlayer) > 12) {
+				target = null
 			}
 		}
 	}

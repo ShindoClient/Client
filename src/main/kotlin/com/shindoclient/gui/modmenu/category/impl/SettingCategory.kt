@@ -110,7 +110,7 @@ class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTIN
 			sceneAnimation!!.setDirection(Direction.FORWARDS)
 		}
 
-		if (currentScene != null && mouseButton == 3 || mouseButton == 1) {
+		if(currentScene != null && (mouseButton == 3 || mouseButton == 1)) {
 			sceneAnimation!!.setDirection(Direction.FORWARDS)
 		}
 	}
@@ -122,11 +122,13 @@ class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTIN
 	}
 
 	override fun keyTyped(typedChar: Char, keyCode: Int) {
-		if (currentScene != null && keyCode == Keyboard.KEY_ESCAPE) {
-			sceneAnimation!!.setDirection(Direction.FORWARDS)
-		}
+		val binding = currentScene is GeneralScene && (currentScene as GeneralScene).isBinding()
+
 		if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
 			currentScene!!.keyTyped(typedChar, keyCode)
+		}
+		if (!binding && currentScene != null && keyCode == Keyboard.KEY_ESCAPE) {
+			sceneAnimation!!.setDirection(Direction.FORWARDS)
 		}
 	}
 

@@ -9,6 +9,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.ServerUtils
+import com.shindoclient.utils.ServerUtils.isHypixel
 import net.minecraft.network.play.server.S02PacketChat
 import net.minecraft.util.StringUtils
 import java.util.*
@@ -57,15 +58,19 @@ class SessionInfoMod: HUDMod(Lucide.BookText, TranslateText.SESSION_INFO, Transl
 
 	@EventTarget
 	fun onReceivePacket(event: EventReceivePacket) {
-		if (ServerUtils.isHypixel() && event.packet is S02PacketChat) {
+		if (isHypixel() && event.packet is S02PacketChat) {
 			val chatPacket = event.packet as S02PacketChat
+			if (chatPacket.chatComponent == null) {
+				return
+			}
 			val chatMessage = chatPacket.chatComponent.unformattedText
-
 			val message = StringUtils.stripControlCodes(chatMessage)
 
-			if (!message.contains(":") && Arrays.stream<String?>(killTrigger).anyMatch { s: String? -> message.replace(mc.thePlayer.name, "*").contains(s!!) }) {
-				killCount++
-			}
+			mc.addScheduledTask(Runnable {
+				if (mc.thePlayer != null && !message.contains(":") && Arrays.stream(killTrigger).anyMatch { s: String? -> message.replace(mc.thePlayer.name, "*").contains(s!!) }) {
+					killCount++
+				}
+			})
 		}
 	}
 

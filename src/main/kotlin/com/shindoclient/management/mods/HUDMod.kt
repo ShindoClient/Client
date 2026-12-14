@@ -237,7 +237,7 @@ open class HUDMod: Mod {
 			nvg.restore()
 		}
 
-		nvg.drawText(text!!, x + (addX * scale), y + (addY * scale), Color(color.red, color.green, color.blue, 180), lastSize, font!!)
+		nvg.drawText(text!!, x + (addX * scale), y + (addY * scale), color, lastSize, font!!);
 	}
 
 	fun scale(addX: Float, addY: Float, width: Float, height: Float, nvgScale: Float) {

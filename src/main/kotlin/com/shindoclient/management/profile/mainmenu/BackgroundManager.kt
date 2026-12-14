@@ -1,6 +1,5 @@
 package com.shindoclient.management.profile.mainmenu
 
-import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -8,16 +7,14 @@ import com.shindoclient.Shindo
 import com.shindoclient.management.file.FileManager
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.profile.mainmenu.impl.Background
-import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
-import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
-import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground
+import com.shindoclient.management.profile.mainmenu.impl.*
 import com.shindoclient.utils.JsonUtils
-import com.shindoclient.utils.file.FileUtils
+import com.shindoclient.utils.file.FileUtils.getExtension
 import net.minecraft.util.ResourceLocation
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
+import java.util.*
 import java.util.concurrent.CopyOnWriteArrayList
 
 
@@ -50,12 +47,16 @@ class BackgroundManager {
 
 		val removeImages = load()
 
-		for (f in bgCacheDir.listFiles()!!) {
-			if (FileUtils.getExtension(f) == "png") {
-				if (removeImages.isNotEmpty() && removeImages.contains(f.getName())) {
-					f.delete()
-				} else {
-					addCustomBackground(f)
+		val cachedFiles = bgCacheDir.listFiles()
+		if (cachedFiles != null) {
+			for (f in cachedFiles) {
+				val ext = getExtension(f)!!.lowercase(Locale.getDefault())
+				if (ext == "png" || ext == "jpg" || ext == "jpeg") {
+					if (removeImages.isNotEmpty() && removeImages.contains(f.getName())) {
+						f.delete()
+					} else {
+						addCustomBackground(f)
+					}
 				}
 			}
 		}
@@ -147,6 +148,13 @@ class BackgroundManager {
 		val index = backgrounds.indexOf(getBackgroundById(999))
 
 		backgrounds.add(index, CustomBackground(maxId + 1, image.getName().replace(".png", ""), image))
+	}
+
+	fun addShaderBackground(file: File) {
+		val maxId = getMaxId()
+		val index = backgrounds.indexOf(getBackgroundById(999))
+
+		backgrounds.add(index, ShaderBackground(maxId + 1, file.getName().replace(".glsl", ""), file))
 	}
 
 	fun removeCustomBackground(cusBackground: CustomBackground) {

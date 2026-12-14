@@ -26,6 +26,7 @@ class AsyncScreenshotMod: Mod(Lucide.Camera, TranslateText.ASYNC_SCREENSHOT, Tra
 	companion object {
 		private lateinit var instance: AsyncScreenshotMod
 
+		@JvmStatic
 		fun getInstance(): AsyncScreenshotMod {
 			return instance
 		}

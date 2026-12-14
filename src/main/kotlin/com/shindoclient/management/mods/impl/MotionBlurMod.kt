@@ -23,7 +23,7 @@ import java.util.function.Consumer
 class MotionBlurMod: Mod(Lucide.CircleSpeedLines, TranslateText.MOTION_BLUR, TranslateText.MOTION_BLUR_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private var lastCheck = 0L
 
-	private val motion_blur = ResourceLocation("minecraft:shaders/post/motion_blur.json")
+	private val MOTION_BLUR = ResourceLocation("minecraft:shaders/post/motion_blur.json")
 	private var group: ShaderGroup? = null
 	private var groupBlur = 0f
 	private var loaded = false
@@ -33,6 +33,14 @@ class MotionBlurMod: Mod(Lucide.CircleSpeedLines, TranslateText.MOTION_BLUR, Tra
 	private val typeSetting = ComboSetting(TranslateText.TYPE, this, TranslateText.SHADER, arrayListOf(Option(TranslateText.ACCUM), Option(TranslateText.SHADER)))
 
 	private val amountSetting = NumberSetting(TranslateText.AMOUNT, this, 0.5, 0.1, 0.9, false)
+
+	private fun deleteGroup() {
+		if (group != null) {
+			group!!.deleteShaderGroup()
+			group = null
+		}
+		loaded = false
+	}
 
 	override fun setup() {
 		loaded = false
@@ -47,14 +55,20 @@ class MotionBlurMod: Mod(Lucide.CircleSpeedLines, TranslateText.MOTION_BLUR, Tra
 				prevWidth = sr.scaledWidth
 				prevHeight = sr.scaledHeight
 
-				groupBlur = amountSetting.getValueFloat()
+				deleteGroup()
 
 				try {
-					group = ShaderGroup(mc.textureManager, mc.resourceManager, mc.framebuffer, motion_blur)
+					group = ShaderGroup(mc.textureManager, mc.resourceManager, mc.framebuffer, MOTION_BLUR)
 					group!!.createBindFramebuffers(mc.displayWidth, mc.displayHeight)
 				} catch (e: Exception) {
 					e.printStackTrace()
+					deleteGroup()
+					return
 				}
+			}
+
+			if (group == null) {
+				return
 			}
 
 			if (groupBlur != amountSetting.getValueFloat() || !loaded) {
@@ -76,8 +90,7 @@ class MotionBlurMod: Mod(Lucide.CircleSpeedLines, TranslateText.MOTION_BLUR, Tra
 	fun onUpdateDisplay(event: EventUpdateDisplay?) {
 		if (typeSetting.getOption().getTranslate() == TranslateText.ACCUM) {
 			if (group != null) {
-				group = null
-				loaded = false
+				deleteGroup()
 			}
 
 			if (mc.thePlayer != null) {
@@ -103,7 +116,12 @@ class MotionBlurMod: Mod(Lucide.CircleSpeedLines, TranslateText.MOTION_BLUR, Tra
 	}
 
 	override fun onEnable() {
-		group = null
 		super.onEnable()
+		mc.addScheduledTask(Runnable { this.deleteGroup() })
+	}
+
+	override fun onDisable() {
+		super.onDisable()
+		mc.addScheduledTask(Runnable { this.deleteGroup() })
 	}
 }

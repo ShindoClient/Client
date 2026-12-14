@@ -15,7 +15,6 @@ import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.util.MathHelper
 import org.lwjgl.input.Keyboard
-import java.util.*
 
 
 class FreelookMod: Mod(Lucide.PersonEllipse, TranslateText.FREELOOK, TranslateText.FREELOOK_DESCRIPTION, ModCategory.PLAYER, "perspectivemod", true) {
@@ -105,6 +104,11 @@ class FreelookMod: Mod(Lucide.PersonEllipse, TranslateText.FREELOOK, TranslateTe
 			yaw = renderView.rotationYaw
 			pitch = renderView.rotationPitch
 		}
+	}
+
+	 override fun onDisable() {
+		super.onDisable()
+		stop()
 	}
 
 	private fun stop() {

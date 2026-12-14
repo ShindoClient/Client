@@ -22,7 +22,9 @@ fun ScreenAnimation.wrap(
 	height: Number,
 	animationProgress: Float,
 	alphaProgress: Float,
-) = wrap(glRender, task, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), animationProgress, alphaProgress)
+	stencil: Boolean,
+	blurStrength: Float
+) = wrap(glRender, task, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), animationProgress, alphaProgress, stencil, blurStrength)
 
 fun ScreenAnimation.wrap(
 	task: Runnable,

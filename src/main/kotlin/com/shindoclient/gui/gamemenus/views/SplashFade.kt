@@ -11,7 +11,7 @@ import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Shinconic
 import com.shindoclient.utils.MathUtils.interpolateFloat
-import com.shindoclient.utils.Sound.Companion.play
+import com.shindoclient.utils.Sound.play
 import net.minecraft.client.gui.ScaledResolution
 import java.awt.Color
 
@@ -33,7 +33,7 @@ class SplashFade: ShindoScreen {
 		if (fadeBackgroundAnimation == null || !fadeBackgroundAnimation!!.isDone(Direction.FORWARDS)) {
 			nvg.setupAndDraw(Runnable { drawNanoVG(nvg, sr) })
 			if (!soundPlayed) {
-				play("soar/audio/start.wav", true)
+				play("shindo/audio/start.wav", true)
 				soundPlayed = true
 			}
 		} else {

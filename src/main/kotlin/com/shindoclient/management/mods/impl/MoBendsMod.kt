@@ -24,7 +24,7 @@ import java.util.*
 class MoBendsMod: Mod(Lucide.GraphPath, TranslateText.MO_BENDS, TranslateText.MO_BENDS_DESCRIPTION, ModCategory.PLAYER, "", false) {
 
 
-	private val loaded = false
+	private var loaded = false
 	private var renderingGuiScreen: Boolean = false
 
 	@JvmField var currentlyRenderedEntities: MutableList<UUID?> = ArrayList()
@@ -53,13 +53,13 @@ class MoBendsMod: Mod(Lucide.GraphPath, TranslateText.MO_BENDS, TranslateText.MO
 			return
 		}
 
-		for (i in Data_Player.dataList.indices) {
+		for (i in Data_Player.dataList.indices.reversed()) {
 			val data = Data_Player.dataList[i]
 			val entity = mc.theWorld.getEntityByID(data.entityID)
 
 			if (entity != null) {
 				if (!data.entityType.equals(entity.name, ignoreCase = true)) {
-					Data_Player.dataList.remove(data)
+					Data_Player.dataList.removeAt(i)
 					Data_Player.add(Data_Player(entity.entityId))
 				} else {
 					data.motion_prev.set(data.motion)
@@ -71,7 +71,7 @@ class MoBendsMod: Mod(Lucide.GraphPath, TranslateText.MO_BENDS, TranslateText.MO
 					data.position = Vector3f(entity.posX.toFloat(), entity.posY.toFloat(), entity.posZ.toFloat())
 				}
 			} else {
-				Data_Player.dataList.remove(data)
+				Data_Player.dataList.removeAt(i)
 			}
 		}
 	}
@@ -123,6 +123,7 @@ class MoBendsMod: Mod(Lucide.GraphPath, TranslateText.MO_BENDS, TranslateText.MO
 
 		if (!loaded) {
 			AnimatedEntity.register()
+			loaded = true
 		}
 	}
 

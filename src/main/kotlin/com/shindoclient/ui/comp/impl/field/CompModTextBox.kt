@@ -86,11 +86,19 @@ class CompModTextBox: CompTextBoxBase {
 			}
 		}
 
-		if (!focused) {
+		nvg.restore()
+	}
+
+
+	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+		super.mouseClicked(mouseX, mouseY, mouseButton)
+	}
+
+	override fun keyTyped(typedChar: Char, keyCode: Int) {
+		super.keyTyped(typedChar, keyCode)
+		if (this.isFocused()) {
 			setting.setText(this.getText())
 		}
-
-		nvg.restore()
 	}
 
 }

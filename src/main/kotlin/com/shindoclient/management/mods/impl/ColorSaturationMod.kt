@@ -19,7 +19,7 @@ import java.util.function.Consumer
 
 class ColorSaturationMod: Mod(Lucide.Paintbrush, TranslateText.COLOR_SATURATION, TranslateText.COLOR_SATURATION_DESCRIPTION, ModCategory.RENDER, "", false) {
 
-	private val colorsaturation = ResourceLocation("minecraft:shaders/post/colorsaturation.json")
+	private val COLOR_SATURATION = ResourceLocation("minecraft:shaders/post/colorsaturation.json")
 	private var group: ShaderGroup? = null
 	private var prevHue: Float = 0f
 	private var prevSaturation: Float = 0f
@@ -27,14 +27,23 @@ class ColorSaturationMod: Mod(Lucide.Paintbrush, TranslateText.COLOR_SATURATION,
 	private var prevContrast: Float = 0f
 	private var prevWidth: Int = 0
 	private var prevHeight: Int = 0
+	private var uniformsApplied = false
 
 	private val hueSetting = NumberSetting(TranslateText.HUE, this, 0.0, 0.0, 1.0, false)
 	private val brightnessSetting = NumberSetting(TranslateText.BRIGHTNESS, this, 0.5, 0.0, 1.0, false)
 	private val contrastSetting = NumberSetting(TranslateText.CONTRAST, this, 0.5, 0.0, 1.0, false)
 	private val saturationSetting = NumberSetting(TranslateText.SATURATION, this, 0.5, 0.0, 1.0, false)
 
+	private fun deleteGroup() {
+		if (group != null) {
+			group!!.deleteShaderGroup()
+			group = null
+		}
+		uniformsApplied = false
+	}
+
 	@EventTarget
-	fun EventShader.onShader() {
+	fun onShader(event: EventShader) {
 		val sr = ScaledResolution(mc)
 
 		val hue = hueSetting.getValueFloat()
@@ -46,22 +55,27 @@ class ColorSaturationMod: Mod(Lucide.Paintbrush, TranslateText.COLOR_SATURATION,
 			prevWidth = sr.scaledWidth
 			prevHeight = sr.scaledHeight
 
-			prevHue = hue
-			prevSaturation = saturation
-			prevBrightness = brightness
-			prevContrast = contrast
+			deleteGroup()
 
 			try {
-				group = ShaderGroup(mc.textureManager, mc.resourceManager, mc.framebuffer, colorsaturation)
+				group = ShaderGroup(mc.textureManager, mc.resourceManager, mc.framebuffer, COLOR_SATURATION)
 				group!!.createBindFramebuffers(mc.displayWidth, mc.displayHeight)
 			} catch (error: JsonSyntaxException) {
 				error.printStackTrace()
+				deleteGroup()
+				return
 			} catch (error: IOException) {
 				error.printStackTrace()
+				deleteGroup()
+				return
 			}
 		}
 
-		if (prevHue != hue || prevSaturation != saturation || prevBrightness != brightness || prevContrast != contrast) {
+		if (group == null) {
+			return
+		}
+
+		if (!uniformsApplied || prevHue != hue || prevSaturation != saturation || prevBrightness != brightness || prevContrast != contrast) {
 			(group as IMixinShaderGroup).getListShaders().forEach(Consumer { shader: Shader? ->
 				val hueUniform = shader!!.shaderManager.getShaderUniform("hue")
 				val contrastUniform = shader.shaderManager.getShaderUniform("Contrast")
@@ -88,13 +102,19 @@ class ColorSaturationMod: Mod(Lucide.Paintbrush, TranslateText.COLOR_SATURATION,
 			prevSaturation = saturation
 			prevBrightness = brightness
 			prevContrast = contrast
+			uniformsApplied = true
 		}
 
-		this.groups.add(group)
+		event.groups.add(group)
 	}
 
 	override fun onEnable() {
 		super.onEnable()
-		group = null
+		mc.addScheduledTask(Runnable { this.deleteGroup() })
+	}
+
+	override fun onDisable() {
+		super.onDisable()
+		mc.addScheduledTask(Runnable { this.deleteGroup() })
 	}
 }

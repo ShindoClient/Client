@@ -34,11 +34,12 @@ class BodyLayerFeatureRenderer: LayerRenderer<AbstractClientPlayer> {
 			return
 		}
 
-		if (mc.theWorld == null) {
+		if (mc.theWorld == null || mc.thePlayer == null) {
 			return
 		}
 
-		if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > getInstance().getRenderDistanceLOD()) {
+		val lod = getInstance().getRenderDistanceLOD()
+		if (mc.thePlayer.positionVector.squareDistanceTo(player.positionVector) > lod * lod) {
 			return
 		}
 

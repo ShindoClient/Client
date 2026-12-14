@@ -5,11 +5,13 @@ import com.shindoclient.gui.gamemenus.backgrounds.impl.AbstractBackground
 import com.shindoclient.gui.gamemenus.backgrounds.impl.CustomBackgroundRenderer
 import com.shindoclient.gui.gamemenus.backgrounds.impl.DefaultBackgroundRenderer
 import com.shindoclient.gui.gamemenus.backgrounds.impl.PanoramaBackgroundRenderer
+import com.shindoclient.gui.gamemenus.backgrounds.impl.ShaderBackgroundRenderer
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.profile.mainmenu.impl.Background
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
 import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
 import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground
+import com.shindoclient.management.profile.mainmenu.impl.ShaderBackground
 import net.minecraft.client.gui.ScaledResolution
 
 class BackgroundsHandler {
@@ -34,6 +36,9 @@ class BackgroundsHandler {
 
 			is PanoramaBackground -> {
 				currentBackground = PanoramaBackgroundRenderer()
+			}
+			is ShaderBackground -> {
+				currentBackground = ShaderBackgroundRenderer()
 			}
 		}
 

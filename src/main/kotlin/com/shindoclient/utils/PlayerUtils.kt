@@ -213,7 +213,7 @@ object PlayerUtils {
 					}
 
 					if (!wool && !planks && !cobblestone && block == Blocks.cobblestone) {
-						cobblestone = false
+						cobblestone = true
 						bestBlock = itemBlock
 						slot = i
 						continue

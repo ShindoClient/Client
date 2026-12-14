@@ -33,7 +33,7 @@ class StopwatchMod: SimpleHUDMod(Lucide.Timer, TranslateText.STOPWATCH, Translat
 		when (pressCount) {
 			0 -> timer.reset()
 			1 -> currentTime = (timer.getElapsedTime() / 1000f)
-			3 -> {
+			else -> if (pressCount >= 3) {
 				timer.reset()
 				currentTime = 0f
 				pressCount = 0
@@ -45,6 +45,13 @@ class StopwatchMod: SimpleHUDMod(Lucide.Timer, TranslateText.STOPWATCH, Translat
 	fun onKey(event: EventKey) {
 		if (event.keyCode == keybindSetting.getKeyCode()) {
 			pressCount++
+			if (pressCount == 1) {
+				timer.reset()
+			} else if (pressCount >= 3) {
+				timer.reset()
+				currentTime = 0f
+				pressCount = 0
+			}
 		}
 	}
 
@@ -59,7 +66,7 @@ class StopwatchMod: SimpleHUDMod(Lucide.Timer, TranslateText.STOPWATCH, Translat
 	override fun onEnable() {
 		super.onEnable()
 
-		timer?.reset()
+		timer.reset()
 
 		pressCount = 0
 		currentTime = 0f

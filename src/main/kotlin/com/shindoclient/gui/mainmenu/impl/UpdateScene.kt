@@ -59,7 +59,10 @@ class UpdateScene(parent: GuiShindoMainMenu): MainMenuScene(parent) {
 			val instance: Shindo = Shindo.getInstance()
 			if (MouseUtils.isInside(mouseX, mouseY, (acX + acWidth / 2 - 90).toDouble(), (acY + acHeight - 64).toDouble(), 180.0, 20.0)) {
 				try {
-					Desktop.getDesktop().browse(URI(instance.getUpdate().getUpdateLink()!!))
+					val uri: URI? = instance.getUpdate().getSafeUpdateUri()
+					if (uri != null) {
+						Desktop.getDesktop().browse(uri)
+					}
 				} catch (ignored: Exception) {
 				}
 			}

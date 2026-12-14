@@ -5,6 +5,7 @@ import com.shindoclient.ShindoMeta
 import com.shindoclient.utils.JsonUtils
 import com.shindoclient.utils.Multithreading.runAsync
 import com.shindoclient.utils.network.HttpUtils.readJson
+import java.net.URI
 
 
 class Update {
@@ -15,12 +16,40 @@ class Update {
 
 	var updateChangelog: UpdateChangelog? = null
 
+	fun parseSafeHttpsUri(raw: String?): URI? {
+		if (raw == null) {
+			return null
+		}
+		val trimmed = raw.trim { it <= ' ' }
+		if (trimmed.isEmpty()) {
+			return null
+		}
+		try {
+			val uri = URI(trimmed)
+			if (!"https".equals(uri.scheme, ignoreCase = true)) {
+				return null
+			}
+			val host = uri.host
+			if (host == null || host.isEmpty() || uri.rawUserInfo != null) {
+				return null
+			}
+			return uri
+		} catch (e: java.lang.Exception) {
+			return null
+		}
+	}
+
 	fun setUpdateLink(`in`: String?) {
-		this.updateLink = `in`
+		val safe = parseSafeHttpsUri(`in`)
+		this.updateLink = safe?.toString() ?: ShindoMeta.API
 	}
 
 	fun getUpdateLink(): String? {
 		return updateLink
+	}
+
+	fun getSafeUpdateUri(): URI? {
+		return parseSafeHttpsUri(this.updateLink)
 	}
 
 	fun setVersionString(`in`: String?) {

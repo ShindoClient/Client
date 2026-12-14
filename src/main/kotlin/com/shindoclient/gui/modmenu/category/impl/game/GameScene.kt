@@ -46,6 +46,10 @@ open class GameScene {
 		return description
 	}
 
+	fun getParent(): GamesCategory {
+		return parent
+	}
+
 	fun getX(): Int {
 		return parent.getSceneX()
 	}
@@ -62,13 +66,17 @@ open class GameScene {
 		return parent.getSceneHeight()
 	}
 
-	fun anim(prevVal: Float, finalVal: Float, rate: Float, dt: Float): Float {
-		if (prevVal == finalVal || rate == 0f) {
-			return finalVal
+	companion object {
+
+
+		fun anim(prevVal: Float, finalVal: Float, rate: Float, dt: Float): Float {
+			if (prevVal == finalVal || rate == 0f) {
+				return finalVal
+			}
+			val difference = finalVal - prevVal
+			val nextValue = prevVal + (difference * (dt * rate))
+			return if (finalVal > prevVal) min(nextValue, finalVal) else max(nextValue, finalVal)
 		}
-		val difference = finalVal - prevVal
-		val nextValue = prevVal + (difference * (dt * rate))
-		return if (finalVal > prevVal) min(nextValue, finalVal) else max(nextValue, finalVal)
 	}
 
 	fun drawBackground(nvg: NanoVGManager, palette: ColorPalette) {

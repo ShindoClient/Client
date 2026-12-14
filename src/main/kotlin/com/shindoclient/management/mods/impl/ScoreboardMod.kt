@@ -3,17 +3,17 @@ package com.shindoclient.management.mods.impl
 import com.google.common.base.Predicate
 import com.google.common.collect.Iterables
 import com.google.common.collect.Lists
-import com.shindoclient.Shindo
+import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventRender2D
 import com.shindoclient.events.impl.EventRenderScoreboard
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
-import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.utils.ColorUtils
-import com.shindoclient.utils.GlUtils
+import com.shindoclient.utils.ColorUtils.getColorByInt
+import com.shindoclient.utils.GlUtils.startScale
+import com.shindoclient.utils.GlUtils.stopScale
 import com.shindoclient.utils.render.RenderUtils
 import net.minecraft.scoreboard.Score
 import net.minecraft.scoreboard.ScoreObjective
@@ -33,7 +33,7 @@ class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, Transla
 
 	@EventTarget
 	fun onRender2D(event: EventRender2D?) {
-		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		val nvg = getInstance().getNanoVGManager()
 
 		if (isFirstLoad) {
 			isFirstLoad = false
@@ -43,13 +43,10 @@ class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, Transla
 			objective = null
 		}
 
-		objective?.let { objective ->
-			val scoreboard = objective.scoreboard
+		if (objective != null) {
+			val scoreboard = objective!!.scoreboard
 			var scores = scoreboard.getSortedScores(objective)
-			val filteredScores: MutableList<Score> = Lists.newArrayList(Iterables.filter(scores, Predicate { p_apply_1_: Score? ->
-				p_apply_1_?.playerName != null && !p_apply_1_.playerName.startsWith("#")
-			}))
-
+			val filteredScores: MutableList<Score> = Lists.newArrayList(Iterables.filter(scores, Predicate { p_apply_1_: Score? -> p_apply_1_!!.playerName != null && !p_apply_1_.playerName.startsWith("#") }))
 			filteredScores.reverse()
 
 			nvg.setupAndDraw(Runnable {
@@ -59,14 +56,14 @@ class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, Transla
 			})
 
 			scores = if (filteredScores.size > 15) {
-				Lists.newArrayList(Iterables.skip(filteredScores, scores.size - 15))
+				Lists.newArrayList(Iterables.skip(filteredScores, filteredScores.size - 15))
 			} else {
 				filteredScores
 			}
 
-			var maxWidth = fr.getStringWidth(objective.displayName)
+			var maxWidth = fr.getStringWidth(objective!!.displayName)
 
-			scores.forEach { score ->
+			for (score in scores) {
 				val scoreplayerteam = scoreboard.getPlayersTeam(score.playerName)
 				var s = ScorePlayerTeam.formatPlayerName(scoreplayerteam, score.playerName)
 
@@ -79,9 +76,9 @@ class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, Transla
 
 			var index = 0
 
-			GlUtils.startScale(this.getX().toFloat(), this.getY().toFloat(), this.getScale())
+			startScale(this.getX().toFloat(), this.getY().toFloat(), this.getScale())
 
-			scores.forEach { score ->
+			for (score in scores) {
 				index++
 
 				val scoreplayerteam = scoreboard.getPlayersTeam(score.playerName)
@@ -89,7 +86,7 @@ class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, Transla
 				val scorePoints = EnumChatFormatting.RED.toString() + "" + score.scorePoints
 
 				RenderUtils.drawRect(this.getX()
-					.toFloat(), (this.getY() + (index * fr.FONT_HEIGHT) + 1).toFloat(), (maxWidth + 4).toFloat(), fr.FONT_HEIGHT.toFloat(), if (backgroundSetting.isToggled()) ColorUtils.getColorByInt(1342177280) else Color(0, 0, 0, 0))
+					.toFloat(), (this.getY() + (index * fr.FONT_HEIGHT) + 1).toFloat(), (maxWidth + 4).toFloat(), fr.FONT_HEIGHT.toFloat(), if (backgroundSetting.isToggled()) getColorByInt(1342177280) else Color(0, 0, 0, 0))
 
 				fr.drawString(playerName, this.getX() + 2, this.getY() + (index * fr.FONT_HEIGHT) + 1, 553648127)
 
@@ -98,16 +95,16 @@ class ScoreboardMod: HUDMod(Lucide.SquareList, TranslateText.SCOREBOARD, Transla
 				}
 
 				if (index == scores.size) {
-					val displayName = objective.displayName
+					val displayName = objective!!.displayName
 
-					RenderUtils.drawRect(this.getX().toFloat(), this.getY().toFloat(), (2 + maxWidth + 2).toFloat(), fr.FONT_HEIGHT.toFloat(), if (backgroundSetting.isToggled()) ColorUtils.getColorByInt(1610612736) else Color(0, 0, 0, 0))
-					RenderUtils.drawRect(this.getX().toFloat(), (this.getY() + fr.FONT_HEIGHT).toFloat(), (2 + maxWidth + 2).toFloat(), 1f, if (backgroundSetting.isToggled()) ColorUtils.getColorByInt(1610612736) else Color(0, 0, 0, 0))
+					RenderUtils.drawRect(this.getX().toFloat(), this.getY().toFloat(), (2 + maxWidth + 2).toFloat(), fr.FONT_HEIGHT.toFloat(), if (backgroundSetting.isToggled()) getColorByInt(1610612736) else Color(0, 0, 0, 0))
+					RenderUtils.drawRect(this.getX().toFloat(), (this.getY() + fr.FONT_HEIGHT).toFloat(), (2 + maxWidth + 2).toFloat(), 1f, if (backgroundSetting.isToggled()) getColorByInt(1610612736) else Color(0, 0, 0, 0))
 
 					fr.drawString(displayName, this.getX() + 2 + maxWidth / 2 - fr.getStringWidth(displayName) / 2, this.getY() + 1, 553648127)
 				}
 			}
 
-			GlUtils.stopScale()
+			stopScale()
 
 			val lastMaxWidth = maxWidth + 4
 			val lastMaxHeight = (index * fr.FONT_HEIGHT) + 10

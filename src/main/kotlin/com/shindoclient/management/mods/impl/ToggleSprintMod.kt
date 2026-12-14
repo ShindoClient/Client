@@ -10,6 +10,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.font.lucide.Lucide
 import net.minecraft.client.settings.KeyBinding
 import org.lwjgl.input.Keyboard
+import org.lwjgl.input.Mouse
 
 class ToggleSprintMod: SimpleHUDMod(Lucide.PersonRunning, TranslateText.TOGGLE_SPRINT, TranslateText.TOGGLE_SPRINT_DESCRIPTION, "", false) {
 	private val hudSetting = BooleanSetting(TranslateText.HUD, this, true)
@@ -40,7 +41,18 @@ class ToggleSprintMod: SimpleHUDMod(Lucide.PersonRunning, TranslateText.TOGGLE_S
 
 	@EventTarget
 	fun onTick(event: EventTick?) {
-		val down = Keyboard.isKeyDown(mc.gameSettings.keyBindSprint.keyCode)
+		if (mc.thePlayer == null) {
+			return
+		}
+
+		val keyCode = mc.gameSettings.keyBindSprint.keyCode
+		val down: Boolean
+		if (keyCode < 0) {
+			val button = keyCode + 100
+			down = button >= 0 && button < Mouse.getButtonCount() && Mouse.isButtonDown(button)
+		} else {
+			down = keyCode > 0 && keyCode < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(keyCode)
+		}
 
 		if (alwaysSetting.isToggled() || mc.currentScreen != null) {
 			return

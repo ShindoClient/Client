@@ -20,17 +20,14 @@ object Multithreading {
 		t
 	}
 
-	@JvmStatic
 	fun schedule(r: Runnable, initialDelay: Long, delay: Long, unit: TimeUnit) {
 		RUNNABLE_POOL.scheduleAtFixedRate(r, initialDelay, delay, unit)
 	}
 
-	@JvmStatic
 	fun schedule(r: Runnable, delay: Long, unit: TimeUnit): ScheduledFuture<*> {
 		return RUNNABLE_POOL.schedule(r, delay, unit)
 	}
 
-	@JvmStatic
 	fun getTotal(): Int {
 		return (POOL as ThreadPoolExecutor).getActiveCount()
 	}

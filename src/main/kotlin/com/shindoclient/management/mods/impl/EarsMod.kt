@@ -11,11 +11,15 @@ import net.minecraft.util.ResourceLocation
 
 class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.EARS_DESCRIPTION, ModCategory.PLAYER, "cosmetic", false) {
 
+
 	init {
 		instance = this
 	}
 
 	companion object {
+		private val LEFT_EAR_TEXTURE = ResourceLocation("shindo/cosmetics/ears/blackcatleft.png")
+		private val RIGHT_EAR_TEXTURE = ResourceLocation("shindo/cosmetics/ears/blackcatright.png")
+
 		private lateinit var instance: EarsMod
 
 		@JvmStatic
@@ -24,7 +28,7 @@ class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.
 		}
 		@JvmStatic
 		fun drawLeft(entitylivingbaseIn: AbstractClientPlayer, partialTicks: Float, playerRenderer: RenderPlayer) {
-			playerRenderer.bindTexture(ResourceLocation("shindo/cosmetics/ears/blackcatleft.png"))
+			playerRenderer.bindTexture(LEFT_EAR_TEXTURE)
 			val i = 0
 			val f = entitylivingbaseIn.prevRotationYaw + (entitylivingbaseIn.rotationYaw - entitylivingbaseIn.prevRotationYaw) * partialTicks - (entitylivingbaseIn.prevRenderYawOffset + (entitylivingbaseIn.renderYawOffset - entitylivingbaseIn.prevRenderYawOffset) * partialTicks)
 			val f1 = entitylivingbaseIn.prevRotationPitch + (entitylivingbaseIn.rotationPitch - entitylivingbaseIn.prevRotationPitch) * partialTicks
@@ -42,7 +46,7 @@ class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.
 
 		@JvmStatic
 		fun drawRight(entitylivingbaseIn: AbstractClientPlayer, pt: Float, playerRenderer: RenderPlayer) {
-			playerRenderer.bindTexture(ResourceLocation("shindo/cosmetics/ears/blackcatright.png"))
+			playerRenderer.bindTexture(RIGHT_EAR_TEXTURE);
 			val i = 1
 			val f = entitylivingbaseIn.prevRotationYaw + (entitylivingbaseIn.rotationYaw - entitylivingbaseIn.prevRotationYaw) * pt - (entitylivingbaseIn.prevRenderYawOffset + (entitylivingbaseIn.renderYawOffset - entitylivingbaseIn.prevRenderYawOffset) * pt)
 			val f1 = entitylivingbaseIn.prevRotationPitch + (entitylivingbaseIn.rotationPitch - entitylivingbaseIn.prevRotationPitch) * pt

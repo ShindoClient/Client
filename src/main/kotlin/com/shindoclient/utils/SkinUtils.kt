@@ -3,7 +3,7 @@ package com.shindoclient.utils
 import com.shindoclient.injection.interfaces.IMixinEntityPlayer
 import com.shindoclient.management.mods.impl.skin3d.opengl.NativeImage
 import com.shindoclient.management.mods.impl.skin3d.render.CustomizableModelPart
-import com.shindoclient.management.mods.impl.skin3d.render.SolidPixelWrapper
+import com.shindoclient.management.mods.impl.skin3d.render.SolidPixelWrapper.wrapBox
 import net.minecraft.client.Minecraft
 import net.minecraft.client.entity.AbstractClientPlayer
 import net.minecraft.client.model.ModelPlayer
@@ -23,10 +23,10 @@ object SkinUtils {
 	}
 
 	private fun getTexture(resource: ResourceLocation?): NativeImage? {
-		val skin = NativeImage(64, 64, false)
 		val textureManager = Minecraft.getMinecraft().textureManager
 		val abstractTexture = textureManager.getTexture(resource) ?: return null
 
+		val skin = NativeImage(64, 64, false)
 		GlStateManager.bindTexture(abstractTexture.glTextureId)
 		skin.downloadTexture(0, false)
 		return skin
@@ -40,22 +40,23 @@ object SkinUtils {
 
 		val skin = getSkinTexture(abstractClientPlayerEntity) ?: return false
 
-		val layers = arrayOfNulls<CustomizableModelPart>(5)
-		layers[0] = SolidPixelWrapper.wrapBox(skin, 4, 12, 4, 0, 48, true, 0f)
-		layers[1] = SolidPixelWrapper.wrapBox(skin, 4, 12, 4, 0, 32, true, 0f)
+		skin.use { skin ->
+			val layers = arrayOfNulls<CustomizableModelPart>(5)
+			layers[0] = wrapBox(skin, 4, 12, 4, 0, 48, true, 0f)
+			layers[1] = wrapBox(skin, 4, 12, 4, 0, 32, true, 0f)
 
-		if (thinArms) {
-			layers[2] = SolidPixelWrapper.wrapBox(skin, 3, 12, 4, 48, 48, true, -2.5f)
-			layers[3] = SolidPixelWrapper.wrapBox(skin, 3, 12, 4, 40, 32, true, -2.5f)
-		} else {
-			layers[2] = SolidPixelWrapper.wrapBox(skin, 4, 12, 4, 48, 48, true, -2.5f)
-			layers[3] = SolidPixelWrapper.wrapBox(skin, 4, 12, 4, 40, 32, true, -2.5f)
+			if (thinArms) {
+				layers[2] = wrapBox(skin, 3, 12, 4, 48, 48, true, -2.5f)
+				layers[3] = wrapBox(skin, 3, 12, 4, 40, 32, true, -2.5f)
+			} else {
+				layers[2] = wrapBox(skin, 4, 12, 4, 48, 48, true, -2.5f)
+				layers[3] = wrapBox(skin, 4, 12, 4, 40, 32, true, -2.5f)
+			}
+
+			layers[4] = wrapBox(skin, 8, 12, 4, 16, 32, true, -0.8f)
+			settings.`client$setupSkinLayers`(layers)
+			settings.`client$setupHeadLayers`(wrapBox(skin, 8, 8, 8, 32, 0, false, 0.6f))
 		}
-
-		layers[4] = SolidPixelWrapper.wrapBox(skin, 8, 12, 4, 16, 32, true, -0.8f)
-		settings.`client$setupSkinLayers`(layers)
-		settings.`client$setupHeadLayers`(SolidPixelWrapper.wrapBox(skin, 8, 8, 8, 32, 0, false, 0.6f))
-		skin.close()
 
 		return true
 	}
