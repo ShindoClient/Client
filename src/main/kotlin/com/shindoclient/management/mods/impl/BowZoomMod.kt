@@ -10,10 +10,12 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.PlayerUtils
 import net.minecraft.entity.player.EntityPlayer
 import net.minecraft.init.Items
+import kotlin.math.abs
 import kotlin.math.min
 
 class BowZoomMod: Mod(Lucide.ArrowUpRight, TranslateText.BOW_ZOOM, TranslateText.BOW_ZOOM_DESCRIPTION, ModCategory.PLAYER, "", false) {
 	private val factorSetting = NumberSetting(TranslateText.FACTOR, this, 5.0, 1.0, 15.0, true)
+	private var lastFov = Float.NaN
 
 	@EventTarget
 	fun EventFovUpdate.onFovUpdate() {
@@ -30,6 +32,11 @@ class BowZoomMod: Mod(Lucide.ArrowUpRight, TranslateText.BOW_ZOOM, TranslateText
 			base -= modifier * bowFov
 			this.fov = base
 		}
-		mc.renderGlobal.setDisplayListEntitiesDirty()
+
+		val currentFov: Float = this.fov
+		if (java.lang.Float.isNaN(lastFov) || abs(currentFov - lastFov) > 0.001f) {
+			lastFov = currentFov
+			mc.renderGlobal.setDisplayListEntitiesDirty()
+		}
 	}
 }

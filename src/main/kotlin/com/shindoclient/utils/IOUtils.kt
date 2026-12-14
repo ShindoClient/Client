@@ -58,13 +58,13 @@ object IOUtils {
 	@JvmStatic
 	fun resourceToByteBuffer(location: ResourceLocation?): ByteBuffer? {
 		try {
-			val bytes = IOUtils.toByteArray(mc.resourceManager.getResource(location).inputStream)
-
-			val data = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
-			(data as Buffer).flip()
-
-			return data
-		} catch (e: Exception) {
+			mc.resourceManager.getResource(location).inputStream.use { `in` ->
+				val bytes = IOUtils.toByteArray(`in`)
+				val data = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
+				(data as Buffer).flip()
+				return data
+			}
+		} catch (e: java.lang.Exception) {
 			ShindoLogger.error("Failed to load resource", e)
 		}
 
@@ -74,13 +74,13 @@ object IOUtils {
 	@JvmStatic
 	fun resourceToByteBuffer(file: File): ByteBuffer? {
 		try {
-			val bytes = IOUtils.toByteArray(FileInputStream(file))
-
-			val data = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
-			(data as Buffer).flip()
-
-			return data
-		} catch (e: Exception) {
+			FileInputStream(file).use { `in` ->
+				val bytes = IOUtils.toByteArray(`in`)
+				val data = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
+				(data as Buffer).flip()
+				return data
+			}
+		} catch (e: java.lang.Exception) {
 			ShindoLogger.error("Failed to load resource", e)
 		}
 

@@ -2,53 +2,62 @@ package com.shindoclient.management.security.impl
 
 import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventReceivePacket
-import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.security.SecurityFeature
 import net.minecraft.network.play.server.S48PacketResourcePackSend
 import java.net.URI
-import java.net.URISyntaxException
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.util.*
 
 class ResourcePackSecurity: SecurityFeature() {
 	@EventTarget
-	fun EventReceivePacket.onReceivePacket() {
-		if (this.packet is S48PacketResourcePackSend) {
-			val pack = (this.packet as S48PacketResourcePackSend)
+	fun onReceivePacket(event: EventReceivePacket) {
+		if (event.packet is S48PacketResourcePackSend) {
+			val pack = event.packet as S48PacketResourcePackSend
 
 			val url = pack.url
 			val hash = pack.hash
 
-			if (url.lowercase(Locale.getDefault()).startsWith("level://")) {
-				if (check(url, hash)) {
-					this.isCancelled = true
-				}
+			if (isInvalid(url, hash)) {
+				event.isCancelled = true
 			}
 		}
 	}
 
-	private fun check(url: String, hash: String?): Boolean {
-		var url = url
+	private fun isInvalid(url: String?, hash: String?): Boolean {
+		if (url == null || url.trim { it <= ' ' }.isEmpty()) {
+			return true
+		}
+
+		if (!hash.isNullOrEmpty() && !hash.matches("[0-9a-fA-F]{1,64}".toRegex())) {
+			return true
+		}
+
 		try {
 			val uri = URI(url)
+			val scheme = uri.scheme ?: return true
 
-			val scheme = uri.scheme
-			val isLevelProtocol = "level" == scheme
+			val lowerScheme = scheme.lowercase(Locale.getDefault())
+			val isLevelProtocol = "level" == lowerScheme
+			val isHttp = "http" == lowerScheme || "https" == lowerScheme
 
-			if (!("http" == scheme || "https" == scheme || isLevelProtocol)) {
-				throw URISyntaxException(url, "Wrong protocol")
+			if (!isHttp && !isLevelProtocol) {
+				return true
 			}
 
-			url = URLDecoder.decode(url.substring("level://".length), StandardCharsets.UTF_8.toString())
+			if (isHttp) {
+				val host = uri.host
+				return host == null || host.isEmpty()
+			}
 
-			if (isLevelProtocol && (url.contains("..") || !url.endsWith("/resources.zip"))) {
-				throw URISyntaxException(url, "Invalid levelstorage resource pack path")
+			val rawPath = url.substring("level://".length)
+			val decoded = URLDecoder.decode(rawPath, StandardCharsets.UTF_8.name())
+			if (decoded.contains("..") || decoded.contains("\\") || decoded.startsWith("/") || !decoded.endsWith("/resources.zip")) {
+				return true
 			}
 
 			return false
 		} catch (e: Exception) {
-			ShindoLogger.error("ResourcePackSecurity: Invalid resource pack URL: $url, hash: $hash", e)
 			return true
 		}
 	}

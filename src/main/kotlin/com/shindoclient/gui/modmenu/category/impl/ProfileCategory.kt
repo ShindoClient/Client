@@ -25,10 +25,10 @@ import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 import java.io.File
+import kotlin.math.max
 
 
 class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFILE, Lucide.SquarePen, true, true) {
-	// todo: ADD SCROLL tf why isnt that here xd
 	private var currentType: ProfileType? = null
 	private var profileAnimation: Animation? = null
 	private var openProfile = false
@@ -74,7 +74,7 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 
 		// Draw profile scene
 		nvg.save()
-		nvg.translate(-(600 - (profileAnimation!!.getValue() * 600)).toFloat(), 0f)
+		nvg.translate(-(600 - (profileAnimation!!.getValue() * 600)).toFloat(), scroll.getValue())
 
 		ProfileType.entries.forEach { t ->
 			val textWidth = nvg.getTextWidth(t.getName(), 9f, Fonts.MEDIUM)
@@ -109,7 +109,7 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 				nvg.drawRoundedImage(p.getIcon()!!.getIcon(), this.getX() + 15 + offsetX + 6, this.getY() + offsetY + 6, 34, 34, 6)
 			}
 
-			if (p.getName().isNotEmpty()) {
+			if(p.getName().isNotEmpty()) {
 				nvg.drawText(nvg.getLimitText(p.getName(), 10f, Fonts.MEDIUM, 68f), (this.getX() + 62 + offsetX).toFloat(), this.getY() + offsetY + 9, palette.getFontColor(ColorType.DARK), 10f, Fonts.MEDIUM)
 			}
 
@@ -134,6 +134,9 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 
 			index++
 		}
+		val visibleCount = index - 1
+		val rows = (visibleCount + 2) / 3
+		scroll.setMaxScroll(max(0, (36 + rows * 56) - this.getHeight()).toFloat())
 
 		nvg.restore()
 
@@ -207,26 +210,34 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 			serverIpBox.mouseClicked(mouseX, mouseY, mouseButton)
 
 			if (isInside(mouseX, mouseY, (this.getX() + this.getWidth() - 124).toDouble(), (this.getY() + this.getHeight() - 44).toDouble(), 100.0, 21.0) && mouseButton == 0) {
-				if (nameBox.getText().isNotEmpty()) {
+				val rawName = nameBox.getText().trim { it <= ' ' }
+				if (rawName.isNotEmpty() && rawName.matches("[A-Za-z0-9 _-]+".toRegex())) {
+
 					var serverIp = ""
 
 					if (serverIpBox.getText().isNotEmpty()) {
 						serverIp = serverIpBox.getText()
 					}
 
-					profileManager.save(File(fileManager.getProfileDir(), nameBox.getText() + ".json"), serverIp, ProfileType.ALL, currentIcon!!)
-					profileManager.loadProfiles(false)
-
-					openProfile = false
+					val profileDir = fileManager.getProfileDir()
+					val profileFile = File(profileDir, "$rawName.json")
+					if (profileFile.toPath().toAbsolutePath().normalize().startsWith(profileDir.toPath().toAbsolutePath().normalize())) {
+						profileManager.save(profileFile, serverIp, ProfileType.ALL, currentIcon!!)
+						profileManager.loadProfiles(false)
+						openProfile = false
+					}
 				}
 			}
 		} else {
+			offsetY = 13 + scroll.getValue()
+
 			for (t in ProfileType.entries) {
 				val textWidth = nvg.getTextWidth(t.getName(), 9f, Fonts.MEDIUM)
 
 				if (isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble())) {
 					if (isInside(mouseX, mouseY, (this.getX() + 15 + offsetX).toDouble(), (this.getY() + offsetY - 3).toDouble(), (textWidth + 20).toDouble(), 16.0) && mouseButton == 0) {
 						currentType = t
+						scroll.resetAll()
 					}
 				}
 
@@ -241,7 +252,7 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 					continue
 				}
 
-				if (mouseButton == 0) {
+				if (mouseButton == 0 && isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble())) {
 					val favorite = isInside(mouseX, mouseY, (this.getX() + 61 + offsetX).toDouble(), (this.getY() + 28 + offsetY).toDouble(), 13.0, 13.0)
 					val delete = isInside(mouseX, mouseY, (this.getX() + 62 + 13 + offsetX).toDouble(), (this.getY() + 28 + offsetY).toDouble(), 13.0, 13.0)
 					val inside = isInside(mouseX, mouseY, (this.getX() + 15 + offsetX).toDouble(), (this.getY() + offsetY).toDouble(), 123.0, 46.0)
@@ -298,6 +309,7 @@ class ProfileCategory(parent: GuiModMenu): Category(parent, TranslateText.PROFIL
 				openProfile = false
 			}
 		} else {
+			scroll.onKey(keyCode)
 			if (keyCode != 0xD0 && keyCode != 0xC8 && keyCode != Keyboard.KEY_ESCAPE) this.getSearchBox().setFocused(true)
 		}
 	}

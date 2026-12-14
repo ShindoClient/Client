@@ -1,20 +1,20 @@
 package com.shindoclient.utils.file
 
-import com.shindoclient.logger.ShindoLogger
+import com.shindoclient.logger.ShindoLogger.error
 import com.shindoclient.utils.file.filter.SoundFileFilter
+import com.shindoclient.utils.network.HttpUtils
 import net.minecraft.util.Util
-import org.apache.http.client.methods.HttpGet
-import org.apache.http.impl.client.HttpClients
 import org.lwjgl.Sys
+import org.lwjgl.system.MemoryStack
+import org.lwjgl.util.tinyfd.TinyFileDialogs
+import java.awt.Desktop
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
-import java.net.URI
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import javax.swing.JFileChooser
-import javax.swing.filechooser.FileNameExtensionFilter
 
 object FileUtils {
 	fun deleteDirectory(directory: File): Boolean {
@@ -58,29 +58,50 @@ object FileUtils {
 		return size
 	}
 
-	fun unzip(file: File, dest: File?) {
+	fun unzip(file: File, dest: File) {
+		val maxEntries = 2048
+		val maxTotalBytes = 256L * 1024L * 1024L
+		var entryCount = 0
+		var totalBytes = 0L
+
 		try {
-			val zis = ZipInputStream(FileInputStream(file))
-			var ze: ZipEntry?
-			while ((zis.getNextEntry().also { ze = it }) != null) {
-				val f = File(dest, ze!!.getName())
-				if (ze.isDirectory) {
-					f.mkdirs()
-				} else {
-					val fos = FileOutputStream(f)
-					val buffer = ByteArray(1024)
-					var len: Int
-					while ((zis.read(buffer).also { len = it }) > 0) {
-						fos.write(buffer, 0, len)
+			ZipInputStream(FileInputStream(file)).use { zis ->
+				val destPath = dest.getCanonicalFile().toPath()
+				var ze: ZipEntry?
+				val buffer = ByteArray(4096)
+				while ((zis.getNextEntry().also { ze = it }) != null) {
+					if (++entryCount > maxEntries) {
+						throw IOException("Zip archive exceeds maximum entry limit")
 					}
-					fos.close()
+					val f = File(dest, ze!!.getName()).getCanonicalFile()
+					if (!f.toPath().startsWith(destPath)) {
+						throw IOException("Blocked zip slip entry: " + ze.getName())
+					}
+					if (ze.isDirectory) {
+						f.mkdirs()
+					} else {
+						val parent = f.getParentFile()
+						if (parent != null && !parent.exists()) {
+							parent.mkdirs()
+						}
+						FileOutputStream(f).use { fos ->
+							var len: Int
+							while ((zis.read(buffer).also { len = it }) > 0) {
+								totalBytes += len.toLong()
+								if (totalBytes > maxTotalBytes) {
+									throw IOException("Zip archive exceeds maximum uncompressed size")
+								}
+								fos.write(buffer, 0, len)
+							}
+						}
+					}
 				}
 			}
-			zis.close()
 		} catch (e: Exception) {
 			e.printStackTrace()
 		}
 	}
+
 
 	//	public static File selectImageFile() {
 	//
@@ -97,22 +118,27 @@ object FileUtils {
 	//
 	//        return null;
 	//	}
-
 	fun selectImageFile(): File? {
-		val fileChooser = JFileChooser()
+		var path: String? = null
 
-		val filter = FileNameExtensionFilter("Image Files (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg")
+		try {
+			MemoryStack.stackPush().use { stack ->
+				val filters = stack.mallocPointer(3)
+				filters.put(stack.UTF8("*.png"))
+				filters.put(stack.UTF8("*.jpg"))
+				filters.put(stack.UTF8("*.jpeg"))
+				filters.flip()
 
-		fileChooser.setFileFilter(filter)
-		fileChooser.setAcceptAllFileFilterUsed(false)
-
-		val result = fileChooser.showOpenDialog(null)
-
-		if (result == JFileChooser.APPROVE_OPTION) {
-			return fileChooser.selectedFile
+				val title = stack.UTF8("Select Image")
+				val defaultPath = stack.UTF8("")
+				val description = stack.UTF8("Image Files (*.png, *.jpg, *.jpeg)")
+				path = TinyFileDialogs.tinyfd_openFileDialog(title, defaultPath, filters, description, false)
+			}
+		} catch (e: Exception) {
+			e.printStackTrace()
 		}
 
-		return null
+		return if (path != null) File(path) else null
 	}
 
 	fun selectSoundFile(): File? {
@@ -148,33 +174,11 @@ object FileUtils {
 		} finally {
 			input?.close()
 			output?.close()
-
 		}
 	}
 
-	fun downloadFile(url: String?, output: File) {
-		try {
-			val httpClient = HttpClients.createDefault()
-			val httpGet = HttpGet(url)
-
-			httpClient.execute(httpGet).use { response ->
-				val entity = response.entity
-				if (entity != null) {
-					entity.content.use { inputStream ->
-						FileOutputStream(output).use { outputStream ->
-							val buffer = ByteArray(1024)
-							var bytesRead: Int
-							while ((inputStream.read(buffer).also { bytesRead = it }) != -1) {
-								outputStream.write(buffer, 0, bytesRead)
-							}
-						}
-					}
-				}
-			}
-			httpClient.close()
-		} catch (e: Exception) {
-			ShindoLogger.error("Failed to download file: $url", e)
-		}
+	fun downloadFile(url: String, output: File) {
+		HttpUtils.downloadFile(url, output)
 	}
 
 	fun getBaseName(fileName: String?): String {
@@ -242,34 +246,33 @@ object FileUtils {
 	}
 
 	/*
-	 * This is from the GuiScreenResourcePacks class
-	 * Copyright mojang
-	 *
-	 * This code accepts a path and tries to open it in the file browser
-	 */
-	fun openFolderAtPath(folder: File) {
-		val absolutePath = folder.absolutePath
-
-		if (Util.getOSType() == Util.EnumOS.OSX) {
-			try {
-				Runtime.getRuntime().exec(arrayOf<String>("/usr/bin/open", absolutePath))
-				return
-			} catch (ignored: IOException) {
-			}
-		} else if (Util.getOSType() == Util.EnumOS.WINDOWS) {
-			try {
-				Runtime.getRuntime().exec(String.format("cmd.exe /C start \"Open file\" \"%s\"", absolutePath))
-				return
-			} catch (ignored: IOException) {
-			}
+     * This is from the GuiScreenResourcePacks class
+     * Copyright mojang
+     *
+     * This code accepts a path and tries to open it in the file browser
+     */
+	fun openFolderAtPath(folder: File?) {
+		if (folder == null || !folder.exists() || !folder.isDirectory()) {
+			return
 		}
 
 		try {
-			val oclass = Class.forName("java.awt.Desktop")
-			val `object` = oclass.getMethod("getDesktop", *arrayOfNulls<Class<*>>(0)).invoke(null)
-			oclass.getMethod("browse", *arrayOf<Class<*>>(URI::class.java)).invoke(`object`, folder.toURI())
+			val canonical = folder.getCanonicalFile()
+			if (Util.getOSType() == Util.EnumOS.OSX) {
+				ProcessBuilder("/usr/bin/open", canonical.path).start()
+				return
+			} else if (Util.getOSType() == Util.EnumOS.WINDOWS) {
+				ProcessBuilder("explorer.exe", canonical.path).start()
+				return
+			}
+
+			if (Desktop.isDesktopSupported()) {
+				Desktop.getDesktop().open(canonical)
+				return
+			}
+			Sys.openURL(canonical.toURI().toString())
 		} catch (throwable: Throwable) {
-			Sys.openURL("file://$absolutePath")
+			error("Failed to open folder", throwable)
 		}
 	}
 }

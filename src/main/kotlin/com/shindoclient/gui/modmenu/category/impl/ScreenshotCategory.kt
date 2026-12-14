@@ -30,11 +30,12 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 
 	override fun initCategory() {
 		scroll.resetAll()
+		getInstance().getScreenshotManager().loadScreenshots()
 	}
 
 	override fun initGui() {
 		val screenshotManager = getInstance().getScreenshotManager()
-
+		screenshotManager.loadScreenshots()
 		if (currentScreenshot == null && !screenshotManager.getScreenshots().isEmpty()) {
 			currentScreenshot = screenshotManager.getScreenshots()[0]
 		}
@@ -52,8 +53,6 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 		val addY = 12
 		var offsetX = 0
 		var index = 1
-
-		screenshotManager.loadScreenshots()
 
 		if (currentScreenshot == null && !screenshotManager.getScreenshots().isEmpty()) {
 			currentScreenshot = screenshotManager.getScreenshots()[0]
@@ -141,7 +140,7 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 		val inside = isInside(mouseX, mouseY, (this.getX() + addX).toDouble(), (this.getY() + addY).toDouble(), (this.getWidth() - (addX * 2)).toDouble(), (this.getHeight() - (addY * 2) - 38).toDouble())
 		val trash = isInside(mouseX, mouseY, (this.getX() + this.getWidth() - 61).toDouble(), (this.getY() + addY + 4.5f).toDouble(), 16.0, 16.0)
 
-		if (trash && mouseButton == 0) {
+		if(trash && mouseButton == 0 && currentScreenshot != null) {
 			var index = screenshotManager.getScreenshots().indexOf(currentScreenshot) - 1
 
 			screenshotManager.delete(currentScreenshot!!)
@@ -195,5 +194,8 @@ class ScreenshotCategory(parent: GuiModMenu): Category(parent, TranslateText.SCR
 		if (keyCode == Keyboard.KEY_RIGHT) {
 			currentScreenshot = screenshotManager.getNextScreenshot(currentScreenshot)
 		}
+	}
+	fun setCurrentScreenshot(currentScreenshot: Screenshot?) {
+		this.currentScreenshot = currentScreenshot
 	}
 }

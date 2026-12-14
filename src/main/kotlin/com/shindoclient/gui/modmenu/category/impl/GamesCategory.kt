@@ -103,7 +103,7 @@ class GamesCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTINGS
 			sceneAnimation.setDirection(Direction.FORWARDS)
 		}
 
-		if (currentScene != null && mouseButton == 3 || mouseButton == 1) {
+		if(currentScene != null && (mouseButton == 3 || mouseButton == 1)) {
 			sceneAnimation.setDirection(Direction.FORWARDS)
 		}
 	}
@@ -122,6 +122,11 @@ class GamesCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTINGS
 			currentScene!!.keyTyped(typedChar, keyCode)
 		}
 	}
+
+	fun exitCurrentScene() {
+		sceneAnimation.setDirection(Direction.FORWARDS)
+	}
+
 
 	fun getSceneX(): Int {
 		return getX() + 15

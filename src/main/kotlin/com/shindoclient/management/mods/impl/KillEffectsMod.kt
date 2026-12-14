@@ -33,6 +33,9 @@ import kotlin.math.abs
 import kotlin.math.max
 
 class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, TranslateText.KILL_EFFECTS_DESCRIPTION, ModCategory.RENDER, "", false) {
+
+	private val CIRCLE_TEXTURE = ResourceLocation("shindo/circle.png")
+
 	private val trackedEntities = ArrayList<EntityLivingBase>()
 	private var entityID = 0
 	private val physicsParticles: ArrayList<PhysicsParticle> = ArrayList<PhysicsParticle>()
@@ -128,6 +131,9 @@ class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, Translate
 
 	@EventTarget
 	fun onTick(event: EventTick?) {
+		if (mc.theWorld == null) {
+			return
+		}
 		for (particle in ArrayList(physicsParticles)) {
 			particle.update()
 
@@ -191,6 +197,10 @@ class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, Translate
 			velocityX *= FRICTION
 			velocityZ *= FRICTION
 
+			if (mc.theWorld == null) {
+				return
+			}
+
 			val blockPos = BlockPos(posX, posY - size, posZ)
 			val blockBelow = mc.theWorld.getBlockState(blockPos).block
 
@@ -250,7 +260,7 @@ class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, Translate
 
 			val size = (this.size * alpha).toFloat()
 
-			mc.textureManager.bindTexture(ResourceLocation("shindo/circle.png"))
+			mc.textureManager.bindTexture(CIRCLE_TEXTURE)
 			worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX)
 			worldrenderer.pos(-size.toDouble(), -size.toDouble(), 0.0).tex(0.0, 0.0).endVertex()
 			worldrenderer.pos(-size.toDouble(), size.toDouble(), 0.0).tex(0.0, 1.0).endVertex()

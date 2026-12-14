@@ -26,10 +26,12 @@ import com.shindoclient.utils.file.FileUtils
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import eu.shoroa.contrib.render.Blur
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.gui.ScaledResolution
 import org.lwjgl.input.Keyboard
 import java.awt.Color
+import java.io.File
 import java.io.IOException
 import java.util.*
 import kotlin.math.min
@@ -238,7 +240,7 @@ class GuiModMenu: GuiScreen {
 		if (Objects.equals(currentCategory!!.getNameKey(), TranslateText.COSMETICS.getKey())) {
 			val folderButtonX = (x + width - 198).toFloat()
 			val folderButtonY = y + 6.5f
-			if (isInside(mouseX, mouseY, folderButtonX.toDouble(), folderButtonY.toDouble(), 18.0, 18.0)) {
+			if (mouseButton == 0 && isInside(mouseX, mouseY, folderButtonX.toDouble(), folderButtonY.toDouble(), 18.0, 18.0)) {
 				FileUtils.openFolderAtPath(getInstance().getFileManager().getCustomCapeDir())
 			}
 		}
@@ -329,5 +331,23 @@ class GuiModMenu: GuiScreen {
 
 	fun setCanClose(canClose: Boolean) {
 		this.canClose = canClose
+	}
+
+
+	fun openScreenshot(file: File?) {
+		val screenshotManager = getInstance().getScreenshotManager()
+		screenshotManager.loadScreenshots()
+
+		val category = getCategoryByClass(ScreenshotCategory::class.java)
+		if (category is ScreenshotCategory) {
+			val screenshotCategory = category
+			val screenshot = screenshotManager.getScreenshotByFile(file)
+			if (screenshot != null) {
+				screenshotCategory.setCurrentScreenshot(screenshot)
+			}
+			currentCategory = screenshotCategory
+		}
+
+		Minecraft.getMinecraft().displayGuiScreen(this)
 	}
 }

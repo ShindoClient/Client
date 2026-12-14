@@ -1,5 +1,6 @@
 package com.shindoclient.management.nanovg
 
+import com.shindoclient.injection.interfaces.IFontRenderer
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.nanovg.asset.AssetManager
 import com.shindoclient.management.nanovg.font.Font
@@ -9,6 +10,7 @@ import com.shindoclient.types.CircQueue
 import com.shindoclient.types.Rect
 import com.shindoclient.types.Size
 import com.shindoclient.utils.ColorUtils
+import com.shindoclient.utils.IOUtils
 import com.shindoclient.utils.MathUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution
@@ -21,6 +23,7 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.system.MemoryUtil
 import java.awt.Color
 import java.io.File
+import java.nio.ByteBuffer
 import java.nio.FloatBuffer
 import java.nio.IntBuffer
 import kotlin.math.cos
@@ -47,6 +50,9 @@ import kotlin.math.sin
 
 class NanoVGManager {
 	private val mc: Minecraft = Minecraft.getMinecraft()
+	private val glyphs = ResourceLocation("font/glyph_sizes.bin")
+	private var glyphSizes: ByteBuffer
+	private val glyphWidth = ByteArray(65536)
 
 	private val f4Buff: FloatBuffer = MemoryUtil.memAllocFloat(4)
 	private val i1buff1: IntBuffer = MemoryUtil.memAllocInt(1)
@@ -72,6 +78,11 @@ class NanoVGManager {
 		fontManager.init(nvg)
 
 		assetManager = AssetManager()
+
+		glyphSizes = IOUtils.resourceToByteBuffer(glyphs)!!
+		for (i in glyphWidth.indices) {
+			glyphWidth[i] = glyphSizes.get()
+		}
 	}
 
 	fun destroy() {
@@ -108,11 +119,23 @@ class NanoVGManager {
 		(color shr 24 and 0xFF) / 255f,
 	)
 
-	private fun getAvailablePaint(): NVGPaint = paintQueue.poll()
+	fun getAvailablePaint(): NVGPaint = paintQueue.poll()
 
 	fun imageSize(imageId: Int, src: Size) {
 		NanoVG.nvgImageSize(nvg, imageId, i1buff1, i1buff2)
 		src[i1buff1.get(0).toFloat()] = i1buff2.get(0).toFloat()
+	}
+
+
+	fun getImageSize(location: ResourceLocation?, out: Size) {
+		if (location != null && assetManager.loadImage(nvg, location)) {
+			val image = assetManager.getImage(location)
+			if (image > 0) {
+				imageSize(image, out)
+				return
+			}
+		}
+		out[0f] = 0f
 	}
 
 	@JvmOverloads
@@ -738,7 +761,6 @@ class NanoVGManager {
 		if (assetManager.loadImage(nvg, texture, width, height, flags)) {
 			val image = assetManager.getImage(texture)
 
-			NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
 			val p = getAvailablePaint()
 
 			NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, p)
@@ -755,7 +777,6 @@ class NanoVGManager {
 		if (assetManager.loadImage(nvg, texture, width, height)) {
 			val image = assetManager.getImage(texture)
 
-			NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
 			val p = getAvailablePaint()
 
 			NanoVG.nvgImagePattern(nvg, x, y, width, height, 0f, image, alpha, p)
@@ -779,7 +800,6 @@ class NanoVGManager {
 		if (assetManager.loadImage(nvg, texture, width, height)) {
 			val image = assetManager.getImage(texture)
 
-			NanoVG.nvgImageSize(nvg, image, intArrayOf(width.toInt()), intArrayOf(-height.toInt()))
 			val p = getAvailablePaint()
 
 			val sizeMultiplier = 8f
@@ -848,6 +868,144 @@ class NanoVGManager {
 		NanoVG.nvgRestore(nvg)
 	}
 
+	private fun getUnicodeCharWidth(c: Char): Int {
+		if (c == '§') return -1
+		if (c == ' ') return 4
+
+		val entry = glyphWidth[c.code].toInt() and 0xFF
+		if (entry == 0) return 0
+
+		var left = entry ushr 4
+		var right = entry and 0x0F
+
+		if (right > 7) {
+			right = 15
+			left = 0
+		}
+
+		++right
+		return (right - left) / 2 + 1
+	}
+
+	private fun getCharWidth(c: Char, unicodeFlag: Boolean, defaultWidth: Int): Int {
+		if (c == '\u00A7') return -1
+		if (c == ' ') return 4
+
+		if (!unicodeFlag && c.code > 0 && defaultWidth >= 0) {
+			return defaultWidth
+		}
+
+		return getUnicodeCharWidth(c)
+	}
+
+
+	fun drawVanillaText(text: String, posX: Float, posY: Float, color: Int, size: Float, italicStyle: Boolean, ascii: Boolean) {
+		var x = posX
+		var y = posY
+
+		val scale = size / 8.0f
+		val lineHeight = 9.0f * scale
+		val italic = if (italicStyle) scale else 0.0f
+
+		val atlasScale = 0.5f * scale
+		val patternSize = 128.0f * scale
+
+		val tint = NVGColor.create()
+		NanoVG.nvgRGBA(((color shr 16) and 0xFF).toByte(), ((color shr 8) and 0xFF).toByte(), (color and 0xFF).toByte(), ((color shr 24) and 0xFF).toByte(), tint)
+
+		val paint = getAvailablePaint()
+
+		val asciiLoc = ResourceLocation("textures/font/ascii.png")
+
+		var asciiImage = -1
+
+		if (ascii) {
+			if (!assetManager.loadImage(nvg, asciiLoc, NanoVG.NVG_IMAGE_NEAREST)) {
+				return
+			}
+
+			asciiImage = assetManager.getImage(asciiLoc)
+		}
+
+		for (c in text.toCharArray()) {
+			if (c == '\n') {
+				x = posX
+				y += lineHeight
+				continue
+			}
+
+			if (c == '\r') continue
+
+			if (c == '\u00A7' && text.length > 1) {
+				continue
+			}
+
+			if (c == ' ') {
+				x += 4.0f * scale
+				continue
+			}
+
+			if (ascii && c.code < 256) {
+				val index = c.code and 0xFF
+
+				val cellX = (index % 16) * 8
+				val cellY = (index / 16) * 8
+
+				val glyphWidthPx = (mc.fontRendererObj as IFontRenderer).charWidth()[index] * scale
+				val glyphHeightPx = 7.99f * scale
+
+				val patternX = x - cellX * scale
+				val patternY = y - cellY * scale
+
+				NanoVG.nvgBeginPath(nvg)
+
+				NanoVG.nvgImagePattern(nvg, patternX, patternY, 128.0f * scale, 128.0f * scale, 0.0f, asciiImage, 1.0f, paint)
+
+				paint.innerColor(tint)
+				paint.outerColor(tint)
+
+				NanoVG.nvgRect(nvg, x + italic, y, glyphWidthPx, glyphHeightPx)
+
+				NanoVG.nvgFillPaint(nvg, paint)
+				NanoVG.nvgFill(nvg)
+
+				x += (mc.fontRendererObj as IFontRenderer).charWidth()[index] * scale
+				continue
+			}
+
+			val glyph: UnicodeGlyph = UnicodeGlyph.from(c, glyphWidth) ?: continue
+
+			val loc = ResourceLocation(String.format("textures/font/unicode_page_%02x.png", glyph.page))
+
+			if (!assetManager.loadImage(nvg, loc, NanoVG.NVG_IMAGE_NEAREST)) {
+				continue
+			}
+
+			val image = assetManager.getImage(loc)
+
+			val cellX = (c.code % 16) * 16
+			val cellY = ((c.code and 255) / 16) * 16
+
+			val entry = glyphWidth[c.code].toInt() and 0xFF
+			val left = entry ushr 4
+
+			val patternX = x - (cellX + left) * atlasScale
+			val patternY = y - cellY * atlasScale
+
+			val glyphWidthPx: Float = glyph.width * atlasScale
+			val glyphHeightPx = 7.99f * scale
+
+			NanoVG.nvgBeginPath(nvg)
+			NanoVG.nvgImagePattern(nvg, patternX, patternY, patternSize, patternSize, 0.0f, image, 1.0f, paint)
+			paint.innerColor(tint)
+			paint.outerColor(tint)
+			NanoVG.nvgRect(nvg, x + italic, y, glyphWidthPx, glyphHeightPx)
+			NanoVG.nvgFillPaint(nvg, paint)
+			NanoVG.nvgFill(nvg)
+
+			x += glyph.advance * scale
+		}
+	}
 
 	fun scale(x: Float, y: Float, scale: Float) {
 		NanoVG.nvgTranslate(nvg, x, y)
@@ -890,4 +1048,53 @@ class NanoVGManager {
 	fun getAssetManager(): AssetManager = assetManager
 
 	fun getContext(): Long = nvg
+
+
+	class UnicodeGlyph {
+		internal val page: Int
+		internal val u0: Float
+		internal val v0: Float
+		internal val u1: Float
+		internal val v1: Float
+
+		internal val width: Float
+		internal val advance: Float
+
+		constructor(page: Int, u0: Float, v0: Float, u1: Float, v1: Float, width: Float, advance: Float) {
+			this.page = page
+			this.u0 = u0
+			this.v0 = v0
+			this.u1 = u1
+			this.v1 = v1
+			this.width = width
+			this.advance = advance
+		}
+
+		companion object {
+			fun from(c: Char, glyphSizes: ByteArray): UnicodeGlyph? {
+				val entry = glyphSizes[c.code].toInt() and 0xFF
+
+				if (entry == 0) {
+					return null
+				}
+
+				val left = (entry ushr 4) and 0x0F
+				val right = entry and 0x0F
+
+				val f = left.toFloat()
+				val f1 = right + 1.0f
+
+				val cellX = (c.code % 16) * 16
+				val cellY = ((c.code and 255) / 16) * 16
+
+				val x = cellX + f
+				val y = cellY.toFloat()
+
+				val width = f1 - f - 0.02f
+
+				return UnicodeGlyph(c.code / 256, x / 256.0f, y / 256.0f, (x + width) / 256.0f, (y + 15.98f) / 256.0f, width, (f1 - f) / 2.0f + 1.0f)
+			}
+
+		}
+	}
 }

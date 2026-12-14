@@ -22,8 +22,8 @@ class KillSoundsMod: Mod(Lucide.Headphones, TranslateText.KILL_SOUNDS, Translate
 
 	private var prevCustomSound: File? = null
 
-	private val oofSound = Sound()
-	private val customSound = Sound()
+	private val oofSound = Sound
+	private val customSound = Sound
 
 	private val volumeSetting = NumberSetting(TranslateText.VOLUME, this, 0.5, 0.0, 1.0, false)
 	private val customSoundSetting = BooleanSetting(TranslateText.CUSTOM_SOUND, this, false)
@@ -52,7 +52,7 @@ class KillSoundsMod: Mod(Lucide.Headphones, TranslateText.KILL_SOUNDS, Translate
 
 	@EventTarget
 	fun onUpdate(event: EventUpdate?) {
-		if ((mc.objectMouseOver != null) and (mc.objectMouseOver.entityHit != null)) {
+		if(mc.objectMouseOver != null && mc.objectMouseOver.entityHit != null) {
 			if (mc.objectMouseOver.entityHit is EntityLivingBase) {
 				target = mc.objectMouseOver.entityHit as EntityLivingBase
 			}
@@ -61,7 +61,7 @@ class KillSoundsMod: Mod(Lucide.Headphones, TranslateText.KILL_SOUNDS, Translate
 
 	@EventTarget
 	fun onPreMotionUpdate(event: EventMotionUpdate?) {
-		if (target != null && !mc.theWorld.loadedEntityList.contains(target) && mc.thePlayer.getDistanceSq(target!!.posX, mc.thePlayer.posY, target!!.posZ) < 100) {
+		if (target != null && mc.theWorld != null && mc.thePlayer != null && !mc.theWorld.loadedEntityList.contains(target) && mc.thePlayer.getDistanceSq(target!!.posX, mc.thePlayer.posY, target!!.posZ) < 100) {
 			if (mc.thePlayer.ticksExisted > 3) {
 				if (customSoundSetting.isToggled()) {
 					customSound.play()

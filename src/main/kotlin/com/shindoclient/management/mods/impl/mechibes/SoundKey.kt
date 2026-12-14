@@ -6,14 +6,14 @@ import net.minecraft.util.ResourceLocation
 
 
 class SoundKey {
-	private var sound: Sound
+	private var sound: Sound?
 	private var pressed: Boolean
 	private var lastPressKey: Int
 
 	constructor(mode: String, key: String) {
-		sound = Sound()
+		sound = Sound
 		try {
-			sound.loadClip(ResourceLocation("shindo/mechvibes/$mode/$key.wav"))
+			sound?.loadClip(ResourceLocation("shindo/mechvibes/$mode/$key.wav"))
 		} catch (e: Exception) {
 			ShindoLogger.error("Failed load sound", e)
 		}
@@ -23,11 +23,11 @@ class SoundKey {
 	}
 
 	fun play() {
-		sound.play()
+		sound?.play()
 	}
 
 	fun setVolume(volume: Float) {
-		sound.setVolume(volume)
+		sound?.setVolume(volume)
 	}
 
 	fun close() {

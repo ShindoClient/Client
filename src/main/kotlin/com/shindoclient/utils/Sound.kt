@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.util.ResourceLocation
 import java.io.BufferedInputStream
 import java.io.File
-import java.net.URL
 import javax.sound.sampled.*
 import kotlin.math.ln
 import kotlin.math.max
@@ -13,7 +12,7 @@ import kotlin.math.min
 
 
 @Suppress("unused")
-class Sound {
+object Sound {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 	private var clip: Clip? = null
 
@@ -86,28 +85,26 @@ class Sound {
 		return clip
 	}
 
-	companion object {
-		@JvmStatic
-		fun play(location: String?, uiSound: Boolean) {
-			if (uiSound && !getInstance().getSoundsUISetting().isToggled()) return
-			val diskPath: URL? = Sound::class.java.getClassLoader().getResource("assets/minecraft/$location")
-			if (diskPath != null) {
-				try {
-					val clip = AudioSystem.getClip()
-					val audioInputStream: AudioInputStream = AudioSystem.getAudioInputStream(diskPath)
-					clip.open(audioInputStream)
-					clip.addLineListener(LineListener { event: LineEvent? ->
-						if (event!!.type === LineEvent.Type.STOP) {
-							clip.close()
-							try {
-								audioInputStream.close()
-							} catch (ignored: Exception) {
-							}
+	@JvmStatic
+	fun play(location: String?, uiSound: Boolean) {
+		if (uiSound && !getInstance().getSoundsUISetting().isToggled()) return
+		val diskPath = Sound::class.java.getClassLoader().getResource("assets/minecraft/$location")
+		if (diskPath != null) {
+			try {
+				val clip = AudioSystem.getClip()
+				val audioInputStream = AudioSystem.getAudioInputStream(diskPath)
+				clip.open(audioInputStream)
+				clip.addLineListener(LineListener { event: LineEvent? ->
+					if (event!!.type === LineEvent.Type.STOP) {
+						clip.close()
+						try {
+							audioInputStream.close()
+						} catch (ignored: Exception) {
 						}
-					})
-					clip.start()
-				} catch (ignored: Exception) {
-				}
+					}
+				})
+				clip.start()
+			} catch (ignored: Exception) {
 			}
 		}
 	}

@@ -68,10 +68,6 @@ class EntityCullingMod: Mod(Lucide.Opacity, TranslateText.ENTITY_CULLING, Transl
 			renderer.renderName(entity, x, y, z)
 		}
 
-		if ((entity is EntityArmorStand) || (entity.isInvisible && entity is EntityPlayer)) {
-			event.isCancelled = true
-		}
-
 		if (shouldPerformCulling) {
 			val entityDistance = entity.getDistanceToEntity(mc.thePlayer)
 
@@ -234,6 +230,7 @@ class EntityCullingMod: Mod(Lucide.Opacity, TranslateText.ENTITY_CULLING, Transl
 			tessellator.draw()
 			GlStateManager.depthMask(true)
 			GlStateManager.colorMask(true, true, true, true)
+			GlStateManager.enableCull()
 			GlStateManager.enableAlpha()
 		}
 

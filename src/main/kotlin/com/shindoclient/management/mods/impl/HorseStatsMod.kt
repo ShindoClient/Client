@@ -17,7 +17,7 @@ class HorseStatsMod: HUDMod(Lucide.ChartColumn, TranslateText.HORSE_STATS, Trans
 		var speed = "Speed: 0.0 b/s"
 		var jump = "Jump: 0.0 Blocks"
 
-		if (mc.objectMouseOver.entityHit is EntityHorse) {
+		if (mc.objectMouseOver != null && mc.objectMouseOver.entityHit is EntityHorse && mc.thePlayer != null) {
 			val horse = mc.objectMouseOver.entityHit as EntityHorse
 
 			if (!mc.thePlayer.isRidingHorse) {

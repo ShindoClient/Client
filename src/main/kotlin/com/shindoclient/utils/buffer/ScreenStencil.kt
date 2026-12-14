@@ -1,27 +1,26 @@
 package com.shindoclient.utils.buffer
 
-import com.shindoclient.Shindo
-import com.shindoclient.management.nanovg.NanoVGManager
+import com.shindoclient.Shindo.Companion.getInstance
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ScaledResolution
 import org.lwjgl.nanovg.NVGLUFramebuffer
-import org.lwjgl.nanovg.NVGPaint
 import org.lwjgl.nanovg.NanoVG
 import org.lwjgl.nanovg.NanoVGGL2
 import org.lwjgl.opengl.GL11
 import org.lwjgl3.BufferUtils
+import java.nio.FloatBuffer
 
 class ScreenStencil {
 	private val mc: Minecraft = Minecraft.getMinecraft()
+	private val clearColorBuffer: FloatBuffer = BufferUtils.createFloatBuffer(16)
 
 	private var fbWidth = 0
-	private var fbHeight = 0
+	private var fbHeight: Int = 0
 	private var fb: NVGLUFramebuffer? = null
 
-	@JvmOverloads
-	fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float = 1f) {
+	fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, radius: Float, alpha: Float) {
 		val sr = ScaledResolution(mc)
-		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		val nvg = getInstance().getNanoVGManager()
 		val factor = sr.scaleFactor
 
 		if (fbWidth != mc.displayWidth || fbHeight != mc.displayHeight) {
@@ -38,20 +37,20 @@ class ScreenStencil {
 
 		GL11.glViewport(0, 0, mc.displayWidth, mc.displayHeight)
 
-		val floaty = BufferUtils.createFloatBuffer(16)
-		GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, floaty)
+		clearColorBuffer.clear()
+		GL11.glGetFloat(GL11.GL_COLOR_CLEAR_VALUE, clearColorBuffer)
 
 		GL11.glClearColor(0f, 0f, 0f, 0f)
 		GL11.glClear(GL11.GL_COLOR_BUFFER_BIT)
 
-		GL11.glClearColor(floaty.get(0), floaty.get(1), floaty.get(2), floaty.get(3))
+		GL11.glClearColor(clearColorBuffer.get(0), clearColorBuffer.get(1), clearColorBuffer.get(2), clearColorBuffer.get(3))
 
 		nvg.setupAndDraw(task)
 
 		mc.framebuffer.bindFramebuffer(true)
 
 		nvg.setupAndDraw(Runnable {
-			val paint = NVGPaint.create()
+			val paint = nvg.getAvailablePaint()
 			NanoVG.nvgGlobalAlpha(nvg.getContext(), alpha)
 			NanoVG.nvgBeginPath(nvg.getContext())
 			NanoVG.nvgRoundedRect(nvg.getContext(), x * factor, y * factor, width * factor, height * factor, radius * factor)
@@ -60,8 +59,12 @@ class ScreenStencil {
 		}, false)
 	}
 
+	fun wrap(task: Runnable, x: Float, y: Float, width: Float, height: Float, radius: Float) {
+		wrap(task, x, y, width, height, radius, 1f)
+	}
+
 	fun close() {
-		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
+		val nvg = getInstance().getNanoVGManager()
 
 		if (fb != null) {
 			NanoVGGL2.nvgluDeleteFramebuffer(nvg.getContext(), fb!!)

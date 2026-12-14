@@ -175,7 +175,7 @@ class CompassMod: SimpleHUDMod(Lucide.Compass, TranslateText.COMPASS, TranslateT
 					}
 
 					if (d == 1.5) {
-						s = "300"
+						s = "330"
 					}
 
 					this.drawCenteredText(s, (width / 2) + angle5 + 60.5f, 17 + 2.7f, 5.4f, getHudFont(1))
@@ -190,7 +190,7 @@ class CompassMod: SimpleHUDMod(Lucide.Compass, TranslateText.COMPASS, TranslateT
 				var s = "165"
 
 				if (d == 0.0) {
-					s = "70"
+					s = "75"
 				}
 
 				if (d == 1.0) {

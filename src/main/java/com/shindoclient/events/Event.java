@@ -1,6 +1,7 @@
 package com.shindoclient.events;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.List;
 
 import com.shindoclient.Shindo;
 import com.shindoclient.logger.ShindoLogger;
@@ -27,10 +28,10 @@ public abstract class Event {
 		
 		Shindo instance = Shindo.getInstance();
 		EventManager eventManager = instance.getEventManager();
-		ArrayHelper<Data> dataList = eventManager.get(event.getClass());
+		List<Data> dataList = eventManager.get(event.getClass());
 		
 		if (dataList != null) {
-			Object[] snapshot = dataList.array();
+			Object[] snapshot = dataList.toArray();
 
 			for (Object entry : snapshot) {
 				Data data = (Data) entry;

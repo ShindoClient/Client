@@ -16,7 +16,7 @@ class ServerIPDisplayMod: SimpleHUDMod(Lucide.Wifi, TranslateText.SERVER_IP, Tra
 		this.draw()
 	}
 
-	override fun getText(): String {
+	override fun getText(): String? {
 		return ServerUtils.getServerIP()
 	}
 

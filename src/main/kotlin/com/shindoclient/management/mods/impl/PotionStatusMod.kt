@@ -23,7 +23,7 @@ class PotionStatusMod: HUDMod(Lucide.FlaskConical, TranslateText.POTION_STATUS, 
 
 	private val compactSetting = BooleanSetting(TranslateText.COMPACT, this, false)
 
-	private var potions: MutableCollection<PotionEffect>? = null
+	private var potions: Collection<PotionEffect> = emptyList()
 
 	@EventTarget
 	fun onUpdate(event: EventUpdate?) {
@@ -38,17 +38,18 @@ class PotionStatusMod: HUDMod(Lucide.FlaskConical, TranslateText.POTION_STATUS, 
 	fun onRenderNVG(event: EventNVG) {
 		drawNanoVG(event.renderer())
 	}
+	private val INVENTORY_TEXTURE = ResourceLocation("textures/gui/container/inventory.png")
 
 	@EventTarget
 	fun onRender2D(event: EventRender2D?) {
-		if (!potions!!.isEmpty()) {
+		if (!potions.isEmpty()) {
 			val ySize = if (compactSetting.isToggled()) 22 else 23
 			var offsetY = 16
 
-			for (potioneffect in potions!!) {
+			for (potioneffect in potions) {
 				val potion = Potion.potionTypes[potioneffect.potionID]
 				GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f)
-				mc.textureManager.bindTexture(ResourceLocation("textures/gui/container/inventory.png"))
+				mc.textureManager.bindTexture(INVENTORY_TEXTURE)
 				val index = potion.statusIconIndex
 				GlStateManager.enableBlend()
 
@@ -73,14 +74,14 @@ class PotionStatusMod: HUDMod(Lucide.FlaskConical, TranslateText.POTION_STATUS, 
 		val ySize = if (compactSetting.isToggled()) 16 else 23
 		var offsetY = 16
 
-		if (potions!!.isEmpty()) {
+		if (potions.isEmpty()) {
 			maxString = 0
 		}
 
-		if (!potions!!.isEmpty()) {
-			this.drawBackground((maxString + 29).toFloat(), ((ySize * potions!!.size) + 2).toFloat())
+		if (!potions.isEmpty()) {
+			this.drawBackground((maxString + 29).toFloat(), ((ySize * potions.size) + 2).toFloat())
 
-			for (potioneffect in potions!!) {
+			for (potioneffect in potions) {
 				val potion = Potion.potionTypes[potioneffect.potionID]
 
 				var name = I18n.format(potion.name, *arrayOfNulls<Any>(0))
@@ -106,21 +107,21 @@ class PotionStatusMod: HUDMod(Lucide.FlaskConical, TranslateText.POTION_STATUS, 
 				if (compactSetting.isToggled()) {
 					val totalWidth = nvg.getTextWidth("$name | $time", 9f, getHudFont(1))
 
-					if (maxString < totalWidth || prevPotionCount != potions!!.size) {
+					if (maxString < totalWidth || prevPotionCount != potions.size) {
 						maxString = totalWidth.toInt() - 4
 					}
 				} else {
 					val levelWidth = nvg.getTextWidth(name, 9f, getHudFont(1))
 					val timeWidth = nvg.getTextWidth(time, 9f, getHudFont(1))
 
-					if (maxString < levelWidth || maxString < timeWidth || prevPotionCount != potions!!.size) {
+					if (maxString < levelWidth || maxString < timeWidth || prevPotionCount != potions.size) {
 						maxString = if (levelWidth > timeWidth) {
 							(levelWidth).toInt()
 						} else {
 							(timeWidth).toInt()
 						}
 
-						prevPotionCount = potions!!.size
+						prevPotionCount = potions.size
 					}
 				}
 			}

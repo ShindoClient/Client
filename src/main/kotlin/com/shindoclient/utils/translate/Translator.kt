@@ -1,12 +1,15 @@
 package com.shindoclient.utils.translate
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.shindoclient.utils.TimerUtils
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.*
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 object Translator {
 	private var authCache: String? = null
@@ -20,7 +23,7 @@ object Translator {
 	const val POLISH: String = "pl"
 
 	@Throws(Exception::class)
-	private fun auth(): String {
+	private fun auth(): String? {
 		if (timer == null) {
 			timer = TimerUtils()
 		}
@@ -29,51 +32,56 @@ object Translator {
 			val url = URL("https://edge.microsoft.com/translate/auth")
 			val con = url.openConnection() as HttpURLConnection
 			con.setRequestMethod("GET")
+			con.setConnectTimeout(5000)
+			con.setReadTimeout(5000)
 
-			val `in` = BufferedReader(InputStreamReader(con.getInputStream()))
-			var inputLine: String?
-			val content = StringBuffer()
-
-			while ((`in`.readLine().also { inputLine = it }) != null) {
-				content.append(inputLine)
+			val content = StringBuilder()
+			BufferedReader(InputStreamReader(con.getInputStream(), "utf-8")).use { `in` ->
+				var inputLine: String?
+				while ((`in`.readLine().also { inputLine = it }) != null) {
+					content.append(inputLine)
+				}
 			}
-
-			`in`.close()
-
 			authCache = content.toString()
+			timer!!.reset()
 
-			return authCache!!
+			return authCache
 		}
 
-		return authCache!!
+		return authCache
 	}
 
 	@Throws(Exception::class)
 	fun translate(text: String?, from: String?, to: String?): String {
-		val url = URL("https://api.cognitive.microsofttranslator.com/translate?from=$from&to=$to&api-version=3.0&includeSentenceLength=true")
+		val encodedFrom = URLEncoder.encode(from ?: "", StandardCharsets.UTF_8.name())
+		val encodedTo = URLEncoder.encode(to ?: "", StandardCharsets.UTF_8.name())
+		val url = URL("https://api.cognitive.microsofttranslator.com/translate?from=$encodedFrom&to=$encodedTo&api-version=3.0&includeSentenceLength=true")
 		val con = url.openConnection() as HttpURLConnection
 		con.setRequestMethod("POST")
+		con.setConnectTimeout(5000)
+		con.setReadTimeout(5000)
 		con.setRequestProperty("Content-Type", "application/json")
 		con.setRequestProperty("authorization", "Bearer " + auth())
 
-		val sj = StringJoiner(",", "[", "]")
-		sj.add("{\"Text\":\"$text\"}")
+		val bodyArray = JsonArray()
+		val textObj = JsonObject()
+		textObj.addProperty("Text", text ?: "")
+		bodyArray.add(textObj)
 
-		val jsonInputString = sj.toString()
+		val jsonInputString = bodyArray.toString()
 
 		con.setDoOutput(true)
-		val os = con.getOutputStream()
-		val input = jsonInputString.toByteArray(charset("utf-8"))
-		os.write(input, 0, input.size)
-
-		val br = BufferedReader(InputStreamReader(con.getInputStream(), "utf-8"))
-		var responseLine: String?
-		val responseContent = StringBuffer()
-		while ((br.readLine().also { responseLine = it }) != null) {
-			responseContent.append(responseLine!!.trim { it <= ' ' })
+		con.getOutputStream().use { os ->
+			val input = jsonInputString.toByteArray(charset("utf-8"))
+			os.write(input, 0, input.size)
 		}
-		br.close()
-
+		val responseContent = StringBuilder()
+		BufferedReader(InputStreamReader(con.getInputStream(), "utf-8")).use { br ->
+			var responseLine: String?
+			while ((br.readLine().also { responseLine = it }) != null) {
+				responseContent.append(responseLine!!.trim { it <= ' ' })
+			}
+		}
 		val parser = JsonParser()
 		val jsonArray = parser.parse(responseContent.toString()).getAsJsonArray()
 

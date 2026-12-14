@@ -38,7 +38,7 @@ class BlockInfoMod: HUDMod(Lucide.ScanBox, TranslateText.BLOCK_INFO, TranslateTe
 
 	@EventTarget
 	fun EventRender2D.onRender2D() {
-		screenAnimation.wrap(::drawBlock, ::drawNanoVG, getX().toFloat(), getY().toFloat(), getWidth().toFloat(), getHeight().toFloat(), 2 - introAnimation!!.valueFloat, introAnimation!!.valueFloat)
+		screenAnimation.wrap(::drawBlock, ::drawNanoVG, getX().toFloat(), getY().toFloat(), getWidth().toFloat(), getHeight().toFloat(), 2 - introAnimation!!.valueFloat, introAnimation!!.valueFloat, false)
 		setWidth(80)
 		setHeight(80)
 	}

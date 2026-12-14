@@ -12,6 +12,7 @@ import com.shindoclient.management.mods.settings.impl.*
 import com.shindoclient.management.profile.mainmenu.BackgroundManager
 import com.shindoclient.utils.ColorUtils
 import com.shindoclient.utils.JsonUtils
+import com.shindoclient.utils.JsonUtils.getStringProperty
 import com.shindoclient.utils.file.FileUtils
 import java.awt.Color
 import java.io.File
@@ -86,7 +87,7 @@ class ProfileManager {
 				addProperty("Accent Color", colorManager.getCurrentColor().getName())
 				addProperty("Theme", colorManager.getTheme().getId())
 				addProperty("Background", backgroundManager.getCurrentBackground().getId())
-				addProperty("Language", instance.getLanguageManager().getCurrentLanguage().getId())
+				addProperty("Language", instance.getLanguageManager().getCurrentLanguage()!!.getId())
 			})
 
 			for (m in modManager.getMods()) {
@@ -189,10 +190,15 @@ class ProfileManager {
 
 	private fun loadCachedFile(folder: String, json: JsonObject, key: String): File? {
 		val cacheDir = File(Shindo.getInstance().getFileManager().getCacheDir(), folder)
-		if (!cacheDir.exists()) return null
+		val fileName = getStringProperty(json, key, null)
+		if (!cacheDir.exists() && !fileName.isNullOrEmpty() &&!fileName.contains("/") && !fileName.contains("\\") && !fileName.contains("..")) {
+			val file = File(cacheDir, fileName)
+			if (file.toPath().toAbsolutePath().normalize().startsWith(cacheDir.toPath().toAbsolutePath().normalize()) && file.isFile()) {
+				return file
+			}
+		}
 
-		val name = JsonUtils.getStringProperty(json, key, null) ?: return null
-		return File(cacheDir, name).takeIf { it.exists() }
+		return null
 	}
 
 	fun delete(profile: Profile) {

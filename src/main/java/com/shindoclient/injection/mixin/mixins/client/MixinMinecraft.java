@@ -14,6 +14,7 @@ import com.shindoclient.management.mods.impl.AnimationsMod;
 import com.shindoclient.management.mods.impl.FPSLimiterMod;
 import com.shindoclient.management.mods.impl.FPSSpooferMod;
 import com.shindoclient.management.mods.impl.HitDelayFixMod;
+import com.shindoclient.management.mods.impl.InternalSettingsMod;
 import com.shindoclient.utils.MacOSUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -168,7 +169,9 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	 */
 	@Redirect(method = "shutdownMinecraftApplet", at = @At(value = "INVOKE", target = "Ljava/lang/System;exit(I)V", remap = false))
 	private void ignoreGcCall(int i) {
-		try{Thread.sleep(2530);} catch (Exception ignored) {}
+		if(InternalSettingsMod.getInstance() != null && InternalSettingsMod.getInstance().getSoundsUISetting().isToggled()) {
+			try{Thread.sleep(2530);} catch (Exception ignored) {}
+		}
 		System.exit(i);
 	}
 
@@ -339,12 +342,14 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     public void displayGuiScreenInject(GuiScreen guiScreenIn, CallbackInfo ci) {
     	if(guiScreenIn instanceof GuiMainMenu) {
 //			if(Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)){
-//				displayGuiScreen(Glide.getInstance().getMainMenu());
+//				displayGuiScreen(Shindo.getInstance().getMainMenu());
 //			} else {
 				displayGuiScreen(new MenuManager());
 //			}
-//			displayGuiScreen(Glide.getInstance().getMainMenu());
-    	}
+//			displayGuiScreen(Shindo.getInstance().getMainMenu());
+    	} else if(Shindo.getInstance().getNotificationManager() != null) {
+			Shindo.getInstance().getNotificationManager().onGuiOpen(guiScreenIn);
+		}
     }
     
     @Inject(method = "loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V", at = @At("HEAD"))
@@ -428,12 +433,12 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     private void redirectSwing(EntityPlayerSP instance) {
     		thePlayer.swingItem();
     }
-    
+
     @Redirect(method = "clickMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;attackEntity(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/entity/Entity;)V"))
     private void redirectAttack(PlayerControllerMP instance, EntityPlayer playerIn, Entity targetEntity) {
     		playerController.attackEntity(thePlayer, objectMouseOver.entityHit);
     }
-    
+
 	/**
      * @author EldoDebug
      * @reason Override the frame rate limit to use custom settings
@@ -454,11 +459,6 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	@Override
 	public Timer client$getTimer() {
 		return timer;
-	}
-
-	@Override
-	public void client$setSession(Session session) {
-		this.session = session;
 	}
 
 	@Override

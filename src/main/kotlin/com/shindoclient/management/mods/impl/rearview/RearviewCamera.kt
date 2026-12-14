@@ -9,16 +9,18 @@ import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.ARBFramebufferObject
 import org.lwjgl.opengl.GL11
 import java.nio.ByteBuffer
+import java.nio.IntBuffer
 
 
 @Suppress("JoinDeclarationAndAssignment")
 class RearviewCamera {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
-	private val mirrorFBO: Int
-	private val mirrorTex: Int
-	private val mirrorDepth: Int
-	private val mirrorRenderGlobal: RenderGlobalHelper
+	private val viewportBuffer: IntBuffer = BufferUtils.createIntBuffer(16)
+	private var mirrorFBO: Int
+	private var mirrorTex: Int
+	private var mirrorDepth: Int
+	private var mirrorRenderGlobal: RenderGlobalHelper?
 
 	private var fov: Float
 	private var lockCamera: Boolean
@@ -68,7 +70,7 @@ class RearviewCamera {
 		val depthWasEnabled = GL11.glGetBoolean(GL11.GL_DEPTH_TEST)
 		val lightingWasEnabled = GL11.glGetBoolean(GL11.GL_LIGHTING)
 		val prevFBO = GL11.glGetInteger(ARBFramebufferObject.GL_DRAW_FRAMEBUFFER_BINDING)
-		val viewportBuffer = BufferUtils.createIntBuffer(16)
+		viewportBuffer.clear()
 		GL11.glGetInteger(GL11.GL_VIEWPORT, viewportBuffer)
 
 		if (!this.firstUpdate) {
@@ -85,8 +87,9 @@ class RearviewCamera {
 		hide = mc.gameSettings.hideGUI
 		view = mc.gameSettings.thirdPersonView
 		limit = mc.gameSettings.limitFramerate
-		fov = mc.gameSettings.fovSetting
+		val prevFov = mc.gameSettings.fovSetting
 		currentScreen = mc.currentScreen
+		var switchedRenderGlobal = false
 
 		try {
 			switchToFB()
@@ -101,10 +104,10 @@ class RearviewCamera {
 			mc.gameSettings.hideGUI = true
 			mc.gameSettings.thirdPersonView = 0
 			mc.gameSettings.limitFramerate = 0
-			mc.gameSettings.fovSetting = fov
+			mc.gameSettings.fovSetting = this.fov
 
-			(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationYaw += 180f
-			(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationYaw += 180f
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationYaw += 180
+			(mc as IMixinMinecraft).`client$getRenderViewEntity`().prevRotationYaw += 180
 
 			if (lockCamera) {
 				(mc as IMixinMinecraft).`client$getRenderViewEntity`().rotationPitch = 0f
@@ -115,7 +118,8 @@ class RearviewCamera {
 			}
 
 			recording = true
-			mirrorRenderGlobal.switchTo()
+			mirrorRenderGlobal?.switchTo()
+			switchedRenderGlobal = true
 
 			mc.entityRenderer.renderWorld((mc as IMixinMinecraft).`client$getTimer`().renderPartialTicks, System.nanoTime())
 			mc.entityRenderer.setupOverlayRendering()
@@ -124,8 +128,10 @@ class RearviewCamera {
 			if (limit != 0) {
 				renderEndNanoTime = endTime
 			}
-
-			mirrorRenderGlobal.switchFrom()
+		} finally {
+			if (switchedRenderGlobal) {
+				mirrorRenderGlobal?.switchFrom()
+			}
 			recording = false
 
 			mc.currentScreen = currentScreen
@@ -138,15 +144,14 @@ class RearviewCamera {
 			mc.gameSettings.hideGUI = hide
 			mc.displayWidth = w
 			mc.displayHeight = h
-			mc.gameSettings.fovSetting = fov
-		} finally {
+			mc.gameSettings.fovSetting = prevFov
+
 			if (texture2DWasEnabled) GlStateManager.enableTexture2D() else GlStateManager.disableTexture2D()
 			if (blendWasEnabled) GlStateManager.enableBlend() else GlStateManager.disableBlend()
 			if (depthWasEnabled) GlStateManager.enableDepth() else GlStateManager.disableDepth()
 			if (lightingWasEnabled) GlStateManager.enableLighting() else GlStateManager.disableLighting()
 			GL11.glViewport(viewportBuffer.get(0), viewportBuffer.get(1), viewportBuffer.get(2), viewportBuffer.get(3))
 
-			recording = false
 			switchFromFB(prevFBO)
 		}
 	}
@@ -185,5 +190,21 @@ class RearviewCamera {
 
 	fun setLockCamera(lockCamera: Boolean) {
 		this.lockCamera = lockCamera
+	}
+
+	fun dispose() {
+		if (mirrorFBO != 0) {
+			ARBFramebufferObject.glDeleteFramebuffers(mirrorFBO)
+			mirrorFBO = 0
+		}
+		if (mirrorTex != 0) {
+			GL11.glDeleteTextures(mirrorTex)
+			mirrorTex = 0
+		}
+		if (mirrorDepth != 0) {
+			GL11.glDeleteTextures(mirrorDepth)
+			mirrorDepth = 0
+		}
+		mirrorRenderGlobal = null
 	}
 }

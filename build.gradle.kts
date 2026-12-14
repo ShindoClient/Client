@@ -82,7 +82,6 @@ dependencies {
     }
 
 	embed(libs.discordipc)
-	embed(libs.bundles.okhttp)
 }
 
 mixin {

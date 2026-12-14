@@ -133,7 +133,7 @@ class AccentColorSelectScene(parent: GuiShindoMainMenu): MainMenuScene(parent) {
 			index++
 		}
 
-		if (MouseUtils.isInside(mouseX, mouseY, (x + width - 86).toDouble(), (y + height - 26).toDouble(), 80.0, 20.0) && mouseButton == 0) {
+		if (MouseUtils.isInside(mouseX, mouseY, (x + width - 108).toDouble(), (y + height - 26).toDouble(), 96.0, 20.0) && mouseButton == 0) {
 			Shindo.getInstance().getColorManager().setCurrentColor(currentColor)
 			fadeAnimation!!.setDirection(Direction.BACKWARDS)
 		}

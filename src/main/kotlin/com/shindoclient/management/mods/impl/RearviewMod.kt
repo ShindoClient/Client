@@ -11,7 +11,8 @@ import com.shindoclient.management.nanovg.font.lucide.Lucide
 import com.shindoclient.utils.TimerUtils
 
 class RearviewMod: HUDMod(Lucide.ScanEye, TranslateText.REARVIEW, TranslateText.REARVIEW_DESCRIPTION, "", true) {
-	private val rearviewCamera = RearviewCamera()
+
+	private var rearviewCamera: RearviewCamera? = null
 	private val timer = TimerUtils()
 
 	private val rearviewWidthSetting = NumberSetting(TranslateText.WIDTH, this, 190.0, 10.0, 500.0, true)
@@ -21,11 +22,27 @@ class RearviewMod: HUDMod(Lucide.ScanEye, TranslateText.REARVIEW, TranslateText.
 	private val lockCameraSetting = BooleanSetting(TranslateText.LOCK_CAMERA, this, true)
 	private val alphaSetting = NumberSetting(TranslateText.ALPHA, this, 1.0, 0.0, 1.0, false)
 
+	private fun getOrCreateCamera(): RearviewCamera? {
+		if (rearviewCamera == null) {
+			rearviewCamera = RearviewCamera()
+		}
+		return rearviewCamera
+	}
+
+	override fun onDisable() {
+		super.onDisable()
+		if (rearviewCamera != null) {
+			val camera = rearviewCamera
+			rearviewCamera = null
+			mc.addScheduledTask(camera!!::dispose)
+		}
+	}
+
 	@EventTarget
 	fun onRenderTick(event: EventRenderTick?) {
 		if (mc.theWorld != null) {
 			if (timer.delay((1000 / fpsSetting.getValue()).toLong())) {
-				rearviewCamera.updateMirror()
+				getOrCreateCamera()!!.updateMirror()
 				timer.reset()
 			}
 		}
@@ -33,14 +50,15 @@ class RearviewMod: HUDMod(Lucide.ScanEye, TranslateText.REARVIEW, TranslateText.
 
 	@EventTarget
 	fun onRender2D(event: EventNVG) {
+		val camera: RearviewCamera = getOrCreateCamera()!!
 		val width = (rearviewWidthSetting.getValueInt() * this.getScale()).toInt()
 		val height = (rearviewHeightSetting.getValueInt() * this.getScale()).toInt()
 
-		rearviewCamera.setFov(fovSetting.getValueFloat())
-		rearviewCamera.setLockCamera(lockCameraSetting.isToggled())
+		camera.setFov(fovSetting.getValueFloat())
+		camera.setLockCamera(lockCameraSetting.isToggled())
 
 		event.renderer().drawShadow(this.getX().toFloat(), this.getY().toFloat(), width.toFloat(), height.toFloat(), 6 * this.getScale())
-		event.renderer().drawRoundedImage(rearviewCamera.getTexture(), this.getX().toFloat(), (this.getY() + height).toFloat(), width.toFloat(), -height.toFloat(), 6 * this.getScale(), alphaSetting.getValueFloat())
+		event.renderer().drawRoundedImage(camera.getTexture(), this.getX().toFloat(), (this.getY() + height).toFloat(), width.toFloat(), -height.toFloat(), 6 * this.getScale(), alphaSetting.getValueFloat())
 
 		this.setWidth((width / this.getScale()).toInt())
 		this.setHeight((height / this.getScale()).toInt())
@@ -48,28 +66,28 @@ class RearviewMod: HUDMod(Lucide.ScanEye, TranslateText.REARVIEW, TranslateText.
 
 	@EventTarget
 	fun onFireOverlay(event: EventFireOverlay) {
-		if (rearviewCamera.isRecording()) {
+		if (rearviewCamera != null && rearviewCamera!!.isRecording()) {
 			event.isCancelled = true
 		}
 	}
 
 	@EventTarget
 	fun onWaterOverlay(event: EventWaterOverlay) {
-		if (rearviewCamera.isRecording()) {
+		if (rearviewCamera != null && rearviewCamera!!.isRecording()) {
 			event.isCancelled = true
 		}
 	}
 
 	@EventTarget
 	fun onHurtCamera(event: EventHurtCamera) {
-		if (rearviewCamera.isRecording()) {
+		if (rearviewCamera != null && rearviewCamera!!.isRecording()) {
 			event.intensity = 0f
 		}
 	}
 
 	@EventTarget
 	fun onRenderPumpkinOverlay(event: EventRenderPumpkinOverlay) {
-		if (rearviewCamera.isRecording()) {
+		if (rearviewCamera != null && rearviewCamera!!.isRecording()) {
 			event.isCancelled = true
 		}
 	}

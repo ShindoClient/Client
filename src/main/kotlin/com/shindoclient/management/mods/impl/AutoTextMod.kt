@@ -20,15 +20,20 @@ class AutoTextMod: Mod(Lucide.Type, TranslateText.AUTO_TEXT, TranslateText.AUTO_
 
 	@EventTarget
 	fun EventKey.onKey() {
-		if (this.keyCode == text1KeybindSetting.getKeyCode()) {
+		val keyCode: Int = this.keyCode
+		if (keyCode == Keyboard.KEY_NONE || mc.thePlayer == null) {
+			return
+		}
+
+		if (keyCode == text1KeybindSetting.getKeyCode() && text1Setting.getText().isNotEmpty()) {
 			mc.thePlayer.sendChatMessage(text1Setting.getText())
 		}
 
-		if (this.keyCode == text2KeybindSetting.getKeyCode()) {
+		if (keyCode == text2KeybindSetting.getKeyCode() && text2Setting.getText().isNotEmpty()) {
 			mc.thePlayer.sendChatMessage(text2Setting.getText())
 		}
 
-		if (this.keyCode == text3KeybindSetting.getKeyCode()) {
+		if (keyCode == text3KeybindSetting.getKeyCode() && text3Setting.getText().isNotEmpty()) {
 			mc.thePlayer.sendChatMessage(text3Setting.getText())
 		}
 	}
