@@ -1,12 +1,12 @@
 package com.shindoclient.management.mods
 
 import com.shindoclient.Shindo.Companion.getInstance
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.nanovg.font.Fonts
 
 
 open class SimpleHUDMod: HUDMod {
-	constructor(icon: String, nameTranslate: TranslateText, descriptionText: TranslateText, alias: String, restricted: Boolean): super(icon, nameTranslate, descriptionText, alias, restricted)
+	constructor(icon: String, nameTranslate: Translatable, descriptionText: Translatable, alias: String, restricted: Boolean): super(icon, nameTranslate, descriptionText, alias, restricted)
 
 	fun draw() {
 		val instance = getInstance()

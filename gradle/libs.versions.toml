@@ -4,11 +4,13 @@ shadow = "9.2.0"
 
 mixin = "0.7.11-SNAPSHOT"
 discordipc = "v1.0.0"
+addon-api = "v0.1.0"
 oshi-core = "6.9.0"
 #kotlinx-serialization-json  = "1.13.0"
 #kotlinx-coroutines-core = "1.11.0"
 
 [libraries]
+shindo-addon-api           = { group = "com.ShindoClient" , name = "AddonAPI"                  , version.ref = "addon-api"                  }
 mixin                      = { group = "org.spongepowered"      , name = "mixin"                      , version.ref = "mixin"                      }
 discordipc                 = { group = "com.github.GlideClient" , name = "discord-ipc"                , version.ref = "discordipc"                 }
 oshi-core                  = { group = "com.github.oshi"        , name = "oshi-core"                  , version.ref = "oshi-core"                  }

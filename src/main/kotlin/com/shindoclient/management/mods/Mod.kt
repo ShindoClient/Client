@@ -3,7 +3,7 @@ package com.shindoclient.management.mods
 import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.logger.ShindoLogger
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.notification.NotificationType
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.FontRenderer
@@ -13,8 +13,8 @@ open class Mod {
 	var mc: Minecraft = Minecraft.getMinecraft()
 	var fr: FontRenderer = mc.fontRendererObj
 
-	private var nameTranslate: TranslateText
-	private var descriptionTranslate: TranslateText
+	private var nameTranslate: Translatable
+	private var descriptionTranslate: Translatable
 	private var toggled: Boolean
 	private var hide: Boolean = false
 	private var animation = SimpleAnimation()
@@ -25,7 +25,7 @@ open class Mod {
 	private var allowed: Boolean = true
 	private var icon: String
 
-	constructor(icon: String, nameTranslate: TranslateText, descriptionTranslate: TranslateText, category: ModCategory, alias: String, restricted: Boolean) {
+	constructor(icon: String, nameTranslate: Translatable, descriptionTranslate: Translatable, category: ModCategory, alias: String, restricted: Boolean) {
 		this.nameTranslate = nameTranslate
 		this.descriptionTranslate = descriptionTranslate
 		this.toggled = false

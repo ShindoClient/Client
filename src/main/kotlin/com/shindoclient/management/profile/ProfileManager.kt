@@ -14,7 +14,6 @@ import com.shindoclient.utils.ColorUtils
 import com.shindoclient.utils.JsonUtils
 import com.shindoclient.utils.JsonUtils.getStringProperty
 import com.shindoclient.utils.file.FileUtils
-import java.awt.Color
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -172,8 +171,8 @@ class ProfileManager {
 					val key = s.getNameKey()
 
 					when (s) {
-						is ColorSetting -> s.setColor(ColorUtils.getColorByInt(JsonUtils.getIntProperty(sJsonObject, key, Color.RED.rgb)))
-						is BooleanSetting -> s.setToggled(JsonUtils.getBooleanProperty(sJsonObject, key, false))
+						is ColorSetting -> s.setColor(ColorUtils.getColorByInt(JsonUtils.getIntProperty(sJsonObject, key, s.getDefaultColor().rgb)))
+						is BooleanSetting -> s.setToggled(JsonUtils.getBooleanProperty(sJsonObject, key, s.isDefaultValue()))
 						is ComboSetting -> s.setOption(s.getOptionByNameKey(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultOption().getNameKey())))
 						is NumberSetting -> s.setValue(JsonUtils.getDoubleProperty(sJsonObject, key, s.getDefaultValue()))
 						is TextSetting -> s.setText(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultText())!!)

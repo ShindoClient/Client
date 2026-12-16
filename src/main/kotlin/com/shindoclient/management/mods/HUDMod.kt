@@ -2,6 +2,7 @@ package com.shindoclient.management.mods
 
 import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.gui.GuiEditHUD
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Font
@@ -28,7 +29,7 @@ open class HUDMod: Mod {
 	private var draggable: Boolean
 
 
-	constructor(icon: String, nameTranslate: TranslateText, descriptionText: TranslateText, alias: String, restricted: Boolean): super(icon, nameTranslate, descriptionText, ModCategory.HUD, alias, restricted) {
+	constructor(icon: String, nameTranslate: Translatable, descriptionText: Translatable, alias: String, restricted: Boolean): super(icon, nameTranslate, descriptionText, ModCategory.HUD, alias, restricted) {
 
 		this.x = 100
 		this.y = 100

@@ -1,12 +1,12 @@
 package com.shindoclient.management.mods.settings.impl.combo
 
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 
 
 class Option {
-	private val nameTranslate: TranslateText
+	private val nameTranslate: Translatable
 
-	constructor(nameTranslate: TranslateText) {
+	constructor(nameTranslate: Translatable) {
 		this.nameTranslate = nameTranslate
 	}
 
@@ -18,7 +18,7 @@ class Option {
 		return nameTranslate.getKey()
 	}
 
-	fun getTranslate(): TranslateText {
+	fun getTranslate(): Translatable {
 		return nameTranslate
 	}
 }

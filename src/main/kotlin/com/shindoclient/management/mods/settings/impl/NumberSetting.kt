@@ -1,7 +1,7 @@
 package com.shindoclient.management.mods.settings.impl
 
 import com.shindoclient.Shindo.Companion.getInstance
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.settings.Setting
 
@@ -13,7 +13,7 @@ class NumberSetting: Setting {
 	private var maxValue: Double
 	private var integer: Boolean
 
-	constructor(text: TranslateText, parent: Mod, defaultValue: Double, minValue: Double, maxValue: Double, integer: Boolean): super(text, parent) {
+	constructor(text: Translatable, parent: Mod, defaultValue: Double, minValue: Double, maxValue: Double, integer: Boolean): super(text, parent) {
 		this.value = defaultValue
 		this.defaultValue = defaultValue
 		this.minValue = minValue

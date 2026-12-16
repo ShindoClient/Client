@@ -1,7 +1,7 @@
 package com.shindoclient.management.mods.settings.impl
 
 import com.shindoclient.Shindo
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.settings.Setting
 import net.minecraft.client.Minecraft
@@ -14,7 +14,7 @@ class KeybindSetting: Setting {
 	private var defaultKeyCode: Int
 	private var keyCode: Int
 
-	constructor(text: TranslateText, parent: Mod, keyCode: Int): super(text, parent) {
+	constructor(text: Translatable, parent: Mod, keyCode: Int): super(text, parent) {
 
 		this.defaultKeyCode = keyCode
 		this.keyCode = keyCode

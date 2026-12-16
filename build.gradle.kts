@@ -82,6 +82,7 @@ dependencies {
     }
 
 	embed(libs.discordipc)
+	embed(libs.shindo.addon.api)
 }
 
 mixin {
@@ -101,9 +102,17 @@ tasks.processResources {
 }
 tasks.shadowJar {
     dependsOn(embed)
+
+	mergeServiceFiles()
+
     relocate("oshi", "com.shindoclient.libs.oshi")
+	relocate("discordipc", "com.shindoclient.libs.discordipc")
     archiveClassifier.set("")
-    manifest {
+
+	exclude("META-INF/versions/**")
+	exclude("/**/module-info.class")
+
+	manifest {
         attributes(
             "MixinConfigs" to "mixins.shindo.json",
             "TweakClass" to "com.shindoclient.injection.mixin.ShindoTweaker",
@@ -112,10 +121,6 @@ tasks.shadowJar {
             "FMLAT" to "shindo_at.cfg",
         )
     }
-}
-
-reobf {
-    tasks.shadowJar {}
 }
 
 tasks.build {

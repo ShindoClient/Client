@@ -5,6 +5,7 @@ import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.injection.mixin.ShindoTweaker
 import com.shindoclient.logger.ShindoLogger
+import com.shindoclient.management.addon.AddonManager
 import com.shindoclient.management.cape.CapeManager
 import com.shindoclient.management.color.ColorManager
 import com.shindoclient.management.file.FileManager
@@ -44,6 +45,7 @@ class Shindo {
 	private lateinit var languageManager: LanguageManager
 	private lateinit var eventManager: EventManager
 	private lateinit var modManager: ModManager
+	private lateinit var addonManager: AddonManager
 	private lateinit var capeManager: CapeManager
 	private lateinit var colorManager: ColorManager
 	private lateinit var profileManager: ProfileManager
@@ -86,6 +88,10 @@ class Shindo {
 		eventManager = EventManager()
 		modManager = ModManager()
 		modManager.init()
+		notificationManager = NotificationManager()
+		// Addons register their modules here, before ProfileManager restores toggles and settings
+		addonManager = AddonManager(File(fileManager.getShindoDir(), "addons"))
+		addonManager.loadAll()
 		capeManager = CapeManager()
 		colorManager = ColorManager()
 		profileManager = ProfileManager()
@@ -95,7 +101,6 @@ class Shindo {
 		launchTime = System.currentTimeMillis()
 
 		screenshotManager = ScreenshotManager()
-		notificationManager = NotificationManager()
 		securityFeatureManager = SecurityFeatureManager()
 		quickPlayManager = QuickPlayManager()
 		changelogManager = ChangelogManager()
@@ -115,6 +120,7 @@ class Shindo {
 	}
 
 	fun stop() {
+		addonManager.shutdown()
 		nanoVGManager.destroy()
 		profileManager.save()
 		Sound.play("shindo/audio/close.wav", true)
@@ -176,6 +182,8 @@ class Shindo {
 	fun getColorManager(): ColorManager = colorManager
 
 	fun getModManager(): ModManager = modManager
+
+	fun getAddonManager(): AddonManager = addonManager
 
 	fun getRestrictedMod(): RestrictedMod = restrictedMod
 

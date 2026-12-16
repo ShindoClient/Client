@@ -1,14 +1,14 @@
 package com.shindoclient.management.mods.settings
 
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.mods.Mod
 
 
 open class Setting {
 	private var parent: Mod
-	private var nameTranslate: TranslateText
+	private var nameTranslate: Translatable
 
-	constructor(nameTranslate: TranslateText, parent: Mod) {
+	constructor(nameTranslate: Translatable, parent: Mod) {
 		this.nameTranslate = nameTranslate
 		this.parent = parent
 	}

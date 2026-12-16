@@ -1,13 +1,13 @@
 package com.shindoclient.management.mods.settings.impl
 
 import com.shindoclient.Shindo
-import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.settings.Setting
 import com.shindoclient.utils.ColorUtils
 import java.awt.Color
 
-class ColorSetting(text: TranslateText, parent: Mod, private var color: Color, showAlpha: Boolean): Setting(text, parent) {
+class ColorSetting(text: Translatable, parent: Mod, private var color: Color, showAlpha: Boolean): Setting(text, parent) {
 	private var hue: Float
 	private var saturation: Float
 	private var brightness: Float

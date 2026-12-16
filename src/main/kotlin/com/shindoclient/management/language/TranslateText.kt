@@ -1,6 +1,6 @@
 package com.shindoclient.management.language
 
-enum class TranslateText {
+enum class TranslateText : Translatable {
 
 	FPS_DISPLAY("text.fpsdisplay.name"),
 	FPS_DISPLAY_DESCRIPTION("text.fpsdisplay.description"),
@@ -535,7 +535,7 @@ enum class TranslateText {
 		this.key = key
 	}
 
-	fun getText(): String {
+	override fun getText(): String {
 		return (text ?: "null")
 	}
 
@@ -543,7 +543,7 @@ enum class TranslateText {
 		this.text = text
 	}
 
-	fun getKey(): String {
+	override fun getKey(): String {
 		return key
 	}
 }
