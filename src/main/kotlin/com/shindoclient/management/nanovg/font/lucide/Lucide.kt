@@ -2,7 +2,7 @@ package com.shindoclient.management.nanovg.font.lucide
 
 @Suppress("unused")
 object Lucide {
-    const val VERSION = "1.93.0"
+    const val VERSION = "1.94.0"
 
     const val AArrowDown: String = "\uE585"
     const val AArrowUp: String = "\uE586"
@@ -826,6 +826,7 @@ object Lucide {
     const val Edit2: String = "\uE12F"
     const val Edit3: String = "\uE130"
     const val Egg: String = "\uE25D"
+    const val EggCrack: String = "\uE8E8"
     const val EggFried: String = "\uE351"
     const val EggOff: String = "\uE395"
     const val EighthNote: String = "\uE34A"

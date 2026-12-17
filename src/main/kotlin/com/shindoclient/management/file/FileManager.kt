@@ -14,12 +14,14 @@ class FileManager {
 	private var soarDir: File
 	private var customCapeDir: File
 	private var capeCacheDir: File
+	private var externalDir: File
 	private var migrationSuccess = false
 
 	init {
 		shindoDir = File(Minecraft.getMinecraft().mcDataDir, "shindo")
 		soarDir = File(Minecraft.getMinecraft().mcDataDir, "soar")
 		profileDir = File(shindoDir, "profile")
+		externalDir = File(shindoDir, "external")
 		cacheDir = File(shindoDir, "cache")
 		screenshotDir = File(shindoDir, "screenshots")
 		customCapeDir = File(cacheDir, "custom-cape")
@@ -36,6 +38,7 @@ class FileManager {
 			}
 
 			if (!profileDir.exists()) createDir(profileDir)
+			if (!externalDir.exists()) createDir(externalDir)
 			if (!cacheDir.exists()) createDir(cacheDir)
 			if (!screenshotDir.exists()) createDir(screenshotDir)
 			if (!customCapeDir.exists()) createDir(customCapeDir)
@@ -68,6 +71,7 @@ class FileManager {
 
 	fun getShindoDir() = shindoDir
 	fun getProfileDir() = profileDir
+	fun getExternalDir() = externalDir
 	fun getCacheDir() = cacheDir
 	fun getScreenshotDir() = screenshotDir
 	fun getCustomCapeDir() = customCapeDir

@@ -101,23 +101,7 @@ object FileUtils {
 			e.printStackTrace()
 		}
 	}
-
-
-	//	public static File selectImageFile() {
-	//
-	//        JFileChooser fileChooser = new JFileChooser();
-	//
-	//        fileChooser.setFileFilter(new PngFileFilter());
-	//        fileChooser.setAcceptAllFileFilterUsed(false);
-	//
-	//        int result = fileChooser.showOpenDialog(null);
-	//
-	//        if(result == JFileChooser.APPROVE_OPTION) {
-	//        	return fileChooser.getSelectedFile();
-	//        }
-	//
-	//        return null;
-	//	}
+	
 	fun selectImageFile(): File? {
 		var path: String? = null
 
