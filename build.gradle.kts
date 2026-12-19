@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.forge.gradle)
     alias(libs.plugins.mixin.gradle)
     alias(libs.plugins.shadow)
-    kotlin("kapt") version "2.4.10"
+    kotlin("kapt") version "2.5.0"
 }
 
 base {

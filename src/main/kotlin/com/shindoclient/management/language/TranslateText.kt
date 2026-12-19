@@ -527,7 +527,9 @@ enum class TranslateText : Translatable {
 	ABOUT("text.about"),
 	ABOUT_DESCRIPTION("text.about.description"),
 	TRANSLATE_COMMANDS("text.translatecommands"),
-	TRANSLATE_DIRECT_MESSAGES("text.translatedirectmessages");
+	TRANSLATE_DIRECT_MESSAGES("text.translatedirectmessages"),
+	ICON_GALLERY_TITLE("text.debug.icongallery.title"),
+	ICON_GALLERY_DESCRIPTION("text.debug.icongallery..description");
 	private var text: String? = null
 	private var key: String
 

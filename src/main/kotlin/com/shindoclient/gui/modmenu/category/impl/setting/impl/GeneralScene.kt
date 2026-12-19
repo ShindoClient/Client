@@ -77,9 +77,15 @@ class GeneralScene(parent: SettingCategory): SettingScene(parent, TranslateText.
 		return modMenuKeybind != null && modMenuKeybind.isBinding()
 	}
 
+	override fun isCapturingInput(): Boolean {
+		return isBinding()
+	}
+
 	public override fun keyTyped(typedChar: Char, keyCode: Int) {
 		if (modMenuKeybind != null && modMenuKeybind.isBinding()) {
 			modMenuKeybind.keyTyped(typedChar, keyCode)
 		}
 	}
+
+
 }

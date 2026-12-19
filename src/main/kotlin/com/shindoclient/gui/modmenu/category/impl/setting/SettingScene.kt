@@ -1,6 +1,7 @@
 package com.shindoclient.gui.modmenu.category.impl.setting
 
 import com.shindoclient.gui.modmenu.category.impl.SettingCategory
+import com.shindoclient.management.language.Translatable
 import com.shindoclient.management.language.TranslateText
 
 
@@ -28,6 +29,10 @@ open class SettingScene {
 	open fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {}
 
 	open fun keyTyped(typedChar: Char, keyCode: Int) {}
+
+	open fun isCapturingInput(): Boolean {
+		return false
+	}
 
 	fun getIcon(): String {
 		return icon

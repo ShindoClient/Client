@@ -124,7 +124,7 @@ class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTIN
 	}
 
 	override fun keyTyped(typedChar: Char, keyCode: Int) {
-		val binding = currentScene is GeneralScene && (currentScene as GeneralScene).isBinding()
+		val binding = currentScene?.isCapturingInput() == true
 
 		if (currentScene != null && sceneAnimation!!.isDone(Direction.BACKWARDS)) {
 			currentScene!!.keyTyped(typedChar, keyCode)
