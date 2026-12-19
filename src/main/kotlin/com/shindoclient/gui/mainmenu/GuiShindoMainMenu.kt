@@ -14,8 +14,8 @@ import com.shindoclient.gui.mainmenu.impl.welcome.*
 import com.shindoclient.gui.mainmenu.widget.WidgetMenuIconButton
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
 import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
 import com.shindoclient.types.Color
@@ -177,7 +177,7 @@ class GuiShindoMainMenu: GuiScreen() {
 			}
 
 			nvg.drawRect(0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), java.awt.Color(0, 0, 0, if (fadeBackgroundAnimation != null) (255 - (fadeBackgroundAnimation!!.getValue() * 255)).toInt() else 255))
-			nvg.drawCenteredText(Shinconic.SHINDO, (sr.scaledWidth / 2).toFloat(), (sr.scaledHeight / 2) - (nvg.getTextHeight(Shinconic.SHINDO, 130f, Fonts.SHINCONIC) / 2) - 1, java.awt.Color(255, 255, 255, (255 - (fadeIconAnimation!!.getValue() * 255)).toInt()), 130f, Fonts.SHINCONIC)
+			nvg.drawCenteredText(Icons.Shindo, (sr.scaledWidth / 2).toFloat(), (sr.scaledHeight / 2) - (nvg.getTextHeight(Icons.Shindo, 130f, Fonts.ICONS) / 2) - 1, java.awt.Color(255, 255, 255, (255 - (fadeIconAnimation!!.getValue() * 255)).toInt()), 130f, Fonts.ICONS)
 		}
 	}
 

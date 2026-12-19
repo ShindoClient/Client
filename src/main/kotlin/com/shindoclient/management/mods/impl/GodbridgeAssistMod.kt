@@ -7,7 +7,7 @@ import com.shindoclient.events.impl.EventTick
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.client.gui.ScaledResolution
 import net.minecraft.item.ItemBlock
 import kotlin.math.abs

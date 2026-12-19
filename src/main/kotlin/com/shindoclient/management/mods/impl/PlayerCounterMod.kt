@@ -5,7 +5,7 @@ import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class PlayerCounterMod: SimpleHUDMod(Lucide.UserPlus, TranslateText.PLAYER_COUNTER, TranslateText.PLAYER_COUNTER_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)

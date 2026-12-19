@@ -5,7 +5,7 @@ import com.shindoclient.events.impl.EventGamma
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class FullbrightMod: Mod(Lucide.Flashlight, TranslateText.FULLBRIGHT, TranslateText.FULLBRIGHT_DESCRIPTION, ModCategory.PLAYER, "nightvision", false) {
 

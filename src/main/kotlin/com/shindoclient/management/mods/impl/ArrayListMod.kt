@@ -10,7 +10,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import java.awt.Color
 
 class ArrayListMod: HUDMod(Lucide.ListOrdered, TranslateText.ARRAY_LIST, TranslateText.ARRAY_LIST_DESCRIPTION, "modlistdisplay", false) {

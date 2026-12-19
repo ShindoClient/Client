@@ -1,8 +1,7 @@
 package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo
 import com.shindoclient.management.language.Translatable
-import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.SettingOwner
 import com.shindoclient.management.mods.settings.Setting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
@@ -14,12 +13,12 @@ class KeybindSetting: Setting {
 	private var defaultKeyCode: Int
 	private var keyCode: Int
 
-	constructor(text: Translatable, parent: Mod, keyCode: Int): super(text, parent) {
+	constructor(text: Translatable, parent: SettingOwner, keyCode: Int): super(text, parent) {
 
 		this.defaultKeyCode = keyCode
 		this.keyCode = keyCode
 
-		Shindo.getInstance().getModManager().addSettings(this)
+		parent.registerSetting(this)
 	}
 
 	override fun reset() {

@@ -1,61 +1,40 @@
 package com.shindoclient.gui.modmenu.category.impl
 
 import com.shindoclient.Shindo.Companion.getInstance
-import com.shindoclient.animation.normal.Animation
-import com.shindoclient.animation.normal.Direction
-import com.shindoclient.animation.normal.other.SmoothStepAnimation
-import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.dsl.drawIcon
 import com.shindoclient.dsl.drawText
 import com.shindoclient.dsl.setAnimation
 import com.shindoclient.gui.modmenu.GuiModMenu
 import com.shindoclient.gui.modmenu.category.Category
+import com.shindoclient.gui.modmenu.settings.SettingsPanel
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
-import com.shindoclient.management.mods.impl.MechvibesMod
-import com.shindoclient.management.mods.settings.Setting
-import com.shindoclient.management.mods.settings.impl.*
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.ui.comp.Comp
-import com.shindoclient.ui.comp.impl.*
-import com.shindoclient.ui.comp.impl.field.CompModTextBox
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.ColorUtils.applyAlpha
-import com.shindoclient.utils.MathUtils.isOdd
 import com.shindoclient.utils.SearchUtils.isSimillar
 import com.shindoclient.utils.mouse.MouseUtils.isInside
-import com.shindoclient.utils.mouse.Scroll
 import org.lwjgl.input.Keyboard
 import java.awt.Color
-import kotlin.math.max
 
 
 class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE, Lucide.Archive, true, true) {
 	private var currentCategory: ModCategory? = null
 
-	private val settingScroll = Scroll()
-	private var openSetting: Boolean = false
-	private lateinit var settingAnimation: Animation
-	private var currentMod: Mod? = null
+	private val panel = SettingsPanel(this)
 
 	@JvmField var noColour: Color = Color(0, 0, 0, 0)
 
-	private val comps = ArrayList<ModuleSetting>()
-
 	override fun initGui() {
 		currentCategory = ModCategory.ALL
-		openSetting = false
-		settingAnimation = SmoothStepAnimation(260, 1.0)
-		settingAnimation.value = 1.0
+		panel.reset()
 	}
 
 	override fun initCategory() {
 		scroll.resetAll()
-		openSetting = false
-		settingAnimation = SmoothStepAnimation(260, 1.0)
-		settingAnimation.value = 1.0
+		panel.reset()
 	}
 
 	override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
@@ -71,15 +50,8 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 		var index = 1
 		val scrollValue = scroll.getValue()
 
-		settingAnimation.setDirection(if (openSetting) Direction.BACKWARDS else Direction.FORWARDS)
-
-		if (settingAnimation.isDone(Direction.FORWARDS)) {
-			this.setCanClose(true)
-			currentMod = null
-		}
-
 		nvg.save()
-		nvg.translate(-(600 - (settingAnimation.getValue() * 600)).toFloat(), 0f)
+		nvg.translate(panel.pageOffset(), 0f)
 
 
 		//Draw mod scene
@@ -149,102 +121,7 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 		nvg.restore()
 
 
-		//Draw mod setting scene
-		nvg.save()
-		nvg.translate((settingAnimation.getValue() * 600).toFloat(), 0f)
-
-		if (currentMod != null) {
-			var setIndex = 0
-
-			if (isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble())) {
-				settingScroll.onScroll()
-				settingScroll.onAnimation()
-			}
-
-			offsetY = 15f
-			offsetX = 0
-
-			nvg.save()
-
-			nvg.drawRoundedRect((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), (this.getHeight() - 30).toFloat(), 10f, palette.getBackgroundColor(ColorType.DARK))
-			nvg.drawIcon(Lucide.ChevronLeft, this.getX() + 25, this.getY() + offsetY + 8, palette.getFontColor(ColorType.DARK), 13)
-			nvg.drawText(currentMod!!.getName(), this.getX() + 42, this.getY() + offsetY + 9, palette.getFontColor(ColorType.DARK), 13, Fonts.MEDIUM)
-			nvg.drawIcon(Lucide.RefreshCw, this.getX() + this.getWidth() - 39, this.getY() + offsetY + 7.5f, palette.getFontColor(ColorType.DARK), 13)
-
-			offsetY = 44f
-
-			nvg.scissor((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), (this.getHeight() - 59).toFloat())
-			nvg.translate(0f, settingScroll.getValue())
-
-			for (s in comps) {
-				s.openAnimation.setAnimation(s.openY, 16.0)
-
-				nvg.drawText(s.setting.getName(), this.getX() + offsetX + 26, this.getY() + offsetY + 15f + s.openAnimation.value, palette.getFontColor(ColorType.DARK), 10, Fonts.MEDIUM)
-
-				when (val c = s.comp) {
-					is CompToggleButton -> {
-						c.setX((this.getX() + offsetX + 168).toFloat())
-						c.setY(this.getY() + offsetY + 12 + s.openAnimation.value)
-						c.setScale(0.85f)
-					}
-
-					is CompSlider -> {
-						c.setX((this.getX() + offsetX + 122).toFloat())
-						c.setY(this.getY() + offsetY + 17 + s.openAnimation.value)
-						c.setWidth(75.0)
-					}
-
-					is CompComboBox -> {
-						c.setX((this.getX() + offsetX + 122).toFloat())
-						c.setY(this.getY() + offsetY + 11 + s.openAnimation.value)
-					}
-
-					is CompKeybind -> {
-						c.setX((this.getX() + offsetX + 122).toFloat())
-						c.setY(this.getY() + offsetY + 11 + s.openAnimation.value)
-					}
-
-					is CompModTextBox -> {
-						c.setX((this.getX() + offsetX + 122).toFloat())
-						c.setY(this.getY() + offsetY + 11 + s.openAnimation.value)
-						c.setWidth(75f)
-						c.setHeight(16f)
-					}
-
-					is CompColorPicker -> {
-						c.setX((this.getX() + offsetX + 98).toFloat())
-						c.setY(this.getY() + offsetY + 12.5f + s.openAnimation.value)
-						c.setScale(0.8f)
-					}
-
-					is CompImageSelect -> {
-						c.setX((this.getX() + offsetX + 181).toFloat())
-						c.setY(this.getY() + offsetY + 11 + s.openAnimation.value)
-					}
-
-					is CompSoundSelect -> {
-						c.setX((this.getX() + offsetX + 181).toFloat())
-						c.setY(this.getY() + offsetY + 11 + s.openAnimation.value)
-					}
-				}
-
-				s.comp.draw(mouseX, (mouseY - settingScroll.getValue()).toInt(), partialTicks)
-
-				offsetX += 194
-				setIndex++
-
-				if (setIndex % 2 == 0) {
-					offsetY += 29f
-					offsetX = 0
-				}
-			}
-
-			nvg.restore()
-
-			settingScroll.setMaxScroll(this.getModuleSettingHeight().toFloat())
-		}
-
-		nvg.restore()
+		panel.draw(mouseX, mouseY, partialTicks)
 
 		scroll.setMaxScroll((index - (if (index > 5) 5.18f else index.toFloat())) * 50)
 	}
@@ -257,7 +134,7 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 		var offsetX = 0
 		var offsetY = 13 + scroll.getValue()
 
-		if (!openSetting) {
+		if (!panel.isVisible()) {
 			for (c in ModCategory.entries) {
 				val textWidth = nvg.getTextWidth(c.getName(), 9f, Fonts.MEDIUM)
 
@@ -281,111 +158,8 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 						m.toggle()
 					}
 
-					if (isInside(mouseX, mouseY, (this.getX() + this.getWidth() - 44).toDouble(), (this.getY() + offsetY + 9).toDouble(), 22.0, 22.0) && !openSetting) {
-						val settings: ArrayList<Setting>? = modManager.getSettingsByMod(m)
-						var setIndex = 0
-
-						offsetX = 0
-						offsetY = 44f
-
-						if (settings != null) {
-							comps.clear()
-
-							for (s in settings) {
-								when (s) {
-									is BooleanSetting -> {
-
-										val toggleButton = CompToggleButton(s)
-
-										toggleButton.setX((this.getX() + offsetX + 168).toFloat())
-										toggleButton.setY(this.getY() + offsetY + 8)
-										toggleButton.setScale(0.85f)
-
-										comps.add(ModuleSetting(s, toggleButton))
-									}
-
-									is NumberSetting -> {
-										val slider = CompSlider(s)
-
-										slider.setX((this.getX() + offsetX + 122).toFloat())
-										slider.setY(this.getY() + offsetY + 13)
-										slider.setWidth(75.0)
-
-										comps.add(ModuleSetting(s, slider))
-									}
-
-									is ComboSetting -> {
-										val comboBox = CompComboBox(75f, s)
-
-										comboBox.setX((this.getX() + offsetX + 122).toFloat())
-										comboBox.setY(this.getY() + offsetY + 11)
-
-										comps.add(ModuleSetting(s, comboBox))
-									}
-
-									is ImageSetting -> {
-										val imageSelect = CompImageSelect(s)
-
-										imageSelect.setX((this.getX() + offsetX + 181).toFloat())
-										imageSelect.setY(this.getY() + offsetY + 11)
-
-										comps.add(ModuleSetting(s, imageSelect))
-									}
-
-									is SoundSetting -> {
-										val soundSelect = CompSoundSelect(s)
-
-										soundSelect.setX((this.getX() + offsetX + 181).toFloat())
-										soundSelect.setY(this.getY() + offsetY + 11)
-
-										comps.add(ModuleSetting(s, soundSelect))
-									}
-
-									is KeybindSetting -> {
-										val keybind = CompKeybind(75f, s)
-
-										keybind.setX((this.getX() + offsetX + 122).toFloat())
-										keybind.setY(this.getY() + offsetY + 7)
-
-										comps.add(ModuleSetting(s, keybind))
-									}
-
-									is TextSetting -> {
-										val textBox = CompModTextBox(s)
-
-										textBox.setX((this.getX() + offsetX + 122).toFloat())
-										textBox.setY(this.getY() + offsetY + 7)
-										textBox.setWidth(75f)
-										textBox.setHeight(16f)
-
-										comps.add(ModuleSetting(s, textBox))
-									}
-
-									is ColorSetting -> {
-										val picker = CompColorPicker(s)
-
-										picker.setX((this.getX() + offsetX + 98).toFloat())
-										picker.setY(this.getY() + offsetY + 8.5f)
-										picker.setScale(0.8f)
-
-										comps.add(ModuleSetting(s, picker))
-									}
-								}
-
-								offsetX += 194
-								setIndex++
-
-								if (setIndex % 2 == 0) {
-									offsetY += 29f
-									offsetX = 0
-								}
-							}
-						}
-
-						settingScroll.resetAll()
-						currentMod = m
-						openSetting = true
-						this.setCanClose(false)
+					if (isInside(mouseX, mouseY, (this.getX() + this.getWidth() - 44).toDouble(), (this.getY() + offsetY + 9).toDouble(), 22.0, 22.0)) {
+						panel.open(m.getName(), modManager.getSettingsByMod(m).orEmpty())
 					}
 				}
 
@@ -393,85 +167,18 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 			}
 		}
 
-		if (openSetting && settingAnimation.isDone(Direction.BACKWARDS)) {
-			if (isInside(mouseX, mouseY, (this.getX() + 22).toDouble(), (this.getY() + 20).toDouble(), 18.0, 18.0) && mouseButton == 0) {
-				openSetting = false
-			}
-			val x = getX() - 32
-			val y = getY() - 31
-			val width = getWidth() + 32
-			val height = getHeight() + 31
-			if (!isInside(mouseX, mouseY, (x - 5).toDouble(), (y - 5).toDouble(), (width + 10).toDouble(), (height + 10).toDouble()) && mouseButton == 0) {
-				openSetting = false
-			}
-
-			for (s in comps) {
-				if (isInside(mouseX, mouseY, this.getX().toDouble(), this.getY().toDouble(), this.getWidth().toDouble(), this.getHeight().toDouble()) && mouseButton == 0) {
-					s.comp.mouseClicked(mouseX, (mouseY - settingScroll.getValue()).toInt(), mouseButton)
-
-					if (s.comp is CompColorPicker) {
-						val picker = s.comp
-						var openIndex = 1
-
-						if (!picker.isInsideOpen(mouseX, (mouseY - settingScroll.getValue()).toInt())) {
-							continue
-						}
-
-						for (i in comps.indices) {
-							if ((openIndex * 2) + (comps.indexOf(s)) < comps.size) {
-								val s2 = comps[(openIndex * 2) + (comps.indexOf(s))]
-								val add = if (picker.isShowAlpha()) 100 else 85
-
-								s2.openY += (if (picker.isOpen()) add else -add).toFloat()
-							}
-
-							openIndex++
-						}
-					}
-				}
-			}
-
-			if (isInside(mouseX, mouseY, (this.getX() + this.getWidth() - 41).toDouble(), (this.getY() + 15 + 6f).toDouble(), 16.0, 16.0) && mouseButton == 0) {
-				for (s in comps) {
-					s.setting.reset()
-				}
-			}
-		}
-
-		if (openSetting && (mouseButton == 3 || mouseButton == 1)) {
-			openSetting = false
-		}
+		panel.mouseClicked(mouseX, mouseY, mouseButton)
 	}
 
 	override fun mouseReleased(mouseX: Int, mouseY: Int, mouseButton: Int) {
-		for (s in comps) {
-			s.comp.mouseReleased(mouseX, mouseY, mouseButton)
-		}
+		panel.mouseReleased(mouseX, mouseY, mouseButton)
 	}
 
 	override fun keyTyped(typedChar: Char, keyCode: Int) {
-		var binding = false
+		val wasOpen = panel.isVisible()
+		if (panel.keyTyped(typedChar, keyCode)) return
 
-		for (s in comps) {
-			if (s.comp is CompKeybind) {
-				val keybind = s.comp
-
-				if (keybind.isBinding()) {
-					binding = true
-				}
-			}
-
-			s.comp.keyTyped(typedChar, keyCode)
-		}
-
-		if (binding) {
-			return
-		}
-
-		if (openSetting && keyCode == Keyboard.KEY_ESCAPE) {
-			openSetting = false
-		}
-		if (!openSetting) {
+		if (!wasOpen) {
 			scroll.onKey(keyCode)
 			if (keyCode != 0xD0 && keyCode != 0xC8 && keyCode != Keyboard.KEY_ESCAPE) this.getSearchBox().setFocused(true)
 		}
@@ -495,51 +202,5 @@ class ModuleCategory(parent: GuiModMenu): Category(parent, TranslateText.MODULE,
 		}
 
 		return false
-	}
-
-	private fun getModuleSettingHeight(): Int {
-		var oddOutput = 0
-		var evenOutput = 0
-		var oddTotal = 0
-		var evenTotal = 0
-
-		for (i in comps.indices) {
-			if (isOdd(i + 1)) {
-				oddOutput += 29
-			} else {
-				evenOutput += 29
-			}
-
-			val s = comps[i]
-			if (s.comp is CompColorPicker) {
-				val picker = s.comp
-				if (picker.isOpen()) {
-					val add = if (picker.isShowAlpha()) 100 else 85
-					if (isOdd(i + 1)) {
-						oddTotal += add
-					} else {
-						evenTotal += add
-					}
-				}
-			}
-		}
-
-		val output = max(oddOutput, evenOutput) + max(oddTotal, evenTotal)
-
-		return max(0, output - (this.getHeight() - 72))
-	}
-
-	internal class ModuleSetting {
-		internal val openAnimation = SimpleAnimation()
-
-		internal val setting: Setting
-		internal val comp: Comp
-		internal var openY: Float
-
-		constructor(setting: Setting, comp: Comp) {
-			this.setting = setting
-			this.comp = comp
-			this.openY = 0f
-		}
 	}
 }

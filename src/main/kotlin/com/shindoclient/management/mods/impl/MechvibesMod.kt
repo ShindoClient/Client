@@ -11,8 +11,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
-import com.shindoclient.utils.Multithreading
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.Multithreading.runAsync
 import com.shindoclient.utils.RandomUtils.getRandomInt
 import com.shindoclient.utils.Sound

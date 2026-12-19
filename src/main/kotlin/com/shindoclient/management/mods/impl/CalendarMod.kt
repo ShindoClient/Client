@@ -6,7 +6,7 @@ import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.management.color.AccentColor
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import java.util.*
 
 class CalendarMod: HUDMod(Lucide.CalendarDays, TranslateText.CALENDAR, TranslateText.CALENDAR_DESCRIPTION, "", false) {

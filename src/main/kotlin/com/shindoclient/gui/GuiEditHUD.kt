@@ -9,7 +9,7 @@ import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.events.impl.EventRender2D
 import com.shindoclient.events.impl.EventRenderNotification
 import com.shindoclient.management.color.palette.ColorType
-import com.shindoclient.management.mods.HUDMod
+import com.shindoclient.ui.hud.HudElement
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.utils.MathUtils
@@ -32,13 +32,20 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 	private var introAnimation: Animation? = null
 	private var snapping = false
 	private var canSnap = false
-	private val mods: ArrayList<HUDMod>
+	private val mods: ArrayList<HudElement>
 	private var localMouseX: Int = -1
 	private var localMouseY: Int = -1
 
 	init {
-		this.mods = Shindo.getInstance().getModManager().getHudMods()
+		this.mods = collectHudElements()
 		mods.reverse()
+	}
+
+	private fun collectHudElements(): ArrayList<HudElement> {
+		val instance = Shindo.getInstance()
+		val elements = ArrayList<HudElement>(instance.getModManager().getHudMods())
+		elements.addAll(instance.getAddonManager().getHudElements())
+		return elements
 	}
 
 	override fun initGui() {
@@ -86,7 +93,7 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 
 			mods.forEach { m ->
 				if (m.isToggled() && !m.isHide()) {
-					val isInside = MouseUtils.isInside(mouseX, mouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight()) && mods.stream().filter { m2: HUDMod? ->
+					val isInside = MouseUtils.isInside(mouseX, mouseY, m.getX(), m.getY(), m.getWidth(), m.getHeight()) && mods.stream().filter { m2: HudElement? ->
 						m2!!.isToggled() && isInside(mouseX, mouseY, m2.getX().toDouble(), m2.getY().toDouble(), m2.getWidth().toDouble(), m2.getHeight().toDouble())
 					}.findFirst().get() == m
 
@@ -139,7 +146,7 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 						}
 					}
 
-					for (m2 in instance.getModManager().getHudMods()) {
+					for (m2 in collectHudElements()) {
 						if (m2.isToggled() && m.isDragging() && (m2 != m) && !snapping && canSnap) {
 							val mod2X = m2.getX()
 							val mod2Y = m2.getY()
@@ -209,7 +216,7 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
 		for (m in mods) {
 			if (m.isToggled() && !m.isHide()) {
-				val isInside = isInside(mouseX, mouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight().toDouble()) && mods.stream().filter { m2: HUDMod? ->
+				val isInside = isInside(mouseX, mouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight().toDouble()) && mods.stream().filter { m2: HudElement? ->
 					m2!!.isToggled() && isInside(mouseX, mouseY, m2.getX().toDouble(), m2.getY().toDouble(), m2.getWidth().toDouble(), m2.getHeight().toDouble())
 				}.findFirst().get() == m
 
@@ -261,7 +268,7 @@ class GuiEditHUD(private val fromModMenu: Boolean): GuiScreen() {
 		}
 		for (m in mods) {
 			if (m.isToggled() && !m.isHide()) {
-				val isInside = isInside(localMouseX, localMouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight().toDouble()) && mods.stream().filter { m2: HUDMod? ->
+				val isInside = isInside(localMouseX, localMouseY, m.getX().toDouble(), m.getY().toDouble(), m.getWidth().toDouble(), m.getHeight().toDouble()) && mods.stream().filter { m2: HudElement? ->
 					m2!!.isToggled() && isInside(localMouseX, localMouseY, m2.getX().toDouble(), m2.getY().toDouble(), m2.getWidth().toDouble(), m2.getHeight().toDouble())
 				}.findFirst().get() == m
 

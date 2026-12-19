@@ -11,7 +11,7 @@ class FontManager {
 		loadFont(nvg, Fonts.REGULAR)
 		loadFont(nvg, Fonts.MEDIUM)
 		loadFont(nvg, Fonts.SEMIBOLD)
-		loadFont(nvg, Fonts.SHINCONIC)
+		loadFont(nvg, Fonts.ICONS)
 		loadFont(nvg, Fonts.LUCIDE)
 		loadFont(nvg, Fonts.MOJANGLES)
 		loadFont(nvg, Fonts.LUCIDE)
@@ -37,8 +37,8 @@ class FontManager {
 				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.UNIFONT.name)
 				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.REGULAR.name)
 				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.FALLBACK.name)
-			} else if (font === Fonts.LUCIDE && Fonts.SHINCONIC.isLoaded) {
-				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.SHINCONIC.name)
+			} else if (font === Fonts.LUCIDE && Fonts.ICONS.isLoaded) {
+				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.ICONS.name)
 				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.UNIFONT.name)
 				NanoVG.nvgAddFallbackFont(nvg, font.name, Fonts.FALLBACK.name)
 			} else if (Fonts.FALLBACK.isLoaded && font !== Fonts.FALLBACK) {

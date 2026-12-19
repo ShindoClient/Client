@@ -11,12 +11,11 @@ import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.buffer.ScreenStencil
 import net.minecraft.util.MathHelper
 import org.lwjgl.nanovg.NanoVG
 import java.awt.Color
-import java.util.*
 
 class CompassMod: SimpleHUDMod(Lucide.Compass, TranslateText.COMPASS, TranslateText.COMPASS_DESCRIPTION, "", false) {
 	private val stencil = ScreenStencil()

@@ -5,7 +5,7 @@ import com.shindoclient.events.impl.EventRender2D
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.GlStateManager
 import net.minecraft.client.renderer.OpenGlHelper

@@ -3,7 +3,7 @@ package com.shindoclient.management.mods.impl
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class Skin3DMod: Mod(Lucide.Layers2, TranslateText.SKIN_3D, TranslateText.SKIN_3D_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val baseVoxelSize: Float = 1.15f

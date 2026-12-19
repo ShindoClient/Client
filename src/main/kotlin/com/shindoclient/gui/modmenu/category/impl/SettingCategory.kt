@@ -12,10 +12,11 @@ import com.shindoclient.gui.modmenu.category.impl.setting.impl.AboutScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.DesignScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.GeneralScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.LanguageScene
+import com.shindoclient.gui.modmenu.category.impl.setting.impl.debug.LucideGalleryScene
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import org.lwjgl.input.Keyboard
 
@@ -33,6 +34,7 @@ class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTIN
 		scenes.add(LanguageScene(this))
 		scenes.add(GeneralScene(this))
 		scenes.add(AboutScene(this))
+		scenes.add(LucideGalleryScene(this))
 	}
 
 	override fun initGui() {

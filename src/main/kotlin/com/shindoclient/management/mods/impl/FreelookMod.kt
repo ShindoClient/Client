@@ -12,7 +12,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.KeybindSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.util.MathHelper
 import org.lwjgl.input.Keyboard
 

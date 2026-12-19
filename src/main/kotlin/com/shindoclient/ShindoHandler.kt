@@ -12,11 +12,7 @@ import org.apache.commons.lang3.StringUtils
 class ShindoHandler {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
-	private val instance: Shindo
-
-	init {
-		instance = Shindo.getInstance()
-	}
+	private val instance: Shindo = Shindo.getInstance()
 
 	@EventTarget
 	fun onTick(event: EventTick?) {
@@ -28,6 +24,7 @@ class ShindoHandler {
 		for (p in instance.getProfileManager().getProfiles()) {
 			if (p.getServerIp()!!.isNotEmpty() && StringUtils.containsIgnoreCase(event.ip, p.getServerIp())) {
 				instance.getModManager().disableAll()
+				instance.getAddonManager().disableAll()
 				instance.getProfileManager().load(p.getJsonFile())
 				break
 			}
@@ -39,6 +36,7 @@ class ShindoHandler {
 	@EventTarget
 	fun onLoadWorld(event: EventLoadWorld?) {
 		instance.getRestrictedMod().joinWorld()
+		instance.getAddonManager().enforceBlacklist()
 	}
 
 	@EventTarget

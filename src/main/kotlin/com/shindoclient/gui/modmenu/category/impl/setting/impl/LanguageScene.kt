@@ -12,7 +12,7 @@ import com.shindoclient.management.language.Language
 import com.shindoclient.management.language.LanguageManager
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll

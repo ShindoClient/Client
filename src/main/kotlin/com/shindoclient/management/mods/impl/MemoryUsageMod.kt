@@ -10,8 +10,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.lucide.Lucide
-import java.util.*
+import com.shindoclient.management.nanovg.font.Lucide
 
 class MemoryUsageMod: SimpleHUDMod(Lucide.MemoryStick, TranslateText.MEMORY_USAGE, TranslateText.MEMORY_USAGE_DESCRIPTION, "", false) {
 	private val animation = SimpleAnimation()

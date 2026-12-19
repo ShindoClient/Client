@@ -56,6 +56,7 @@ enum class TranslateText : Translatable {
 	HIT_DELAY_FIX_DESCRIPTION("text.hitdelayfix.description"),
 	HOME("text.home"),
 	MODULE("text.module"),
+	ADDONS("text.addons"),
 	COSMETICS("text.cosmetics"),
 	SCREENSHOT("text.screenshot"),
 	PROFILE("text.profile"),

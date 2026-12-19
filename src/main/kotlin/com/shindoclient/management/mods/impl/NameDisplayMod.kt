@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class NameDisplayMod: SimpleHUDMod(Lucide.Tag, TranslateText.NAME_DISPLAY, TranslateText.NAME_DISPLAY_DESCRIPTION, "", false) {
 	private val iconSetting = BooleanSetting(TranslateText.ICON, this, true)

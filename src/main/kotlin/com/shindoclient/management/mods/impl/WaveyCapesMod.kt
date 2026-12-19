@@ -6,7 +6,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 
 class WaveyCapesMod: Mod(Lucide.WavesHorizontal, TranslateText.WAVEY_CAPES, TranslateText.WAVEY_CAPES_DESCRIPTION, ModCategory.RENDER, "clothcapesoftfabriccloak", false) {

@@ -9,7 +9,7 @@ import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.ui.comp.impl.CompComboBox
 import com.shindoclient.ui.comp.impl.CompSlider
 import com.shindoclient.ui.comp.impl.CompToggleButton
@@ -19,7 +19,7 @@ import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color
 
 
-class DesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.APPEARANCE, TranslateText.APPEARANCE_DESCRIPTION, Lucide.Computer, true) {
+class DesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.APPEARANCE, TranslateText.APPEARANCE_DESCRIPTION, Lucide.TvMinimal, true) {
 	private val themeScroll = Scroll()
 	private val accentScroll = Scroll()
 	private val sceneScroll = Scroll()

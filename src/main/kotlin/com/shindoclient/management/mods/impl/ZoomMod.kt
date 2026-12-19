@@ -11,7 +11,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.KeybindSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import org.lwjgl.input.Keyboard
 
 class ZoomMod: Mod(Lucide.ZoomIn, TranslateText.ZOOM, TranslateText.ZOOM_DESCRIPTION, ModCategory.PLAYER, "optifine", false) {

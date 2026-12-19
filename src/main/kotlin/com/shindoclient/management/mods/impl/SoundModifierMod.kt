@@ -6,7 +6,7 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class SoundModifierMod: Mod(Lucide.BookHeadphones, TranslateText.SOUND_MODIFIER, TranslateText.SOUND_MODIFIER_DESCRIPTION, ModCategory.OTHER, "", false) {
 	private val noteSetting = NumberSetting(TranslateText.NOTE, this, 100.0, 0.0, 100.0, true)

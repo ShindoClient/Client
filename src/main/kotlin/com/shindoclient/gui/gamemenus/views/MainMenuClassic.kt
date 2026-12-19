@@ -9,8 +9,8 @@ import com.shindoclient.gui.gamemenus.elements.ElementButton
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.client.gui.GuiMultiplayer
 import net.minecraft.client.gui.GuiOptions
 import net.minecraft.client.gui.GuiSelectWorld
@@ -46,9 +46,9 @@ class MainMenuClassic: ShindoScreen {
 		val sr = ScaledResolution(mc)
 
 		val yPos = sr.scaledHeight / 2f - 22
-		val iconY = sr.scaledHeight / 2f - (nvg.getTextHeight(Shinconic.SHINDO, 54f, Fonts.SHINCONIC) / 2) - 40
+		val iconY = sr.scaledHeight / 2f - (nvg.getTextHeight(Icons.Shindo, 54f, Fonts.ICONS) / 2) - 40
 
-		nvg.drawCenteredText(Shinconic.SHINDO, sr.scaledWidth / 2f, iconY, Color.WHITE, 54f, Fonts.SHINCONIC)
+		nvg.drawCenteredText(Icons.Shindo, sr.scaledWidth / 2f, iconY, Color.WHITE, 54f, Fonts.ICONS)
 
 		buttonSingleplayer.setPosition(sr.scaledWidth / 2f - (180 / 2f), yPos)
 		buttonMultiplayer.setPosition(sr.scaledWidth / 2f - (180 / 2f), yPos + 26)

@@ -7,8 +7,8 @@ import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.nanovg.font.Lucide
 
 
 class AboutScene(parent: SettingCategory): SettingScene(parent, TranslateText.ABOUT, TranslateText.ABOUT_DESCRIPTION, Lucide.Info, true) {
@@ -22,9 +22,9 @@ class AboutScene(parent: SettingCategory): SettingScene(parent, TranslateText.AB
 		val palette = colorManager.getPalette()
 		var yOff = 0f
 
-		nvg.drawCenteredTextWithShadow(Shinconic.SHINDO, (getX() + getWidth() / 2).toFloat(), (getY() + 30).toFloat(), palette.getFontColor(ColorType.DARK).rgb, 5f, 30f, Fonts.SHINCONIC)
+		nvg.drawCenteredTextWithShadow(Icons.Shindo, (getX() + getWidth() / 2).toFloat(), (getY() + 30).toFloat(), palette.getFontColor(ColorType.DARK).rgb, 5f, 30f, Fonts.ICONS)
 
-		yOff += nvg.getTextHeight(Shinconic.SHINDO, 30f, Fonts.SHINCONIC)
+		yOff += nvg.getTextHeight(Icons.Shindo, 30f, Fonts.ICONS)
 
 		nvg.drawCenteredTextWithShadow(ShindoMeta.CLIENT_NAME + "Client", (getX() + getWidth() / 2).toFloat(), getY() + 30 + yOff, palette.getFontColor(ColorType.DARK).rgb, 5f, 14f, Fonts.MEDIUM)
 

@@ -6,7 +6,7 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class FarCameraMod: Mod(Lucide.Video, TranslateText.FAR_CAMERA, TranslateText.FAR_CAMERA_DESCRIPTION, ModCategory.RENDER, "", false) {
 	private val rangeSetting = NumberSetting(TranslateText.RANGE, this, 15.0, 0.0, 50.0, true)

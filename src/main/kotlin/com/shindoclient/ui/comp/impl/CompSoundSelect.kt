@@ -6,7 +6,7 @@ import com.shindoclient.management.file.FileManager
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.settings.impl.SoundSetting
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.ui.comp.Comp
 import com.shindoclient.utils.Multithreading
 import com.shindoclient.utils.file.FileUtils

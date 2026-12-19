@@ -9,7 +9,7 @@ import com.shindoclient.gui.mainmenu.MainMenuScene
 import com.shindoclient.management.color.AccentColor
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.ColorUtils
 import com.shindoclient.utils.buffer.ScreenAlpha
 import com.shindoclient.utils.mouse.MouseUtils

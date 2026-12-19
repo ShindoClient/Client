@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.KeybindSetting
 import com.shindoclient.management.mods.settings.impl.TextSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import org.lwjgl.input.Keyboard
 
 class AutoTextMod: Mod(Lucide.Type, TranslateText.AUTO_TEXT, TranslateText.AUTO_TEXT_DESCRIPTION, ModCategory.PLAYER, "messagetexthotkeymacro", false) {

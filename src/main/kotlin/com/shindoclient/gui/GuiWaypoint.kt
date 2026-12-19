@@ -6,7 +6,7 @@ import com.shindoclient.animation.normal.Direction
 import com.shindoclient.animation.normal.easing.EaseBackIn
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.management.waypoint.Waypoint
 import com.shindoclient.ui.comp.impl.field.CompTextBox
 import com.shindoclient.utils.buffer.ScreenAnimation

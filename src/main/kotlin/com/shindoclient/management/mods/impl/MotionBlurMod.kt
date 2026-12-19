@@ -10,14 +10,13 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.Sound
 import net.minecraft.client.gui.ScaledResolution
 import net.minecraft.client.shader.Shader
 import net.minecraft.client.shader.ShaderGroup
 import net.minecraft.util.ResourceLocation
 import org.lwjgl.opengl.GL11
-import java.util.*
 import java.util.function.Consumer
 
 class MotionBlurMod: Mod(Lucide.CircleSpeedLines, TranslateText.MOTION_BLUR, TranslateText.MOTION_BLUR_DESCRIPTION, ModCategory.RENDER, "", false) {

@@ -1,6 +1,5 @@
 package com.shindoclient.management.addon.context
 
-import com.shindoclient.Shindo
 import com.shindoclient.addon.api.AddonContext
 import com.shindoclient.addon.api.ShindoGame
 import com.shindoclient.addon.api.event.AddonEvent
@@ -8,8 +7,8 @@ import com.shindoclient.addon.api.event.EventBus
 import com.shindoclient.addon.api.module.HudModule
 import com.shindoclient.addon.api.module.Module
 import com.shindoclient.management.addon.command.AddonCommandRegistry
-import com.shindoclient.management.addon.mod.AddonHudMod
-import com.shindoclient.management.addon.mod.AddonMod
+import com.shindoclient.management.addon.module.AddonHudEntry
+import com.shindoclient.management.addon.module.AddonModuleEntry
 import java.io.File
 import java.util.function.BiConsumer
 import java.util.function.Consumer
@@ -44,16 +43,14 @@ class ClientAddonContext(
 		commands[name.lowercase()] = { handler.accept(it) }
 	}
 
-	/** Publishes what the addon registered to the client. */
-	fun commit() {
+	fun commit(): List<AddonModuleEntry> {
 		committed = true
-		val modManager = Shindo.getInstance().getModManager()
-		modules.forEach { module ->
+		val entries = modules.map { module ->
 			val onError: (Throwable) -> Unit = { logger.error("Module ${module.id()} failed", it) }
-			val mod = if (module is HudModule) AddonHudMod(id, module, onError) else AddonMod(id, module, onError)
-			modManager.getMods().add(mod)
+			if (module is HudModule) AddonHudEntry(id, module, onError) else AddonModuleEntry(id, module, onError)
 		}
 		commandRegistry.register(commands)
+		return entries
 	}
 
 	fun post(event: AddonEvent) {

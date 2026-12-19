@@ -1,8 +1,7 @@
 package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo
 import com.shindoclient.management.language.Translatable
-import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.SettingOwner
 import com.shindoclient.management.mods.settings.Setting
 
 
@@ -10,13 +9,13 @@ class BooleanSetting: Setting {
 	private var defaultValue = false
 	private var toggled: Boolean = false
 
-	constructor(text: Translatable, parent: Mod, toggled: Boolean): super(text, parent) {
+	constructor(text: Translatable, parent: SettingOwner, toggled: Boolean): super(text, parent) {
 
 
 		this.toggled = toggled
 		this.defaultValue = toggled
 
-		Shindo.getInstance().getModManager().addSettings(this)
+		parent.registerSetting(this)
 	}
 
 	override fun reset() {

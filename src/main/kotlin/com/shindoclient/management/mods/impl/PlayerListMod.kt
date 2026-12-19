@@ -5,7 +5,7 @@ import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 
 class PlayerListMod: HUDMod(Lucide.SquareText, TranslateText.PLAYER_LIST, TranslateText.PLAYER_LIST_DESCRIPTION, "", false) {
 	private val maxSetting = NumberSetting(TranslateText.MAX, this, 16.0, 1.0, 100.0, true)

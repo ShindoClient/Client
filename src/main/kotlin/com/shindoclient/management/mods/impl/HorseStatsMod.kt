@@ -4,7 +4,7 @@ import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.entity.SharedMonsterAttributes
 import net.minecraft.entity.passive.EntityHorse
 import java.text.DecimalFormat

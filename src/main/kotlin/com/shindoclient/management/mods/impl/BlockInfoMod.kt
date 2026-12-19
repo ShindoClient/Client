@@ -7,7 +7,7 @@ import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventRender2D
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.GlUtils
 import com.shindoclient.utils.buffer.ScreenAnimation
 import net.minecraft.block.Block

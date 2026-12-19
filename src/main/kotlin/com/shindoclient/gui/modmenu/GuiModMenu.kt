@@ -17,8 +17,8 @@ import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.ui.comp.impl.field.CompSearchBox
 import com.shindoclient.utils.MathUtils.isInRange
 import com.shindoclient.utils.buffer.ScreenAnimation
@@ -63,8 +63,8 @@ class GuiModMenu: GuiScreen {
 	constructor() {
 		categories.add(HomeCategory(this))
 		categories.add(ModuleCategory(this))
+		categories.add(AddonCategory(this))
 		categories.add(CosmeticsCategory(this))
-		categories.add(GamesCategory(this))
 		categories.add(ProfileCategory(this))
 		categories.add(ScreenshotCategory(this))
 		categories.add(SettingCategory(this))
@@ -133,7 +133,7 @@ class GuiModMenu: GuiScreen {
 		}
 
 		nvg.drawGradientRoundedRect((x + 5).toFloat(), (y + 7).toFloat(), 22f, 22f, 11f, currentColor.getColor1(), currentColor.getColor2())
-		nvg.drawText(Shinconic.SHINDO, x + 8f, y + 10f, Color.WHITE, 16f, Fonts.SHINCONIC)
+		nvg.drawText(Icons.Shindo, x + 8.5f, y + 9f, Color.WHITE, 18f, Fonts.ICONS)
 		currentCategory?.let { category ->
 			if (category.isShowTitle()) {
 				nvg.save()
@@ -146,7 +146,7 @@ class GuiModMenu: GuiScreen {
 
 		var offsetY = 0
 
-		moveAnimation.setAnimation((categories.indexOf(currentCategory) * 30).toFloat(), 18.0)
+		moveAnimation.setAnimation((categories.indexOf(currentCategory) * 26).toFloat(), 18.0)
 
 		nvg.save()
 
@@ -159,7 +159,7 @@ class GuiModMenu: GuiScreen {
 
 			nvg.drawIcon(c.getIcon(), x + 9f, y + 42 + offsetY, textColor, 14)
 
-			offsetY += 30
+			offsetY += 26
 		}
 
 		nvg.restore()
@@ -226,7 +226,7 @@ class GuiModMenu: GuiScreen {
 				currentCategory = c
 			}
 
-			offsetY += 30
+			offsetY += 26
 		}
 
 		if (isInside(mouseX, mouseY, (x + 5.5f).toDouble(), (y + height - 30).toDouble(), 21.0, 21.0) && mouseButton == 0) {

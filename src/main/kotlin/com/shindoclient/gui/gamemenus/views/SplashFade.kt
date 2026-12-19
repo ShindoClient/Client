@@ -9,7 +9,7 @@ import com.shindoclient.gui.gamemenus.MenuManager
 import com.shindoclient.gui.gamemenus.ShindoScreen
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
+import com.shindoclient.management.nanovg.font.Icons
 import com.shindoclient.utils.MathUtils.interpolateFloat
 import com.shindoclient.utils.Sound.play
 import net.minecraft.client.gui.ScaledResolution
@@ -59,7 +59,7 @@ class SplashFade: ShindoScreen {
 			val iconY = interpolateFloat(sr.scaledHeight / 2f, 17f, progress)
 
 			nvg.drawRect(0f, 0f, sr.scaledWidth.toFloat(), sr.scaledHeight.toFloat(), Color(0, 0, 0, if (fadeBackgroundAnimation != null) (255 - (fadeBackgroundAnimation!!.getValue() * 255)).toInt() else 255))
-			nvg.drawCenteredTextWithShadow(Shinconic.SHINDO, iconX, iconY, Color(255, 255, 255, 255).rgb, 5f, iconSize, Fonts.SHINCONIC) // size 130
+			nvg.drawCenteredTextWithShadow(Icons.Shindo, iconX, iconY, Color(255, 255, 255, 255).rgb, 5f, iconSize, Fonts.ICONS) // size 130
 		}
 	}
 

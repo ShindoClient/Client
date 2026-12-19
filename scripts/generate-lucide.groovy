@@ -49,7 +49,7 @@ def projectDir = new File('.').canonicalFile
 if (!new File(projectDir, 'src/main').isDirectory()) fail('Run this script from the module root (src/main not found).')
 if (options['--zip'] && !options['--version']) fail('--zip also needs --version.')
 
-def kotlinPackage = options['--package'] ?: 'com.shindoclient.management.nanovg.font.lucide'
+def kotlinPackage = options['--package'] ?: 'com.shindoclient.management.nanovg.font'
 def assets = new File(projectDir, 'src/main/resources/assets/minecraft/shindo')
 def ttfFile = new File(assets, 'fonts/lucide/Lucide.ttf')
 def codePointsFile = new File(assets, 'fonts/lucide/codepoints.json')

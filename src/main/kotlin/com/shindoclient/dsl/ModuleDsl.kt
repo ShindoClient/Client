@@ -1,10 +1,9 @@
-package com.shindoclient.management.addon.mod
+package com.shindoclient.dsl
 
 import com.shindoclient.addon.api.module.Category
 import com.shindoclient.addon.api.module.Module
 import com.shindoclient.management.mods.ModCategory
 
-/** Key of the module in profile files. */
 internal fun Module.profileKey(addonId: String) = "addon.$addonId.${id()}"
 
 internal fun Category.toModCategory() = when (this) {
@@ -15,7 +14,6 @@ internal fun Category.toModCategory() = when (this) {
 	Category.OTHER -> ModCategory.OTHER
 }
 
-/** Forwards the client toggle state to the addon module, which must never crash the client. */
 internal fun Module.sync(enabled: Boolean, onError: (Throwable) -> Unit) {
 	try {
 		hostSetEnabled(enabled)

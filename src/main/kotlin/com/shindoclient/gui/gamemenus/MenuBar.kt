@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.impl.InternalSettingsMod
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Font
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
+import com.shindoclient.management.nanovg.font.Icons
 import com.shindoclient.utils.ColorUtils.applyAlpha
 import eu.shoroa.contrib.render.Blur
 import net.minecraft.client.gui.ScaledResolution
@@ -53,7 +53,7 @@ class MenuBar {
 			nvg.drawRect(0f, 0f, sr.scaledWidth.toFloat(), 36f, 0x22000000)
 		}
 
-		nvg.drawTextWithShadow(Shinconic.SHINDO, 10f, TOP_BAR_Y - 2f, -0x20000001, 5f, 18f, Fonts.SHINCONIC)
+		nvg.drawTextWithShadow(Icons.Shindo, 10f, TOP_BAR_Y - 2f, -0x20000001, 5f, 18f, Fonts.ICONS)
 
 		drawTitles(nvg, currentView)
 		drawButtons(sr, nvg, mouseX, mouseY, currentView)

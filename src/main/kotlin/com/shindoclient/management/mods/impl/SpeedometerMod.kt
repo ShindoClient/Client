@@ -7,7 +7,7 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.SimpleHUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.ColorUtils
 import com.shindoclient.utils.GlUtils
 import com.shindoclient.utils.PlayerUtils

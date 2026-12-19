@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.impl.rearview.RearviewCamera
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.TimerUtils
 
 class RearviewMod: HUDMod(Lucide.ScanEye, TranslateText.REARVIEW, TranslateText.REARVIEW_DESCRIPTION, "", true) {

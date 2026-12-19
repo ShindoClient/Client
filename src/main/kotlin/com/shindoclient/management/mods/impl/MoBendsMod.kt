@@ -10,7 +10,7 @@ import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ColorSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.mobends.AnimatedEntity
 import com.shindoclient.mobends.client.model.entity.ModelBendsPlayer
 import com.shindoclient.mobends.data.Data_Player

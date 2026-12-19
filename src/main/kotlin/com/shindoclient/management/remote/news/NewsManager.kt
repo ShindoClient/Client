@@ -18,7 +18,7 @@ class NewsManager {
 	}
 
 	private fun loadNews() {
-		val jsonObject = readJson(ShindoMeta.API + "/data/news/news.json", null)
+		val jsonObject = readJson(ShindoMeta.API + "/news/news.json", null)
 
 		if (jsonObject != null) {
 			val jsonArray = JsonUtils.getArrayProperty(jsonObject, "news")

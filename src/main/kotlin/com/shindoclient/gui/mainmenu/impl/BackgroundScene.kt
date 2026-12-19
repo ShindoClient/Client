@@ -9,7 +9,7 @@ import com.shindoclient.gui.mainmenu.MainMenuScene
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.management.profile.mainmenu.impl.CustomBackground
 import com.shindoclient.management.profile.mainmenu.impl.DefaultBackground
 import com.shindoclient.management.profile.mainmenu.impl.PanoramaBackground

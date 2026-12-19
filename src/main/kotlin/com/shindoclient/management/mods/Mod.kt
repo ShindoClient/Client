@@ -4,12 +4,15 @@ import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.language.Translatable
+import com.shindoclient.management.language.TranslateText
+import com.shindoclient.management.mods.settings.Setting
+import com.shindoclient.management.mods.settings.SettingOwner
 import com.shindoclient.management.notification.NotificationType
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.FontRenderer
 
 
-open class Mod {
+open class Mod : SettingOwner {
 	var mc: Minecraft = Minecraft.getMinecraft()
 	var fr: FontRenderer = mc.fontRendererObj
 
@@ -35,6 +38,10 @@ open class Mod {
 		this.icon = icon
 
 		this.setup()
+	}
+
+	override fun registerSetting(setting: Setting) {
+		getInstance().getModManager().addSettings(setting)
 	}
 
 	open fun setup() {

@@ -4,7 +4,7 @@ shadow = "9.2.0"
 
 mixin = "0.7.11-SNAPSHOT"
 discordipc = "v1.0.0"
-addon-api = "v0.1.0"
+addon-api = "v1.1"
 oshi-core = "6.9.0"
 #kotlinx-serialization-json  = "1.13.0"
 #kotlinx-coroutines-core = "1.11.0"

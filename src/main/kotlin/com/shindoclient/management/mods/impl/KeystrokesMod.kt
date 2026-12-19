@@ -6,7 +6,7 @@ import com.shindoclient.events.impl.EventNVG
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import org.lwjgl.input.Keyboard
 import org.lwjgl.input.Mouse
 import java.awt.Color

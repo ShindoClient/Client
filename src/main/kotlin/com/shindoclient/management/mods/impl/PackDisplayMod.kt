@@ -7,7 +7,7 @@ import com.shindoclient.injection.interfaces.IMixinMinecraft
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.ColorUtils
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.client.renderer.texture.TextureUtil

@@ -9,8 +9,8 @@ import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
 import java.awt.Color
@@ -117,7 +117,7 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 		val discordWidth = 174 //bg
 		nvg.drawRoundedRect(discordStartX.toFloat(), discordStartY.toFloat(), discordWidth.toFloat(), 86f, 8f, palette.getBackgroundColor(ColorType.DARK)) // Discord branding
 		nvg.drawRoundedRectVarying((discordStartX + discordWidth - 22).toFloat(), discordStartY.toFloat(), 22f, 22f, 0f, 8f, 8f, 0f, Color(114, 137, 214))
-		nvg.drawCenteredText(Shinconic.MOD_DISCORD_RPC, discordStartX + discordWidth - 11, discordStartY + 4 + 7, Color.WHITE, 14f, Fonts.SHINCONIC) // txt
+		nvg.drawCenteredText(Icons.Discord, discordStartX + discordWidth - 11, discordStartY + 4 + 7, Color.WHITE, 14f, Fonts.ICONS) // txt
 		nvg.drawText(TranslateText.JOIN_OUR_DISCORD_SERVER.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + standardPadding).toFloat(), palette.getFontColor(ColorType.DARK), 11f, Fonts.SEMIBOLD)
 		nvg.drawTextBox(TranslateText.DISCORD_DESCRIPTION.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + 26).toFloat(), (discordWidth - 16).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.REGULAR) // stats
 		if (discStat.getMemberCount() != -1) {

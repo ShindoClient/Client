@@ -8,11 +8,8 @@ import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.color.Theme
 import com.shindoclient.management.language.Language
 import com.shindoclient.management.mods.HUDMod
-import com.shindoclient.management.mods.settings.impl.*
 import com.shindoclient.management.profile.mainmenu.BackgroundManager
-import com.shindoclient.utils.ColorUtils
 import com.shindoclient.utils.JsonUtils
-import com.shindoclient.utils.JsonUtils.getStringProperty
 import com.shindoclient.utils.file.FileUtils
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
@@ -102,31 +99,13 @@ class ProfileManager {
 					mJsonObject.addProperty("Scale", m.getScale())
 				}
 
-				modManager.getSettingsByMod(m)?.let { settings ->
-					val sJsonObject = JsonObject()
-
-					for (s in settings) {
-						val key = s.getNameKey()
-
-						when (s) {
-							is ColorSetting -> sJsonObject.addProperty(key, s.getColor().rgb)
-							is BooleanSetting -> sJsonObject.addProperty(key, s.isToggled())
-							is ComboSetting -> sJsonObject.addProperty(key, s.getOption().getNameKey())
-							is NumberSetting -> sJsonObject.addProperty(key, s.getValue())
-							is TextSetting -> sJsonObject.addProperty(key, s.getText())
-							is KeybindSetting -> sJsonObject.addProperty(key, s.getKeyCode())
-							is ImageSetting -> sJsonObject.addProperty(key, s.getImage()?.name ?: "null")
-							is SoundSetting -> sJsonObject.addProperty(key, s.getSound()?.name ?: "null")
-						}
-					}
-
-					mJsonObject.add("Settings", sJsonObject)
-				}
+				modManager.getSettingsByMod(m)?.let { mJsonObject.add("Settings", SettingsSerializer.write(it)) }
 
 				modJsonObject.add(m.getNameKey(), mJsonObject)
 			}
 
 			jsonObject.add("Mods", modJsonObject)
+			jsonObject.add("Addons", instance.getAddonManager().writeProfile())
 
 			file.writeText(prettyGson.toJson(jsonObject), Charsets.UTF_8)
 		} catch (e: Exception) {
@@ -166,38 +145,13 @@ class ProfileManager {
 
 				val settings = modManager.getSettingsByMod(m) ?: continue
 				val sJsonObject = JsonUtils.getObjectProperty(mJsonObject, "Settings") ?: continue
-
-				settings.forEach { s ->
-					val key = s.getNameKey()
-
-					when (s) {
-						is ColorSetting -> s.setColor(ColorUtils.getColorByInt(JsonUtils.getIntProperty(sJsonObject, key, s.getDefaultColor().rgb)))
-						is BooleanSetting -> s.setToggled(JsonUtils.getBooleanProperty(sJsonObject, key, s.isDefaultValue()))
-						is ComboSetting -> s.setOption(s.getOptionByNameKey(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultOption().getNameKey())))
-						is NumberSetting -> s.setValue(JsonUtils.getDoubleProperty(sJsonObject, key, s.getDefaultValue()))
-						is TextSetting -> s.setText(JsonUtils.getStringProperty(sJsonObject, key, s.getDefaultText())!!)
-						is KeybindSetting -> s.setKeyCode(JsonUtils.getIntProperty(sJsonObject, key, s.getDefaultKeyCode()))
-						is ImageSetting -> loadCachedFile("custom-image", sJsonObject, key)?.let { s.setImage(it) }
-						is SoundSetting -> loadCachedFile("custom-sound", sJsonObject, key)?.let { s.setSound(it) }
-					}
-				}
+				SettingsSerializer.read(settings, sJsonObject)
 			}
+
+			instance.getAddonManager().readProfile(JsonUtils.getObjectProperty(jsonObject, "Addons"))
 		} catch (e: Exception) {
 			ShindoLogger.error("Failed to load profile", e)
 		}
-	}
-
-	private fun loadCachedFile(folder: String, json: JsonObject, key: String): File? {
-		val cacheDir = File(Shindo.getInstance().getFileManager().getCacheDir(), folder)
-		val fileName = getStringProperty(json, key, null)
-		if (!cacheDir.exists() && !fileName.isNullOrEmpty() &&!fileName.contains("/") && !fileName.contains("\\") && !fileName.contains("..")) {
-			val file = File(cacheDir, fileName)
-			if (file.toPath().toAbsolutePath().normalize().startsWith(cacheDir.toPath().toAbsolutePath().normalize()) && file.isFile()) {
-				return file
-			}
-		}
-
-		return null
 	}
 
 	fun delete(profile: Profile) {

@@ -6,8 +6,6 @@ import com.shindoclient.utils.buffer.ScreenAnimation
 
 fun SimpleAnimation.setValue(value: Number) = setValue(value.toFloat())
 
-fun SimpleAnimation.getValueI(): Int = value.toInt()
-
 fun SimpleAnimation.setAnimation(
 	value: Number,
 	speed: Number,

@@ -7,7 +7,7 @@ import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ImageSetting
 import com.shindoclient.management.mods.settings.impl.NumberSetting
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import java.io.File
 import java.io.IOException
 import javax.imageio.ImageIO

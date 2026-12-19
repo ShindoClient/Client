@@ -1,5 +1,6 @@
 package com.shindoclient.management.addon
 
+import com.google.gson.JsonObject
 import com.shindoclient.Shindo
 import com.shindoclient.addon.api.event.AddonEvent
 import com.shindoclient.logger.ShindoLogger
@@ -7,15 +8,22 @@ import com.shindoclient.management.addon.command.AddonCommandRegistry
 import com.shindoclient.management.addon.context.ClientAddonContext
 import com.shindoclient.management.addon.event.AddonEventBridge
 import com.shindoclient.management.addon.loader.AddonJarLoader
-import com.shindoclient.management.addon.loader.LoadedAddon
+import com.shindoclient.management.addon.loader.AddonIconExtractor
+import com.shindoclient.management.addon.loader.AddonLinks
+import com.shindoclient.management.addon.loader.AddonManifest
+import com.shindoclient.management.addon.module.AddonHudEntry
+import com.shindoclient.management.addon.profile.AddonProfileStore
 import java.io.File
 
 class AddonManager(private val directory: File) {
-	private val addons = ArrayList<LoadedAddon>()
-	private val contexts = ArrayList<ClientAddonContext>()
+	private val addons = ArrayList<RegisteredAddon>()
 	private val commands = AddonCommandRegistry()
 
-	fun getAddons(): List<LoadedAddon> = addons
+	fun getAddons(): List<RegisteredAddon> = addons
+
+	fun getHudElements(): List<AddonHudEntry> = entries().filterIsInstance<AddonHudEntry>()
+
+	private fun entries() = addons.flatMap { it.modules }
 
 	fun loadAll() {
 		if (!directory.isDirectory && !directory.mkdirs()) {
@@ -35,37 +43,53 @@ class AddonManager(private val directory: File) {
 	private fun load(jar: File) {
 		try {
 			val manifest = AddonJarLoader.readManifest(jar)
-			require(addons.none { it.manifest.id == manifest.id }) { "Another addon already uses the id '${manifest.id}'" }
+			require(addons.none { it.id == manifest.id }) { "Another addon already uses the id '${manifest.id}'" }
 
 			val loaded = AddonJarLoader.load(jar, manifest, AddonManager::class.java.classLoader)
 			val context = ClientAddonContext(manifest.id!!, commands, File(directory, manifest.id))
 
 			loaded.addon.onLoad(context)
-			// Modules reach the mod menu only after onLoad succeeded, so a failing addon leaves nothing behind
-			context.commit()
+			val modules = context.commit()
 
-			addons.add(loaded)
-			contexts.add(context)
+			addons.add(RegisteredAddon(loaded, context, modules, loadIcon(jar, manifest), AddonLinks.github(manifest.github)))
 			ShindoLogger.info("[ADDON] Loaded ${manifest.name} ${manifest.version}")
 		} catch (t: Throwable) {
-			// Throwable on purpose: a jar built against another API fails with NoSuchMethodError and friends
 			ShindoLogger.error("[ADDON] Failed to load ${jar.name}: ${t.message}")
 			t.printStackTrace()
 		}
 	}
 
-	/** Delivers to global listeners and to the listeners of enabled modules. */
-	fun post(event: AddonEvent) {
-		contexts.forEach { it.post(event) }
+	private fun loadIcon(jar: File, manifest: AddonManifest): File? = try {
+		AddonIconExtractor.extract(jar, manifest, File(directory, ".cache"))
+	} catch (e: Exception) {
+		ShindoLogger.warn("[ADDON] ${manifest.id}: ${e.message}, using the default icon")
+		null
 	}
+
+	fun post(event: AddonEvent) {
+		addons.forEach { it.context.post(event) }
+	}
+
+	fun disableAll() {
+		entries().forEach { it.setToggled(false) }
+	}
+
+	fun enforceBlacklist() {
+		val restricted = Shindo.getInstance().getRestrictedMod()
+		entries().filter { it.isToggled() && !restricted.isAllowed(it.key) }.forEach { it.setToggled(false) }
+	}
+
+	fun writeProfile(): JsonObject = AddonProfileStore.write(addons)
+
+	fun readProfile(json: JsonObject?) = AddonProfileStore.read(addons, json)
 
 	fun shutdown() {
 		addons.forEach {
 			try {
-				it.addon.onShutdown()
-				it.classLoader.close()
+				it.loaded.addon.onShutdown()
+				it.loaded.classLoader.close()
 			} catch (t: Throwable) {
-				ShindoLogger.error("[ADDON] ${it.manifest.id} failed to shut down: $t")
+				ShindoLogger.error("[ADDON] ${it.id} failed to shut down: $t")
 			}
 		}
 	}

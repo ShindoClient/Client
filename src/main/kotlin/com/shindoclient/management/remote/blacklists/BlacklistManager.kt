@@ -33,7 +33,7 @@ class BlacklistManager {
 	}
 
 	private fun loadBlacklists() {
-		val jsonObject = readJson(ShindoMeta.API + "/data/servers/blacklist.json", null)
+		val jsonObject = readJson(ShindoMeta.API + "/servers/blacklist.json", null)
 
 		if (jsonObject != null) {
 			val jsonArray = getArrayProperty(jsonObject, "blacklist")

@@ -2,7 +2,7 @@ package com.shindoclient
 
 object ShindoMeta {
 	const val CLIENT_NAME: String = "Shindo"
-	const val VERSION_NUMBER: String = "6.1"
+	const val VERSION_NUMBER: String = "6.0"
 	const val VERSION_IDENTIFIER: Int = 6001
 	const val API: String = "https://cdn.shindoclient.com"
 	const val SITE: String = "https://shindoclient.com"

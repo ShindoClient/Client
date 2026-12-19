@@ -1,8 +1,7 @@
 package com.shindoclient.management.mods.settings.impl
 
-import com.shindoclient.Shindo
 import com.shindoclient.management.language.Translatable
-import com.shindoclient.management.mods.Mod
+import com.shindoclient.management.mods.settings.SettingOwner
 import com.shindoclient.management.mods.settings.Setting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 
@@ -13,13 +12,13 @@ class ComboSetting: Setting {
 	private var defaultOption: Option
 	private var option: Option
 
-	constructor(text: Translatable, parent: Mod, defaultOption: Translatable, options: ArrayList<Option>): super(text, parent) {
+	constructor(text: Translatable, parent: SettingOwner, defaultOption: Translatable, options: ArrayList<Option>): super(text, parent) {
 
 		this.options = options
 		this.option = getOptionByNameKey(defaultOption.getKey())
 		this.defaultOption = getOptionByNameKey(defaultOption.getKey())
 
-		Shindo.getInstance().getModManager().addSettings(this)
+		parent.registerSetting(this)
 	}
 
 	override fun reset() {

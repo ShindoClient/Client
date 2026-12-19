@@ -48,6 +48,9 @@ minecraft {
 }
 
 repositories {
+    mavenLocal {
+        content { includeModule("com.github.ShindoClient", "addon-api") }
+    }
     mavenCentral()
     maven("https://jitpack.io")
     maven("https://repo.spongepowered.org/maven/")

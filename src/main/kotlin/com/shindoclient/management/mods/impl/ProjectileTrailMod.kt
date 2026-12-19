@@ -8,7 +8,7 @@ import com.shindoclient.management.mods.ModCategory
 import com.shindoclient.management.mods.impl.projectiletrail.ProjectileTrailType
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.entity.Entity
 import net.minecraft.entity.projectile.EntityArrow
 import net.minecraft.entity.projectile.EntityFishHook

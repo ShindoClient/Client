@@ -7,7 +7,7 @@ import com.shindoclient.events.impl.EventReceivePacket
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.ServerUtils
 import com.shindoclient.utils.ServerUtils.isHypixel
 import net.minecraft.network.play.server.S02PacketChat

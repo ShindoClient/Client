@@ -3,7 +3,7 @@ package com.shindoclient.management.mods.impl
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.java.games.input.ControllerEnvironment
 import net.java.games.input.Mouse
 import java.util.concurrent.atomic.AtomicInteger

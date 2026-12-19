@@ -6,11 +6,9 @@ import com.shindoclient.management.notification.NotificationType
 import net.minecraft.client.Minecraft
 import net.minecraft.util.ChatComponentText
 
-/** Keeps every Minecraft reference on the client side of the API. */
 class ClientShindoGame : ShindoGame {
 	private val mc: Minecraft = Minecraft.getMinecraft()
 
-	// addScheduledTask runs inline on the main thread and queues when called from the network thread
 	override fun printChat(message: String) {
 		mc.addScheduledTask(Runnable { mc.thePlayer?.addChatMessage(ChatComponentText(message)) })
 	}

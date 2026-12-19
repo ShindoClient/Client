@@ -6,7 +6,7 @@ import com.shindoclient.events.impl.EventPlayerHeadRotation
 import com.shindoclient.events.impl.EventTick
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.HUDMod
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.util.MathHelper
 
 class MouseStrokesMod: HUDMod(Lucide.SplinePointer, TranslateText.MOUSE_STROKES, TranslateText.MOUSE_STROKES_DESCRIPTION, "", false) {

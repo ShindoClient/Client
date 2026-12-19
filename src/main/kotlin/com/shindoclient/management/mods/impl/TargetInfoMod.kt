@@ -1,6 +1,5 @@
 package com.shindoclient.management.mods.impl
 
-import com.google.common.collect.Lists
 import com.shindoclient.Shindo
 import com.shindoclient.animation.normal.Animation
 import com.shindoclient.animation.normal.Direction
@@ -14,7 +13,7 @@ import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.types.Rect
 import com.shindoclient.utils.buffer.ScreenAnimation
 import com.shindoclient.utils.render.EntityProjection

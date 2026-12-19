@@ -9,9 +9,8 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.NanoVGManager
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.util.BlockPos
-import java.util.*
 
 class CoordsMod: SimpleHUDMod(Lucide.MapPin, TranslateText.COORDS, TranslateText.COORDS_DEDSCRIPTION, "coordinates", false) {
 	private val designSetting = ComboSetting(TranslateText.DESIGN, this, TranslateText.SIMPLE, arrayListOf(Option(TranslateText.SIMPLE), Option(TranslateText.FANCY)))

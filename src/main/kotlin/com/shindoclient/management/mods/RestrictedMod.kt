@@ -3,7 +3,6 @@ package com.shindoclient.management.mods
 import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.management.notification.NotificationType
 import com.shindoclient.management.remote.blacklists.BlacklistManager
-import com.shindoclient.management.remote.blacklists.Server
 import com.shindoclient.utils.ServerUtils
 import com.shindoclient.utils.ServerUtils.getServerIP
 import com.shindoclient.utils.ServerUtils.isJoinServer
@@ -15,21 +14,19 @@ class RestrictedMod {
 	var blm: BlacklistManager = getInstance().getBlacklistManager()
 
 	fun checkAllowed(m: Mod): Boolean {
-		if (shouldCheck && isJoinServer()) {
-			val host: String? = ServerUtils.normalizeHost(currentServerIP)
-			val servers: MutableList<Server> = blm.getBlacklist()
-			for (server in servers) {
-				if (ServerUtils.matchesDomain(host, server.getServerIp())) {
-					val blacklistedMods: MutableList<String?> = server.getMods()
-					if (blacklistedMods.contains(m.getNameKey())) {
-						m.setAllowed(false)
-						return false
-					}
-				}
-			}
+		val allowed = isAllowed(m.getNameKey())
+		m.setAllowed(allowed)
+		return allowed
+	}
+
+	/** @return false if the current server blacklists the feature with this key. */
+	fun isAllowed(key: String): Boolean {
+		if (!shouldCheck || !isJoinServer()) return true
+
+		val host: String = ServerUtils.normalizeHost(currentServerIP)
+		return blm.getBlacklist().none { server ->
+			ServerUtils.matchesDomain(host, server.getServerIp()) && server.getMods().contains(key)
 		}
-		m.setAllowed(true)
-		return true
 	}
 
 	fun joinServer(ip: String?) {

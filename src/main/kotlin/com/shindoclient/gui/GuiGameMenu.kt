@@ -8,8 +8,8 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Font
 import com.shindoclient.management.nanovg.font.Fonts
-import com.shindoclient.management.nanovg.font.Shinconic
-import com.shindoclient.management.nanovg.font.lucide.Lucide
+import com.shindoclient.management.nanovg.font.Icons
+import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.utils.buffer.ScreenAnimation
 import com.shindoclient.utils.mouse.MouseUtils
 import eu.shoroa.contrib.render.Blur
@@ -77,7 +77,7 @@ class GuiGameMenu: GuiScreen() {
 		offset += standardPadding
 		drawButton(nvg, I18n.format("gui.achievements"), Lucide.Map, offset, Fonts.LUCIDE)
 		offset += standardPadding
-		drawButton(nvg, TranslateText.OPEN_MOD_MENU.getText(), Shinconic.SHINDO, offset, Fonts.SHINCONIC)
+		drawButton(nvg, TranslateText.OPEN_MOD_MENU.getText(), Icons.Shindo, offset, Fonts.ICONS)
 		offset += standardPadding
 		drawButton(nvg, if (!this.mc.isIntegratedServerRunning) I18n.format("menu.disconnect") else TranslateText.EXIT_WORLD_SINGLEPLAYER.getText(), Lucide.LogOut, offset, Fonts.LUCIDE)
 	}
