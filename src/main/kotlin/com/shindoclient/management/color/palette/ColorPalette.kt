@@ -6,8 +6,8 @@ import com.shindoclient.management.color.Theme
 import java.awt.Color
 
 class ColorPalette {
-	private val backgroundColorAnimations = arrayOfNulls<ColorAnimation>(3)
-	private val fontColorAnimations = arrayOfNulls<ColorAnimation>(3)
+	private val backgroundColorAnimations = arrayOfNulls<ColorAnimation>(ColorType.entries.size)
+	private val fontColorAnimations = arrayOfNulls<ColorAnimation>(ColorType.entries.size)
 
 	init {
 		for (i in backgroundColorAnimations.indices) {
@@ -28,12 +28,7 @@ class ColorPalette {
 	}
 
 	private fun getRawBackgroundColor(type: ColorType, alpha: Int): Color {
-		val theme = this.getTheme()
-
-		return when (type) {
-			ColorType.DARK -> theme.getDarkBackgroundColor(alpha)
-			ColorType.NORMAL -> theme.getNormalBackgroundColor(alpha)
-		}
+		return this.getTheme().getBackgroundColor(type, alpha)
 	}
 
 	fun getFontColor(type: ColorType, alpha: Int): Color {
@@ -45,12 +40,7 @@ class ColorPalette {
 	}
 
 	private fun getRawFontColor(type: ColorType, alpha: Int): Color {
-		val theme = this.getTheme()
-
-		return when (type) {
-			ColorType.DARK -> theme.getDarkFontColor(alpha)
-			ColorType.NORMAL -> theme.getNormalFontColor(alpha)
-		}
+		return this.getTheme().getFontColor(type, alpha)
 	}
 
 	private fun getTheme(): Theme {

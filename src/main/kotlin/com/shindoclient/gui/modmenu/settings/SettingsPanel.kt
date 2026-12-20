@@ -14,13 +14,14 @@ import com.shindoclient.management.mods.settings.impl.*
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Lucide
 import com.shindoclient.ui.comp.Comp
+import com.shindoclient.ui.comp.Expandable
 import com.shindoclient.ui.comp.impl.*
 import com.shindoclient.ui.comp.impl.field.CompModTextBox
 import com.shindoclient.utils.MathUtils.isOdd
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import com.shindoclient.utils.mouse.Scroll
-import kotlin.math.max
 import org.lwjgl.input.Keyboard
+import kotlin.math.max
 
 class SettingsPanel(private val category: Category) {
 	private val scroll = Scroll()
@@ -77,7 +78,7 @@ class SettingsPanel(private val category: Category) {
 				}
 
 				is ComboSetting -> {
-					val comboBox = CompComboBox(75f, s)
+					val comboBox: Comp = if (s.isDropdown()) CompDropdown(75f, s) else CompComboBox(75f, s)
 
 					comboBox.setX((category.getX() + offsetX + 122).toFloat())
 					comboBox.setY(category.getY() + offsetY + 11)
@@ -131,6 +132,14 @@ class SettingsPanel(private val category: Category) {
 					picker.setScale(0.8f)
 
 					comps.add(ModuleSetting(s, picker))
+				}
+
+				is CellGridSetting -> {
+					val cellGrid = CompCellGrid(s)
+					cellGrid.setX((category.getX() + offsetX + 98).toFloat())
+					cellGrid.setY(category.getY() + offsetY + 8.5f)
+					cellGrid.setScale(0.8f)
+					comps.add(ModuleSetting(s, cellGrid))
 				}
 			}
 
@@ -210,6 +219,17 @@ class SettingsPanel(private val category: Category) {
 					c.setY(category.getY() + offsetY + 11 + s.openAnimation.value)
 				}
 
+				is CompDropdown -> {
+					c.setX((category.getX() + offsetX + 122).toFloat())
+					c.setY(category.getY() + offsetY + 11 + s.openAnimation.value)
+				}
+
+				is CompCellGrid -> {
+					c.setX((category.getX() + offsetX + 98).toFloat())
+					c.setY(category.getY() + offsetY + 12.5f + s.openAnimation.value)
+					c.setScale(0.8f)
+				}
+
 				is CompKeybind -> {
 					c.setX((category.getX() + offsetX + 122).toFloat())
 					c.setY(category.getY() + offsetY + 11 + s.openAnimation.value)
@@ -273,23 +293,18 @@ class SettingsPanel(private val category: Category) {
 				if (isInside(mouseX, mouseY, category.getX().toDouble(), category.getY().toDouble(), category.getWidth().toDouble(), category.getHeight().toDouble()) && mouseButton == 0) {
 					s.comp.mouseClicked(mouseX, (mouseY - scroll.getValue()).toInt(), mouseButton)
 
-					if (s.comp is CompColorPicker) {
-						val picker = s.comp
-						var openIndex = 1
+					val expandable = s.comp
+					if (expandable is Expandable) {
+						val diff = expandable.getOpenHeight() - s.expandedHeight
 
-						if (!picker.isInsideOpen(mouseX, (mouseY - scroll.getValue()).toInt())) {
-							continue
-						}
+						if (diff != 0f) {
+							s.expandedHeight += diff								// Pushes the settings below it, which are the next ones of the same column
+							var i = comps.indexOf(s) + 2
 
-						for (i in comps.indices) {
-							if ((openIndex * 2) + (comps.indexOf(s)) < comps.size) {
-								val s2 = comps[(openIndex * 2) + (comps.indexOf(s))]
-								val add = if (picker.isShowAlpha()) 100 else 85
-
-								s2.openY += (if (picker.isOpen()) add else -add).toFloat()
+							while (i < comps.size) {
+								comps[i].openY += diff
+								i += 2
 							}
-
-							openIndex++
 						}
 					}
 				}
@@ -341,16 +356,13 @@ class SettingsPanel(private val category: Category) {
 				evenOutput += 29
 			}
 
-			val s = comps[i]
-			if (s.comp is CompColorPicker) {
-				val picker = s.comp
-				if (picker.isOpen()) {
-					val add = if (picker.isShowAlpha()) 100 else 85
-					if (isOdd(i + 1)) {
-						oddTotal += add
-					} else {
-						evenTotal += add
-					}
+			val expandable = comps[i].comp
+			if (expandable is Expandable) {
+				val add = expandable.getOpenHeight().toInt()
+				if (isOdd(i + 1)) {
+					oddTotal += add
+				} else {
+					evenTotal += add
 				}
 			}
 		}
@@ -360,17 +372,19 @@ class SettingsPanel(private val category: Category) {
 		return max(0, output - (category.getHeight() - 72))
 	}
 
-	private class ModuleSetting {
+	inner class ModuleSetting {
 		internal val openAnimation = SimpleAnimation()
 
 		internal val setting: Setting
 		internal val comp: Comp
 		internal var openY: Float
+		internal var expandedHeight: Float
 
 		constructor(setting: Setting, comp: Comp) {
 			this.setting = setting
 			this.comp = comp
 			this.openY = 0f
+			this.expandedHeight = 0f
 		}
 	}
 }

@@ -52,8 +52,10 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 
 		// news
 		var offsetNewsY = 0
-		nvg.drawRoundedRect((this.getX() + outerPadding).toFloat(), (this.getY() + outerPadding).toFloat(), 200f, 250f, 8f, palette.getBackgroundColor(ColorType.DARK))
+		nvg.drawCardShell((this.getX() + outerPadding).toFloat(), (this.getY() + outerPadding).toFloat(), 200f, 250f, 8f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK), palette.getBackgroundColor(ColorType.LIGHT))
 		nvg.drawText(TranslateText.NEWS.getText(), (this.getX() + outerPadding + 8).toFloat(), (this.getY() + 15 + 8).toFloat(), palette.getFontColor(ColorType.DARK), 11f, Fonts.SEMIBOLD)
+
+		nvg.drawRoundedRect((this.getX() + outerPadding).toFloat() + 6, (this.getY() + 15 + 8).toFloat() + nvg.getTextHeight(TranslateText.NEWS.getText(), 11f, Fonts.SEMIBOLD) + 2f, 188f, 2f, 2f, palette.getBackgroundColor(ColorType.LIGHT) )
 
 		nvg.save()
 		nvg.scissor((this.getX() + outerPadding).toFloat(), (this.getY() + outerPadding + 20).toFloat(), 200f, 230f)
@@ -79,25 +81,27 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 		newsScroll.setMaxScroll(max(offsetNewsY - 225, 0).toFloat())
 
 		// shadow
-		nvg.drawVerticalGradientRect((this.getX() + outerPadding + 8).toFloat(), (this.getY() + outerPadding + 20).toFloat(), (200 - 16).toFloat(), 8f, palette.getBackgroundColor(ColorType.DARK), noColour)
-		nvg.drawVerticalGradientRect((this.getX() + outerPadding + 8).toFloat(), (this.getY() + outerPadding + 250 - 8).toFloat(), (200 - 16).toFloat(), 8f, noColour, palette.getBackgroundColor(ColorType.DARK))
+		//nvg.drawVerticalGradientRect((this.getX() + outerPadding + 8).toFloat(), (this.getY() + outerPadding + 20).toFloat(), (200 - 16).toFloat(), 8f, palette.getBackgroundColor(ColorType.DARK), noColour)
+		//nvg.drawVerticalGradientRect((this.getX() + outerPadding + 8).toFloat(), (this.getY() + outerPadding + 250 - 8).toFloat(), (200 - 16).toFloat(), 8f, noColour, palette.getBackgroundColor(ColorType.DARK))
 
 
 		// Changelog
 		var offsetChangelogY = 0
 
-		nvg.drawRoundedRect((this.getX() + 230).toFloat(), (this.getY() + outerPadding).toFloat(), 174f, 151f, 8f, palette.getBackgroundColor(ColorType.DARK))
+		nvg.drawCardShell((this.getX() + 230).toFloat(), (this.getY() + outerPadding).toFloat(), 174f, 151f, 8f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK), palette.getBackgroundColor(ColorType.LIGHT))
 		nvg.drawText(TranslateText.CHANGELOG.getText(), (this.getX() + 230 + 8).toFloat(), (this.getY() + 15 + 8).toFloat(), palette.getFontColor(ColorType.DARK), 11f, Fonts.SEMIBOLD)
 
+		nvg.drawRoundedRect((this.getX() + 230).toFloat() + 6,  (this.getY() + 15 + 8).toFloat() + nvg.getTextHeight(TranslateText.CHANGELOG.getText(), 11f, Fonts.SEMIBOLD) + 2f, 162f, 2f, 2f, palette.getBackgroundColor(ColorType.LIGHT) )
+
 		nvg.save()
-		nvg.scissor((this.getX() + 230).toFloat(), (this.getY() + outerPadding + 20).toFloat(), 174f, 131f)
+		nvg.scissor((this.getX() + 230).toFloat(), (this.getY() + outerPadding + 22).toFloat(), 174f, 129f)
 		nvg.translate(0f, changelogScroll.getValue())
 
 		for (c in changelogManager.getChangelogs()) {
 			val tbSize = nvg.getTextBoxHeight(c!!.getText(), 8f, Fonts.MEDIUM, (174 - 33).toFloat())
-			nvg.drawRoundedRect((this.getX() + 230 + 8).toFloat(), this.getY() + 40 + offsetChangelogY + ((tbSize / 2) - 4), 13f, 13f, 7f, c.getType().getColor())
-			nvg.drawCenteredText(c.getType().getText(), this.getX() + 230 + 8 + (13 / 2f), this.getY() + 42f + offsetChangelogY + ((tbSize / 2) - 3) + 3.5f, Color.WHITE, 7, Fonts.LUCIDE)
-			nvg.drawTextBox(c.getText(), (this.getX() + 230 + 25).toFloat(), this.getY() + 43f + offsetChangelogY, (174 - 33).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
+			nvg.drawRoundedRect((this.getX() + 230 + 8).toFloat(), this.getY() + 42 + offsetChangelogY + ((tbSize / 2) - 4), 13f, 13f, 7f, c.getType().getColor())
+			nvg.drawCenteredText(c.getType().getText(), this.getX() + 230 + 8 + (13 / 2f), this.getY() + 44f + offsetChangelogY + ((tbSize / 2) - 3) + 3.5f, Color.WHITE, 7, Fonts.LUCIDE)
+			nvg.drawTextBox(c.getText(), (this.getX() + 230 + 25).toFloat(), this.getY() + 45f + offsetChangelogY, (174 - 33).toFloat(), palette.getFontColor(ColorType.DARK), 8f, Fonts.MEDIUM)
 			offsetChangelogY += (tbSize + 9).toInt()
 		}
 		nvg.restore()
@@ -107,15 +111,15 @@ class HomeCategory(parent: GuiModMenu): Category(parent, TranslateText.HOME, Luc
 		changelogScroll.onAnimation()
 		changelogScroll.setMaxScroll(max(offsetChangelogY - 120, 0).toFloat())
 
-		nvg.drawVerticalGradientRect((this.getX() + 230 + 8).toFloat(), (this.getY() + outerPadding + 20).toFloat(), (174 - 16).toFloat(), 8f, palette.getBackgroundColor(ColorType.DARK), noColour)
-		nvg.drawVerticalGradientRect((this.getX() + 230 + 8).toFloat(), (this.getY() + outerPadding + 151 - 8).toFloat(), (174 - 16).toFloat(), 8f, noColour, palette.getBackgroundColor(ColorType.DARK))
+		//nvg.drawVerticalGradientRect((this.getX() + 230 + 8).toFloat(), (this.getY() + outerPadding + 20).toFloat(), (174 - 16).toFloat(), 8f, palette.getBackgroundColor(ColorType.DARK), noColour)
+		//nvg.drawVerticalGradientRect((this.getX() + 230 + 8).toFloat(), (this.getY() + outerPadding + 151 - 8).toFloat(), (174 - 16).toFloat(), 8f, noColour, palette.getBackgroundColor(ColorType.DARK))
 
 
 		// Discord
 		val discordStartX = this.getX() + 230
 		val discordStartY = this.getY() + 179
 		val discordWidth = 174 //bg
-		nvg.drawRoundedRect(discordStartX.toFloat(), discordStartY.toFloat(), discordWidth.toFloat(), 86f, 8f, palette.getBackgroundColor(ColorType.DARK)) // Discord branding
+		nvg.drawCardShell(discordStartX.toFloat(), discordStartY.toFloat(), discordWidth.toFloat(), 86f, 8f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK), palette.getBackgroundColor(ColorType.LIGHT)) // Discord branding
 		nvg.drawRoundedRectVarying((discordStartX + discordWidth - 22).toFloat(), discordStartY.toFloat(), 22f, 22f, 0f, 8f, 8f, 0f, Color(114, 137, 214))
 		nvg.drawCenteredText(Icons.Discord, discordStartX + discordWidth - 11, discordStartY + 4 + 7, Color.WHITE, 14f, Fonts.ICONS) // txt
 		nvg.drawText(TranslateText.JOIN_OUR_DISCORD_SERVER.getText(), (discordStartX + standardPadding).toFloat(), (discordStartY + standardPadding).toFloat(), palette.getFontColor(ColorType.DARK), 11f, Fonts.SEMIBOLD)

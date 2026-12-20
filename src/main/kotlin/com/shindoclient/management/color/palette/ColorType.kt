@@ -1,13 +1,15 @@
 package com.shindoclient.management.color.palette
 
 enum class ColorType {
-	DARK(0), NORMAL(1);
+	DARKEST(0f), DARK(1f), NORMAL(2f), LIGHT(3f), LIGHTEST(4f);
 
-	private var index: Int
+	private val level: Float
 
-	constructor(index: Int) {
-		this.index = index
+	constructor(level: Float) {
+		this.level = level
 	}
 
-	fun getIndex() = index
+	fun getLevel() = level
+
+	fun getIndex() = level.toInt()
 }

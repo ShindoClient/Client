@@ -1,7 +1,7 @@
 package com.shindoclient.management.language
 
-enum class TranslateText : Translatable {
-
+enum class TranslateText: Translatable {
+	// @formatter:off
 	FPS_DISPLAY("text.fpsdisplay.name"),
 	FPS_DISPLAY_DESCRIPTION("text.fpsdisplay.description"),
 	CLOCK("text.clock.name"),
@@ -530,6 +530,7 @@ enum class TranslateText : Translatable {
 	TRANSLATE_DIRECT_MESSAGES("text.translatedirectmessages"),
 	ICON_GALLERY_TITLE("text.debug.icongallery.title"),
 	ICON_GALLERY_DESCRIPTION("text.debug.icongallery..description");
+	// @formatter:on
 	private var text: String? = null
 	private var key: String
 

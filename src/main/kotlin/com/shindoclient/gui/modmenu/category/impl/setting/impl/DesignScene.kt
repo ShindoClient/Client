@@ -70,7 +70,7 @@ class DesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.A
 		Theme.entries.forEach { t ->
 			val alpha = (t.getAnimation().value * 255).toInt()
 
-			nvg.drawRoundedRect(this.getX() + offsetX + 12, this.getY() + 28 - yMov2, 36f, 36f, 6f, t.getNormalBackgroundColor(255))
+			nvg.drawRoundedRect(this.getX() + offsetX + 12, this.getY() + 28 - yMov2, 36f, 36f, 6f, t.getBackgroundColor(ColorType.NORMAL, 255))
 
 			t.getAnimation().setAnimation(if (t == colorManager.getTheme()) 1.0f else 0.0f, 16.0)
 
@@ -112,14 +112,14 @@ class DesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.A
 
 		nvg.restore()
 
-		nvg.drawRoundedRect(this.getX().toFloat(), this.getY() + 65 + 87 - yMov2, this.getWidth().toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+		nvg.drawCardShell(this.getX().toFloat(), this.getY() + 65 + 87 - yMov2, this.getWidth().toFloat(), 41f, 6f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK),  palette.getBackgroundColor(ColorType.LIGHT))
 		nvg.drawText(TranslateText.HUD_THEME.getText(), (this.getX() + 8).toFloat(), this.getY() + 11.5f + (91 * 2) - yMov2 - 26, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
 		modTheme.setX((this.getX() + this.getWidth() - 120).toFloat())
 		modTheme.setY(this.getY() + 9.5f + (91 * 2) - yMov2 - 26)
 		modTheme.draw(mouseX, mouseY, partialTicks)
 
-		nvg.drawRoundedRect(this.getX().toFloat(), this.getY() + 208 - yMov2, this.getWidth().toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+		nvg.drawCardShell(this.getX().toFloat(), this.getY() + 208 - yMov2, this.getWidth().toFloat(), 41f, 6f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK),  palette.getBackgroundColor(ColorType.LIGHT))
 		nvg.drawText(TranslateText.UI_BLUR.getText(), (this.getX() + 8).toFloat(), this.getY() + 11.5f + 212 - yMov2, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
 		uiBlur.setX((this.getX() + this.getWidth() - 44).toFloat())
@@ -127,7 +127,7 @@ class DesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.A
 		uiBlur.draw(mouseX, mouseY, partialTicks)
 
 		if (InternalSettingsMod.getInstance().getBlurSetting().isToggled()) {
-			nvg.drawRoundedRect(this.getX().toFloat(), this.getY() + 264 - yMov2, this.getWidth().toFloat(), 41f, 6f, palette.getBackgroundColor(ColorType.DARK))
+			nvg.drawCardShell(this.getX().toFloat(), this.getY() + 264 - yMov2, this.getWidth().toFloat(), 41f, 6f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK),  palette.getBackgroundColor(ColorType.LIGHT))
 			nvg.drawText(TranslateText.BLUR_STRENGTH.getText(), (this.getX() + 8).toFloat(), this.getY() + 11.5f + 267 - yMov2, palette.getFontColor(ColorType.DARK), 13f, Fonts.MEDIUM)
 
 			blurStrength.setX(this.getX() + this.getWidth() - blurStrength.getWidth().toFloat() - 10)

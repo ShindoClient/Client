@@ -4,6 +4,7 @@ import com.shindoclient.Shindo.Companion.getInstance
 import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.management.mods.settings.impl.ColorSetting
 import com.shindoclient.ui.comp.Comp
+import com.shindoclient.ui.comp.Expandable
 import com.shindoclient.utils.MathUtils.roundToPlace
 import com.shindoclient.utils.mouse.MouseUtils.isInside
 import net.minecraft.util.ResourceLocation
@@ -12,7 +13,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 
-class CompColorPicker: Comp {
+class CompColorPicker: Comp, Expandable {
 	private val openAnimation = SimpleAnimation()
 	private val hueAnimation = SimpleAnimation()
 	private val saturationAnimation = SimpleAnimation()
@@ -180,8 +181,16 @@ class CompColorPicker: Comp {
 		this.scale = scale
 	}
 
-	fun isOpen(): Boolean {
+	override fun isOpen(): Boolean {
 		return open
+	}
+
+	override fun getOpenHeight(): Float {
+		if (!open) {
+			return 0f
+		}
+
+		return if (isShowAlpha()) 100f else 85f
 	}
 
 	fun setOpen(open: Boolean) {

@@ -7,6 +7,7 @@ import com.shindoclient.animation.normal.other.DecelerateAnimation
 import com.shindoclient.gui.mainmenu.GuiShindoMainMenu
 import com.shindoclient.gui.mainmenu.MainMenuScene
 import com.shindoclient.management.color.Theme
+import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.utils.buffer.ScreenAlpha
@@ -100,12 +101,12 @@ class ThemeSelectScene(parent: GuiShindoMainMenu): MainMenuScene(parent) {
 		val height = 56f
 		var offsetY = 0f
 
-		nvg.drawRoundedRect(x, y, width, height, 6f, theme.getNormalBackgroundColor())
-		nvg.drawRoundedRectVarying(x, y, 12f, height, 6f, 0f, 6f, 0f, theme.getDarkBackgroundColor())
+		nvg.drawRoundedRect(x, y, width, height, 6f, theme.getBackgroundColor(ColorType.NORMAL))
+		nvg.drawRoundedRectVarying(x, y, 12f, height, 6f, 0f, 6f, 0f, theme.getBackgroundColor(ColorType.DARK))
 
 		for (i in 0..2) {
-			nvg.drawRoundedRect(x + (15), y + offsetY + (6), width - (20), 12f, 2.5f, theme.getDarkBackgroundColor())
-			nvg.drawRoundedRect(x + (17), y + offsetY + (7.5f), 9f, 9f, 2f, theme.getNormalBackgroundColor())
+			nvg.drawRoundedRect(x + (15), y + offsetY + (6), width - (20), 12f, 2.5f, theme.getBackgroundColor(ColorType.DARK))
+			nvg.drawRoundedRect(x + (17), y + offsetY + (7.5f), 9f, 9f, 2f, theme.getBackgroundColor(ColorType.NORMAL))
 
 			offsetY += 16f
 		}

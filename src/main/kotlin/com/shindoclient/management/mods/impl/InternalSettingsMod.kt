@@ -3,6 +3,7 @@ package com.shindoclient.management.mods.impl
 import com.shindoclient.Shindo
 import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventKey
+import com.shindoclient.management.language.Language
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory
@@ -23,8 +24,13 @@ class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText
 	private val clickEffectsSetting: BooleanSetting = BooleanSetting(TranslateText.CLICK_EFFECT, this, true)
 	private val soundsUISetting: BooleanSetting = BooleanSetting(TranslateText.UI_SOUNDS, this, true)
 
+	// Not saved as a mod setting: the language is stored in the profile's Appearance block and kept in sync by LanguageManager
+	private val languageSetting: ComboSetting = ComboSetting(TranslateText.LANGUAGE, this, Language.ENGLISHGB, ArrayList(Language.entries.map { Option(it) }), dropdown = true, saved = false)
+
+
 	init {
 		instance = this
+		Shindo.getInstance().getLanguageManager().bind(languageSetting)
 	}
 
 	override fun setup() {
@@ -66,6 +72,10 @@ class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText
 
 	fun getVolumeSetting(): NumberSetting {
 		return volumeSetting
+	}
+
+	fun getLanguageSetting(): ComboSetting {
+		return languageSetting
 	}
 
 	fun getModThemeSetting(): ComboSetting {

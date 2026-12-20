@@ -11,7 +11,6 @@ import com.shindoclient.gui.modmenu.category.impl.setting.SettingScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.AboutScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.DesignScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.GeneralScene
-import com.shindoclient.gui.modmenu.category.impl.setting.impl.LanguageScene
 import com.shindoclient.gui.modmenu.category.impl.setting.impl.debug.LucideGalleryScene
 import com.shindoclient.management.color.palette.ColorType
 import com.shindoclient.management.language.TranslateText
@@ -31,7 +30,6 @@ class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTIN
 
 	init {
 		scenes.add(DesignScene(this))
-		scenes.add(LanguageScene(this))
 		scenes.add(GeneralScene(this))
 		scenes.add(AboutScene(this))
 		scenes.add(LucideGalleryScene(this))
@@ -70,7 +68,7 @@ class SettingCategory(parent: GuiModMenu): Category(parent, TranslateText.SETTIN
 		for (scene in scenes) {
 			if (!scene.shouldShow()) continue
 
-			nvg.drawRoundedRect((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), 40f, 8f, palette.getBackgroundColor(ColorType.DARK))
+			nvg.drawCardShell((this.getX() + 15).toFloat(), this.getY() + offsetY, (this.getWidth() - 30).toFloat(), 40f, 8f, 7, 1.5f, palette.getBackgroundColor(ColorType.DARK),  palette.getBackgroundColor(ColorType.LIGHT))
 			nvg.drawIcon(scene.getIcon(), this.getX() + 26, this.getY() + offsetY + 13f, palette.getFontColor(ColorType.DARK), 14)
 			nvg.drawText(scene.getName(), (this.getX() + 47).toFloat(), this.getY() + offsetY + 9f, palette.getFontColor(ColorType.DARK), 12.5f, Fonts.MEDIUM)
 			nvg.drawText(scene.getDescription(), (this.getX() + 47).toFloat(), this.getY() + offsetY + 23, palette.getFontColor(ColorType.NORMAL), 7.5f, Fonts.REGULAR)

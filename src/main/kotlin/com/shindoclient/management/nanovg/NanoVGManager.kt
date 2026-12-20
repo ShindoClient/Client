@@ -21,6 +21,7 @@ import org.lwjgl.nanovg.NanoVG
 import org.lwjgl.nanovg.NanoVGGL2
 import org.lwjgl.opengl.GL11
 import org.lwjgl.system.MemoryUtil
+import java.awt.AWTKeyStroke
 import java.awt.Color
 import java.io.File
 import java.nio.ByteBuffer
@@ -850,6 +851,12 @@ class NanoVGManager {
 			NanoVG.nvgFillPaint(nvg, imagePaint)
 			NanoVG.nvgFill(nvg)
 		}
+	}
+
+	fun drawCardShell(x: Float, y: Float, width: Float, height: Float, radius: Float, shadowStrength: Int, strokeWidth: Float, color: Color, outlineColor: Color) {
+		drawShadow(x, y, width, height, radius, shadowStrength)
+		drawRoundedRect(x, y, width, height, radius, ColorUtils.applyAlpha(color, 250))
+		drawOutlineRoundedRect(x, y, width, height, radius, strokeWidth, ColorUtils.applyAlpha(outlineColor, 230))
 	}
 
 	fun loadImage(file: File) {
