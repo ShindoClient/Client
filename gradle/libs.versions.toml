@@ -6,20 +6,23 @@ mixin = "0.7.11-SNAPSHOT"
 discordipc = "v1.0.0"
 addon-api = "v1.1"
 oshi-core = "6.9.0"
+webp-imageio = "v0.11.0"
 #kotlinx-serialization-json  = "1.13.0"
 #kotlinx-coroutines-core = "1.11.0"
 
 [libraries]
-shindo-addon-api           = { group = "com.ShindoClient" , name = "AddonAPI"                  , version.ref = "addon-api"                  }
+shindo-addon-api           = { group = "com.ShindoClient"       , name = "AddonAPI"                   , version.ref = "addon-api"                  }
+webp-imageio               = { group = "com.ShindoClient"       , name = "webp-imageio"               , version.ref = "webp-imageio"               }
 mixin                      = { group = "org.spongepowered"      , name = "mixin"                      , version.ref = "mixin"                      }
 discordipc                 = { group = "com.github.GlideClient" , name = "discord-ipc"                , version.ref = "discordipc"                 }
 oshi-core                  = { group = "com.github.oshi"        , name = "oshi-core"                  , version.ref = "oshi-core"                  }
+
 #kotlinx-serialization-json = { group = "org.jetbrains.kotlinx"  , name = "kotlinx-serialization-json" , version.ref = "kotlinx-serialization-json" }
 #kotlinx-coroutines-core    = { group = "org.jetbrains.kotlinx"  , name = "kotlinx-coroutines-core"    , version.ref = "kotlinx-coroutines-core"    }
 
 [plugins]
 kotlin-jvm           = { id = "org.jetbrains.kotlin.jvm"                  , version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization" , version.ref = "kotlin" }
+shadow               = { id = "com.gradleup.shadow"                       , version.ref = "shadow" }
 forge-gradle         = { id = "net.minecraftforge.gradle.tweaker-client"                           }
 mixin-gradle         = { id = "org.spongepowered.mixin"                                            }
-shadow               = { id = "com.gradleup.shadow"                       , version.ref = "shadow" }

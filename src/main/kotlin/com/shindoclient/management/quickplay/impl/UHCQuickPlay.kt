@@ -4,7 +4,7 @@ import com.shindoclient.management.quickplay.QuickPlay
 import com.shindoclient.management.quickplay.QuickPlayCommand
 import net.minecraft.util.ResourceLocation
 
-class UHCQuickPlay: QuickPlay("UHC", ResourceLocation("shindo/icons/hypixel/UHC.png")) {
+class UHCQuickPlay: QuickPlay("UHC", ResourceLocation("shindo/icons/hypixel/UHC.webp")) {
 	override fun addCommands() {
 		val commands = ArrayList<QuickPlayCommand>()
 

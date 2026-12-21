@@ -19,14 +19,14 @@ public abstract class MixinPropertyHelper implements ICachedHashcode {
     @Shadow @Final private String name;
 
     @Unique
-    private int shindo$cachedHashcode;
+    private int cachedHashcode;
 
     /**
      * @reason Pre-computes and caches the immutable PropertyHelper hash code to avoid re-calculating on every blockstate map lookup.
      */
     @Inject(method = "<init>", at = @At("RETURN"))
     private void cacheHashcode(String name, Class<?> valueClass, CallbackInfo ci) {
-        this.shindo$cachedHashcode = 31 * this.valueClass.hashCode() + this.name.hashCode();
+        this.cachedHashcode = 31 * this.valueClass.hashCode() + this.name.hashCode();
     }
 
     /**
@@ -35,11 +35,11 @@ public abstract class MixinPropertyHelper implements ICachedHashcode {
      */
     @Overwrite
     public int hashCode() {
-        return this.shindo$cachedHashcode;
+        return this.cachedHashcode;
     }
 
     @Override
-    public int client$getCachedHashcode() {
-        return this.shindo$cachedHashcode;
+    public int getCachedHashcode() {
+        return this.cachedHashcode;
     }
 }

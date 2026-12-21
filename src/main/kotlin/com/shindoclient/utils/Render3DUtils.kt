@@ -230,7 +230,7 @@ object Render3DUtils {
 		GlStateManager.color(f1, f2, f3, f)
 		GlStateManager.translate(x.toFloat(), y.toFloat(), 0f)
 
-		mc.textureManager.bindTexture(ResourceLocation("shindo/circle.png"))
+		mc.textureManager.bindTexture(ResourceLocation("shindo/circle.webp"))
 		worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX)
 		worldrenderer.pos(-size.toDouble(), -size.toDouble(), 0.0).tex(0.0, 0.0).endVertex()
 		worldrenderer.pos(-size.toDouble(), size.toDouble(), 0.0).tex(0.0, 1.0).endVertex()

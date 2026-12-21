@@ -10,10 +10,12 @@ import org.lwjgl.nanovg.NanoVG
 import org.lwjgl.nanovg.NanoVGGL2
 import org.lwjgl.stb.STBImage
 import org.lwjgl.system.MemoryUtil
+import java.awt.image.BufferedImage
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
 import java.nio.ByteBuffer
+import javax.imageio.ImageIO
 import kotlin.math.max
 
 class AssetManager {
@@ -22,6 +24,50 @@ class AssetManager {
 	private val imageCache = HashMap<String?, NVGAsset?>()
 	private val glTextureCache = HashMap<Int?, Int?>()
 	private val svgCache = HashMap<String?, NVGAsset?>()
+
+	private fun createImage(nvg: Long, image: BufferedImage, flags: Int): NVGAsset? {
+		val width = image.width
+		val height = image.height
+
+		if (width <= 0 || height <= 0) {
+			return null
+		}
+
+		val bufferSize = width.toLong() * height * 4
+
+		if (bufferSize > Int.MAX_VALUE) {
+			return null
+		}
+
+		val buffer = MemoryUtil.memAlloc(bufferSize.toInt())
+
+		try {
+			val pixels = IntArray(width)
+
+			for (y in 0 until height) {
+				image.getRGB(0, y, width, 1, pixels, 0, width)
+
+				for (argb in pixels) {
+					buffer.put((argb shr 16).toByte())
+					buffer.put((argb shr 8).toByte())
+					buffer.put(argb.toByte())
+					buffer.put((argb shr 24).toByte())
+				}
+			}
+
+			buffer.flip()
+
+			val imageId = NanoVG.nvgCreateImageRGBA(nvg, width, height, flags, buffer)
+
+			if (imageId == 0) {
+				return null
+			}
+
+			return NVGAsset(imageId, width, height)
+		} finally {
+			MemoryUtil.memFree(buffer)
+		}
+	}
 
 	@JvmOverloads
 	fun loadImage(nvg: Long, texture: Int, width: Float, height: Float, flags: Int = 0): Boolean {
@@ -38,55 +84,96 @@ class AssetManager {
 		return loadImage(nvg, location, NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS)
 	}
 
-
 	fun loadImage(nvg: Long, location: ResourceLocation?, flags: Int): Boolean {
 		if (location == null) {
 			return false
 		}
+
 		val key = location.getResourcePath()
-		if (!imageCache.containsKey(key)) {
-			val width = intArrayOf(0)
-			val height = intArrayOf(0)
-			val channels = intArrayOf(0)
 
-			val image = resourceToByteBuffer(location) ?: return false
+		if (imageCache.containsKey(key)) {
+			return true
+		}
 
-			val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4) ?: return false
+		if (key.endsWith(".webp", ignoreCase = true)) {
+			return try {
+				val image = mc.resourceManager.getResource(location).inputStream.use { ImageIO.read(it) } ?: return false
 
-			try {
-				imageCache[key] = NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], flags, buffer), width[0], height[0])
-			} finally {
-				STBImage.stbi_image_free(buffer)
+				val asset = createImage(nvg, image, flags) ?: return false
+
+				imageCache[key] = asset
+				true
+			} catch (e: Exception) {
+				ShindoLogger.error("Failed to load WebP image: $key", e)
+				false
+			}
+		}
+
+		val width = intArrayOf(0)
+		val height = intArrayOf(0)
+		val channels = intArrayOf(0)
+
+		val image = resourceToByteBuffer(location) ?: return false
+
+		val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4) ?: return false
+
+		try {
+			val imageId = NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], flags, buffer)
+
+			if (imageId == 0) {
+				return false
 			}
 
-			return true
+			imageCache[key] = NVGAsset(imageId, width[0], height[0])
+		} finally {
+			STBImage.stbi_image_free(buffer)
 		}
 
 		return true
 	}
 
 	fun loadImage(nvg: Long, file: File?): Boolean {
-		if (file == null) {
+		if (file == null || !file.exists()) {
 			return false
 		}
 
 		val key = file.absolutePath
-		if (!imageCache.containsKey(key)) {
-			val width = intArrayOf(0)
-			val height = intArrayOf(0)
-			val channels = intArrayOf(0)
 
-			val image = resourceToByteBuffer(file) ?: return false
+		if (imageCache.containsKey(key)) {
+			return true
+		}
 
-			val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4) ?: return false
+		if (file.extension.equals("webp", ignoreCase = true)) {
+			return try {
+				val image = ImageIO.read(file) ?: return false
+				val asset = createImage(nvg, image, NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS) ?: return false
 
-			try {
-				imageCache[key] = NVGAsset(NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer), width[0], height[0])
-			} finally {
-				STBImage.stbi_image_free(buffer)
+				imageCache[key] = asset
+				true
+			} catch (e: Exception) {
+				ShindoLogger.error("Failed to load WebP image: $key", e)
+				false
+			}
+		}
+
+		val width = intArrayOf(0)
+		val height = intArrayOf(0)
+		val channels = intArrayOf(0)
+
+		val image = resourceToByteBuffer(file) ?: return false
+
+		val buffer = STBImage.stbi_load_from_memory(image, width, height, channels, 4) ?: return false
+
+		try {
+			val imageId = NanoVG.nvgCreateImageRGBA(nvg, width[0], height[0], NanoVG.NVG_IMAGE_REPEATX or NanoVG.NVG_IMAGE_REPEATY or NanoVG.NVG_IMAGE_GENERATE_MIPMAPS, buffer)
+
+			if (imageId == 0) {
+				return false
 			}
 
-			return true
+			imageCache[key] = NVGAsset(imageId, width[0], height[0])
+		} finally {
+			STBImage.stbi_image_free(buffer)
 		}
 
 		return true

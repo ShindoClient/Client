@@ -124,6 +124,11 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 
 	@Shadow protected abstract void resize(int width, int height);
 
+    @Inject(method = "startGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setWindowIcon()V", shift = At.Shift.BEFORE))
+    public void init(CallbackInfo ci) {
+        Shindo.getInstance().init();
+    }
+
 	@Inject(method = "startGame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;ingameGUI:Lnet/minecraft/client/gui/GuiIngame;", shift = At.Shift.AFTER, opcode = Opcodes.PUTFIELD))
     public void preStartGame(CallbackInfo ci) {
     	Shindo.getInstance().start();
@@ -366,7 +371,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	@Inject(method = "setWindowIcon", at = @At("HEAD"), cancellable = true)
 	private void setGameIcon(CallbackInfo c) {
 		if(Util.getOSType() == Util.EnumOS.OSX) {
-			MacOSUtils.setDockIcon("/assets/minecraft/shindo/osx.png");
+			MacOSUtils.setDockIcon("/assets/minecraft/shindo/logo.webp");
 			c.cancel();
 		}
 	}

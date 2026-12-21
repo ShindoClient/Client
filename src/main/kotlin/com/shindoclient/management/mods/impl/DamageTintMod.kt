@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats
 import net.minecraft.util.ResourceLocation
 
 class DamageTintMod: Mod(Lucide.PaintBucket, TranslateText.DAMAGE_TINT, TranslateText.DAMAGE_TINT_DESCRIPTION, ModCategory.RENDER, "", false) {
-	private val shape = ResourceLocation("shindo/shape.png")
+	private val shape = ResourceLocation("shindo/shape.webp")
 	private val animation = SimpleAnimation(0.0f)
 
 	private val healthSetting = NumberSetting(TranslateText.HEALTH, this, 10.0, 5.0, 16.0, true)

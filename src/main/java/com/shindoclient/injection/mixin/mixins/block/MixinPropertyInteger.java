@@ -15,6 +15,6 @@ public class MixinPropertyInteger {
      */
     @Overwrite
     public int hashCode() {
-        return ((ICachedHashcode) (Object) this).client$getCachedHashcode();
+        return ((ICachedHashcode) (Object) this).getCachedHashcode();
     }
 }

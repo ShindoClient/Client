@@ -36,13 +36,13 @@ class BackgroundManager {
 			fileManager.createFile(dataJson)
 		}
 
-		backgrounds.add(DefaultBackground(0, TranslateText.GRADIENT, ResourceLocation("shindo/mainmenu/background.png")))
-		backgrounds.add(DefaultBackground(1, TranslateText.NIGHT, ResourceLocation("shindo/mainmenu/background-night.png")))
-		backgrounds.add(DefaultBackground(2, TranslateText.DOLPHIN, ResourceLocation("shindo/mainmenu/background-dolphin.png")))
-		backgrounds.add(DefaultBackground(3, TranslateText.UNITY, ResourceLocation("shindo/mainmenu/background-unity.png")))
-		backgrounds.add(PanoramaBackground(4, TranslateText.PANO, ResourceLocation("shindo/mainmenu/pano-thumb.png")))
-		backgrounds.add(DefaultBackground(5, TranslateText.SHIMMER, ResourceLocation("shindo/mainmenu/shimmer.png")))
-		backgrounds.add(DefaultBackground(6, TranslateText.NORTHEN_WISPERS, ResourceLocation("shindo/mainmenu/background-northenwispers.png")))
+		backgrounds.add(DefaultBackground(0, TranslateText.GRADIENT, ResourceLocation("shindo/mainmenu/background.webp")))
+		backgrounds.add(DefaultBackground(1, TranslateText.NIGHT, ResourceLocation("shindo/mainmenu/background-night.webp")))
+		backgrounds.add(DefaultBackground(2, TranslateText.DOLPHIN, ResourceLocation("shindo/mainmenu/background-dolphin.webp")))
+		backgrounds.add(DefaultBackground(3, TranslateText.UNITY, ResourceLocation("shindo/mainmenu/background-unity.webp")))
+		backgrounds.add(PanoramaBackground(4, TranslateText.PANO, ResourceLocation("shindo/mainmenu/pano-thumb.webp")))
+		backgrounds.add(DefaultBackground(5, TranslateText.SHIMMER, ResourceLocation("shindo/mainmenu/shimmer.webp")))
+		backgrounds.add(DefaultBackground(6, TranslateText.NORTHEN_WISPERS, ResourceLocation("shindo/mainmenu/background-northenwispers.webp")))
 		backgrounds.add(DefaultBackground(999, TranslateText.ADD, null))
 
 		val removeImages = load()

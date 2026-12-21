@@ -13,7 +13,7 @@ enum class ProfileIcon {
 
 	constructor(id: Int, name: String) {
 		this.id = id
-		this.icon = ResourceLocation("shindo/icons/$name.png")
+		this.icon = ResourceLocation("shindo/icons/$name.webp")
 	}
 
 	fun getIcon(): ResourceLocation {

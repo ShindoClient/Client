@@ -75,7 +75,7 @@ class AccentColorSelectScene(parent: GuiShindoMainMenu): MainMenuScene(parent) {
 		nvg.drawCenteredText("Choose a accent color", (x + (width / 2)).toFloat(), (y + 14).toFloat(), Color.WHITE, 16f, Fonts.MEDIUM)
 		nvg.drawRect(x.toFloat(), (y + 27).toFloat(), width.toFloat(), 1f, Color.WHITE)
 
-		nvg.drawRoundedImage(ResourceLocation("shindo/backgrounds/example-vertical.png"), (x + width - 108).toFloat(), (y + 40).toFloat(), 96f, 96f, 6f)
+		nvg.drawRoundedImage(ResourceLocation("shindo/backgrounds/example-vertical.webp"), (x + width - 108).toFloat(), (y + 40).toFloat(), 96f, 96f, 6f)
 		drawExampleHud((x + width - 96).toFloat(), y + 70.5f, currentColor)
 
 		scroll.onScroll()

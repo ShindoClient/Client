@@ -4,7 +4,7 @@ import com.shindoclient.management.quickplay.QuickPlay
 import com.shindoclient.management.quickplay.QuickPlayCommand
 import net.minecraft.util.ResourceLocation
 
-class DuelsQuickPlay: QuickPlay("Duels", ResourceLocation("shindo/icons/hypixel/Duels.png")) {
+class DuelsQuickPlay: QuickPlay("Duels", ResourceLocation("shindo/icons/hypixel/Duels.webp")) {
 	override fun addCommands() {
 		val commands = ArrayList<QuickPlayCommand>()
 

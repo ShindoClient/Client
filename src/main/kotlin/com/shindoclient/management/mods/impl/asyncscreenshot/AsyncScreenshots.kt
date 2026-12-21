@@ -127,7 +127,7 @@ class AsyncScreenshots: Thread {
 			var screenshot: File
 
 			while (true) {
-				screenshot = File(Shindo.getInstance().getFileManager().getScreenshotDir(), dateFormatting + (if (screenshotCount == 1) "" else ("_" + screenshotCount)) + ".png")
+				screenshot = File(Shindo.getInstance().getFileManager().getScreenshotDir(), dateFormatting + (if (screenshotCount == 1) "" else ("_$screenshotCount")) + ".png")
 				if (!screenshot.exists()) {
 					break
 				}

@@ -4,7 +4,7 @@ import com.shindoclient.management.quickplay.QuickPlay
 import com.shindoclient.management.quickplay.QuickPlayCommand
 import net.minecraft.util.ResourceLocation
 
-class MurderMysteryQuickPlay: QuickPlay("Murder", ResourceLocation("shindo/icons/hypixel/MurderMystery.png")) {
+class MurderMysteryQuickPlay: QuickPlay("Murder", ResourceLocation("shindo/icons/hypixel/MurderMystery.webp")) {
 	override fun addCommands() {
 		val commands = ArrayList<QuickPlayCommand>()
 

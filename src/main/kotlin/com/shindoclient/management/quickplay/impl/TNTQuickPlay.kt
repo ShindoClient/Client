@@ -4,7 +4,7 @@ import com.shindoclient.management.quickplay.QuickPlay
 import com.shindoclient.management.quickplay.QuickPlayCommand
 import net.minecraft.util.ResourceLocation
 
-class TNTQuickPlay: QuickPlay("TNT", ResourceLocation("shindo/icons/hypixel/TNT.png")) {
+class TNTQuickPlay: QuickPlay("TNT", ResourceLocation("shindo/icons/hypixel/TNT.webp")) {
 	override fun addCommands() {
 		val commands = ArrayList<QuickPlayCommand>()
 

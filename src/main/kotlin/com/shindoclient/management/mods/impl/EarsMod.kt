@@ -17,8 +17,8 @@ class EarsMod: Mod(Lucide.SquareAxisVertical, TranslateText.EARS, TranslateText.
 	}
 
 	companion object {
-		private val LEFT_EAR_TEXTURE = ResourceLocation("shindo/cosmetics/ears/blackcatleft.png")
-		private val RIGHT_EAR_TEXTURE = ResourceLocation("shindo/cosmetics/ears/blackcatright.png")
+		private val LEFT_EAR_TEXTURE = ResourceLocation("shindo/cosmetics/ears/blackcatleft.webp")
+		private val RIGHT_EAR_TEXTURE = ResourceLocation("shindo/cosmetics/ears/blackcatright.webp")
 
 		private lateinit var instance: EarsMod
 

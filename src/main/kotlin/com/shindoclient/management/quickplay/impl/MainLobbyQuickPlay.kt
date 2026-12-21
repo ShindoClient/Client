@@ -4,7 +4,7 @@ import com.shindoclient.management.quickplay.QuickPlay
 import com.shindoclient.management.quickplay.QuickPlayCommand
 import net.minecraft.util.ResourceLocation
 
-class MainLobbyQuickPlay: QuickPlay("MainLobby", ResourceLocation("shindo/icons/hypixel/MainLobby.png")) {
+class MainLobbyQuickPlay: QuickPlay("MainLobby", ResourceLocation("shindo/icons/hypixel/MainLobby.webp")) {
 	override fun addCommands() {
 		val commands = ArrayList<QuickPlayCommand>()
 

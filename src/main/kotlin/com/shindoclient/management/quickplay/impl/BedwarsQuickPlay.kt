@@ -4,7 +4,7 @@ import com.shindoclient.management.quickplay.QuickPlay
 import com.shindoclient.management.quickplay.QuickPlayCommand
 import net.minecraft.util.ResourceLocation
 
-class BedwarsQuickPlay: QuickPlay("Bedwars", ResourceLocation("shindo/icons/hypixel/Bedwars.png")) {
+class BedwarsQuickPlay: QuickPlay("Bedwars", ResourceLocation("shindo/icons/hypixel/Bedwars.webp")) {
 	override fun addCommands() {
 		val commands = ArrayList<QuickPlayCommand>()
 

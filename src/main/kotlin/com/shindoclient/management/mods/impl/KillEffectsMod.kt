@@ -34,7 +34,7 @@ import kotlin.math.max
 
 class KillEffectsMod: Mod(Lucide.Sparkles, TranslateText.KILL_EFFECTS, TranslateText.KILL_EFFECTS_DESCRIPTION, ModCategory.RENDER, "", false) {
 
-	private val CIRCLE_TEXTURE = ResourceLocation("shindo/circle.png")
+	private val CIRCLE_TEXTURE = ResourceLocation("shindo/circle.webp")
 
 	private val trackedEntities = ArrayList<EntityLivingBase>()
 	private var entityID = 0

@@ -124,12 +124,12 @@ class CompColorPicker: Comp, Expandable {
 		}
 
 		nvg.drawHSBBox(this.getX(), this.getY(), size, size, 6f * scale, Color.getHSBColor(colorSetting.getHue(), 1f, 1f))
-		nvg.drawRoundedImage(ResourceLocation("shindo/hue.png"), this.getX() + (106 * scale), this.getY(), 12 * scale, size, 3 * scale)
+		nvg.drawRoundedImage(ResourceLocation("shindo/hue.webp"), this.getX() + (106 * scale), this.getY(), 12 * scale, size, 3 * scale)
 		nvg.drawArc(this.getX() + (112 * scale), this.getY() + hueAnimation.value + (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
 		nvg.drawArc(this.getX() + saturationAnimation.value + (6 * scale), this.getY() + size - brightnessAnimation.value - (6 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
 
 		if (colorSetting.isShowAlpha()) {
-			nvg.drawRoundedImage(ResourceLocation("shindo/alpha.png"), this.getX(), this.getY() + (106 * scale), size + (18 * scale), 12 * scale, 3 * scale)
+			nvg.drawRoundedImage(ResourceLocation("shindo/alpha.webp"), this.getX(), this.getY() + (106 * scale), size + (18 * scale), 12 * scale, 3 * scale)
 			nvg.drawAlphaBar(this.getX(), this.getY() + (106 * scale), alphaWidth, 12 * scale, 3 * scale, Color.getHSBColor(colorSetting.getHue(), 1f, 1f))
 			nvg.drawArc(this.getX() + alphaAnimation.value + (6 * scale), this.getY() + (112 * scale), 3 * scale, 0f, 360f, 1.2f * scale, Color.WHITE)
 		}

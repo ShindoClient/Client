@@ -17,7 +17,7 @@ import net.minecraft.util.ResourceLocation
 
 class CrosshairMod: Mod(Lucide.SquarePlus, TranslateText.CROSSHAIR, TranslateText.CROSSHAIR_DESCRIPTION, ModCategory.RENDER, "", false) {
 
-	private val CROSSHAIR_TEXTURE = ResourceLocation("shindo/crosshair.png")
+	private val CROSSHAIR_TEXTURE = ResourceLocation("shindo/crosshair.webp")
 
 	private val hideThirdPersonViewSetting = BooleanSetting(TranslateText.HIDE_THIRD_PERSON_VIEW, this, false)
 	private val customCrosshairSetting = BooleanSetting(TranslateText.CUSTOM_CROSSHAIR, this, false)
@@ -42,7 +42,7 @@ class CrosshairMod: Mod(Lucide.SquarePlus, TranslateText.CROSSHAIR, TranslateTex
 				GlStateManager.tryBlendFuncSeparate(775, 769, 1, 0)
 				GlStateManager.enableAlpha()
 				GlStateManager.enableDepth()
-				mc.getTextureManager().bindTexture(CROSSHAIR_TEXTURE)
+				mc.textureManager.bindTexture(CROSSHAIR_TEXTURE)
 				GlUtils.startScale((sr.scaledWidth / 2 - 7).toFloat(), (sr.scaledHeight / 2 - 7).toFloat(), 16f, 16f, scaleSetting.getValueFloat())
 				RenderUtils.drawTexturedModalRect(sr.scaledWidth / 2 - 7, sr.scaledHeight / 2 - 7, index * 16, 0, 16, 16)
 				GlUtils.stopScale()

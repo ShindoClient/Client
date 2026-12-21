@@ -48,9 +48,6 @@ minecraft {
 }
 
 repositories {
-    mavenLocal {
-        content { includeModule("com.github.ShindoClient", "addon-api") }
-    }
     mavenCentral()
     maven("https://jitpack.io")
     maven("https://repo.spongepowered.org/maven/")
@@ -84,6 +81,7 @@ dependencies {
         exclude(module = "slf4j-api")
     }
 
+	embed(libs.webp.imageio)
 	embed(libs.discordipc)
 	embed(libs.shindo.addon.api)
 }
@@ -106,14 +104,29 @@ tasks.processResources {
 tasks.shadowJar {
     dependsOn(embed)
 
+	minimize {
+		exclude(project(":"))
+		exclude(project(":lwjgl3-compat"))
+		exclude(dependency("org.spongepowered:mixin:.*"))
+		exclude(dependency("com.jagrosh:discordipc:.*"))
+	}
 	mergeServiceFiles()
 
     relocate("oshi", "com.shindoclient.libs.oshi")
-	relocate("discordipc", "com.shindoclient.libs.discordipc")
+	relocate("com.jagrosh.discordipc", "com.shindoclient.libs.discordipc")
+
     archiveClassifier.set("")
 
-	exclude("META-INF/versions/**")
-	exclude("/**/module-info.class")
+	exclude(
+		"META-INF/versions/**",
+		"META-INF/freebsd/**",
+		"META-INF/linux/**",
+		"META-INF/macos/**",
+		"META-INF/maven/**",
+		"META-INF/native-image/**",
+		"META-INF/windows/**",
+		"**/module-info.class"
+	)
 
 	manifest {
         attributes(

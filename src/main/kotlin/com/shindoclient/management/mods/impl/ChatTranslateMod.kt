@@ -10,6 +10,7 @@ import com.shindoclient.management.mods.settings.impl.BooleanSetting
 import com.shindoclient.management.mods.settings.impl.ComboSetting
 import com.shindoclient.management.mods.settings.impl.combo.Option
 import com.shindoclient.management.nanovg.font.Lucide
+import com.shindoclient.management.notification.NotificationType
 import net.minecraft.event.ClickEvent
 import net.minecraft.event.HoverEvent
 import net.minecraft.network.play.server.S02PacketChat
@@ -56,13 +57,11 @@ class ChatTranslateMod: Mod(Lucide.Languages, TranslateText.CHAT_TRANSLATE, Tran
 		}
 	}
 
-	private val UNAVAILABLE_ICON = ResourceLocation("shindo/UI/notification_fail_warning_image.png")
-
 	override fun onEnable() {
 		super.onEnable()
 		val notificationManager = Shindo.getInstance().getNotificationManager()
 		if (notificationManager != null) {
-			notificationManager.post(TranslateText.CHAT_TRANSLATE.getText(), "Chat Translate is temporarily unavailable.", UNAVAILABLE_ICON)
+			notificationManager.post(TranslateText.CHAT_TRANSLATE.getText(), "Chat Translate is temporarily unavailable.", NotificationType.UNAVAILABLE )
 		}
 		this.setToggled(false)
 	}

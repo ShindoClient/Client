@@ -28,6 +28,7 @@ import com.shindoclient.management.waypoint.WaypointManager
 import com.shindoclient.ui.ClickEffects
 import com.shindoclient.utils.OptifineUtils
 import com.shindoclient.utils.Sound
+import com.shindoclient.utils.WebPInitializer
 import com.shindoclient.utils.render.EntityProjection
 import net.minecraft.client.Minecraft
 import net.minecraft.client.settings.GameSettings
@@ -69,6 +70,10 @@ class Shindo {
 	private lateinit var nanoVGManager: NanoVGManager
 
 	private var launchTime: Long = 0
+
+	fun init() {
+		WebPInitializer.initialize()
+	}
 
 	fun start() {
 		try {
