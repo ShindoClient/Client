@@ -27,8 +27,10 @@ public class Data {
 
 	public void invoke(Event event) throws IllegalAccessException, InvocationTargetException {
 		if (callback == null) {
-			target.invoke(source, event);
-			return;
+            if (target != null) {
+                target.invoke(source, event);
+            }
+            return;
 		}
 
 		try {

@@ -93,7 +93,7 @@ class Update {
 	}
 
 	private fun checkUpdates() {
-		val jsonObject = readJson(ShindoMeta.API + "/data/meta/client.json", null)
+		val jsonObject = readJson(ShindoMeta.API + "/meta/client.json", null)
 		jsonObject?.let {
 			setUpdateLink(JsonUtils.getStringProperty(jsonObject, "updatelink", ShindoMeta.API))
 			setVersionString(JsonUtils.getStringProperty(jsonObject, "latestversionstring", "something is broken lmao"))

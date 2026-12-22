@@ -84,6 +84,8 @@ dependencies {
 	embed(libs.webp.imageio)
 	embed(libs.discordipc)
 	embed(libs.shindo.addon.api)
+
+	embed(libs.okhttp3)
 }
 
 mixin {
@@ -110,10 +112,12 @@ tasks.shadowJar {
 		exclude(dependency("org.spongepowered:mixin:.*"))
 		exclude(dependency("com.jagrosh:discordipc:.*"))
 	}
+
 	mergeServiceFiles()
 
     relocate("oshi", "com.shindoclient.libs.oshi")
 	relocate("com.jagrosh.discordipc", "com.shindoclient.libs.discordipc")
+	relocate("com.luciad.imageio.webp", "com.shindoclient.libs.webp")
 
     archiveClassifier.set("")
 
