@@ -2,7 +2,7 @@ package com.shindoclient.management.nanovg.font
 
 @Suppress("unused")
 object Lucide {
-    const val VERSION = "1.94.0"
+    const val VERSION = "1.95.0"
 
     const val AArrowDown: String = "\uE585"
     const val AArrowUp: String = "\uE586"
@@ -1262,6 +1262,8 @@ object Lucide {
     const val Laptop2: String = "\uE1D8"
     const val LaptopMinimal: String = "\uE1D8"
     const val LaptopMinimalCheck: String = "\uE632"
+    const val LaptopMinimalOff: String = "\uE8E9"
+    const val LaptopMinimalX: String = "\uE8EA"
     const val Laser: String = "\uE7CC"
     const val Lasso: String = "\uE1CE"
     const val LassoSelect: String = "\uE1CF"
@@ -1290,6 +1292,7 @@ object Lucide {
     const val Leaf: String = "\uE2DE"
     const val LeafyGreen: String = "\uE46F"
     const val Leather: String = "\uE8E7"
+    const val LeatherOff: String = "\uE8EB"
     const val Lectern: String = "\uE5E9"
     const val Lens: String = "\uE79C"
     const val LensConcave: String = "\uE6B7"
@@ -1650,6 +1653,7 @@ object Lucide {
     const val PanelsTopLeft: String = "\uE12C"
     const val PaperBag: String = "\uE71D"
     const val Paperclip: String = "\uE12D"
+    const val Parallelogram: String = "\uE8EC"
     const val Parasol: String = "\uE6FD"
     const val Parentheses: String = "\uE444"
     const val Park: String = "\uE777"
@@ -1899,6 +1903,7 @@ object Lucide {
     const val SearchCheck: String = "\uE4AA"
     const val SearchCode: String = "\uE4AB"
     const val SearchExclamationPoint: String = "\uE6E7"
+    const val SearchPlus: String = "\uE8ED"
     const val SearchSlash: String = "\uE4AC"
     const val SearchSparkles: String = "\uE8C9"
     const val SearchX: String = "\uE4AD"
