@@ -95,7 +95,7 @@ class GuiShindoMainMenu: GuiScreen() {
 		backgroundAnimations[0]!!.setAnimation(Mouse.getX().toFloat(), 16.0)
 		backgroundAnimations[1]!!.setAnimation(Mouse.getY().toFloat(), 16.0)
 
-		screenRect[-21 + backgroundAnimations[0]!!.value / 90, backgroundAnimations[1]!!.value * -1 / 90, (sr.scaledWidth + 21).toFloat()] = (sr.scaledHeight + 20).toFloat()
+		screenRect.set(-21 + backgroundAnimations[0]!!.value / 90, backgroundAnimations[1]!!.value * -1 / 90, (sr.scaledWidth + 21).toFloat(), (sr.scaledHeight + 20).toFloat())
 
 		nvg.setupAndDraw(Runnable {
 			val currentBackground = instance.getProfileManager().getBackgroundManager().getCurrentBackground()

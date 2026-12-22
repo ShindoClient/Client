@@ -22,7 +22,7 @@ abstract class Widget {
 	}
 
 	fun updateBounds() {
-		bounds[x, y, width] = height
+		bounds.set(x, y, width, height)
 	}
 
 	abstract fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float)

@@ -371,7 +371,7 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
 	@Inject(method = "setWindowIcon", at = @At("HEAD"), cancellable = true)
 	private void setGameIcon(CallbackInfo c) {
 		if(Util.getOSType() == Util.EnumOS.OSX) {
-			MacOSUtils.setDockIcon("/assets/minecraft/shindo/logo.webp");
+			MacOSUtils.setDockIcon("/assets/minecraft/shindo/osx.webp");
 			c.cancel();
 		}
 	}

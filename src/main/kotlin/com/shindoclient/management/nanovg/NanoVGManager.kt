@@ -21,7 +21,6 @@ import org.lwjgl.nanovg.NanoVG
 import org.lwjgl.nanovg.NanoVGGL2
 import org.lwjgl.opengl.GL11
 import org.lwjgl.system.MemoryUtil
-import java.awt.AWTKeyStroke
 import java.awt.Color
 import java.io.File
 import java.nio.ByteBuffer
@@ -90,8 +89,10 @@ class NanoVGManager {
 		NanoVGGL2.nvgDelete(this.nvg)
 
 		for (i in 0..3) {
-			colorQueue.poll().free()
-			paintQueue.poll().free()
+			colorQueue.poll()
+				.free()
+			paintQueue.poll()
+				.free()
 		}
 
 		MemoryUtil.memFree(f4Buff)
@@ -124,7 +125,9 @@ class NanoVGManager {
 
 	fun imageSize(imageId: Int, src: Size) {
 		NanoVG.nvgImageSize(nvg, imageId, i1buff1, i1buff2)
-		src[i1buff1.get(0).toFloat()] = i1buff2.get(0).toFloat()
+		src[i1buff1.get(0)
+			.toFloat()] = i1buff2.get(0)
+			.toFloat()
 	}
 
 
@@ -399,7 +402,8 @@ class NanoVGManager {
 		val diffY = y + (offsetY / 2)
 
 		NanoVG.nvgTranslate(nvg, diffX, diffY)
-		NanoVG.nvgRotate(nvg, Math.toRadians(angle.toDouble()).toFloat())
+		NanoVG.nvgRotate(nvg, Math.toRadians(angle.toDouble())
+			.toFloat())
 
 		NanoVG.nvgMoveTo(nvg, -size, -size / 2)
 		NanoVG.nvgLineTo(nvg, 0f, 0f)
@@ -476,7 +480,9 @@ class NanoVGManager {
 		val nvgColor = getColor(color)
 
 		NanoVG.nvgBeginPath(nvg)
-		NanoVG.nvgArc(nvg, x, y, radius, Math.toRadians(startAngle.toDouble()).toFloat(), Math.toRadians(endAngle.toDouble()).toFloat(), NanoVG.NVG_CW)
+		NanoVG.nvgArc(nvg, x, y, radius, Math.toRadians(startAngle.toDouble())
+			.toFloat(), Math.toRadians(endAngle.toDouble())
+			.toFloat(), NanoVG.NVG_CW)
 		NanoVG.nvgStrokeWidth(nvg, strokeWidth)
 		NanoVG.nvgStrokeColor(nvg, nvgColor)
 		NanoVG.nvgStroke(nvg)
@@ -622,7 +628,8 @@ class NanoVGManager {
 		drawCenteredText(text, x, y, color.rgb, size, font)
 	}
 
-	fun drawCenteredText(text: String, x: Float, y: Float, color: Int, size: Float, font: Font) { //        y += size / 2;
+	fun drawCenteredText(text: String, x: Float, y: Float, color: Int, size: Float, font: Font) {
+		//        y += size / 2;
 
 		NanoVG.nvgBeginPath(nvg)
 		NanoVG.nvgFontSize(nvg, size)
@@ -857,6 +864,17 @@ class NanoVGManager {
 		drawShadow(x, y, width, height, radius, shadowStrength)
 		drawRoundedRect(x, y, width, height, radius, ColorUtils.applyAlpha(color, 250))
 		drawOutlineRoundedRect(x, y, width, height, radius, strokeWidth, ColorUtils.applyAlpha(outlineColor, 230))
+	}
+
+	@JvmOverloads
+	fun drawScrollbar(x: Float, y: Float, width: Float, viewHeight: Float, contentHeight: Float, scrollOffset: Float, trackColor: Color, thumbColor: Color, minThumbHeight: Float = 16f) {
+		if (viewHeight <= 0f || contentHeight <= viewHeight) return
+
+		val thumbHeight = max(viewHeight * viewHeight / contentHeight, minThumbHeight).coerceAtMost(viewHeight)
+		val progress = (scrollOffset / (contentHeight - viewHeight)).coerceIn(0f, 1f)
+
+		drawRoundedRect(x, y, width, viewHeight, width / 2f, trackColor)
+		drawRoundedRect(x, y + (viewHeight - thumbHeight) * progress, width, thumbHeight, width / 2f, thumbColor)
 	}
 
 	fun loadImage(file: File) {
