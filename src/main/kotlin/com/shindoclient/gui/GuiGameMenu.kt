@@ -50,7 +50,7 @@ class GuiGameMenu: GuiScreen() {
 	override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
 		val nvg: NanoVGManager = Shindo.getInstance().getNanoVGManager()
 		drawRect(0, 0, mc.displayWidth, mc.displayHeight, -0x74000000)
-		screenAnimation.wrap(Runnable { drawNanoVG(nvg) }, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 2 - introAnimation!!.valueFloat, min(introAnimation!!.valueFloat, 1f), false)
+		screenAnimation.wrap({ drawNanoVG(nvg) }, x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 2 - introAnimation!!.valueFloat, min(introAnimation!!.valueFloat, 1f), false)
 		if (introAnimation!!.isDone(Direction.BACKWARDS)) {
 			this.mc.displayGuiScreen(null)
 			this.mc.setIngameFocus()

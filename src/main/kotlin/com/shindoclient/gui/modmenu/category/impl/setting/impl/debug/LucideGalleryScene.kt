@@ -20,7 +20,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Suppress("PrivatePropertyName")
-class LucideGalleryScene(parent: SettingCategory): SettingScene(parent, TranslateText.ICON_GALLERY_TITLE, TranslateText.ICON_GALLERY_DESCRIPTION, Lucide.LayoutGrid, (ShindoMeta.BUILD_TYPE == ShindoMeta.Type.DEV)) {
+class LucideGalleryScene(parent: SettingCategory): SettingScene(parent, TranslateText.ICON_GALLERY_TITLE, TranslateText.ICON_GALLERY_DESCRIPTION, Lucide.LayoutGrid, false) {
 
 	private val searchBox = CompSearchBox()
 	private val gridScroll = Scroll()

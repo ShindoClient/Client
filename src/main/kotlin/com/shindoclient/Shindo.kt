@@ -95,7 +95,7 @@ class Shindo {
 		modManager.init()
 		notificationManager = NotificationManager()
 		// Addons register their modules here, before ProfileManager restores toggles and settings
-		addonManager = AddonManager(File(fileManager.getShindoDir(), "addons"))
+		addonManager = AddonManager()
 		addonManager.loadAll()
 		capeManager = CapeManager()
 		colorManager = ColorManager()

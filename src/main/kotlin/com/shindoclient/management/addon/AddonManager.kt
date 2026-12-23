@@ -15,9 +15,10 @@ import com.shindoclient.management.addon.module.AddonHudEntry
 import com.shindoclient.management.addon.profile.AddonProfileStore
 import java.io.File
 
-class AddonManager(private val directory: File) {
+class AddonManager {
 	private val addons = ArrayList<RegisteredAddon>()
 	private val commands = AddonCommandRegistry()
+
 
 	fun getAddons(): List<RegisteredAddon> = addons
 
@@ -26,17 +27,16 @@ class AddonManager(private val directory: File) {
 	private fun entries() = addons.flatMap { it.modules }
 
 	fun loadAll() {
-		if (!directory.isDirectory && !directory.mkdirs()) {
-			ShindoLogger.error("Could not create addon directory $directory")
-			return
-		}
+		val instance = Shindo.getInstance()
+		val fileManager = instance.getFileManager()
+		val directory = fileManager.getAddonsDir()
 
 		directory.listFiles { file -> file.isFile && file.name.endsWith(".jar") }
 			.orEmpty()
 			.sortedBy { it.name }
 			.forEach(::load)
 
-		Shindo.getInstance().getEventManager().register(AddonEventBridge(this, commands))
+		instance.getEventManager().register(AddonEventBridge(this, commands))
 		ShindoLogger.info("[ADDON] ${addons.size} addon(s) loaded")
 	}
 
@@ -46,7 +46,7 @@ class AddonManager(private val directory: File) {
 			require(addons.none { it.id == manifest.id }) { "Another addon already uses the id '${manifest.id}'" }
 
 			val loaded = AddonJarLoader.load(jar, manifest, AddonManager::class.java.classLoader)
-			val context = ClientAddonContext(manifest.id!!, commands, File(directory, manifest.id))
+			val context = ClientAddonContext(manifest.id!!, commands, File(Shindo.getInstance().getFileManager().getAddonsDir(), manifest.id))
 
 			loaded.addon.onLoad(context)
 			val modules = context.commit()
@@ -60,7 +60,7 @@ class AddonManager(private val directory: File) {
 	}
 
 	private fun loadIcon(jar: File, manifest: AddonManifest): File? = try {
-		AddonIconExtractor.extract(jar, manifest, File(directory, ".cache"))
+		AddonIconExtractor.extract(jar, manifest, File(Shindo.getInstance().getFileManager().getAddonsDir(), ".cache"))
 	} catch (e: Exception) {
 		ShindoLogger.warn("[ADDON] ${manifest.id}: ${e.message}, using the default icon")
 		null

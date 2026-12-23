@@ -8,6 +8,7 @@ import com.shindoclient.animation.simple.SimpleAnimation
 import com.shindoclient.dsl.drawCenteredIcon
 import com.shindoclient.dsl.drawIcon
 import com.shindoclient.dsl.drawText
+import com.shindoclient.dsl.equals
 import com.shindoclient.dsl.setAnimation
 import com.shindoclient.events.impl.EventRenderNotification
 import com.shindoclient.gui.GuiEditHUD
@@ -103,7 +104,7 @@ class GuiModMenu: GuiScreen {
 			nvg.drawShadow(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), 12f)
 		}, 2 - introAnimation.valueFloat, min(introAnimation.valueFloat, 1f))
 
-		screenAnimation.wrap(Runnable { drawNanoVG(mouseX, mouseY, partialTicks) }, this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight()
+		screenAnimation.wrap({ drawNanoVG(mouseX, mouseY, partialTicks) }, this.getX().toFloat(), this.getY().toFloat(), this.getWidth().toFloat(), this.getHeight()
 			.toFloat(), 2 - introAnimation.valueFloat, min(introAnimation.valueFloat, 1f), true)
 
 		EventRenderNotification().call()
@@ -185,7 +186,7 @@ class GuiModMenu: GuiScreen {
 					searchBox.draw(mouseX, mouseY, partialTicks)
 				}
 				val yOff = if (currentCategory!!.isShowTitle()) 31 else 0
-				if (Objects.equals(currentCategory!!.getNameKey(), TranslateText.COSMETICS.getKey())) {
+				if (currentCategory!!.getNameKey().equals(TranslateText.COSMETICS.getKey(), TranslateText.ADDONS.getKey())) {
 					val folderButtonX = (x + width - 198).toFloat()
 					val folderButtonY = y + 6.5f
 					nvg.drawRoundedRect(folderButtonX, folderButtonY, 18f, 18f, 6f, palette.getBackgroundColor(ColorType.DARK))
@@ -237,11 +238,16 @@ class GuiModMenu: GuiScreen {
 		currentCategory!!.mouseClicked(mouseX, mouseY, mouseButton)
 		searchBox.mouseClicked(mouseX, mouseY, mouseButton)
 
-		if (Objects.equals(currentCategory!!.getNameKey(), TranslateText.COSMETICS.getKey())) {
+
+		if (currentCategory!!.getNameKey().equals(TranslateText.COSMETICS.getKey(), TranslateText.ADDONS.getKey())) {
 			val folderButtonX = (x + width - 198).toFloat()
 			val folderButtonY = y + 6.5f
 			if (mouseButton == 0 && isInside(mouseX, mouseY, folderButtonX.toDouble(), folderButtonY.toDouble(), 18.0, 18.0)) {
-				FileUtils.openFolderAtPath(getInstance().getFileManager().getCustomCapeDir())
+				when(currentCategory!!.getNameKey()) {
+					TranslateText.COSMETICS.getKey() -> FileUtils.openFolderAtPath(getInstance().getFileManager().getCustomCapeDir())
+					TranslateText.ADDONS.getKey() -> FileUtils.openFolderAtPath(getInstance().getFileManager().getAddonsDir())
+				}
+
 			}
 		}
 

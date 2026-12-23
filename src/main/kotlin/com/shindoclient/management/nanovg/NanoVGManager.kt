@@ -506,6 +506,22 @@ class NanoVGManager {
 		NanoVG.nvgFill(nvg)
 	}
 
+	fun drawHorizontalPalette(x: Float, y: Float, size: Float, spacing: Float, colors: List<Color>) {
+		var offsetX = 0f
+		for (f in colors) {
+			drawRoundedRect(x + offsetX, y, size, size, size / 2f, f.rgb)
+			offsetX += spacing
+		}
+	}
+
+	fun drawVerticalPalette(x: Float, y: Float, size: Float, spacing: Float, colors: List<Color>) {
+		var offsetY = 0f
+		for (f in colors) {
+			drawRoundedRect(x, y + offsetY, size, size, size / 2f, f.rgb)
+			offsetY += spacing
+		}
+	}
+
 	fun fontBlur(blur: Float) {
 		NanoVG.nvgFontBlur(nvg, blur)
 	}

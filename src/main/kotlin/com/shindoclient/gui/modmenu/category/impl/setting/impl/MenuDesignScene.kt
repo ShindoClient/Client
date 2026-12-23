@@ -6,4 +6,6 @@ import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.nanovg.font.Lucide
 
 //todo: add main menu and hud customisation
-class MenuDesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.NONE, TranslateText.NONE, Lucide.Paintbrush, false)
+class MenuDesignScene(parent: SettingCategory): SettingScene(parent, TranslateText.NONE, TranslateText.NONE, Lucide.Paintbrush, false) {
+
+}

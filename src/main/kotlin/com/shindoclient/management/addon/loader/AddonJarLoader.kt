@@ -29,7 +29,6 @@ object AddonJarLoader {
 	}
 
 	fun load(jar: File, manifest: AddonManifest, parent: ClassLoader): LoadedAddon {
-		// One loader per addon: addons cannot clash with each other, and the parent supplies API and stdlib
 		val loader = URLClassLoader(arrayOf(jar.toURI().toURL()), parent)
 		try {
 			val type = Class.forName(manifest.main, true, loader)
