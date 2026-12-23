@@ -2,7 +2,7 @@ package com.shindoclient.management.nanovg.font
 
 @Suppress("unused")
 object Lucide {
-    const val VERSION = "1.95.0"
+    const val VERSION = "1.96.0"
 
     const val AArrowDown: String = "\uE585"
     const val AArrowUp: String = "\uE586"
@@ -186,6 +186,7 @@ object Lucide {
     const val BadgeInfo: String = "\uE477"
     const val BadgeJapaneseYen: String = "\uE512"
     const val BadgeMinus: String = "\uE478"
+    const val BadgeOff: String = "\uE8EE"
     const val BadgePercent: String = "\uE479"
     const val BadgePlus: String = "\uE47A"
     const val BadgePoundSterling: String = "\uE513"
@@ -380,7 +381,10 @@ object Lucide {
     const val CalendarChevronsRight: String = "\uE76C"
     const val CalendarClock: String = "\uE304"
     const val CalendarCog: String = "\uE5ED"
+    const val CalendarDayFirst: String = "\uE8EF"
+    const val CalendarDayLast: String = "\uE8F0"
     const val CalendarDays: String = "\uE2B9"
+    const val CalendarDot: String = "\uE8F1"
     const val CalendarFold: String = "\uE5B4"
     const val CalendarHeart: String = "\uE305"
     const val CalendarMinus: String = "\uE2BA"
@@ -413,7 +417,9 @@ object Lucide {
     const val Car: String = "\uE1D5"
     const val CarBattery: String = "\uE735"
     const val CarFront: String = "\uE4FD"
+    const val CarPlug: String = "\uE8F2"
     const val CarTaxiFront: String = "\uE4FE"
+    const val CarZap: String = "\uE8F3"
     const val Caravan: String = "\uE539"
     const val CardSim: String = "\uE671"
     const val CaretsFromAxisDashedHorizontal: String = "\uE85F"
@@ -2248,6 +2254,7 @@ object Lucide {
     const val TabletSmartphone: String = "\uE50A"
     const val Tablets: String = "\uE3BE"
     const val Tag: String = "\uE17F"
+    const val TagCog: String = "\uE8F4"
     const val TagPlus: String = "\uE712"
     const val TagX: String = "\uE713"
     const val Tags: String = "\uE35C"
@@ -2387,6 +2394,7 @@ object Lucide {
     const val UserCheck2: String = "\uE469"
     const val UserCircle: String = "\uE461"
     const val UserCircle2: String = "\uE462"
+    const val UserClock: String = "\uE8F5"
     const val UserCog: String = "\uE342"
     const val UserCog2: String = "\uE46A"
     const val UserExclamationPoint: String = "\uE83B"

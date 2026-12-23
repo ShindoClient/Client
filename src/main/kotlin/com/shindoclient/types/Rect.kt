@@ -3,6 +3,7 @@ package com.shindoclient.types
 import kotlin.math.max
 import kotlin.math.min
 
+@Suppress("unused")
 class Rect @JvmOverloads constructor(
 	x: Float = 0f,
 	y: Float = 0f,

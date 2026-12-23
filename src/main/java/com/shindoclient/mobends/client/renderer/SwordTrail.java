@@ -14,9 +14,10 @@ import com.shindoclient.utils.ColorUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
+@SuppressWarnings("unused")
 public class SwordTrail {
 	
-	public List<TrailPart> trailPartList = new ArrayList<TrailPart>();
+	public List<TrailPart> trailPartList = new ArrayList<>();
 	
 	public SwordTrail(){
 		
@@ -26,7 +27,7 @@ public class SwordTrail {
 		this.trailPartList.clear();
 	}
 	
-	public class TrailPart{
+	public static class TrailPart{
 		
 		public ModelRendererBends body, arm, foreArm;
 		
@@ -84,27 +85,27 @@ public class SwordTrail {
 			MoBendsGUtil.rotateY(point, part.foreArm.rotateAngleY/(float)Math.PI*180.0f);
 			MoBendsGUtil.rotateZ(point, part.foreArm.rotateAngleZ/(float)Math.PI*180.0f);
 			
-			MoBendsGUtil.rotateX(point, ((ModelRendererBends)part.foreArm).pre_rotation.getX());
-			MoBendsGUtil.rotateY(point, ((ModelRendererBends)part.foreArm).pre_rotation.getY());
-			MoBendsGUtil.rotateZ(point, -((ModelRendererBends)part.foreArm).pre_rotation.getZ());
+			MoBendsGUtil.rotateX(point, part.foreArm.pre_rotation.getX());
+			MoBendsGUtil.rotateY(point, part.foreArm.pre_rotation.getY());
+			MoBendsGUtil.rotateZ(point, -part.foreArm.pre_rotation.getZ());
 			
 			MoBendsGUtil.translate(point, new Vector3f(0,-6+2,0));
 			MoBendsGUtil.rotateX(point, part.arm.rotateAngleX/(float)Math.PI*180.0f);
 			MoBendsGUtil.rotateY(point, part.arm.rotateAngleY/(float)Math.PI*180.0f);
 			MoBendsGUtil.rotateZ(point, part.arm.rotateAngleZ/(float)Math.PI*180.0f);
 			
-			MoBendsGUtil.rotateX(point, ((ModelRendererBends)part.arm).pre_rotation.getX());
-			MoBendsGUtil.rotateY(point, ((ModelRendererBends)part.arm).pre_rotation.getY());
-			MoBendsGUtil.rotateZ(point, -((ModelRendererBends)part.arm).pre_rotation.getZ());
+			MoBendsGUtil.rotateX(point, part.arm.pre_rotation.getX());
+			MoBendsGUtil.rotateY(point, part.arm.pre_rotation.getY());
+			MoBendsGUtil.rotateZ(point, -part.arm.pre_rotation.getZ());
 			
 			MoBendsGUtil.translate(point, new Vector3f(-5,10,0));
 			MoBendsGUtil.rotateX(point, part.body.rotateAngleX/(float)Math.PI*180.0f);
 			MoBendsGUtil.rotateY(point, part.body.rotateAngleY/(float)Math.PI*180.0f);
 			MoBendsGUtil.rotateZ(point, part.body.rotateAngleZ/(float)Math.PI*180.0f);
 			
-			MoBendsGUtil.rotateX(point, ((ModelRendererBends)part.body).pre_rotation.getX());
-			MoBendsGUtil.rotateY(point, ((ModelRendererBends)part.body).pre_rotation.getY());
-			MoBendsGUtil.rotateZ(point, ((ModelRendererBends)part.body).pre_rotation.getZ());
+			MoBendsGUtil.rotateX(point, part.body.pre_rotation.getX());
+			MoBendsGUtil.rotateY(point, part.body.pre_rotation.getY());
+			MoBendsGUtil.rotateZ(point, part.body.pre_rotation.getZ());
 			MoBendsGUtil.translate(point, new Vector3f(0,12,0));
 			
 			MoBendsGUtil.rotateX(point, part.renderRotation.getX());
@@ -146,7 +147,7 @@ public class SwordTrail {
 		newPart.arm.sync((ModelRendererBends)argModel.bipedRightArm);
 		newPart.arm.setPosition(argModel.bipedRightArm.rotationPointX,argModel.bipedRightArm.rotationPointY,argModel.bipedRightArm.rotationPointZ);
 		newPart.arm.setOffset(argModel.bipedRightArm.offsetX,argModel.bipedRightArm.offsetY,argModel.bipedRightArm.offsetZ);
-		newPart.foreArm.sync((ModelRendererBends)argModel.bipedRightForeArm);
+		newPart.foreArm.sync(argModel.bipedRightForeArm);
 		newPart.foreArm.setPosition(argModel.bipedRightForeArm.rotationPointX,argModel.bipedRightForeArm.rotationPointY,argModel.bipedRightForeArm.rotationPointZ);
 		newPart.foreArm.setOffset(argModel.bipedRightForeArm.offsetX,argModel.bipedRightForeArm.offsetY,argModel.bipedRightForeArm.offsetZ);
 			
@@ -158,10 +159,10 @@ public class SwordTrail {
 	}
 	
 	public void update(float argPartialTicks){
-		
-		for(int i = 0;i < this.trailPartList.size();i++){
-			this.trailPartList.get(i).ticksExisted+=argPartialTicks;
-		}
+
+        for (TrailPart trailPart : this.trailPartList) {
+            trailPart.ticksExisted += argPartialTicks;
+        }
 		
 		for(int i = 0;i < this.trailPartList.size();i++){
 			if(this.trailPartList.get(i).ticksExisted > 20){

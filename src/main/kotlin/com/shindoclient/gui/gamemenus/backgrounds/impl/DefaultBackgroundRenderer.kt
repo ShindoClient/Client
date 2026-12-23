@@ -21,7 +21,7 @@ class DefaultBackgroundRenderer: AbstractBackground() {
 
 		val bg = currentBackground as DefaultBackground
 
-		nvg.setupAndDraw(Runnable {
+		nvg.setupAndDraw({
 			screenRect.set(-21 + backgroundParallaxAnimations[0]!!.value / 90, backgroundParallaxAnimations[1]!!.value * -1 / 90, (sr.scaledWidth + 21).toFloat(), (sr.scaledHeight + 20).toFloat())
 			if (nvg.getAssetManager().loadImage(nvg.getContext(), bg.getImage())) {
 				nvg.imageSize(nvg.getAssetManager().getImage(bg.getImage()), backgroundSize)

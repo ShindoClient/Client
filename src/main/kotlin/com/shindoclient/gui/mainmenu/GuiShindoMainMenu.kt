@@ -29,6 +29,7 @@ import org.lwjgl.input.Mouse
 import org.lwjgl.nanovg.NanoVG
 import java.io.IOException
 
+@Suppress("unused")
 class GuiShindoMainMenu: GuiScreen() {
 	private var currentScene: MainMenuScene?
 
@@ -46,13 +47,13 @@ class GuiShindoMainMenu: GuiScreen() {
 	private val backgroundRect = Rect()
 	private val backgroundSize = Size()
 
-	private val backgroundsButton = WidgetMenuIconButton(Fonts.LUCIDE, Lucide.Image, Color(0x7837FF37), 0f, 0f, 22f, 22f, Runnable {
+	private val backgroundsButton = WidgetMenuIconButton(Fonts.LUCIDE, Lucide.Image, Color(0x7837FF37), 0f, 0f, 22f, 22f) {
 		if (this.getCurrentScene() != getSceneByClass(BackgroundScene::class.java)) this.setCurrentScene(this.getSceneByClass(BackgroundScene::class.java))
-	})
+	}
 
-	private val closeButton = WidgetMenuIconButton(Fonts.LUCIDE, Lucide.X, Color(0x78FF3737), 0f, 0f, 22f, 22f, Runnable {
+	private val closeButton = WidgetMenuIconButton(Fonts.LUCIDE, Lucide.X, Color(0x78FF3737), 0f, 0f, 22f, 22f) {
 		mc.shutdown()
-	})
+	}
 
 	init {
 		val instance: Shindo = Shindo.getInstance()
@@ -97,30 +98,28 @@ class GuiShindoMainMenu: GuiScreen() {
 
 		screenRect.set(-21 + backgroundAnimations[0]!!.value / 90, backgroundAnimations[1]!!.value * -1 / 90, (sr.scaledWidth + 21).toFloat(), (sr.scaledHeight + 20).toFloat())
 
-		nvg.setupAndDraw(Runnable {
+		nvg.setupAndDraw({
 			val currentBackground = instance.getProfileManager().getBackgroundManager().getCurrentBackground()
 			if (currentBackground is DefaultBackground) {
-				val bg = currentBackground
-				if (nvg.getAssetManager().loadImage(nvg.getContext(), bg.getImage())) {
-					nvg.imageSize(nvg.getAssetManager().getImage(bg.getImage()), backgroundSize)
+				if (nvg.getAssetManager().loadImage(nvg.getContext(), currentBackground.getImage())) {
+					nvg.imageSize(nvg.getAssetManager().getImage(currentBackground.getImage()), backgroundSize)
 					Rect.cover(backgroundSize, screenRect, backgroundRect)
 
-					nvg.drawImage(bg.getImage(), backgroundRect)
+					nvg.drawImage(currentBackground.getImage(), backgroundRect)
 				}
 			} else if (currentBackground is CustomBackground) {
-				val bg = currentBackground
-				if (nvg.getAssetManager().loadImage(nvg.getContext(), bg.getImage())) {
-					nvg.imageSize(nvg.getAssetManager().getImage(bg.getImage()), backgroundSize)
+				if (nvg.getAssetManager().loadImage(nvg.getContext(), currentBackground.getImage())) {
+					nvg.imageSize(nvg.getAssetManager().getImage(currentBackground.getImage()), backgroundSize)
 					Rect.cover(backgroundSize, screenRect, backgroundRect)
 
-					nvg.drawImage(bg.getImage(), backgroundRect)
+					nvg.drawImage(currentBackground.getImage(), backgroundRect)
 				}
 			}
 		})
 
 		Blur.render(5f)
 
-		nvg.setupAndDraw(Runnable {
+		nvg.setupAndDraw({
 			drawNanoVG(sr, instance, nvg)
 			if (!isFirstLogin) {
 				drawButtons(mouseX, mouseY, sr, nvg)
@@ -132,14 +131,14 @@ class GuiShindoMainMenu: GuiScreen() {
 		}
 
 		if (fadeBackgroundAnimation == null || (fadeBackgroundAnimation != null && !fadeBackgroundAnimation!!.isDone(Direction.FORWARDS))) {
-			nvg.setupAndDraw(Runnable { drawSplashScreen(sr, nvg) })
+			nvg.setupAndDraw({ drawSplashScreen(sr, nvg) })
 			if (!soundPlayed) {
 				Sound.play("shindo/audio/start.wav", true)
 				soundPlayed = true
 			}
 		}
 
-		nvg.setupAndDraw(Runnable {
+		nvg.setupAndDraw({
 			EventRenderNotification().call()
 		})
 
@@ -182,10 +181,7 @@ class GuiShindoMainMenu: GuiScreen() {
 	}
 
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
-		val sr = ScaledResolution(mc)
-
 		val instance: Shindo = Shindo.getInstance()
-		val nvg = instance.getNanoVGManager()
 		val isFirstLogin = instance.isFirstLogin
 
 		if (!isFirstLogin) {

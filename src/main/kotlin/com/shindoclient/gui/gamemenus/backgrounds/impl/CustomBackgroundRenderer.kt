@@ -23,7 +23,7 @@ class CustomBackgroundRenderer: AbstractBackground() {
 		//      nvg.setupAndDraw(() -> nvg.drawImage(bg.getImage(), -21 + backgroundParallaxAnimations[0].getValue() / 90, backgroundParallaxAnimations[1].getValue() * -1 / 90, sr.getScaledWidth() + 21, sr.getScaledHeight() + 20));
 		val bg = currentBackground as CustomBackground
 
-		nvg.setupAndDraw(Runnable {
+		nvg.setupAndDraw({
 			screenRect.set(-21 + backgroundParallaxAnimations[0]!!.value / 90, backgroundParallaxAnimations[1]!!.value * -1 / 90, (sr.scaledWidth + 21).toFloat(), (sr.scaledHeight + 20).toFloat())
 			if (nvg.getAssetManager().loadImage(nvg.getContext(), bg.getImage())) {
 				nvg.imageSize(nvg.getAssetManager().getImage(bg.getImage()), backgroundSize)

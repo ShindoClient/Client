@@ -84,7 +84,7 @@ class Notification {
 
 		val offsetY = yOffsetAnimation.value
 		val nvg = getInstance().getNanoVGManager()
-		screenAlpha.wrap(Runnable { drawNanoVG(nvg, offsetY) }, animation!!.valueFloat)
+		screenAlpha.wrap({ drawNanoVG(nvg, offsetY) }, animation!!.valueFloat)
 	}
 
 	fun getHeight(): Float {
