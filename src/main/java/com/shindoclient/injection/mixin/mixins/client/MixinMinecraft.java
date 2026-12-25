@@ -8,6 +8,7 @@ import com.shindoclient.Shindo;
 import com.shindoclient.ShindoMeta;
 import com.shindoclient.gui.GuiSplashScreen;
 import com.shindoclient.gui.gamemenus.MenuManager;
+import com.shindoclient.gui.minecraft.ScreenManager;
 import com.shindoclient.injection.interfaces.IMixinEntityLivingBase;
 import com.shindoclient.injection.interfaces.IMixinMinecraft;
 import com.shindoclient.management.mods.impl.AnimationsMod;
@@ -47,6 +48,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -339,6 +341,11 @@ public abstract class MixinMinecraft implements IMixinMinecraft {
     	new GuiSplashScreen().draw();
     	ci.cancel();
     }
+
+	@ModifyVariable(method = "displayGuiScreen", at = @At("HEAD"), argsOnly = true)
+	private GuiScreen replaceVanillaScreen(GuiScreen screen) {
+		return ScreenManager.resolve(screen);
+	}
 
 	/**
 	 * @reason use custom shindo menus
