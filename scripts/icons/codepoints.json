@@ -1,0 +1,22 @@
+{
+    "brand": {
+        "start": "F000",
+        "icons": {
+            "shindo": "F000",
+            "discord": "F001",
+            "spotify": "F002"
+        }
+    },
+    "mods": {
+        "start": "F100",
+        "icons": {
+            
+        }
+    },
+    "misc": {
+        "start": "F200",
+        "icons": {
+            "palette": "F200"
+        }
+    }
+}
