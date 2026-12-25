@@ -5,12 +5,12 @@
 // which ships lucide.ttf, codepoints.json (icon name -> code point) and info.json (icons present in the font).
 //
 // Usage (from the module root, only needs Groovy):
-//   groovy scripts/generate-lucide.groovy                      # update to the latest release, if there is a new one
-//   groovy scripts/generate-lucide.groovy --check              # only report whether a new release exists
-//   groovy scripts/generate-lucide.groovy --force              # regenerate even if already up to date
-//   groovy scripts/generate-lucide.groovy --version 1.87.0     # a specific release
-//   groovy scripts/generate-lucide.groovy --zip path/to.zip --version 1.87.0   # an already downloaded font zip
-//   groovy scripts/generate-lucide.groovy --package com.acme.client.lucide     # override the Kotlin package
+//   groovy scripts/lucide.groovy                      # update to the latest release, if there is a new one
+//   groovy scripts/lucide.groovy --check              # only report whether a new release exists
+//   groovy scripts/lucide.groovy --force              # regenerate even if already up to date
+//   groovy scripts/lucide.groovy --version 1.87.0     # a specific release
+//   groovy scripts/lucide.groovy --zip path/to.zip --version 1.87.0   # an already downloaded font zip
+//   groovy scripts/lucide.groovy --package com.acme.client.lucide     # override the Kotlin package
 //
 // Files written:
 //   src/main/resources/assets/minecraft/shindo/fonts/lucide/Lucide.ttf
@@ -61,7 +61,7 @@ def open = { String url, boolean followRedirects ->
     connection.instanceFollowRedirects = followRedirects
     connection.connectTimeout = 15000
     connection.readTimeout = 60000
-    connection.setRequestProperty('User-Agent', 'generate-lucide')
+    connection.setRequestProperty('User-Agent', 'lucide')
     connection
 }
 

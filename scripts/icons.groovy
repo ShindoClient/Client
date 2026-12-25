@@ -10,10 +10,10 @@
 //   src/main/kotlin/com/shindoclient/management/nanovg/font/Icons.kt
 //
 // Usage (from the module root):
-//   groovy scripts/generate_icons.groovy              # build the font
-//   groovy scripts/generate_icons.groovy --check      # fail if the generated files are outdated
-//   groovy scripts/generate_icons.groovy --extract    # export the glyphs of the current Icons.ttf to SVG
-//   groovy scripts/generate_icons.groovy --extract --force
+//   groovy scripts/icons.groovy              # build the font
+//   groovy scripts/icons.groovy --check      # fail if the generated files are outdated
+//   groovy scripts/icons.groovy --extract    # export the glyphs of the current Icons.ttf to SVG
+//   groovy scripts/icons.groovy --extract --force
 //
 // SVG support: path, rect, circle, ellipse, line, polyline, polygon, g, transform, fill, stroke, fill-rule.
 // Colors are ignored: anything painted becomes solid. Text, masks, clip paths, gradients as shapes and <use> are rejected.
@@ -755,7 +755,7 @@ def outputs = [(ttfFile): ttf, (kotlinFile): kotlin.toString().getBytes('UTF-8')
 def outdated = outputs.findAll { file, content -> !file.exists() || !Arrays.equals(file.bytes, content) }.keySet()
 
 if (flags.contains('--check')) {
-    if (outdated) fail("Outdated: ${outdated*.name.join(', ')}. Run groovy scripts/generate_icons.groovy")
+    if (outdated) fail("Outdated: ${outdated*.name.join(', ')}. Run groovy scripts/icons.groovy")
     println 'Icon font is up to date.'
     return
 }
