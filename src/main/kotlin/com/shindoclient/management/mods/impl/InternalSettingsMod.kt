@@ -15,6 +15,7 @@ import org.lwjgl.input.Keyboard
 
 class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText.NONE, ModCategory.OTHER, "", false) {
 	private val modThemeSetting: ComboSetting = ComboSetting(TranslateText.HUD_THEME, this, TranslateText.NORMAL, arrayListOf(Option(TranslateText.NORMAL), Option(TranslateText.GLOW), Option(TranslateText.OUTLINE), Option(TranslateText.VANILLA), Option(TranslateText.OUTLINE_GLOW), Option(TranslateText.VANILLA_GLOW), Option(TranslateText.SHADOW), Option(TranslateText.DARK), Option(TranslateText.LIGHT), Option(TranslateText.RECT), Option(TranslateText.MODERN), Option(TranslateText.TEXT), Option(TranslateText.GRADIENT_SIMPLE)))
+	private val modLayoutSetting: ComboSetting = ComboSetting(TranslateText.MOD_LAYOUT, this, TranslateText.LAYOUT_LIST, arrayListOf(Option(TranslateText.LAYOUT_LIST), Option(TranslateText.LAYOUT_GRID)))
 	private val blurSetting: BooleanSetting = BooleanSetting(TranslateText.UI_BLUR, this, true)
 	private val blurStrengthSetting: NumberSetting = NumberSetting(TranslateText.BLUR_STRENGTH, this, 10.0, 1.0, 20.0, false)
 	private val mcFontSetting: BooleanSetting = BooleanSetting(TranslateText.MC_FONT, this, false)
@@ -80,6 +81,10 @@ class InternalSettingsMod: Mod(Lucide.Package, TranslateText.NONE, TranslateText
 
 	fun getModThemeSetting(): ComboSetting {
 		return modThemeSetting
+	}
+
+	fun getModLayoutSetting(): ComboSetting {
+		return modLayoutSetting
 	}
 
 	fun getBlurSetting(): BooleanSetting {

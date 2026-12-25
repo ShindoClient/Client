@@ -1,10 +1,6 @@
 package com.shindoclient.dsl
 
-import com.shindoclient.events.Data
-import com.shindoclient.events.Event
-import com.shindoclient.events.EventCallback
-import com.shindoclient.events.EventManager
-import com.shindoclient.events.Priority
+import com.shindoclient.events.*
 
 inline fun <reified T: Event> EventManager.listen(
 	owner: Any,

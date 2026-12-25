@@ -9,9 +9,9 @@ internal fun Module.profileKey(addonId: String) = "addon.$addonId.${id()}"
 internal fun Category.toModCategory() = when (this) {
 	Category.PLAYER -> ModCategory.PLAYER
 	Category.RENDER -> ModCategory.RENDER
-	Category.HUD -> ModCategory.HUD
-	Category.WORLD -> ModCategory.WORLD
-	Category.OTHER -> ModCategory.OTHER
+	Category.HUD    -> ModCategory.HUD
+	Category.WORLD  -> ModCategory.WORLD
+	Category.OTHER  -> ModCategory.OTHER
 }
 
 internal fun Module.sync(enabled: Boolean, onError: (Throwable) -> Unit) {

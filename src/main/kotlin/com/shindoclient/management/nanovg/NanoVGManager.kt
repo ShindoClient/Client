@@ -882,6 +882,19 @@ class NanoVGManager {
 		drawOutlineRoundedRect(x, y, width, height, radius, strokeWidth, ColorUtils.applyAlpha(outlineColor, 230))
 	}
 
+	/** Stateless version of the settings toggle, driven by a 0..1 progress. Size is 34x16 at scale 1. */
+	fun drawToggle(x: Float, y: Float, scale: Float, progress: Float, color1: Color, color2: Color, trackColor: Color, knobColor: Color) {
+		val alpha = (progress * 255).toInt().coerceIn(0, 255)
+		val knobX = x + (2.5f + 18f * progress) * scale
+		val knobY = y + 2.5f * scale
+		val knobSize = 11 * scale
+
+		drawRoundedRect(x, y, 34 * scale, 16 * scale, 7 * scale, trackColor)
+		drawGradientRoundedRect(x, y, 34 * scale, 16 * scale, 7.4f * scale, ColorUtils.applyAlpha(color1, alpha), ColorUtils.applyAlpha(color2, alpha))
+		drawRoundedRect(knobX, knobY, knobSize, knobSize, knobSize / 2, knobColor)
+		drawRoundedRect(knobX, knobY, knobSize, knobSize, knobSize / 2, ColorUtils.applyAlpha(Color.WHITE, alpha))
+	}
+
 	@JvmOverloads
 	fun drawScrollbar(x: Float, y: Float, width: Float, viewHeight: Float, contentHeight: Float, scrollOffset: Float, trackColor: Color, thumbColor: Color, minThumbHeight: Float = 16f) {
 		if (viewHeight <= 0f || contentHeight <= viewHeight) return
