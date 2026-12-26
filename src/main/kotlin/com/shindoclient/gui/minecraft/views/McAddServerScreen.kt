@@ -10,7 +10,7 @@ import net.minecraft.client.resources.I18n
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 
-class AddServerScreen(
+class McAddServerScreen(
 	parent: GuiScreen,
 	private val server: ServerData,
 	private val onResult: (Boolean) -> Unit,
@@ -35,7 +35,7 @@ class AddServerScreen(
 
 		lateinit var resourceButton: McButton
 		resourceButton = button(resourceLabel(), width / 2 - 100, height / 4 + 72, 200) {
-			val modes = ServerData.ServerResourceMode.values()
+			val modes = ServerData.ServerResourceMode.entries.toTypedArray()
 			server.resourceMode = modes[(server.resourceMode.ordinal + 1) % modes.size]
 			resourceButton.label = resourceLabel()
 		}

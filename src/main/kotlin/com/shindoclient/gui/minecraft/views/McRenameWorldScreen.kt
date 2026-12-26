@@ -9,7 +9,7 @@ import net.minecraft.client.resources.I18n
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 
-class RenameWorldScreen(parent: GuiScreen, private val folder: String) : McScreen(parent) {
+class McRenameWorldScreen(parent: GuiScreen, private val folder: String) : McScreen(parent) {
 
 	private var name: String? = null
 	private var confirmButton: McButton? = null

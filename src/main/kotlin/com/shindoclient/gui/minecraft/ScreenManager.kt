@@ -1,14 +1,17 @@
 package com.shindoclient.gui.minecraft
 
 import com.shindoclient.gui.gamemenus.backgrounds.BackgroundsHandler
-import com.shindoclient.gui.minecraft.views.DisconnectedScreen
-import com.shindoclient.gui.minecraft.views.MultiplayerScreen
-import com.shindoclient.gui.minecraft.views.SingleplayerScreen
-import com.shindoclient.injection.interfaces.IMixinGuiDisconnected
-import com.shindoclient.injection.interfaces.IMixinGuiMultiplayer
-import com.shindoclient.injection.interfaces.IMixinGuiSelectWorld
+import com.shindoclient.gui.minecraft.views.McDisconnectedScreen
+import com.shindoclient.gui.minecraft.views.McMultiplayerScreen
+import com.shindoclient.gui.minecraft.views.McOptionsScreen
+import com.shindoclient.gui.minecraft.views.McSingleplayerScreen
+import com.shindoclient.injection.interfaces.gui.IMixinGuiDisconnected
+import com.shindoclient.injection.interfaces.gui.IMixinGuiMultiplayer
+import com.shindoclient.injection.interfaces.gui.IMixinGuiOptions
+import com.shindoclient.injection.interfaces.gui.IMixinGuiSelectWorld
 import net.minecraft.client.gui.GuiDisconnected
 import net.minecraft.client.gui.GuiMultiplayer
+import net.minecraft.client.gui.GuiOptions
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.gui.GuiSelectWorld
 
@@ -20,10 +23,11 @@ object ScreenManager {
 	init {
 		register(GuiDisconnected::class.java) {
 			val vanilla = it as IMixinGuiDisconnected
-			DisconnectedScreen(vanilla.`client$getParentScreen`(), vanilla.`client$getReason`(), vanilla.`client$getMessage`())
+			McDisconnectedScreen(vanilla.`client$getParentScreen`(), vanilla.`client$getReason`(), vanilla.`client$getMessage`())
 		}
-		register(GuiSelectWorld::class.java) { SingleplayerScreen((it as IMixinGuiSelectWorld).`client$getParentScreen`()) }
-		register(GuiMultiplayer::class.java) { MultiplayerScreen((it as IMixinGuiMultiplayer).`client$getParentScreen`()) }
+		register(GuiSelectWorld::class.java) { McSingleplayerScreen((it as IMixinGuiSelectWorld).`client$getParentScreen`()) }
+		register(GuiMultiplayer::class.java) { McMultiplayerScreen((it as IMixinGuiMultiplayer).`client$getParentScreen`()) }
+		//register(GuiOptions::class.java) { McOptionsScreen((it as IMixinGuiOptions).`client$getParentScreen`(), (it as IMixinGuiOptions).`client$getGameSettingsObject`() ) }
 	}
 
 	@Suppress("UNCHECKED_CAST")

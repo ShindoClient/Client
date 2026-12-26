@@ -3,7 +3,7 @@ package com.shindoclient.gui.minecraft
 import com.shindoclient.Shindo
 import com.shindoclient.gui.minecraft.comps.McButton
 import com.shindoclient.gui.minecraft.comps.McTextField
-import com.shindoclient.gui.minecraft.views.ConfirmScreen
+import com.shindoclient.gui.minecraft.views.McConfirmScreen
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import eu.shoroa.contrib.render.Blur
@@ -59,7 +59,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 	}
 
 	protected fun confirm(question: String, warning: String, confirmLabel: String, action: (Boolean) -> Unit) {
-		mc.displayGuiScreen(ConfirmScreen(this, question, warning, confirmLabel, action))
+		mc.displayGuiScreen(McConfirmScreen(this, question, warning, confirmLabel, action))
 	}
 
 	open fun close() {

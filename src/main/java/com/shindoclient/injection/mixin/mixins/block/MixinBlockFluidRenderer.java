@@ -1,10 +1,9 @@
 package com.shindoclient.injection.mixin.mixins.block;
 
+import net.minecraft.client.renderer.BlockFluidRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-
-import net.minecraft.client.renderer.BlockFluidRenderer;
 
 @Mixin(BlockFluidRenderer.class)
 public class MixinBlockFluidRenderer {

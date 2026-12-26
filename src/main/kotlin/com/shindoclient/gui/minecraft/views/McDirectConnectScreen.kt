@@ -9,7 +9,7 @@ import net.minecraft.client.resources.I18n
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 
-class DirectConnectScreen(parent: GuiScreen, private val onConnect: (String) -> Unit) : McScreen(parent) {
+class McDirectConnectScreen(parent: GuiScreen, private val onConnect: (String) -> Unit) : McScreen(parent) {
 
 	private var address: String? = null
 	private var connectButton: McButton? = null

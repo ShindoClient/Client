@@ -79,13 +79,13 @@ class Shindo {
 		try {
 			OptifineUtils.disableFastRender()
 			this.removeOptifineZoom()
-		} catch (ignored: Exception) {
+		} catch (_: Exception) {
 		}
 		blacklistManager = BlacklistManager()
 		restrictedMod = RestrictedMod()
 		try {
 			restrictedMod.shouldCheck = !System.getProperty("com.shindoclient.blacklistchecks", "true").equals("false", ignoreCase = true)
-		} catch (ignored: Exception) {
+		} catch (_: Exception) {
 		}
 		fileManager = FileManager()
 		firstLoginFile = File(fileManager.getCacheDir(), "first.tmp")
@@ -94,7 +94,6 @@ class Shindo {
 		modManager = ModManager()
 		modManager.init()
 		notificationManager = NotificationManager()
-		// Addons register their modules here, before ProfileManager restores toggles and settings
 		addonManager = AddonManager()
 		addonManager.loadAll()
 		capeManager = CapeManager()

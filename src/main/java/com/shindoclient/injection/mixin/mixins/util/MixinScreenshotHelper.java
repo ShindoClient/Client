@@ -1,18 +1,17 @@
 package com.shindoclient.injection.mixin.mixins.util;
 
-import java.io.File;
-
+import com.shindoclient.management.mods.impl.AsyncScreenshotMod;
+import com.shindoclient.management.mods.impl.asyncscreenshot.AsyncScreenshots;
+import net.minecraft.client.shader.Framebuffer;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ScreenShotHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.shindoclient.management.mods.impl.AsyncScreenshotMod;
-import com.shindoclient.management.mods.impl.asyncscreenshot.AsyncScreenshots;
-import net.minecraft.client.shader.Framebuffer;
-import net.minecraft.util.IChatComponent;
-import net.minecraft.util.ScreenShotHelper;
+import java.io.File;
 
 @Mixin(ScreenShotHelper.class)
 public class MixinScreenshotHelper {

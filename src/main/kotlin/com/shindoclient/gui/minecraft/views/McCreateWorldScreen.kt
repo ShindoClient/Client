@@ -17,7 +17,7 @@ import org.lwjgl.input.Keyboard
 import java.awt.Color
 import java.util.Random
 
-class CreateWorldScreen(parent: GuiScreen, source: WorldInfo? = null) : McScreen(parent) {
+class McCreateWorldScreen(parent: GuiScreen, source: WorldInfo? = null) : McScreen(parent) {
 
 	private var name: String = source?.worldName ?: I18n.format("selectWorld.newWorld")
 	private var seed: String = source?.seed?.toString() ?: ""
@@ -134,10 +134,10 @@ class CreateWorldScreen(parent: GuiScreen, source: WorldInfo? = null) : McScreen
 		mc.displayGuiScreen(editor)
 	}
 
-	private inner class OptionsBridge : GuiCreateWorld(this@CreateWorldScreen) {
+	private inner class OptionsBridge : GuiCreateWorld(this@McCreateWorldScreen) {
 		override fun initGui() {
 			generatorOptions = chunkProviderSettingsJson
-			Minecraft.getMinecraft().displayGuiScreen(this@CreateWorldScreen)
+			Minecraft.getMinecraft().displayGuiScreen(this@McCreateWorldScreen)
 		}
 	}
 

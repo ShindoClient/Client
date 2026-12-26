@@ -23,7 +23,7 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 import java.util.concurrent.atomic.AtomicInteger
 
-class ConnectingScreen(parent: GuiScreen, server: ServerData) : McScreen(parent) {
+class McConnectingScreen(parent: GuiScreen, server: ServerData) : McScreen(parent) {
 
 	@Volatile
 	private var networkManager: NetworkManager? = null
@@ -73,9 +73,9 @@ class ConnectingScreen(parent: GuiScreen, server: ServerData) : McScreen(parent)
 
 	private fun fail(client: Minecraft, previous: GuiScreen, description: String, exception: Exception) {
 		ShindoLogger.error("Couldn't connect to server", exception)
-		client.addScheduledTask(Runnable {
+		client.addScheduledTask {
 			client.displayGuiScreen(GuiDisconnected(previous, "connect.failed", ChatComponentTranslation("disconnect.genericReason", description)))
-		})
+		}
 	}
 
 	override fun onInit() {

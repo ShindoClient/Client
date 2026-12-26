@@ -55,9 +55,10 @@ class ClearGlassMod: Mod(Lucide.Eraser, TranslateText.CLEAR_GLASS, TranslateText
 	}
 
 	companion object {
-		private lateinit var instance: ClearGlassMod
+		private var instance: ClearGlassMod? = null
 
-		fun getInstance(): ClearGlassMod {
+		@JvmStatic
+		fun getInstance(): ClearGlassMod? {
 			return instance
 		}
 	}

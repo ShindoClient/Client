@@ -8,7 +8,7 @@ import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.resources.I18n
 import java.awt.Color
 
-class ConfirmScreen(
+class McConfirmScreen(
 	parent: GuiScreen?,
 	private val question: String,
 	private val warning: String,

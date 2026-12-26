@@ -9,7 +9,7 @@ import net.minecraft.client.resources.I18n
 import net.minecraft.util.IChatComponent
 import java.awt.Color
 
-class DisconnectedScreen(
+class McDisconnectedScreen(
 	parent: GuiScreen?,
 	private val reason: String,
 	private val message: IChatComponent,

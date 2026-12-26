@@ -3,7 +3,7 @@ package com.shindoclient.management.mods.impl
 import com.shindoclient.events.EventTarget
 import com.shindoclient.events.impl.EventRenderPlayerStats
 import com.shindoclient.events.impl.EventTick
-import com.shindoclient.injection.interfaces.IMixinGuiIngame
+import com.shindoclient.injection.interfaces.gui.IMixinGuiIngame
 import com.shindoclient.management.language.TranslateText
 import com.shindoclient.management.mods.Mod
 import com.shindoclient.management.mods.ModCategory

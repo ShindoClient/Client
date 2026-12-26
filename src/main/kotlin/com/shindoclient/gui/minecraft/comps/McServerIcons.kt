@@ -30,7 +30,7 @@ class McServerIcons {
 	private fun load(nvg: NanoVGManager, base64: String): Int {
 		val bytes = try {
 			Base64.getMimeDecoder().decode(base64)
-		} catch (ignored: IllegalArgumentException) {
+		} catch (_: IllegalArgumentException) {
 			return 0
 		}
 

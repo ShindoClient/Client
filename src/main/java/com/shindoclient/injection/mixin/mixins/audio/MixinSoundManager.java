@@ -1,9 +1,8 @@
 package com.shindoclient.injection.mixin.mixins.audio;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
+import com.shindoclient.management.mods.impl.SoundSubtitlesMod;
+import net.minecraft.client.audio.ISound;
+import net.minecraft.client.audio.SoundManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,27 +12,22 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import com.shindoclient.management.mods.impl.SoundSubtitlesMod;
-import net.minecraft.client.audio.ISound;
-import net.minecraft.client.audio.SoundManager;
 import paulscode.sound.SoundSystem;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 @Mixin(SoundManager.class)
 public abstract class MixinSoundManager {
 
+    @Unique private final Set<String> client$pausedSounds = new HashSet<>();
+    @Shadow @Final private Map<String, ISound> playingSounds;
+
+    @Shadow private boolean loaded;
+
     @Shadow
     public abstract boolean isSoundPlaying(ISound sound);
-
-    @Shadow
-    @Final
-    private Map<String, ISound> playingSounds;
-
-    @Shadow
-    private boolean loaded;
-
-    @Unique
-    private final Set<String> client$pausedSounds = new HashSet<>();
 
     @Redirect(method = "pauseAllSounds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/audio/SoundManager$SoundSystemStarterThread;pause(Ljava/lang/String;)V", remap = false))
     private void onlyPauseSoundIfNecessary(@Coerce SoundSystem soundSystem, String sound) {

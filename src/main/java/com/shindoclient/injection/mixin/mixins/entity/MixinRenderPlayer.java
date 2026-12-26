@@ -1,16 +1,8 @@
 package com.shindoclient.injection.mixin.mixins.entity;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
+import com.shindoclient.events.impl.EventRenderPlayer;
 import com.shindoclient.injection.interfaces.IMixinEntityPlayer;
 import com.shindoclient.injection.interfaces.IMixinRenderPlayer;
-import com.shindoclient.events.impl.EventRenderPlayer;
 import com.shindoclient.management.mods.impl.Skin3DMod;
 import com.shindoclient.management.mods.impl.skin3d.layers.BodyLayerFeatureRenderer;
 import com.shindoclient.management.mods.impl.skin3d.layers.HeadLayerFeatureRenderer;
@@ -24,37 +16,42 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@SuppressWarnings("AddedMixinMembersNamePattern")
 @Mixin(RenderPlayer.class)
-public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractClientPlayer> implements IMixinRenderPlayer {
+public abstract class MixinRenderPlayer extends RendererLivingEntity<AbstractClientPlayer> implements IMixinRenderPlayer {
 
-    @Shadow
-    private boolean smallArms;
-    
-    @Unique
-    private HeadLayerFeatureRenderer client$headLayer;
-    @Unique
-    private BodyLayerFeatureRenderer client$bodyLayer;
-    
+    @Shadow private boolean smallArms;
+
+    @Unique private HeadLayerFeatureRenderer client$headLayer;
+    @Unique private BodyLayerFeatureRenderer client$bodyLayer;
+
     public MixinRenderPlayer(RenderManager p_i46156_1_, ModelBase p_i46156_2_, float p_i46156_3_) {
         super(p_i46156_1_, p_i46156_2_, p_i46156_3_);
     }
-    
+
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onCreate(CallbackInfo info) {
-        client$headLayer = new HeadLayerFeatureRenderer((RenderPlayer)(Object)this);
-        client$bodyLayer = new BodyLayerFeatureRenderer((RenderPlayer)(Object)this);
-        addLayer(new CustomCapeRenderLayer((RenderPlayer)(Object)this, getMainModel()));
+        client$headLayer = new HeadLayerFeatureRenderer((RenderPlayer) (Object) this);
+        client$bodyLayer = new BodyLayerFeatureRenderer((RenderPlayer) (Object) this);
+        addLayer(new CustomCapeRenderLayer((RenderPlayer) (Object) this, getMainModel()));
     }
-    
+
     @Inject(method = "setModelVisibilities", at = @At("HEAD"))
     private void setModelProperties(AbstractClientPlayer abstractClientPlayer, CallbackInfo info) {
-    	
-    	if(Skin3DMod.getInstance().isToggled() && Minecraft.getMinecraft().thePlayer != null) {
-    		
+
+        if (Skin3DMod.getInstance().isToggled() && Minecraft.getMinecraft().thePlayer != null) {
+
             ModelPlayer playerModel = (ModelPlayer) getMainModel();
-            
-            if(Minecraft.getMinecraft().thePlayer.getPositionVector().squareDistanceTo(abstractClientPlayer.getPositionVector()) < Skin3DMod.getInstance().getRenderDistanceLOD() * Skin3DMod.getInstance().getRenderDistanceLOD()) {
+
+            if (Minecraft.getMinecraft().thePlayer.getPositionVector().squareDistanceTo(abstractClientPlayer.getPositionVector()) < Skin3DMod.getInstance().getRenderDistanceLOD() * Skin3DMod.getInstance().getRenderDistanceLOD()) {
                 playerModel.bipedHeadwear.isHidden = playerModel.bipedHeadwear.isHidden;
                 playerModel.bipedBodyWear.isHidden = playerModel.bipedBodyWear.isHidden;
                 playerModel.bipedLeftArmwear.isHidden = playerModel.bipedLeftArmwear.isHidden;
@@ -62,7 +59,7 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
                 playerModel.bipedLeftLegwear.isHidden = playerModel.bipedLeftLegwear.isHidden;
                 playerModel.bipedRightLegwear.isHidden = playerModel.bipedRightLegwear.isHidden;
             } else {
-                if(!abstractClientPlayer.isSpectator()) {
+                if (!abstractClientPlayer.isSpectator()) {
                     playerModel.bipedHeadwear.isHidden = false;
                     playerModel.bipedBodyWear.isHidden = false;
                     playerModel.bipedLeftArmwear.isHidden = false;
@@ -71,75 +68,77 @@ public abstract class MixinRenderPlayer  extends RendererLivingEntity<AbstractCl
                     playerModel.bipedRightLegwear.isHidden = false;
                 }
             }
-    	}
+        }
     }
-    
-	@Inject(method = "doRender", at = @At("HEAD"), cancellable = true)
+
+    @Inject(method = "doRender", at = @At("HEAD"), cancellable = true)
     public void preDoRender(AbstractClientPlayer entity, double x, double y, double z, float entityYaw, float partialTicks, CallbackInfo ci) {
-		
-		EventRenderPlayer event = new EventRenderPlayer(entity, x, y, z, partialTicks);
-		event.call();
-		
-		if(event.isCancelled()) {
-			ci.cancel();
-		}
-	}
-	
+
+        EventRenderPlayer event = new EventRenderPlayer(entity, x, y, z, partialTicks);
+        event.call();
+
+        if (event.isCancelled()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "renderRightArm", at = @At("RETURN"))
     public void renderRightArm(AbstractClientPlayer player, CallbackInfo info) {
-    	if(Skin3DMod.getInstance().isToggled() && Minecraft.getMinecraft().thePlayer != null) {
-    		renderFirstPersonArm(player, 3, (IMixinEntityPlayer)player);
-    	}
+        if (Skin3DMod.getInstance().isToggled() && Minecraft.getMinecraft().thePlayer != null) {
+            renderFirstPersonArm(player, 3, (IMixinEntityPlayer) player);
+        }
     }
 
     @Inject(method = "renderLeftArm", at = @At("RETURN"))
     public void renderLeftArm(AbstractClientPlayer player, CallbackInfo info) {
-    	if(Skin3DMod.getInstance().isToggled() && Minecraft.getMinecraft().thePlayer != null) {
-    		renderFirstPersonArm(player, 2, (IMixinEntityPlayer)player);
-    	}
+        if (Skin3DMod.getInstance().isToggled() && Minecraft.getMinecraft().thePlayer != null) {
+            renderFirstPersonArm(player, 2, (IMixinEntityPlayer) player);
+        }
     }
-    
+
+    @Unique
     public void renderFirstPersonArm(AbstractClientPlayer player, int layerId, IMixinEntityPlayer settings) {
-    	
+
         ModelPlayer modelplayer = (ModelPlayer) getMainModel();
         float pixelScaling = Skin3DMod.getInstance().getBaseVoxelSize();
-        
-        if(settings.client$getSkinLayers() == null && !setupModel(player, settings)) {
+
+        if (settings.client$getSkinLayers() == null && !setupModel(player, settings)) {
             return;
         }
-        
+
         GlStateManager.pushMatrix();
         modelplayer.bipedRightArm.postRender(0.0625F);
         GlStateManager.scale(0.0625, 0.0625, 0.0625);
         GlStateManager.scale(pixelScaling, pixelScaling, pixelScaling);
-        
-        if(!smallArms) {
-            settings.client$getSkinLayers()[layerId].x = -0.998f*16f;
+
+        if (!smallArms) {
+            settings.client$getSkinLayers()[layerId].x = -0.998f * 16f;
         } else {
-            settings.client$getSkinLayers()[layerId].x = -0.499f*16;
+            settings.client$getSkinLayers()[layerId].x = -0.499f * 16;
         }
-        
+
         settings.client$getSkinLayers()[layerId].render(false);
-        
+
         GlStateManager.popMatrix();
     }
-    
+
+    @Unique
     private boolean setupModel(AbstractClientPlayer abstractClientPlayerEntity, IMixinEntityPlayer settings) {
-        
-        if(!SkinUtils.hasCustomSkin(abstractClientPlayerEntity)) {
+
+        if (!SkinUtils.hasCustomSkin(abstractClientPlayerEntity)) {
             return false;
         }
-        
+
         SkinUtils.setup3dLayers(abstractClientPlayerEntity, settings, smallArms, null);
-        
+
         return true;
     }
-    
+
     @Redirect(method = "renderRightArm", at = @At(value = "FIELD", target = "Lnet/minecraft/client/model/ModelPlayer;isSneak:Z", ordinal = 0))
     private void resetArmState(ModelPlayer modelPlayer, boolean value) {
         modelPlayer.isRiding = modelPlayer.isSneak = false;
     }
-    
+
     @Override
     public HeadLayerFeatureRenderer getHeadLayer() {
         return client$headLayer;

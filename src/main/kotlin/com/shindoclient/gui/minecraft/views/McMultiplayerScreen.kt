@@ -23,7 +23,7 @@ import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.concurrent.Executors
 
-class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
+class McMultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 	private sealed class Entry {
 		class Saved(val server: ServerData, val index: Int) : Entry()
@@ -65,7 +65,7 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		selectButton = button(I18n.format("selectServer.select"), center - 154, height - 52, 100) { connectSelected() }
 		button(I18n.format("selectServer.direct"), center - 50, height - 52, 100) { directConnect() }
 		button(I18n.format("selectServer.add"), center + 54, height - 52, 100) { addServer() }
-		button(I18n.format("selectServer.refresh"), center + 4, height - 28, 70) { mc.displayGuiScreen(MultiplayerScreen(parent)) }
+		button(I18n.format("selectServer.refresh"), center + 4, height - 28, 70) { mc.displayGuiScreen(McMultiplayerScreen(parent)) }
 		button(I18n.format("gui.cancel"), center + 80, height - 28, 75) { close() }
 
 		savedButtons = listOf(edit, delete)
@@ -104,7 +104,7 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		super.updateScreen()
 
 		if (lanServers.getWasUpdated()) {
-			discovered = lanServers.getLanServers().toList()
+			discovered = lanServers.lanServers.toList()
 			lanServers.setWasNotUpdated()
 			rebuildEntries()
 			updateButtons()
@@ -157,10 +157,10 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		PING_EXECUTOR.submit {
 			try {
 				pinger.ping(server)
-			} catch (exception: UnknownHostException) {
+			} catch (_: UnknownHostException) {
 				server.pingToServer = -1L
 				server.serverMOTD = "\u00A74" + I18n.format("multiplayer.status.cannot_resolve")
-			} catch (exception: Exception) {
+			} catch (_: Exception) {
 				server.pingToServer = -1L
 				server.serverMOTD = "\u00A74" + I18n.format("multiplayer.status.cannot_connect")
 			}
@@ -246,11 +246,11 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 	}
 
 	private fun connect(server: ServerData) {
-		mc.displayGuiScreen(ConnectingScreen(this, server))
+		mc.displayGuiScreen(McConnectingScreen(this, server))
 	}
 
 	private fun directConnect() {
-		mc.displayGuiScreen(DirectConnectScreen(this) { address ->
+		mc.displayGuiScreen(McDirectConnectScreen(this) { address ->
 			connect(ServerData(I18n.format("selectServer.defaultName"), address, false))
 		})
 	}
@@ -258,7 +258,7 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 	private fun addServer() {
 		val server = ServerData(I18n.format("selectServer.defaultName"), "", false)
 
-		mc.displayGuiScreen(AddServerScreen(this, server) { confirmed ->
+		mc.displayGuiScreen(McAddServerScreen(this, server) { confirmed ->
 			if (confirmed) {
 				servers?.addServerData(server)
 				servers?.saveServerList()
@@ -274,7 +274,7 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		val copy = ServerData(original.serverName, original.serverIP, false)
 		copy.copyFrom(original)
 
-		mc.displayGuiScreen(AddServerScreen(this, copy) { confirmed ->
+		mc.displayGuiScreen(McAddServerScreen(this, copy) { confirmed ->
 			if (confirmed) {
 				original.copyFrom(copy)
 				pinged.remove(original)
@@ -337,7 +337,7 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 	override fun keyTyped(typedChar: Char, keyCode: Int) {
 		when (keyCode) {
-			Keyboard.KEY_F5 -> mc.displayGuiScreen(MultiplayerScreen(parent))
+			Keyboard.KEY_F5 -> mc.displayGuiScreen(McMultiplayerScreen(parent))
 			Keyboard.KEY_UP -> step(-1)
 			Keyboard.KEY_DOWN -> step(1)
 			Keyboard.KEY_RETURN, Keyboard.KEY_NUMPADENTER -> connectSelected()

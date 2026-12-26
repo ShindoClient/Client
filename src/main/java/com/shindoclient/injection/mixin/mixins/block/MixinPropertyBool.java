@@ -1,19 +1,16 @@
 package com.shindoclient.injection.mixin.mixins.block;
 
+import com.google.common.collect.ImmutableSet;
+import net.minecraft.block.properties.PropertyBool;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-import com.google.common.collect.ImmutableSet;
-
-import net.minecraft.block.properties.PropertyBool;
-
 @Mixin(PropertyBool.class)
 public class MixinPropertyBool {
 
-    @Unique
-    private static final ImmutableSet<Boolean> SOAR$ALLOWED_VALUES = ImmutableSet.of(Boolean.TRUE, Boolean.FALSE);
+    @Unique private static final ImmutableSet<Boolean> SOAR$ALLOWED_VALUES = ImmutableSet.of(Boolean.TRUE, Boolean.FALSE);
 
     /**
      * @reason Replaces per-instance ImmutableSet allocation with a cached static instance during PropertyBool construction.

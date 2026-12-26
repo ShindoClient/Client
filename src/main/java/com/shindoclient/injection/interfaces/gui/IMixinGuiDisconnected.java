@@ -1,4 +1,4 @@
-package com.shindoclient.injection.interfaces;
+package com.shindoclient.injection.interfaces.gui;
 
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.util.IChatComponent;

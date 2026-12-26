@@ -15,7 +15,7 @@ import java.awt.Color
 import java.text.SimpleDateFormat
 import java.util.Date
 
-class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
+class McSingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 	private var worlds: List<SaveFormatComparator> = emptyList()
 	private val dateFormat = SimpleDateFormat()
@@ -35,7 +35,7 @@ class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 		val center = width / 2
 		val select = button(I18n.format("selectWorld.select"), center - 154, height - 52, 150) { play() }
-		button(I18n.format("selectWorld.create"), center + 4, height - 52, 150) { mc.displayGuiScreen(CreateWorldScreen(this)) }
+		button(I18n.format("selectWorld.create"), center + 4, height - 52, 150) { mc.displayGuiScreen(McCreateWorldScreen(this)) }
 		val rename = button(I18n.format("selectWorld.rename"), center - 154, height - 28, 72) { rename() }
 		val delete = button(I18n.format("selectWorld.delete"), center - 76, height - 28, 72) { delete() }
 		val recreate = button(I18n.format("selectWorld.recreate"), center + 4, height - 28, 72) { recreate() }
@@ -110,7 +110,7 @@ class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 	private fun rename() {
 		val world = list.selected ?: return
-		mc.displayGuiScreen(RenameWorldScreen(this, world.fileName))
+		mc.displayGuiScreen(McRenameWorldScreen(this, world.fileName))
 	}
 
 	private fun delete() {
@@ -133,7 +133,7 @@ class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		val info = handler.loadWorldInfo()
 
 		handler.flush()
-		mc.displayGuiScreen(CreateWorldScreen(this, info))
+		mc.displayGuiScreen(McCreateWorldScreen(this, info))
 	}
 
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {

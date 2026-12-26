@@ -13,6 +13,7 @@ class DamageTiltMod: Mod(Lucide.SquareUser, TranslateText.DAMAGE_TILT, Translate
 	companion object {
 		private lateinit var instance: DamageTiltMod
 
+		@JvmStatic
 		fun getInstance(): DamageTiltMod {
 			return instance
 		}
