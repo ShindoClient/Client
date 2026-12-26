@@ -2,20 +2,20 @@ package com.shindoclient.gui.minecraft
 
 import com.shindoclient.Shindo
 import com.shindoclient.gui.minecraft.comps.McButton
+import com.shindoclient.gui.minecraft.comps.McTextField
+import com.shindoclient.gui.minecraft.views.ConfirmScreen
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import eu.shoroa.contrib.render.Blur
 import net.minecraft.client.gui.GuiScreen
-import net.minecraft.client.gui.GuiYesNo
 import net.minecraft.client.gui.ScaledResolution
-import net.minecraft.client.resources.I18n
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 
 abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 
 	private val buttons = ArrayList<McButton>()
-	private var confirmation: ((Boolean) -> Unit)? = null
+	private val fields = ArrayList<McTextField>()
 
 	protected var tooltip: List<String>? = null
 
@@ -26,8 +26,30 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 	protected abstract fun renderContent(nvg: NanoVGManager, mouseX: Int, mouseY: Int)
 
 	override fun initGui() {
+		Keyboard.enableRepeatEvents(true)
 		buttons.clear()
+		fields.clear()
 		onInit()
+	}
+
+	override fun onGuiClosed() {
+		Keyboard.enableRepeatEvents(false)
+	}
+
+	protected fun field(x: Int, y: Int, width: Int, value: String, placeholder: String = "", maxLength: Int = 256, onChange: (String) -> Unit): McTextField {
+		val field = McTextField(x.toFloat(), y.toFloat(), width.toFloat(), 20f, placeholder, onChange)
+		field.setMaxStringLength(maxLength)
+		field.setText(value)
+		fields.add(field)
+		return field
+	}
+
+	private fun focusNextField() {
+		val visible = fields.filter { it.visible }
+		if (visible.isEmpty()) return
+
+		val next = visible[(visible.indexOfFirst { it.isFocused() } + 1) % visible.size]
+		fields.forEach { it.setFocused(it === next) }
 	}
 
 	protected fun button(label: String, x: Int, y: Int, width: Int, onClick: () -> Unit): McButton {
@@ -37,18 +59,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 	}
 
 	protected fun confirm(question: String, warning: String, confirmLabel: String, action: (Boolean) -> Unit) {
-		confirmation = action
-		mc.displayGuiScreen(GuiYesNo(this, question, warning, confirmLabel, I18n.format("gui.cancel"), 0))
-	}
-
-	protected fun expectResult(action: (Boolean) -> Unit) {
-		confirmation = action
-	}
-
-	override fun confirmClicked(result: Boolean, id: Int) {
-		val action = confirmation
-		confirmation = null
-		action?.invoke(result)
+		mc.displayGuiScreen(ConfirmScreen(this, question, warning, confirmLabel, action))
 	}
 
 	open fun close() {
@@ -73,6 +84,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 		nvg.setupAndDraw(Runnable {
 			nvg.drawCenteredText(title, width / 2f, 14f, Color.WHITE, 12f, Fonts.SEMIBOLD)
 			renderContent(nvg, mouseX, mouseY)
+			fields.forEach { it.draw(mouseX, mouseY, partialTicks) }
 			buttons.forEach { it.render(nvg, mouseX.toFloat(), mouseY.toFloat()) }
 			tooltip?.let { drawTooltip(nvg, it, mouseX, mouseY) }
 		})
@@ -95,6 +107,9 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 	}
 
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
+		if (mouseButton == 0) {
+			fields.forEach { it.mouseClicked(mouseX, mouseY, mouseButton) }
+		}
 		for (button in buttons.toList()) {
 			if (button.mouseClicked(mouseX.toFloat(), mouseY.toFloat(), mouseButton)) break
 		}
@@ -109,6 +124,10 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 	}
 
 	override fun keyTyped(typedChar: Char, keyCode: Int) {
-		if (keyCode == Keyboard.KEY_ESCAPE) close()
+		when (keyCode) {
+			Keyboard.KEY_ESCAPE -> close()
+			Keyboard.KEY_TAB -> focusNextField()
+			else -> fields.filter { it.visible && it.isFocused() }.forEach { it.type(typedChar, keyCode) }
+		}
 	}
 }

@@ -6,6 +6,7 @@ import java.awt.Color
 
 object McText {
 	private const val CODES = "0123456789abcdef"
+	private val FORMATTING = Regex("\u00A7.")
 
 	private val COLORS = intArrayOf(
 		0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
@@ -48,6 +49,43 @@ object McText {
 		flush()
 
 		return runs
+	}
+
+	fun strip(line: String): String = line.replace(FORMATTING, "")
+
+	fun width(nvg: NanoVGManager, line: String, size: Float): Float = nvg.getTextWidth(strip(line), size, Fonts.REGULAR)
+
+	fun drawCentered(nvg: NanoVGManager, line: String, centerX: Float, y: Float, maxWidth: Float, base: Color, size: Float) {
+		val width = width(nvg, line, size).coerceAtMost(maxWidth)
+		draw(nvg, line, centerX - width / 2f, y, width + 1f, base, size)
+	}
+
+	fun wrap(nvg: NanoVGManager, text: String, maxWidth: Float, size: Float): List<String> {
+		val lines = ArrayList<String>()
+		var active = ""
+
+		for (paragraph in text.split("\n")) {
+			var line = ""
+			for (word in paragraph.split(" ")) {
+				val candidate = if (line.isEmpty()) active + word else "$line $word"
+				if (line.isNotEmpty() && width(nvg, candidate, size) > maxWidth) {
+					lines.add(line)
+					active = activeFormat(line)
+					line = active + word
+				} else {
+					line = candidate
+				}
+			}
+			lines.add(line)
+			active = activeFormat(line)
+		}
+
+		return lines
+	}
+
+	private fun activeFormat(line: String): String {
+		val last = FORMATTING.findAll(line).lastOrNull { it.value[1].lowercaseChar() in "0123456789abcdefr" }
+		return last?.value ?: ""
 	}
 
 	fun draw(nvg: NanoVGManager, line: String, x: Float, y: Float, maxWidth: Float, base: Color, size: Float) {

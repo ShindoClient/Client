@@ -4,7 +4,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 
-import com.shindoclient.gui.GuiFixConnecting;
+import com.shindoclient.gui.minecraft.views.ConnectingScreen;
 import com.shindoclient.injection.interfaces.IMixinGuiMultiplayer;
 import net.minecraft.client.gui.GuiMultiplayer;
 import net.minecraft.client.gui.GuiScreen;
@@ -23,6 +23,6 @@ public class MixinGuiMultiplayer extends GuiScreen implements IMixinGuiMultiplay
 	
 	@Overwrite
     private void connectToServer(ServerData server){
-        mc.displayGuiScreen(new GuiFixConnecting(this, mc, server));
+        mc.displayGuiScreen(new ConnectingScreen(this, server));
     }
 }

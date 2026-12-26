@@ -1,7 +1,6 @@
 package com.shindoclient.gui.minecraft.views
 
 import com.shindoclient.Shindo
-import com.shindoclient.gui.GuiFixConnecting
 import com.shindoclient.gui.minecraft.McScreen
 import com.shindoclient.gui.minecraft.comps.McButton
 import com.shindoclient.gui.minecraft.comps.McList
@@ -12,8 +11,6 @@ import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
 import com.shindoclient.management.nanovg.font.Lucide
 import net.minecraft.client.gui.GuiScreen
-import net.minecraft.client.gui.GuiScreenAddServer
-import net.minecraft.client.gui.GuiScreenServerList
 import net.minecraft.client.multiplayer.ServerData
 import net.minecraft.client.multiplayer.ServerList
 import net.minecraft.client.network.LanServerDetector
@@ -54,8 +51,6 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		get() = I18n.format("multiplayer.title")
 
 	override fun onInit() {
-		Keyboard.enableRepeatEvents(true)
-
 		if (servers == null) {
 			servers = ServerList(mc).also { it.loadServerList() }
 		}
@@ -119,7 +114,7 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 	}
 
 	override fun onGuiClosed() {
-		Keyboard.enableRepeatEvents(false)
+		super.onGuiClosed()
 
 		lanDetector?.interrupt()
 		lanDetector = null
@@ -251,27 +246,26 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 	}
 
 	private fun connect(server: ServerData) {
-		mc.displayGuiScreen(GuiFixConnecting(this, mc, server))
+		mc.displayGuiScreen(ConnectingScreen(this, server))
 	}
 
 	private fun directConnect() {
-		val server = ServerData(I18n.format("selectServer.defaultName"), "", false)
-		expectResult { confirmed -> if (confirmed) connect(server) else mc.displayGuiScreen(this) }
-		mc.displayGuiScreen(GuiScreenServerList(this, server))
+		mc.displayGuiScreen(DirectConnectScreen(this) { address ->
+			connect(ServerData(I18n.format("selectServer.defaultName"), address, false))
+		})
 	}
 
 	private fun addServer() {
 		val server = ServerData(I18n.format("selectServer.defaultName"), "", false)
 
-		expectResult { confirmed ->
+		mc.displayGuiScreen(AddServerScreen(this, server) { confirmed ->
 			if (confirmed) {
 				servers?.addServerData(server)
 				servers?.saveServerList()
 				list.selectedIndex = -1
 			}
 			mc.displayGuiScreen(this)
-		}
-		mc.displayGuiScreen(GuiScreenAddServer(this, server))
+		})
 	}
 
 	private fun edit() {
@@ -280,15 +274,14 @@ class MultiplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 		val copy = ServerData(original.serverName, original.serverIP, false)
 		copy.copyFrom(original)
 
-		expectResult { confirmed ->
+		mc.displayGuiScreen(AddServerScreen(this, copy) { confirmed ->
 			if (confirmed) {
 				original.copyFrom(copy)
 				pinged.remove(original)
 				servers?.saveServerList()
 			}
 			mc.displayGuiScreen(this)
-		}
-		mc.displayGuiScreen(GuiScreenAddServer(this, copy))
+		})
 	}
 
 	private fun delete() {

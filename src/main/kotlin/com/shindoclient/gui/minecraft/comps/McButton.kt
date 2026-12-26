@@ -7,7 +7,7 @@ import eu.shoroa.contrib.render.Blur
 import java.awt.Color
 
 class McButton(
-	private val label: String,
+	var label: String,
 	x: Float,
 	y: Float,
 	width: Float,
@@ -16,8 +16,10 @@ class McButton(
 ) : WidgetButtonBase(x, y, width, height, onClick) {
 
 	var enabled = true
+	var visible = true
 
 	override fun render(renderer: NanoVGManager, mouseX: Float, mouseY: Float) {
+		if (!visible) return
 		super.render(renderer, mouseX, mouseY)
 
 		val hover = if (enabled) hoverAnimation.linearValue.coerceIn(0f, 1f) else 0f
@@ -32,10 +34,10 @@ class McButton(
 	}
 
 	override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {
-		return enabled && super.mouseClicked(mouseX, mouseY, button)
+		return visible && enabled && super.mouseClicked(mouseX, mouseY, button)
 	}
 
 	override fun mouseReleased(mouseX: Float, mouseY: Float, button: Int): Boolean {
-		return enabled && super.mouseReleased(mouseX, mouseY, button)
+		return visible && enabled && super.mouseReleased(mouseX, mouseY, button)
 	}
 }

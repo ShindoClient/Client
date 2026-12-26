@@ -7,9 +7,7 @@ import com.shindoclient.gui.minecraft.comps.McText
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import net.minecraft.client.gui.GuiCreateWorld
 import net.minecraft.client.gui.GuiErrorScreen
-import net.minecraft.client.gui.GuiRenameWorld
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.resources.I18n
 import net.minecraft.world.storage.SaveFormatComparator
@@ -37,7 +35,7 @@ class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 		val center = width / 2
 		val select = button(I18n.format("selectWorld.select"), center - 154, height - 52, 150) { play() }
-		button(I18n.format("selectWorld.create"), center + 4, height - 52, 150) { mc.displayGuiScreen(GuiCreateWorld(this)) }
+		button(I18n.format("selectWorld.create"), center + 4, height - 52, 150) { mc.displayGuiScreen(CreateWorldScreen(this)) }
 		val rename = button(I18n.format("selectWorld.rename"), center - 154, height - 28, 72) { rename() }
 		val delete = button(I18n.format("selectWorld.delete"), center - 76, height - 28, 72) { delete() }
 		val recreate = button(I18n.format("selectWorld.recreate"), center + 4, height - 28, 72) { recreate() }
@@ -112,7 +110,7 @@ class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 	private fun rename() {
 		val world = list.selected ?: return
-		mc.displayGuiScreen(GuiRenameWorld(this, world.fileName))
+		mc.displayGuiScreen(RenameWorldScreen(this, world.fileName))
 	}
 
 	private fun delete() {
@@ -131,13 +129,11 @@ class SingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 
 	private fun recreate() {
 		val world = list.selected ?: return
-		val createWorld = GuiCreateWorld(this)
 		val handler = mc.saveLoader.getSaveLoader(world.fileName, false)
 		val info = handler.loadWorldInfo()
 
 		handler.flush()
-		createWorld.recreateFromExistingWorld(info)
-		mc.displayGuiScreen(createWorld)
+		mc.displayGuiScreen(CreateWorldScreen(this, info))
 	}
 
 	override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {

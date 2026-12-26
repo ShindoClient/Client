@@ -34,6 +34,7 @@
     "gui.MixinFontRenderer",
     "gui.MixinGuiChat",
     "gui.MixinGuiContainer",
+    "gui.MixinGuiDisconnected",
     "gui.MixinGuiDownloadTerrain",
     "gui.MixinGuiGameOver",
     "gui.MixinGuiIngame",

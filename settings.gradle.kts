@@ -8,7 +8,7 @@ buildscript {
     }
 
     dependencies {
-        classpath("com.ShindoClient:ForgeGradle:e454c9b")
+        classpath("com.ShindoClient:ForgeGradle:ab262ad")
         classpath("com.ShindoClient:MixinGradle:bca7c65")
     }
 }
