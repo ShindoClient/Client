@@ -14,6 +14,7 @@ class McConfirmScreen(
 	private val warning: String,
 	private val confirmLabel: String,
 	private val action: (Boolean) -> Unit,
+	private val cancelLabel: String = I18n.format("gui.cancel"),
 ) : McScreen(parent) {
 
 	private var lines: List<String> = emptyList()
@@ -25,7 +26,7 @@ class McConfirmScreen(
 		lines = McText.wrap(Shindo.getInstance().getNanoVGManager(), warning, width - 50f, 9f)
 
 		button(confirmLabel, width / 2 - 155, height / 6 + 96, 150) { action(true) }
-		button(I18n.format("gui.cancel"), width / 2 + 5, height / 6 + 96, 150) { action(false) }
+		button(cancelLabel, width / 2 + 5, height / 6 + 96, 150) { action(false) }
 	}
 
 	override fun renderContent(nvg: NanoVGManager, mouseX: Int, mouseY: Int) {

@@ -48,6 +48,7 @@
     "gui.MixinGuiScreenBook",
     "gui.MixinGuiScreenResourcePacks",
     "gui.MixinGuiSelectWorld",
+    "gui.MixinGuiYesNo",
     "item.MixinEntityItem",
     "item.MixinItemFood",
     "item.MixinItemStack",

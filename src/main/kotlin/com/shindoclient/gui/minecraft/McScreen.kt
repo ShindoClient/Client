@@ -2,6 +2,7 @@ package com.shindoclient.gui.minecraft
 
 import com.shindoclient.Shindo
 import com.shindoclient.gui.minecraft.comps.McButton
+import com.shindoclient.gui.minecraft.comps.McSlider
 import com.shindoclient.gui.minecraft.comps.McTextField
 import com.shindoclient.gui.minecraft.views.McConfirmScreen
 import com.shindoclient.management.nanovg.NanoVGManager
@@ -9,6 +10,7 @@ import com.shindoclient.management.nanovg.font.Fonts
 import eu.shoroa.contrib.render.Blur
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.gui.ScaledResolution
+import net.minecraft.client.settings.GameSettings
 import org.lwjgl.input.Keyboard
 import java.awt.Color
 
@@ -16,6 +18,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 
 	private val buttons = ArrayList<McButton>()
 	private val fields = ArrayList<McTextField>()
+	private val sliders = ArrayList<McSlider>()
 
 	protected var tooltip: List<String>? = null
 
@@ -29,6 +32,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 		Keyboard.enableRepeatEvents(true)
 		buttons.clear()
 		fields.clear()
+		sliders.clear()
 		onInit()
 	}
 
@@ -58,6 +62,43 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 		return button
 	}
 
+	protected fun slider(
+		x: Int,
+		y: Int,
+		width: Int,
+		min: Float,
+		max: Float,
+		step: Float,
+		value: Float,
+		format: (Float) -> String,
+		onChange: (Float) -> Unit,
+		onRelease: () -> Unit = {},
+	): McSlider {
+		val slider = McSlider(x.toFloat(), y.toFloat(), width.toFloat(), 20f, min, max, step, value, format, onChange, onRelease)
+		sliders.add(slider)
+		return slider
+	}
+
+	protected fun optionButton(option: GameSettings.Options, x: Int, y: Int, width: Int, settings: GameSettings = mc.gameSettings, onChange: () -> Unit = {}): McButton {
+		lateinit var button: McButton
+		button = button(settings.getKeyBinding(option), x, y, width) {
+			settings.setOptionValue(option, 1)
+			button.label = settings.getKeyBinding(option)
+			onChange()
+		}
+		return button
+	}
+
+	protected fun optionSlider(option: GameSettings.Options, x: Int, y: Int, width: Int, settings: GameSettings = mc.gameSettings): McSlider {
+		return slider(
+			x, y, width, 0f, 1f, 0f,
+			option.normalizeValue(settings.getOptionFloatValue(option)),
+			{ settings.getKeyBinding(option) },
+			{ settings.setOptionFloatValue(option, option.denormalizeValue(it)) },
+			{ settings.saveOptions() },
+		)
+	}
+
 	protected fun confirm(question: String, warning: String, confirmLabel: String, action: (Boolean) -> Unit) {
 		mc.displayGuiScreen(McConfirmScreen(this, question, warning, confirmLabel, action))
 	}
@@ -85,6 +126,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 			nvg.drawCenteredText(title, width / 2f, 14f, Color.WHITE, 12f, Fonts.SEMIBOLD)
 			renderContent(nvg, mouseX, mouseY)
 			fields.forEach { it.draw(mouseX, mouseY, partialTicks) }
+			sliders.forEach { it.render(nvg, mouseX.toFloat(), mouseY.toFloat()) }
 			buttons.forEach { it.render(nvg, mouseX.toFloat(), mouseY.toFloat()) }
 			tooltip?.let { drawTooltip(nvg, it, mouseX, mouseY) }
 		})
@@ -110,6 +152,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 		if (mouseButton == 0) {
 			fields.forEach { it.mouseClicked(mouseX, mouseY, mouseButton) }
 		}
+		sliders.forEach { it.mouseClicked(mouseX.toFloat(), mouseY.toFloat(), mouseButton) }
 		for (button in buttons.toList()) {
 			if (button.mouseClicked(mouseX.toFloat(), mouseY.toFloat(), mouseButton)) break
 		}
@@ -117,6 +160,7 @@ abstract class McScreen(protected val parent: GuiScreen?) : GuiScreen() {
 	}
 
 	override fun mouseReleased(mouseX: Int, mouseY: Int, state: Int) {
+		sliders.forEach { it.mouseReleased() }
 		for (button in buttons.toList()) {
 			if (button.mouseReleased(mouseX.toFloat(), mouseY.toFloat(), state)) break
 		}

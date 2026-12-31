@@ -7,7 +7,6 @@ import com.shindoclient.gui.minecraft.comps.McText
 import com.shindoclient.logger.ShindoLogger
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.nanovg.font.Fonts
-import net.minecraft.client.gui.GuiErrorScreen
 import net.minecraft.client.gui.GuiScreen
 import net.minecraft.client.resources.I18n
 import net.minecraft.world.storage.SaveFormatComparator
@@ -52,7 +51,7 @@ class McSingleplayerScreen(parent: GuiScreen?) : McScreen(parent) {
 			true
 		} catch (exception: Exception) {
 			ShindoLogger.error("Couldn't load level list", exception)
-			mc.displayGuiScreen(GuiErrorScreen("Unable to load worlds", exception.message ?: ""))
+			mc.displayGuiScreen(McErrorScreen(parent, "Unable to load worlds", exception.message ?: ""))
 			false
 		}
 	}
