@@ -2,8 +2,7 @@ name: Discord Dev Updates
 
 on:
   push:
-    branches:
-      - master
+    branches: [dev]
 
 # No checkout and no API calls, so the GITHUB_TOKEN needs no access at all
 permissions: {}
