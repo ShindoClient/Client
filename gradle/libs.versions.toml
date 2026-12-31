@@ -5,7 +5,7 @@ shadow = "9.2.0"
 mixin = "0.7.11-SNAPSHOT"
 discordipc = "v1.0.0"
 addon-api = "v1.1"
-oshi-core = "6.9.0"
+oshi-core = "7.9.1"
 webp-imageio = "v0.11.0"
 okhttp3 = "5.5.1"
 
