@@ -364,6 +364,7 @@ enum class TranslateText: Translatable {
 	HEARTS("text.hearts"),
 	MAGIC("text.msgic"),
 	MUSIC_NOTES("text.musicnotes"),
+	SPOTIFY("text.spotify"),
 	SLIME("text.slime"),
 	SPARK("text.spark"),
 	SWIRL("text.swirl"),

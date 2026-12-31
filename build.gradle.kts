@@ -65,27 +65,29 @@ configurations.named("implementation") {
 }
 
 dependencies {
-    embed(kotlin("stdlib"))
+    "embed"(kotlin("stdlib"))
     "annotationProcessor"(libs.mixin)
-    embed(libs.mixin) {
+	"embed"(libs.mixin) {
         exclude(module = "launchwrapper")
         exclude(module = "guava")
         exclude(module = "gson")
         exclude(module = "commons-io")
     }
 
-	embed(project(path = ":lwjgl3-compat", configuration = "lwjgl3ShadowElements"))
+	"embed"(project(path = ":lwjgl3-compat", configuration = "lwjgl3ShadowElements"))
 
     // Hardware info
-    embed(libs.oshi.core) {
+	"embed"(libs.oshi.core) {
         exclude(module = "slf4j-api")
     }
 
-	embed(libs.webp.imageio)
-	embed(libs.discordipc)
-	embed(libs.shindo.addon.api)
+	"embed"(libs.webp.imageio)
+	"embed"(libs.discordipc)
+	"embed"(libs.shindo.addon.api)
+	"embed"(libs.spotify.api.kotlin.jvm)
 
-	embed(libs.okhttp3)
+	"embed"(libs.bundles.okhttp)
+	"embed"(libs.bundles.kotlinx)
 }
 
 mixin {

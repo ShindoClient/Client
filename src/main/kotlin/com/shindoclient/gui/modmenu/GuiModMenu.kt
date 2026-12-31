@@ -68,6 +68,7 @@ class GuiModMenu: GuiScreen {
 		categories.add(CosmeticsCategory(this))
 		categories.add(ProfileCategory(this))
 		categories.add(ScreenshotCategory(this))
+		categories.add(SpotifyCategory(this))
 		categories.add(SettingCategory(this))
 
 		currentCategory = getCategoryByClass(HomeCategory::class.java)

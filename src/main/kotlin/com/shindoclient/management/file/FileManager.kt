@@ -10,6 +10,7 @@ class FileManager {
 	private var shindoDir: File
 	private var profileDir: File
 	private var cacheDir: File
+	private var musicDir: File
 	private var addonsDir: File
 	private var screenshotDir: File
 	private var soarDir: File
@@ -22,6 +23,7 @@ class FileManager {
 		shindoDir = File(Minecraft.getMinecraft().mcDataDir, "shindo")
 		soarDir = File(Minecraft.getMinecraft().mcDataDir, "soar")
 		profileDir = File(shindoDir, "profile")
+		musicDir = File(shindoDir, "music")
 		externalDir = File(shindoDir, "external")
 		addonsDir = File(shindoDir, "addons")
 		cacheDir = File(shindoDir, "cache")
@@ -42,6 +44,7 @@ class FileManager {
 			if (!profileDir.exists()) createDir(profileDir)
 			if (!externalDir.exists()) createDir(externalDir)
 			if (!addonsDir.exists()) createDir(addonsDir)
+			if (!musicDir.exists()) createDir(musicDir)
 			if (!cacheDir.exists()) createDir(cacheDir)
 			if (!screenshotDir.exists()) createDir(screenshotDir)
 			if (!customCapeDir.exists()) createDir(customCapeDir)
@@ -74,6 +77,7 @@ class FileManager {
 
 	fun getShindoDir() = shindoDir
 	fun getProfileDir() = profileDir
+	fun getMusicDir() = musicDir
 	fun getExternalDir() = externalDir
 	fun getAddonsDir() = addonsDir
 	fun getCacheDir() = cacheDir

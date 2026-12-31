@@ -13,6 +13,7 @@ import com.shindoclient.management.language.LanguageManager
 import com.shindoclient.management.mods.ModManager
 import com.shindoclient.management.mods.RestrictedMod
 import com.shindoclient.management.mods.impl.InternalSettingsMod
+import com.shindoclient.management.music.MusicManager
 import com.shindoclient.management.nanovg.NanoVGManager
 import com.shindoclient.management.notification.NotificationManager
 import com.shindoclient.management.profile.ProfileManager
@@ -58,6 +59,7 @@ class Shindo {
 	private lateinit var newsManager: NewsManager
 	private lateinit var discordStats: DiscordStats
 	private lateinit var waypointManager: WaypointManager
+	private lateinit var musicManager: MusicManager
 	private lateinit var clickEffects: ClickEffects
 	private lateinit var blacklistManager: BlacklistManager
 	private lateinit var restrictedMod: RestrictedMod
@@ -114,6 +116,7 @@ class Shindo {
 		this.updateInstance = Update()
 		updateInstance.check()
 		waypointManager = WaypointManager()
+		musicManager = MusicManager()
 
 		eventManager.register(EntityProjection.getInstance())
 		eventManager.register(ShindoHandler())
@@ -196,6 +199,8 @@ class Shindo {
 	fun getNotificationManager(): NotificationManager = notificationManager
 
 	fun getWaypointManager(): WaypointManager = waypointManager
+
+	fun getMusicManager(): MusicManager = musicManager
 
 	fun getQuickPlayManager(): QuickPlayManager = quickPlayManager
 
